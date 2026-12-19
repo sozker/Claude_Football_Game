@@ -181,7 +181,7 @@
    "free_kick_taking": 12,
    "long_throws": 8
   },
-  "special": "BANANA",
+  "special": "KITSUNE",
   "default": true,
   "captain": true
  },
@@ -228,7 +228,7 @@
    "free_kick_taking": 8,
    "long_throws": 7
   },
-  "special": "ZIGZAG",
+  "special": "KATANA",
   "default": true
  },
  {
@@ -275,7 +275,7 @@
    "long_throws": 12,
    "penalty_taking": 15
   },
-  "special": "CANNON",
+  "special": "KOI",
   "default": true
  },
  {
@@ -368,7 +368,7 @@
    "long_throws": 11,
    "penalty_taking": 9
   },
-  "special": "TORNADO"
+  "special": "ZIGZAG"
  },
  {
   "name": "Gotoku Sakai",
@@ -552,6 +552,6 @@
    "long_throws": 8,
    "penalty_taking": 12
   },
-  "special": "VANISH"
+  "special": "SHURIKEN"
  }
 ]

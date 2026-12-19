@@ -847,6 +847,115 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Japan's signature shots
+  // 1. A katana: the fastest shot in the game, flat and straight on a thin line. Lunges and late blocks swing at empty
+  //    air; only a man already planted square in its lane stops it on his chest. Off-centre keepers are beaten.
+  SKL.SPECIALS.KATANA = {
+    name: 'KATANA FLASH', speed: 8.8, power: 7, cost: 22, color: '#80e8ff', trail: 'katana', reach: 6, blockText: ' TAKES IT ON THE CHEST!',
+    path: function () { return { z: 5 }; },
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.4 && Math.abs(p.y - ball.y) < 3;
+      if (planted && U.chance(0.5)) return 'block';     // stood in the exact lane before the strike
+      s.slices = (s.slices || 0) + 1;
+      match.textPop(p, 'SLICED AIR!', '#c0f4ff'); return true;   // too fast: he swings at nothing, no knockback
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) > 5 ? -0.1 : 0.05; },   // even slightly off-centre: too late
+    onParry: function (match, gk, ball, D) {             // a tip still sends it skipping toward the corner flag
+      var out = ball.y < goalMid() ? -1 : 1;
+      ball.kick(gk, -D.goalDir * U.rand(0.8, 1.4), out * U.rand(3.4, 4.4), 1.2);
+    }
+  };
+
+  // 2. A koi leaping a waterfall: skims low past standing blocks and slides, then curls steeply up over the keeper's
+  //    hands and drops under the bar. Keepers glued to the line are caught; one who steps out and punches early takes it.
+  SKL.SPECIALS.KOI = {
+    name: 'KOI CASCADE', speed: 7.0, power: 8, cost: 22, color: '#ff7040', trail: 'koi',
+    path: function (p) {
+      if (p < 0.35) return { z: 2 };                     // the low skim
+      var f = (p - 0.35) / 0.65;
+      return { z: 2 + 26 * snap01(f / 0.7) - 6 * snap01((f - 0.7) / 0.3) };   // the leap, then the drop under the bar
+    },
+    fly: function (ball, s) { if (!s.climbed && prog(s) >= 0.35) s.climbed = true; },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.climbed) { match.textPop(p, 'SLIPS UNDER!', '#80f0e0'); return true; }   // under standing blocks and slides
+      return true;                                       // and over the headers once it climbs
+    },
+    keeperMod: function (match, gk, s) {
+      gk.metApex = Math.abs(gk.x - goalLine(s)) > 10 && gk.st.strength >= 12;   // stepped off his line to punch it early
+      return gk.metApex ? 0.18 : -0.1;                   // glued to the line: an awkward backward leap
+    },
+    onParry: function (match, gk, ball, D) {
+      if (gk.metApex) { gk.metApex = false; return 'held'; }
+      if (!U.chance(0.4)) return;
+      ball.z = SKL.GOAL_HEIGHT - 4; ball.vx = D.goalDir * 3; ball.vy = 0; ball.vz = -1.2;   // clipped the underside of the bar
+      match.woodwork = { side: D.goalDir > 0 ? 1 : 0, post: 'bar', t: 16 };
+      match.sfx('ting'); match.notice('OFF THE BAR... AND IN!', '#ffb080', 80);
+      return 'in';
+    }
+  };
+
+  // 3. Twin shuriken: halfway down the lane it splits into the real star and a flickering decoy that fan out toward
+  //    opposite corners and converge again in front of the keeper. Blockers and keepers must guess which one is real.
+  SKL.SPECIALS.SHURIKEN = {
+    name: 'SHURIKEN TWIN', speed: 6.8, power: 6, cost: 20, color: '#40b0ff', trail: 'shuriken',
+    aim: function (s) { s.fan = U.pick([-1, 1]); s.targetY = goalMid() + s.fan * 8; },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 26), f = k < 0.4 ? 0 : Math.sin((k - 0.4) / 0.6 * Math.PI);
+      s.off = s.fan * 11 * f;                            // the decoy sits at the mirror of this offset
+      return { dy: s.off, z: 6 };
+    },
+    fly: function (ball, s, match) {
+      if (s.split || kKeeper(s, 26) < 0.4) return;
+      s.split = true;                                    // clink: the decoy peels off
+      if (!match.silent) match.sfx('ting');
+      textAt(match, ball, 'CLINK!', '#c0e0ff');
+      var gk = keeperOf(match, s);                       // the keeper must pick one; a sharp one spots the flicker
+      if (U.chance(U.clamp(0.36 - (gk.st.tackle - 10) * 0.04, 0.14, 0.46))) { s.committed = true; gk.keeperDive(match, -s.fan, 'side', 1); }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function () { return 0.15; },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.split) return false;
+      if (U.chance(0.5)) { match.textPop(p, 'WRONG STAR!', '#a0a8b0'); return true; }   // lunged through the decoy
+      if (p.st.tackle >= 12 && U.chance(0.5)) return 'block';                       // read the flicker, stepped into the real one
+      p.hurt(match, 8, s.dir * 0.4); return true;        // low knockback
+    }
+  };
+
+  // 4. A kitsune mask: flies normally, vanishes in blue smoke just ahead of the defence and reappears half a step to
+  //    one side on a new line. Committed defenders block empty turf; a keeper anchored centrally absorbs it.
+  SKL.SPECIALS.KITSUNE = {
+    name: 'KITSUNE MIRAGE', speed: 7.2, power: 7, cost: 22, color: '#5080ff', trail: 'kitsune',
+    path: function () { return { z: 6 }; },
+    fly: function (ball, s, match) {
+      if (s.blinkT > 0) { if (--s.blinkT === 0) textAt(match, ball, 'MIRAGE!', '#80a0ff'); return; }
+      if (s.warped) return;
+      var ahead = match.otherTeam(s.by.team).onField.some(function (q) {
+        var dx = (q.x - ball.x) * s.dir; return !q.isGK && !q.isDown() && dx > 8 && dx < 16 && Math.abs(q.y - ball.y) < 10;
+      });
+      if (!ahead && kKeeper(s, 30) < 0.62) return;
+      s.warped = true; s.warpT = s.t; s.blinkT = 7;                  // poof: gone for a moment, back half a step to the side
+      var gk = keeperOf(match, s);
+      s.shift = gk.y < ball.y ? 1 : gk.y > ball.y ? -1 : U.pick([-1, 1]);   // reappears away from the keeper
+      var pr = prog(s), ny = U.clamp(s.targetY + s.shift * 6, SKL.GOAL_TOP + 4, SKL.GOAL_BOTTOM - 4);
+      s.targetY = ny; s.y0 = pr < 1 ? (ball.y + s.shift * 5 - pr * ny) / (1 - pr) : ball.y;
+      for (var i = 0; i < 10; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.5, 0.5), vz: U.rand(0, 0.6),
+        life: 16, float: true, fade: true, size: 2.5, color: i % 2 ? '#4060d0' : '#8090c0' });   // blue smoke
+      if (U.chance(U.clamp(0.3 - (gk.st.tackle - 10) * 0.04, 0.1, 0.4))) { s.committed = true; gk.keeperDive(match, -s.shift, 'side', 1); }   // dived opposite
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function (match, gk) {
+      gk.anchored = Math.abs(gk.y - goalMid()) < 4;      // stayed central: watched for the ember
+      return gk.anchored ? 0.2 : 0.05;
+    },
+    onParry: function (match, gk) { if (gk.anchored) { gk.anchored = false; return 'held'; } },
+    hitDefender: function (match, p, ball, s) {
+      if (s.blinkT > 0 || (s.warped && s.t - (s.warpT || 0) < 20)) { match.textPop(p, 'EMPTY TURF!', '#80a0ff'); return true; }
+      return false;
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

@@ -51,10 +51,10 @@ TEAMS = {
    'Gotoku Sakai': ('SAKAI', 2, L('short', '#2a1e16', '#f2d0b0', expr='fierce')),
    'Kaishu Sano': ('SANO', 13, L('buzz', '#141018', expr='grit', wrist=True)),
    'Daichi Kamada': ('KAMADA', 15, L('wavy', '#3a2a20', expr='calm'), 'SPLIT'),
-   'Takefusa Kubo': ('KUBO', 20, L('fringe', '#1a1210', expr='grin'), 'BANANA'),
-   'Kaoru Mitoma': ('MITOMA', 7, L('swept', '#141018', expr='calm'), 'ZIGZAG'),
-   'Ritsu Doan': ('DOAN', 10, L('spiky', '#5a3a22', expr='grin'), 'VANISH'),
-   'Ayase Ueda': ('UEDA', 18, L('quiff', '#141018', expr='fierce'), 'COMET')}},
+   'Takefusa Kubo': ('KUBO', 20, L('fringe', '#1a1210', expr='grin'), 'KITSUNE'),
+   'Kaoru Mitoma': ('MITOMA', 7, L('swept', '#141018', expr='calm'), 'KATANA'),
+   'Ritsu Doan': ('DOAN', 10, L('spiky', '#5a3a22', expr='grin'), 'SHURIKEN'),
+   'Ayase Ueda': ('UEDA', 18, L('quiff', '#141018', expr='fierce'), 'KOI')}},
  'TUR': {'folder': 'Turkey', 'captain': 'Hakan \u00c7alhano\u011flu',
          'pos': {'Arda G\u00fcler': 'FW'}, 'start': ['Arda G\u00fcler'],   # user's choice: G\u00fcler up front, always starts
          'players': {
@@ -193,7 +193,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

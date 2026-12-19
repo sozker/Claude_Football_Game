@@ -169,6 +169,21 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Sagrada Spire** (Olmo, MF): a stained-glass spire on a golden sunbeam, shedding prism motes. A pinpoint drive
     into the far top corner. It glints past defenders it only brushes, but a man squarely in its narrow path shatters
     it. Strongest from outside the box; parries are often tipped onto the underside of the bar and in.
+- Japan's forwards (and Kubo):
+  - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
+    blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
+    Defenders swing at empty air ("SLICED AIR!"), but one already planted in the exact lane takes it on the chest.
+    Keepers even slightly off-centre are beaten; a tip still sends it skipping toward the corner flag.
+  - **Koi Cascade** (Ueda): a white koi splashed with vermilion and gold, on a ribbon of turquoise spray and foam.
+    It skims low under standing blocks and slides ("SLIPS UNDER!"), then leaps up over the keeper's hands and drops
+    under the bar. A keeper glued to his line is caught (parries can go off the bar and in); one who steps out and
+    punches early takes it at the top of the arc.
+  - **Shuriken Twin** (Doan): a spinning black-iron throwing star with glowing blue edges. Halfway ("CLINK!") it splits
+    off a flickering grey decoy; the two fan out to opposite sides and meet again in front of the keeper. Defenders
+    and the keeper must guess: lunging at the decoy ("WRONG STAR!") or diving at it leaves the way open.
+  - **Kitsune Mirage** (Kubo, MF): a porcelain fox mask with crimson markings and two tails of blue fox-fire. Just
+    ahead of the defence it vanishes in blue smoke (a blue ember marks the spot) and reappears half a step to the side
+    on a new line ("MIRAGE!"). Defenders block empty turf; a keeper who stays central absorbs it.
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

@@ -326,8 +326,8 @@
         });
         // Turkey's signature shots: 30 shots each with two defenders in the lane; their own rules must fire
         out.checks.signature = {};
-        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'LION', 'BIGBEN', 'SWORD', 'FOG', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE'].forEach(function (id) {
-          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0, struck: 0, fogReveal: 0, sandwich: 0, tremor: 0, boosted: 0, gored: 0, whipped: 0, glints: 0, barIn: 0 };
+        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'LION', 'BIGBEN', 'SWORD', 'FOG', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE'].forEach(function (id) {
+          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0, struck: 0, fogReveal: 0, sandwich: 0, tremor: 0, boosted: 0, gored: 0, whipped: 0, glints: 0, barIn: 0, slices: 0, climbed: 0, split: 0, warped: 0 };
           for (var k = 0; k < 30; k++) {
             var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
             var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
@@ -366,6 +366,10 @@
             if (s.whipped) r.whipped++;
             if (s.glints) r.glints++;
             if (sm.spireIn) r.barIn++;
+            if (s.slices) r.slices++;
+            if (s.climbed) r.climbed++;
+            if (s.split) r.split++;
+            if (s.warped) r.warped++;
           }
           out.checks.signature[id] = r;
         });

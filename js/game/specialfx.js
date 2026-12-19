@@ -1174,6 +1174,122 @@
     }
   };
 
+  // ------------------------------------------------------------ KATANA FLASH: a drawn blade and a cyan crescent slash
+  FX.KATANA = {
+    tint: '#e0f8ff',
+    hidden: always,
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 1; i < tr.length; i++) {               // the razor-thin slash
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy), k = i / tr.length;
+        ctx.globalAlpha = 0.7 * k; line(ctx, p0[0], p0[1] - 1, p1[0], p1[1] - 1, '#60e0ff', 1); line(ctx, p0[0], p0[1] - 1, p1[0], p1[1] - 1, '#ffffff', 0.4);
+      }
+      var s = b.special;                                   // the flash line cutting ahead of the tip
+      ctx.globalAlpha = 0.25 + 0.25 * Math.sin(m.tick * 1.3); line(ctx, sx + s.dir * 12, sy + 3, sx + s.dir * 44, sy - 4, '#ffffff', 0.5);
+      ctx.globalAlpha = 1;
+    },
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 4), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.3, 0.3), vz: U.rand(-0.3, 0.1),
+        life: 18, float: true, fade: true, size: 1.5, color: s.t % 2 ? '#ffb0c8' : '#ffd0e0' });   // cherry-blossom petals
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 3) { morphCore(ctx, sx, sy, s.t + 2, '#ffffff', '#c0f0ff'); return; }   // a bright glint, near-instant
+      var f = frame(ctx, sx, sy, s.dir, 1.2);
+      f.r(-12, -0.8, 4, 1.6, '#1a1a2a');                  // handle
+      for (var i = 0; i < 4; i++) f.r(-11.6 + i, -0.8, 0.5, 1.6, '#e8e0d0');   // its wrap
+      f.r(-8, -2, 1, 4, '#c0a040');                       // tsuba
+      f.r(-7, -0.8, 13, 1.4, '#d8e0ea');                  // polished steel
+      f.r(-7, 0.4, 13, 0.4, '#3858c0');                   // cobalt edge
+      for (var j = 0; j < 6; j++) f.r(-6 + j * 2, 0.1 + (j % 2) * 0.2, 1, 0.3, '#8098e0');   // the hamon wave
+      f.l(6, -0.8, 9, 0.4, '#f0f8ff', 1);                 // the tip
+      ctx.globalAlpha = 0.5 + 0.5 * Math.sin(m.tick); f.d(8, -0.2, 0.8, '#ffffff'); ctx.globalAlpha = 1;
+    }
+  };
+
+  // ------------------------------------------------------------ KOI CASCADE: a tricolour koi on a waterfall ribbon
+  FX.KOI = {
+    tint: '#d0fff8',
+    hidden: always,
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {               // twisting turquoise spray
+        var p = tp(tr[i], camX, ox, oy), k = (i + 1) / tr.length, w = Math.sin(i * 1.1 + m.tick * 0.6) * 2;
+        ctx.globalAlpha = 0.55 * k; px(ctx, p[0] - 2, p[1] + w - 1, 4, 2, (i + (m.tick >> 2)) % 2 ? '#30c0c8' : '#70e8e0');
+      }
+      ctx.globalAlpha = 1;
+    },
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.3, vy: U.rand(-0.3, 0.3), vz: U.rand(-0.4, 0.2),
+        life: 10, float: true, fade: true, size: 1, color: '#ffffff' });   // foam
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ff7040', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.25), wag = Math.sin(m.tick * 0.9) * 1.5;
+      ctx.globalAlpha = 0.6;
+      f.l(-5, 0, -9, -2.5 + wag, '#ffc0a0', 1.2); f.l(-5, 0, -9, 2.5 + wag, '#ffc0a0', 1.2);   // flowing tail fins
+      f.l(0, 2, -2, 4, '#ffd0c0', 0.8); f.l(0, -2, -2, -4, '#ffd0c0', 0.8);   // side fins
+      ctx.globalAlpha = 1;
+      f.e(0, 0, 6, 2.6, '#f8f4f0');                       // pearl-white body
+      f.e(1, -0.8, 2.2, 1.2, '#f04020'); f.e(-3, 0.6, 1.6, 1, '#f04020');   // vermilion patches
+      f.e(3.4, 0.7, 1.2, 0.8, '#f0b020');                 // a gold splash
+      f.r(4.6, -0.9, 0.7, 0.7, '#101010');                // eye
+      f.l(5.8, 0.6, 3.6, 2.8, '#f0d0a0', 0.4); f.l(5.8, -0.4, 3.6, -2.4, '#f0d0a0', 0.4);   // whiskers trailing back
+    }
+  };
+
+  // ------------------------------------------------------------ SHURIKEN TWIN: a spinning iron star and its decoy
+  function shuriken(ctx, x, y, a, edge, body) {
+    disc(ctx, x, y, 1.6, body);
+    for (var i = 0; i < 4; i++) {
+      var c = Math.cos(a + i * Math.PI / 2), sn = Math.sin(a + i * Math.PI / 2);
+      line(ctx, x, y, x + c * 5, y + sn * 5, body, 2);
+      line(ctx, x + c * 1.5 - sn, y + sn * 1.5 + c, x + c * 5, y + sn * 5, edge, 0.5);
+    }
+    disc(ctx, x, y, 0.8, edge);
+  }
+  FX.SHURIKEN = {
+    tint: '#d0e8ff',
+    hidden: always,
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#40b0ff', '#202228'); return; }
+      var a = m.tick * 0.9;
+      ctx.globalAlpha = 0.2; disc(ctx, sx, sy, 5, '#80c0ff'); ctx.globalAlpha = 1;   // the spin blur
+      shuriken(ctx, sx, sy, a, '#40c8ff', '#1c1e24');
+      if (s.split && m.tick % 5) {                         // the decoy: lighter, and it flickers every few frames
+        ctx.globalAlpha = 0.55; shuriken(ctx, sx, sy - 2 * (s.off || 0), -a, '#a0d8ff', '#8890a0'); ctx.globalAlpha = 1;
+      }
+    }
+  };
+
+  // ------------------------------------------------------------ KITSUNE MIRAGE: a fox mask with fox-fire tails
+  FX.KITSUNE = {
+    tint: '#d8e0ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.blinkT > 0) return;
+      for (var k = -1; k <= 1; k += 2) particle(m, { x: b.x - s.dir * 5, y: b.y + k * 3, z: b.z + 1, vx: -s.dir * 0.5, vy: k * 0.2 + Math.sin(s.t * 0.6) * 0.3, vz: 0.2,
+        life: 14, float: true, fade: true, size: 2, color: (s.t + k) % 4 < 2 ? '#4060ff' : '#5030a0' });   // two tails of fox-fire
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#5080ff', '#f4efe6'); return; }
+      if (s.blinkT > 0) {                                  // gone: only the ember marks where it will reappear
+        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(m.tick * 2); disc(ctx, sx, sy, 1.4, '#80c0ff'); ctx.globalAlpha = 1;
+        return;
+      }
+      line(ctx, sx - 3, sy - 2, sx - 4, sy - 6, '#f4efe6', 1.4); line(ctx, sx + 3, sy - 2, sx + 4, sy - 6, '#f4efe6', 1.4);   // ears
+      px(ctx, sx - 4, sy - 5, 1, 2, '#c01828'); px(ctx, sx + 3, sy - 5, 1, 2, '#c01828');
+      disc(ctx, sx, sy, 4, '#f4efe6');                     // porcelain face
+      px(ctx, sx - 0.5, sy + 2.2, 1, 1.4, '#f4efe6'); px(ctx, sx - 0.5, sy + 3.2, 1, 0.6, '#202020');   // snout
+      line(ctx, sx - 3.2, sy - 1.6, sx - 0.8, sy - 0.4, '#c01828', 0.8); line(ctx, sx + 3.2, sy - 1.6, sx + 0.8, sy - 0.4, '#c01828', 0.8);   // crimson eye-markings
+      px(ctx, sx - 2.2, sy - 0.8, 1, 0.6, '#101010'); px(ctx, sx + 1.2, sy - 0.8, 1, 0.6, '#101010');
+      px(ctx, sx - 0.5, sy - 3.4, 1, 1, '#c01828');        // a mark on the brow
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;
