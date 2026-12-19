@@ -12,19 +12,19 @@
 
   M.prototype.canSuperSave = function (team) {
     if (SKL.devSuperSave) return !this.superSave;
-    return this.state === 'play' && !this.superSave && !this.duel && !!this.ball.special &&
+    return (this.state === 'play' || this.state === 'pk') && !this.superSave && !this.duel && !!this.ball.special &&
       (team.superSaves || 0) < SKL.MAX_SUPER_SAVES;
   };
 
   // A special heading for goal with the keeper out of the way: he may still get there with his super save.
   M.prototype.superSaveScan = function () {
     var b = this.ball;
-    if (!b.special || !b.shot || this.superSave || this.duel || this.cutin || this.state !== 'play') return;
+    if (!b.special || !b.shot || this.superSave || this.duel || this.cutin || (this.state !== 'play' && this.state !== 'pk')) return;
     for (var i = 0; i < 2; i++) {
       var team = this.teams[i];
       if (b.shot.team === team) continue;
       var gx = team.ownGoalX(), dist = Math.abs(gx - b.x);
-      if ((gx - b.x) * b.vx <= 0 || dist > 72 || dist < 14) continue;
+      if ((gx - b.x) * b.vx <= 0 || dist > 72 || dist < 6) continue;
       b.special.ssScan = b.special.ssScan || {};
       if (b.special.ssScan[i]) continue;
       b.special.ssScan[i] = true;
