@@ -158,10 +158,10 @@ TEAMS = {
    'Federico Dimarco': ('DIMARCO', 3, L('buzz', '#2a1a12', beard='stubble', expr='grin')),
    'Nicol\u00f2 Barella': ('BARELLA', 18, L('quiff', '#1e1410', beard='short', expr='grit')),
    'Sandro Tonali': ('TONALI', 8, L('long', '#2a1a12', beard='short', expr='fierce')),
-   'Nicol\u00f2 Zaniolo': ('ZANIOLO', 20, L('buzz', '#2a1a12', beard='full', expr='fierce')),
-   'Matteo Politano': ('POLITANO', 7, L('short', '#1e1410', beard='short', expr='grin')),
-   'Mattia Zaccagni': ('ZACCAGNI', 9, L('short', '#2a1a12', beard='full', expr='calm')),
-   'Mateo Retegui': ('RETEGUI', 19, L('buzz', '#1e1410', beard='short', expr='fierce'))}},
+   'Nicol\u00f2 Zaniolo': ('ZANIOLO', 20, L('buzz', '#2a1a12', beard='full', expr='fierce'), 'SHIELD'),
+   'Matteo Politano': ('POLITANO', 7, L('short', '#1e1410', beard='short', expr='grin'), 'VESPA'),
+   'Mattia Zaccagni': ('ZACCAGNI', 9, L('short', '#2a1a12', beard='full', expr='calm'), 'GONDOLA'),
+   'Mateo Retegui': ('RETEGUI', 19, L('buzz', '#1e1410', beard='short', expr='fierce'), 'VESUVIO')}},
  'ESP': {'folder': 'Spain', 'captain': 'Mikel Oyarz\u00e1bal', 'header': """    id: 'ESP', name: 'SPAIN', shortName: 'ESP',
     kit: { shirt: '#a81824', shirtDark: '#680f16', shorts: '#1a2a6c', socks: '#1a2a6c',
            gkShirt: '#20b8a8', gkDark: '#15796f', number: '#f2c010', hud: '#cf8087',
@@ -193,7 +193,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE']   # signature shots (TUR, FRA, ARG, BRA) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA']   # signature shots (TUR, FRA, ARG, BRA, ITA) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

@@ -231,8 +231,8 @@
    "long_throws": 5,
    "penalty_taking": 11
   },
-  "default": true,
-  "special": "COMET"
+  "special": "SHIELD",
+  "default": true
  },
  {
   "name": "Mateo Retegui",
@@ -278,8 +278,8 @@
    "long_throws": 7,
    "penalty_taking": 17
   },
-  "default": true,
-  "special": "ZIGZAG"
+  "special": "VESUVIO",
+  "default": true
  },
  {
   "name": "Marco Carnesecchi",
@@ -369,7 +369,7 @@
    "long_throws": 8,
    "penalty_taking": 6
   },
-  "special": "CANNON"
+  "special": "ZIGZAG"
  },
  {
   "name": "Federico Dimarco",
@@ -415,7 +415,7 @@
    "long_throws": 8,
    "penalty_taking": 13
   },
-  "special": "BANANA"
+  "special": "COMET"
  },
  {
   "name": "Sandro Tonali",
@@ -507,7 +507,7 @@
    "long_throws": 11,
    "penalty_taking": 14
   },
-  "special": "TORNADO"
+  "special": "VESPA"
  },
  {
   "name": "Mattia Zaccagni",
@@ -553,6 +553,6 @@
    "long_throws": 3,
    "penalty_taking": 15
   },
-  "special": "VANISH"
+  "special": "GONDOLA"
  }
 ]

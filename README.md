@@ -142,6 +142,19 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Thames Fogger** (Rice): a pocket of fog lit by an amber gas-lamp eye. Goes misty through the middle third
     (defenders lose it), then reveals itself with a sharp bend away from the keeper. A keeper who dives at the reveal
     often goes the wrong way; a patient one catches it cleanly.
+- Italy's forwards:
+  - **Gladiatore Scudo** (Zaniolo): a crimson Roman shield with bronze trim and a golden eagle boss, sparks off its
+    edge. A straight drive: single defenders bounce off it ("CLANG!"); two together slow it, and a calm pair holding
+    the lane can absorb it. It drives the keeper back hard and carries a tired one over the line.
+  - **Vesuvio Blast** (Retegui): a molten boulder with glowing fissures, trailing ash and embers. A steep mortar arc
+    that crashes down near the penalty spot with a tremor that makes nearby defenders stumble, then skids on.
+    Parries erupt upward off the gloves; a keeper who comes out to meet the drop smothers it.
+  - **Vespa Drift** (Politano): a mint-green retro scooter with whitewall tyres and an amber headlight. Drifts wide
+    along the edge of the box at a slow pace, then kicks its tail out ("VROOM!") and turbo-boosts at the corner away
+    from the keeper. A quick full-back who steps in during the drift wins it; after the snap defenders are flat-footed.
+  - **Gondola Slice** (Zaccagni): a black gondola with a silver prow and a tilted oar, riding a ribbon of canal water.
+    A low S-curve that slips through gaps and past lunges, tucking in at the far post. A keeper who dives to match
+    the first bend is wrong-footed; a patient one gathers it.
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

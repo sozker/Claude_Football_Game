@@ -124,7 +124,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - Super shots: no two players in a team share one (`unique_specials` in build_squads.py; keepers get '-').
   Turkey's 4 FW have signature shots WOLF/DRUM/EYE/FERRY, France's ROOSTER/TGV/GARGOYLE/GOLD, Argentina's
   SUN/CONDOR/TANGO (the user's 4th, Glaciar Moreno, is unused: ARG has 3 FW), Brazil's JAGUAR/TAMBORIM/ARARA/WAVE,
-  England's LION/BIGBEN/SWORD/FOG (Rice MF has FOG; ENG is not built by build_squads, edit its `special` fields) (js/data/specials.js, with hooks aim/speedMul/fly/
+  Italy's SHIELD/VESUVIO/VESPA/GONDOLA, England's LION/BIGBEN/SWORD/FOG (Rice MF has FOG; ENG is not built by build_squads, edit its `special` fields) (js/data/specials.js, with hooks aim/speedMul/fly/
   hitDefender/reach/skipKeeper/keeperMod/onKeeper/onParry/recoverT/heavy used by ball.js and match.js; drawings in specialfx.js).
   Self-test `checks.signature`: each fired 30 times, all must show their own rule (pierced/shoved/snapped/popped/spiked/orbited); goal rates should stay similar (~11-20 of 30).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.

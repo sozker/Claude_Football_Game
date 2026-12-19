@@ -628,6 +628,117 @@ SKL.SPECIALS = {
     onParry: function () { return 'held'; }              // both hands, cleanly
   };
 
+  // ---------------------------------------------------------------- Italy's signature shots
+  // set y0 so the straight line from here to a new target carries on smoothly from where the ball is now
+  function reline(s, ball, newTarget) {
+    var pr = prog(s); s.targetY = newTarget; s.y0 = pr < 1 ? (ball.y - pr * newTarget) / (1 - pr) : ball.y;
+  }
+
+  // 1. A Roman shield: a straight, relentless drive. Single blocks bounce off it; only two men together slow it, and a
+  //    calm pair holding the lane can absorb it. It shoves the keeper back (carries a tired one over the line).
+  SKL.SPECIALS.SHIELD = {
+    name: 'GLADIATORE SCUDO', speed: 7.4, power: 10, cost: 24, color: '#e03030', trail: 'shield', heavy: true, blockText: ' AND A TEAM-MATE ABSORB IT!',
+    path: function () { return { z: 7 }; },
+    speedMul: function (s) { return s.sandwich ? 0.72 : 1; },
+    hitDefender: function (match, p, ball, s) {
+      var now = s.t;
+      if (s.lastHitT !== undefined && now - s.lastHitT < 12) {     // two men together
+        s.sandwich = true;
+        if (p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.6 && U.chance(0.4)) return 'block';   // calm, holding the lane
+        match.textPop(p, 'SLOWED!', '#ff9090');
+      } else match.textPop(p, 'CLANG!', '#ffd0a0');
+      s.lastHitT = now;
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.hurt(match, 16, s.dir * 1.2); p.vy = side * 1.8; p.flashT = 4;   // bounces off the shield face
+      for (var i = 0; i < 5; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1, 1), vy: U.rand(-1, 1), vz: U.rand(0, 1.5), life: 8, float: true, star: true, color: '#ffffff' });
+      return true;
+    }
+  };
+
+  // 2. A volcanic boulder: a steep mortar arc that crashes down around the penalty spot with a tremor, then skids on.
+  //    Parries erupt upward off the gloves; a keeper who comes out to meet the drop smothers it.
+  SKL.SPECIALS.VESUVIO = {
+    name: 'VESUVIO BLAST', speed: 6.6, power: 10, cost: 26, color: '#ff7020', trail: 'vesuvio', recoverT: 48,
+    path: function (p, t, side, s) {
+      var d = boxDist(s, s.cx === undefined ? s.x0 : s.cx), d0 = Math.max(70, Math.abs(goalLine(s) - s.x0));
+      if (d > 44) { var f = U.clamp((d0 - d) / (d0 - 44), 0, 1); return { z: 4 + 46 * Math.sin(f * Math.PI) }; }
+      return { z: 3 };                                   // landed: skids on
+    },
+    fly: function (ball, s, match) {
+      if (s.landed || boxDist(s, ball.x) > 44) return;
+      s.landed = true; match.shake(5); if (!match.silent) match.sfx('knock');
+      tremor(match, ball, s);
+    },
+    hitDefender: function (match, p, ball, s) { tremor(match, ball, s); return false; },   // clipping a man sets one off too
+    keeperMod: function (match, gk, s) {
+      gk.metDrop = Math.abs(gk.x - goalLine(s)) > 12;   // came out to attack the drop
+      return gk.metDrop ? 0.15 : 0;
+    },
+    onParry: function (match, gk, ball, D) {
+      if (gk.metDrop) { gk.metDrop = false; return 'held'; }
+      ball.kick(gk, -D.goalDir * U.rand(0.4, 1.6), U.rand(-2.2, 2.2), U.rand(4.8, 6));   // erupts upward off the gloves
+      for (var i = 0; i < 8; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.6, 0.6), vz: U.rand(0.5, 2), life: 14, size: 1, color: i % 2 ? '#ffb020' : '#ff4010' });
+      match.notice('ERUPTION OFF THE GLOVES!', '#ffa040', 70);
+    }
+  };
+  function tremor(match, ball, s) {                      // a ring that makes nearby defenders stumble
+    if (s.tremorT !== undefined && s.t - s.tremorT < 10) return;
+    s.tremorT = s.t; s.tremors = (s.tremors || 0) + 1;
+    match.particles.push({ x: ball.x, y: ball.y, z: 0, ring: true, r: 4, dr: 2.4, life: 14, fade: true, color: '#ff8030' });
+    for (var i = 0; i < 8; i++) match.particles.push({ x: ball.x, y: ball.y, z: 0.5, vx: U.rand(-1.5, 1.5), vy: U.rand(-0.8, 0.8), vz: U.rand(0.5, 1.8), life: 16, size: 1, color: i % 3 ? '#ff6010' : '#ffd040' });
+    match.otherTeam(s.by.team).onField.forEach(function (q) {
+      if (q.isGK || q.isDown() || U.dist(q.x, q.y, ball.x, ball.y) > 30) return;
+      q.hurt(match, 14, 0); q.flashT = 3;
+    });
+  }
+
+  // 3. A scooter: drifts wide along the edge of the box at a slow pace, then kicks its tail out and turbo-boosts for
+  //    the far corner. A quick full-back who steps in during the drift wins it.
+  SKL.SPECIALS.VESPA = {
+    name: 'VESPA DRIFT', speed: 6.8, power: 8, cost: 22, color: '#80e0c0', trail: 'vespa', blockText: ' STEPS IN AND WINS IT!',
+    aim: function (s) { s.out = s.y0 < goalMid() ? -1 : 1; },
+    path: function (p, t, side, s) { return { dy: s.boosted ? 0 : s.out * 22 * snap01(kKeeper(s, 30) / 0.5), z: 4 }; },
+    speedMul: function (s) { return s.boosted ? Math.min(1.6, 1 + (s.t - s.boostT) * 0.12) : 0.72; },
+    fly: function (ball, s, match) {
+      if (s.boosted || boxDist(s, ball.x) > 80) return;
+      s.boosted = true; s.boostT = s.t;                  // the tail kicks out: turbo for the corner away from the keeper
+      var gk = keeperOf(match, s);
+      reline(s, ball, gk.y < goalMid() ? SKL.GOAL_BOTTOM - 5 : SKL.GOAL_TOP + 5);
+      match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: 'VROOM!', life: 20, fade: true, color: '#a0ffe0' });
+      for (var i = 0; i < 8; i++) match.particles.push({ x: ball.x, y: ball.y, z: 1, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.3, 1.2), life: 10, star: true, color: i % 2 ? '#ffffff' : '#ffd040' });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.boosted) return p.st.speed >= 14 && U.chance(0.5) ? 'block' : false;   // caught in the slow drift
+      match.textPop(p, 'FLAT-FOOTED!', '#a0ffe0'); return true;                      // the snap leaves him standing
+    },
+    keeperMod: function () { return -0.12; }             // relaxed during the drift, beaten by the burst
+  };
+
+  // 4. A gondola: a low, graceful S-curve that slips through gaps and tucks in at the far post. A keeper who dives
+  //    to match the opening line is wrong-footed; a patient one gathers it.
+  SKL.SPECIALS.GONDOLA = {
+    name: 'GONDOLA SLICE', speed: 7.0, power: 7, cost: 20, color: '#40d0d0', trail: 'gondola',
+    aim: function (s) {
+      var top = s.y0 < goalMid();
+      s.wave = top ? -1 : 1;
+      s.targetY = top ? SKL.GOAL_BOTTOM - 5 : SKL.GOAL_TOP + 5;   // inside the far post
+    },
+    path: function (p, t, side, s) { return { dy: Math.sin(kKeeper(s, 34) * Math.PI * 2) * 14 * s.wave, z: 3 }; },
+    fly: function (ball, s, match) {
+      if (s.readT || kKeeper(s, 30) < 0.5) return;
+      s.readT = true;                                    // crossing the arc: the second bend starts
+      var gk = keeperOf(match, s);
+      if (U.chance(U.clamp(0.38 - (gk.st.tackle - 10) * 0.04, 0.12, 0.5))) { s.committed = true; gk.keeperDive(match, s.wave, 'side', 1); }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },     // reaching back against his own weight
+    keeperMod: function () { return 0.22; },
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide' || p.state === 'charge' || U.chance(0.5)) { match.textPop(p, 'SLIPS PAST!', '#80f0f0'); return true; }
+      return false;
+    },
+    onParry: function () { return 'held'; }              // gathered into the gloves
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

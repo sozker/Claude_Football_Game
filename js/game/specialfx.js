@@ -958,6 +958,108 @@
     }
   };
 
+  // ===================================================== Italy's signature shots
+  // ------------------------------------------------------------ GLADIATORE SCUDO: a crimson Roman shield, eagle boss
+  FX.SHIELD = {
+    tint: '#ffd0d0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x + s.dir * 4, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-4, 5), vx: -s.dir * U.rand(0.5, 1.2), vy: U.rand(-0.3, 0.3), vz: U.rand(-0.3, 0.3),
+        life: 7, float: true, star: true, color: '#ffffff' });   // sparks off the leading edge
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e03030', '#e0b040'); return; }
+      var x0 = sx - 4, y0 = sy - 7;
+      px(ctx, x0 - 1, y0, 10, 14, '#b88a3a');             // bronze trim
+      px(ctx, x0 - 1, y0 + 1, 1, 12, '#8a6020'); px(ctx, x0 + 8, y0 + 1, 1, 12, '#8a6020');   // curved sides in shadow
+      px(ctx, x0, y0 + 1, 8, 12, '#a01020');               // crimson face
+      px(ctx, x0 + 1, y0 + 1, 2, 12, '#c02030');           // lacquer sheen
+      px(ctx, x0, y0 + 6.5, 8, 1, '#c09040'); px(ctx, x0 + 3.5, y0 + 1, 1, 12, '#c09040');   // bronze bands
+      var gl = 0.6 + 0.4 * Math.sin(m.tick * 0.6);
+      ctx.globalAlpha = 0.4 * gl; disc(ctx, sx, sy, 3.2, '#ffe060'); ctx.globalAlpha = 1;
+      disc(ctx, sx, sy, 1.8, '#f0c030');                   // the eagle boss
+      line(ctx, sx - 3, sy - 1.5, sx - 0.5, sy, '#ffe080', 0.5); line(ctx, sx + 3, sy - 1.5, sx + 0.5, sy, '#ffe080', 0.5);   // wings
+      px(ctx, sx - 0.5, sy - 2, 1, 1, '#ffe080');
+    }
+  };
+
+  // ------------------------------------------------------------ VESUVIO BLAST: a molten boulder with an ash plume
+  FX.VESUVIO = {
+    tint: '#ffb080',
+    hidden: always,
+    update: function (m, b, s) {
+      particle(m, { x: b.x - s.dir * 3, y: b.y + U.rand(-2, 2), z: b.z + U.rand(0, 3), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.2, 0.2), vz: U.rand(0.1, 0.5),
+        life: 20, float: true, fade: true, size: 2.5, color: s.t % 2 ? '#3a3434' : '#4a4444' });   // ash
+      if (s.t % 2 === 0) particle(m, { x: b.x, y: b.y, z: b.z, vx: U.rand(-1, 1), vy: U.rand(-0.5, 0.5), vz: U.rand(-1, 0.5), life: 14, size: 1, color: U.chance(0.5) ? '#ffb020' : '#ff5010' });   // embers
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ff7020', '#ffd040'); return; }
+      var r = m.tick * 0.15, glow = 0.7 + 0.3 * Math.sin(m.tick * 0.9);
+      disc(ctx, sx, sy, 5, '#1a1414');                     // charred crust, jagged
+      disc(ctx, sx + Math.cos(r) * 2.5, sy + Math.sin(r) * 2.5, 3, '#241c1a');
+      disc(ctx, sx - Math.cos(r) * 2.2, sy - Math.sin(r) * 2.4, 2.6, '#2a2220');
+      ctx.globalAlpha = glow;                              // magma fissures
+      line(ctx, sx - 3, sy - 1, sx, sy + 0.5, '#ff7010', 0.5); line(ctx, sx, sy + 0.5, sx + 2.5, sy - 2.5, '#ffb020', 0.5);
+      line(ctx, sx, sy + 0.5, sx + 1, sy + 3.5, '#ff7010', 0.5); line(ctx, sx - 2, sy + 2.5, sx - 3.5, sy + 1.5, '#ffd040', 0.5);
+      ctx.globalAlpha = 0.3 * glow; disc(ctx, sx, sy, 6.5, '#ff6010'); ctx.globalAlpha = 1;
+    }
+  };
+
+  // ------------------------------------------------------------ VESPA DRIFT: a mint-green retro scooter
+  FX.VESPA = {
+    tint: '#d0fff0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y, z: b.z + 1, vx: -s.dir * 0.4, vy: Math.sin(s.t * 0.7) * 0.5, vz: Math.cos(s.t * 0.7) * 0.4,
+        life: 14, float: true, fade: true, size: 1.5, color: '#c0c0c0' });   // exhaust spiral
+      if (s.boosted && s.t - s.boostT < 10) particle(m, { x: b.x - s.dir * 3, y: b.y + 2, z: 0.5, vx: U.rand(-1, 1), vy: U.rand(-0.5, 0.5), vz: U.rand(0.3, 1), life: 8, star: true, color: '#ffe060' });   // tyre screech
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#80e0c0', '#ffd060'); return; }
+      var tilt = s.boosted && s.t - s.boostT < 14 ? 2.5 : 0;   // leans hard into the turn
+      var f = frame(ctx, sx, sy, s.dir, 1.2);
+      f.d(-5, 3, 2, '#181818'); f.d(-5, 3, 1.1, '#f0f0f0'); f.d(-5, 3, 0.5, '#404040');   // whitewall wheels
+      f.d(5, 3, 2, '#181818'); f.d(5, 3, 1.1, '#f0f0f0'); f.d(5, 3, 0.5, '#404040');
+      f.e(-3, 0.5 - tilt * 0.2, 4.5, 2.4, '#98e0c0');      // rounded body
+      f.r(-6, -1.6 - tilt * 0.3, 5, 1.2, '#5a3a2a');       // seat
+      f.l(3.5, 2, 5, -5 - tilt, '#98e0c0', 1.2);           // front shield / steering column
+      f.r(3.5, -6 - tilt, 3, 0.8, '#c0c8d0');              // handlebar
+      f.r(4.2, -7.5 - tilt, 0.6, 1.5, '#e0e8f0'); f.d(4.5, -7.8 - tilt, 0.6, '#e0e8f0');   // chrome mirror
+      ctx.globalAlpha = 0.5; f.d(6.6, -3.8 - tilt, 1.6, '#ffd060'); ctx.globalAlpha = 1;
+      f.r(6.2, -4.3 - tilt, 0.9, 0.9, '#fff0a0');          // amber headlight
+    }
+  };
+
+  // ------------------------------------------------------------ GONDOLA SLICE: a black gondola on a canal ribbon
+  FX.GONDOLA = {
+    tint: '#d0ffff',
+    hidden: always,
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {               // a shimmering ribbon of canal water
+        var p = tp(tr[i], camX, ox, oy), k = (i + 1) / tr.length;
+        ctx.globalAlpha = 0.55 * k; px(ctx, p[0] - 3, p[1] + 2, 6, 1.5, (i + (m.tick >> 2)) % 2 ? '#30c8c8' : '#80f0f0');
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#40d0d0', '#202020'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.2), bob = Math.sin(m.tick * 0.4) * 0.4;
+      f.e(0, 1 + bob, 9, 1.6, '#101014');                  // long lacquered hull
+      f.l(-8, 1 + bob, -10, -2 + bob, '#101014', 1);       // raised stern
+      f.l(8, 0.5 + bob, 10, -3 + bob, '#101014', 1);       // raised bow
+      f.r(9.2, -5 + bob, 1.4, 2.6, '#d8dce4');             // silver ferro prow
+      for (var i = 0; i < 3; i++) f.r(8.4, -4.6 + i * 0.8 + bob, 0.8, 0.4, '#d8dce4');   // its teeth
+      f.r(-2, -0.8 + bob, 4, 1.2, '#c01828');              // crimson cushion
+      f.l(-6, -5 + bob, -3, 4 + bob, '#8a5a30', 0.5);      // the oar, tilted behind
+      f.r(-3.4, 3.4 + bob, 1, 1.2, '#8a5a30');
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;
