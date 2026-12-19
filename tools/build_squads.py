@@ -55,7 +55,9 @@ TEAMS = {
    'Kaoru Mitoma': ('MITOMA', 7, L('swept', '#141018', expr='calm'), 'ZIGZAG'),
    'Ritsu Doan': ('DOAN', 10, L('spiky', '#5a3a22', expr='grin'), 'VANISH'),
    'Ayase Ueda': ('UEDA', 18, L('quiff', '#141018', expr='fierce'), 'COMET')}},
- 'TUR': {'folder': 'Turkey', 'captain': 'Hakan \u00c7alhano\u011flu', 'players': {
+ 'TUR': {'folder': 'Turkey', 'captain': 'Hakan \u00c7alhano\u011flu',
+         'pos': {'Arda G\u00fcler': 'FW'}, 'start': ['Arda G\u00fcler'],   # user's choice: G\u00fcler up front, always starts
+         'players': {
    'U\u011furcan \u00c7ak\u0131r': ('\u00c7AKIR', 1, L('short', '#1e1410', beard='full', expr='fierce'), 'CANNON'),
    'Berke \u00d6zer': ('\u00d6ZER', 12, L('short', '#2a1a12', beard='stubble', expr='calm')),
    'Abd\u00fclkerim Bardakc\u0131': ('BARDAKCI', 14, L('quiff', '#1e1410', beard='short', expr='fierce'), 'DRILL'),
@@ -201,6 +203,7 @@ def build(tid):
         cfg = T['players'][name]
         p = {'name': name, 'short': cfg[0], 'num': cfg[1], 'pos': game_pos(r['pos_hint'][0] if r['pos_hint'] else 'MC'),
              'source': r['url'], 'fm': r['fm']}
+        if name in T.get('pos', {}): p['pos'] = T['pos'][name]           # position override (user's choice)
         if len(cfg) > 3: p['special'] = cfg[3]
         p['_look'] = cfg[2]
         stats, traits, special = conv.convert(p)
@@ -213,7 +216,8 @@ def build(tid):
     need = [('GK', 1), ('DF', 2), ('MF', 1), ('FW', 2)]
     starters = []
     for pos, n in need:
-        pool = sorted([p for p in plist if p['pos'] == pos], key=lambda p: -p['_ovr'])
+        forced = T.get('start', [])
+        pool = sorted([p for p in plist if p['pos'] == pos], key=lambda p: (p['name'] not in forced, -p['_ovr']))
         pick = pool[:n]
         if cap['pos'] == pos and cap not in pick: pick = pick[:n - 1] + [cap]
         if len(pick) < n: raise SystemExit('%s: not enough %s' % (tid, pos))
