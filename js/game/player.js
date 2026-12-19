@@ -112,6 +112,11 @@
       case 'slide':
         var sg = Math.min(0.985, 0.955 * SKL.Env.slideGrip(match, this));   // slides further on wet grass
         this.vx *= sg; this.vy *= sg;
+        if (this.stateT % 3 === 0 && Math.abs(this.vx) + Math.abs(this.vy) > 0.8 && !match.silent) {   // turf kicked up
+          var fs = this.facing || 1;
+          match.particles.push({ x: this.x + fs * 7, y: this.y + U.rand(-1, 1), z: 1, vx: -this.vx * 0.25 + U.rand(-0.3, 0.3),
+            vy: U.rand(-0.3, 0.3), vz: U.rand(0.6, 1.4), life: 14, color: U.chance(0.5) ? '#d8d0a0' : '#7cc060', size: 2 });
+        }
         if (this.stateT > 6) match.resolveSlide(this);
         if (this.stateT <= 0) this.setState('normal');
         break;
@@ -279,6 +284,7 @@
     ball.kick(this, (tx - ball.x) / d * vh, (ty - ball.y) / d * vh, P.GRAV * T / 2 - (ball.z > 0 ? ball.z / T : 0));
     if (target) { ball.passTo = target; ball.passT = Math.round(T + 40); }
     this.afterKick(match, 'pass');
+    this.kickKind = 'long';                     // long ball: the big swing, not the side-foot
     return true;
   };
 
@@ -358,8 +364,16 @@
     this.kickCool = 14;
     this.mustPass = false;
     this.kickPose = 12;
+    this.kickKind = kind;
     if (this.state === 'normal') this.setState('kick', 8);
     match.sfx(kind === 'shoot' ? 'shoot' : 'pass');
+    var b = match.ball, f = this.facing || 1;
+    if (kind === 'shoot') {           // boot meets ball: a white flash and a puff of turf
+      match.particles.push({ impact: true, float: true, x: b.x, y: b.y + 0.5, z: b.z + 4, life: 8, color: '#ffffff', size: 6 });
+      match.burst(b.x - f * 3, b.y, 1, '#d8e0a0', 4);
+    } else {                          // pass: a small ring off the foot
+      match.particles.push({ ring: true, x: b.x, y: b.y, z: b.z + 3, r: 2, dr: 0.9, life: 9, color: '#ffffff' });
+    }
     match.onBallKicked(this, kind);
   };
 
@@ -378,8 +392,10 @@
       ball.shot = { by: this, team: this.team, power: power, special: null, fromX: ball.x };
       this.kickCool = 14;
       this.kickPose = 12;
+      this.kickKind = 'shoot';
       if (this.state === 'normal') this.setState('kick', 8);
       match.sfx('shoot');
+      match.particles.push({ impact: true, float: true, x: ball.x, y: ball.y + 0.5, z: ball.z + 4, life: 8, color: '#ffffff', size: 6 });
       match.onBallKicked(this, 'shoot');
       return true;
     }

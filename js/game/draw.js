@@ -146,8 +146,8 @@
     switch (st) {
       case 'down': return p.z > 2 ? ['tumble', (p.animT >> 2) & 1] : ['down', 0];
       case 'getup': return ['getup', 0];
-      case 'slide': return ['slide', 0];
-      case 'punch': return ['punch', p.stateT > 10 ? 0 : 1];
+      case 'slide': return ['slide', p.stateT > 25 ? 0 : 1];
+      case 'punch': return ['punch', p.stateT > 12 ? 0 : p.stateT > 5 ? 1 : 2];      // wind-up, jab (hits at 11), recoil
       case 'charge': return ['charge', 0];
       case 'hurt': return ['hurt', 0];
       case 'celebrate': {
@@ -163,7 +163,10 @@
     if (p.punchPose > 0) return ['gkpunch', 0];
     if (p.boostPose > 0) return ['boost', 0];
     if (p.specialPose > 0) return ['overhead', 0];
-    if (p.kickPose > 0) return ['kick', 0];
+    if (p.kickPose > 0) {
+      if (p.kickKind === 'pass') return ['pass', p.kickPose > 7 ? 0 : 1];
+      return ['kick', p.kickPose > 9 ? 0 : p.kickPose > 3 ? 1 : 2];                // strike, follow-through, recover
+    }
     if (p.isGK && p.state === 'dive') {
       var dk = p.diveKind;
       if (dk === 'block') return ['gkblock', (p.animT >> 1) & 1];
@@ -189,6 +192,25 @@
     var ps = opts && opts.pose ? [opts.pose, opts.frame || 0] : poseOf(p);
     SKL.Sprites.draw(ctx, lookOf(p), ps[0], ps[1], p.facing || 1, sx + (p.blockShake || 0) * 0.5, sy, opts && opts.scale,
       !(opts && opts.pose) && p.flashT > 0 && (p.flashT & 2));
+  }
+
+  // Motion lines that make a move readable at a glance: the jab, the shoulder charge, the shot's swing.
+  function actionLines(p, sx, sy) {
+    var f = p.facing || 1, st = p.state;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    function line(x0, x1, y) { var a = Math.min(x0, x1), b = Math.max(x0, x1); ctx.fillRect(Math.round(a * 2) / 2, Math.round(y * 2) / 2, Math.round((b - a) * 2) / 2, 0.5); }
+    if (st === 'punch' && p.stateT <= 12 && p.stateT > 5) {          // jab: streaks behind the fist
+      line(sx + f * 2, sx + f * 7, sy - 11); line(sx + f * 1, sx + f * 6, sy - 9); line(sx + f * 3, sx + f * 7, sy - 7);
+    } else if (st === 'charge' && Math.abs(p.vx) + Math.abs(p.vy) > 1) {   // shoulder charge: speed lines trailing him
+      line(sx - f * 7, sx - f * 15, sy - 14); line(sx - f * 8, sx - f * 18, sy - 10); line(sx - f * 7, sx - f * 14, sy - 6);
+    } else if (st === 'slide' && p.stateT > 8) {                   // slide: streaks along the ground
+      line(sx - f * 10, sx - f * 20, sy - 2); line(sx - f * 9, sx - f * 16, sy - 5);
+    } else if (p.kickPose > 3 && p.kickKind !== 'pass' && p.state !== 'jump' && p.z < 1) {   // shot: the swing of the leg
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      if (f > 0) ctx.arc(sx, sy - 7, 9, -1.2, 0.4); else ctx.arc(sx, sy - 7, 9, Math.PI - 0.4, Math.PI + 1.2);
+      ctx.stroke();
+    }
   }
 
   // little stars circling a knocked-out player's head
@@ -228,6 +250,15 @@
     }
     if (fx && fx.behind) fx.behind(ctx, m, b, sx, sy, camX, ox, oy);
     var visible = !(fx && fx.hidden && fx.hidden(m, b));
+    var bsp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    if (!b.special && b.shot && bsp > 3.5 && !b.owner) {             // a struck shot: speed lines behind the ball
+      var ux = -b.vx / bsp, uy = -b.vy / bsp, L = Math.min(22, bsp * 3);
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.5;
+      [-2.5, 0, 2.5].forEach(function (o, k) {
+        var px = -uy * o, py = ux * o * 0.5, ll = L * (k === 1 ? 1 : 0.7);
+        ctx.beginPath(); ctx.moveTo(sx + ux * 5 + px, sy + uy * 5 + py); ctx.lineTo(sx + ux * (5 + ll) + px, sy + uy * (5 + ll) + py); ctx.stroke();
+      });
+    }
     if (!b.special && b.shot && b.trail.length) {
       ctx.fillStyle = '#ffffff';
       for (var j = 0; j < b.trail.length; j++) {
@@ -328,6 +359,7 @@
       p.hasBallFlag = m.ball.owner === p;
       if (p.invuln > 0 && (p.invuln >> 2) % 2) return;
       drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit);
+      actionLines(p, sx, gy - p.z);
       if (p.state === 'down' && p.z < 1 && p.stateT > 18) dizzy(p, sx, gy, m.tick);
       var isP2 = m.p2 && p === m.teams[m.p2.team].p2Player();
       if (((human && p === human.user) || isP2) && !p.isDown()) {

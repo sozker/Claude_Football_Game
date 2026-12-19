@@ -42,19 +42,32 @@
     walk: { frames: 6, get: function (f) { return cycle(f, 6, 0.5, 0.08, 0.5); } },
     run: { frames: 6, get: function (f) { return cycle(f, 6, 1.0, 0.24, 1.25); } },
     jump: { frames: 1, get: function () { return { lean: 0.1, legF: [0.7, 1.4], legB: [0.15, 1.1], armF: [2.3, 0.4], armB: [1.8, 0.4] }; } },
-    kick: { frames: 1, get: function () { return { lean: -0.2, legF: [1.4, 0.05], legB: [-0.15, 0.35], armF: [-0.7, 0.3], armB: [1.3, 0.4], face: 'shout' }; } },
+    // shot / long ball: 0 = strike (boot through the ball), 1 = big follow-through (leg high), 2 = recover
+    kick: { frames: 3, get: function (f) { return [
+      { lean: -0.12, legF: [1.25, 0.35], legB: [-0.2, 0.3], armF: [-0.8, 0.4], armB: [1.5, 0.3], face: 'shout' },
+      { lean: -0.38, legF: [2.15, 0.05], legB: [-0.1, 0.25], armF: [-1.1, 0.2], armB: [1.9, 0.2], face: 'shout' },
+      { lean: -0.1, legF: [0.9, 0.7], legB: [-0.25, 0.3], armF: [-0.5, 0.5], armB: [1.0, 0.5] }][f]; } },
+    // ground pass: a short side-foot push with the arms out for balance
+    pass: { frames: 2, get: function (f) { return f === 0
+      ? { lean: 0.05, legF: [0.95, 0.15], legB: [-0.25, 0.35], armF: [-0.9, 0.3], armB: [1.1, 0.3] }
+      : { lean: 0.12, legF: [1.25, 0.05], legB: [-0.3, 0.35], armF: [-1.0, 0.3], armB: [1.3, 0.3] }; } },
     overhead: { frames: 1, get: function () { return { rot: -1.9, lean: 0, legF: [0.15, 0], legB: [-0.7, 1.1], armF: [1.7, 0.1], armB: [-1.3, 0.2], face: 'shout' }; } },
     windup: { frames: 1, get: function () { return { lean: -0.35, legF: [-0.6, 1.6], legB: [0.5, 1.2], armF: [2.6, 0.3], armB: [1.4, 0.5], face: 'shout' }; } },
-    slide: { frames: 1, get: function () { return { rot: -1.2, lean: 0, legF: [0.4, 0], legB: [0.95, 1.5], armF: [1.9, 0.2], armB: [2.5, 0.3], face: 'shout' }; } },
+    // slide tackle: 0 = dropping in, 1 = low on the turf, front leg out along the ground, back leg tucked
+    slide: { frames: 2, get: function (f) { return f === 0
+      ? { rot: -0.35, lean: 0, legF: [1.2, 0.2], legB: [-0.2, 1.3], armF: [1.6, 0.4], armB: [-0.7, 0.4], face: 'shout' }
+      : { rot: -0.8, lean: 0, legF: [0.72, 0.0], legB: [-0.35, 1.7], armF: [1.5, 0.3], armB: [-1.1, 0.2], face: 'shout' }; } },
     down: { frames: 1, get: function () { return { rot: -1.57, lean: 0, legF: [0.2, 0.3], legB: [-0.1, 0.45], armF: [2.2, 0.6], armB: [2.8, 0.3], face: 'ko' }; } },
     tumble: { frames: 2, get: function (f) { return { rot: f ? -1.2 : -0.7, lean: 0, legF: [1.2, 0.8], legB: [-0.4, 1.3], armF: [2.8, 0.9], armB: [-2.0, 0.6], face: 'hurt' }; } },
     gkblock: { frames: 2, get: function (f) { return { lean: -0.32 - f * 0.05, legF: [0.75, 0.3], legB: [-0.55, 0.25], armF: [1.75, 0.15], armB: [1.6, 0.25], face: 'shout' }; } },
     getup: { frames: 1, get: function () { return { lean: 0.6, legF: [1.6, 2.4], legB: [0.9, 2.2], armF: [0.8, 0.6], armB: [0.6, 0.5], face: 'hurt' }; } },
-    punch: { frames: 2, get: function (f) {
-      return f === 0 ? stance({ lean: 0.08, legF: [0.35, 0.1], legB: [-0.35, 0.15], armF: [-0.7, 1.9], armB: [0.7, 1.6], face: 'shout' })
-                     : stance({ lean: 0.28, legF: [0.4, 0.1], legB: [-0.45, 0.15], armF: [1.57, 0.05], armB: [-0.5, 1.4], face: 'shout' });
-    } },
-    charge: { frames: 1, get: function () { return { lean: 0.5, legF: [0.55, 0.6], legB: [-0.65, 0.4], armF: [0.2, 1.7], armB: [-0.6, 1.2], face: 'shout' }; } },
+    // punch: 0 = fist cocked back, 1 = full-reach jab below the head (long arm, big fist), 2 = recoil
+    punch: { frames: 3, get: function (f) { return [
+      { lean: -0.12, legF: [0.35, 0.15], legB: [-0.4, 0.2], armF: [-0.9, 2.0], armB: [1.0, 1.9], face: 'fierce' },
+      { lean: 0.38, legF: [0.7, 0.1], legB: [-0.65, 0.15], armF: [1.32, 0.0], armB: [-0.8, 1.5], reachF: 1.7, fistF: 3.9, face: 'shout' },
+      { lean: 0.25, legF: [0.55, 0.1], legB: [-0.55, 0.15], armF: [1.25, 0.25], armB: [-0.5, 1.4], reachF: 1.3, fistF: 3.3, face: 'shout' }][f]; } },
+    // shoulder charge: body low and leaning hard into it, arm tucked, shoulder first
+    charge: { frames: 1, get: function () { return { lean: 0.62, legF: [0.7, 0.7], legB: [-0.85, 0.3], armF: [0.5, 2.1], armB: [-1.0, 0.6], face: 'shout' }; } },
     hurt: { frames: 1, get: function () { return { lean: -0.4, legF: [0.3, 0.1], legB: [-0.2, 0.2], armF: [2.6, 0.4], armB: [-0.8, 0.3], face: 'hurt' }; } },
     celebrate: { frames: 2, get: function (f) {
       return f === 0 ? stance({ lean: -0.05, armF: [2.9, 0.2], armB: [3.0, 0.2], face: 'shout' })
@@ -200,16 +213,17 @@
     function arm(def, part, front) {
       var a = def[0], e = def[1];
       var sh = [neck[0] - td[0] * 2.4, neck[1] - td[1] * 2.4];
-      var el = [sh[0] + Math.sin(a) * UPARM, sh[1] + Math.cos(a) * UPARM];
+      var reach = (front ? pose.reachF : pose.reachB) || 1;          // action poses may stretch the arm (a smear)
+      var el = [sh[0] + Math.sin(a) * UPARM * reach, sh[1] + Math.cos(a) * UPARM * reach];
       var fa = a + e;
-      var hand = [el[0] + Math.sin(fa) * FOREARM, el[1] + Math.cos(fa) * FOREARM];
+      var hand = [el[0] + Math.sin(fa) * FOREARM * reach, el[1] + Math.cos(fa) * FOREARM * reach];
       capP(sh, el, 2.8, look.shirt, part);
       if (look.cuff) capP([sh[0] + (el[0] - sh[0]) * 0.8, sh[1] + (el[1] - sh[1]) * 0.8], el, 2.85, look.cuff, part);
       capP(el, hand, 2.3, look.skin, part);
       if (look.wrist && !look.gk && front) {
         capP([el[0] + (hand[0] - el[0]) * 0.55, el[1] + (hand[1] - el[1]) * 0.55], [el[0] + (hand[0] - el[0]) * 0.8, el[1] + (hand[1] - el[1]) * 0.8], 2.45, look.wristT, part);
       }
-      capP(hand, hand, look.gk ? 3.4 : 2.8, look.gk ? look.glove : look.skin, part);
+      capP(hand, hand, look.gk ? 3.4 : ((front && pose.fistF) || 2.8), look.gk ? look.glove : look.skin, part);
       if (front && look.captain) {
         var mid = [sh[0] + (el[0] - sh[0]) * 0.6, sh[1] + (el[1] - sh[1]) * 0.6];
         capP(mid, mid, 2.3, look.armband, part);

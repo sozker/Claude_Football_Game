@@ -49,7 +49,7 @@
     render: function (ctx) {
       R.clear('#3a8a3a');
       var poses = [['stand', 0], ['stand', 1], ['walk', 0], ['walk', 2], ['run', 0], ['run', 1], ['run', 2], ['run', 3], ['run', 4], ['run', 5],
-        ['jump', 0], ['kick', 0], ['windup', 0], ['overhead', 0], ['slide', 0], ['down', 0], ['getup', 0], ['punch', 0], ['punch', 1],
+        ['jump', 0], ['kick', 0], ['kick', 1], ['kick', 2], ['pass', 0], ['pass', 1], ['windup', 0], ['overhead', 0], ['slide', 0], ['slide', 1], ['down', 0], ['getup', 0], ['punch', 0], ['punch', 1], ['punch', 2],
         ['charge', 0], ['hurt', 0], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['gkready', 0], ['gkdiveup', 0], ['gkdiveup', 1], ['gkdivedown', 0], ['gkdivedown', 1], ['gkjump', 0], ['gkland', 0], ['gkhold', 0],
         ['gkblock', 0], ['gkpunch', 0], ['tumble', 0], ['tumble', 1], ['kneeslide', 0], ['airplane', 0], ['flip', 1], ['flip', 2], ['boost', 0]];
       var self = this, fig = this.figs[this.show || 0];

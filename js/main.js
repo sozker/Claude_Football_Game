@@ -73,6 +73,22 @@
     // who the human controls: always the man on the ball; the keeper only while he holds it
     out.control = { onBall: 0, onBallBad: 0, gkBad: 0, lostBall: 0, lostBallOk: 0, q: 0, qOk: 0, offPitch: 0 };
     var U2 = SKL.util;
+    // an AI outfield player who stands still far from his spot for 4+ seconds of play is stuck
+    out.stuck = { count: 0, worst: 0, who: [] };
+    function trackStuck(m, s) {
+      if (m.state !== 'play' || m.subShow) return;
+      m.teams.forEach(function (t) {
+        t.onField.forEach(function (p) {
+          if (p.slot <= 0 || !t.isAIControlled(p) || p.isDown() || m.ball.owner === p) { p._stillT = 0; return; }
+          var moved = Math.abs(p.x - (p._lx || 0)) + Math.abs(p.y - (p._ly || 0)) > 0.3;
+          p._lx = p.x; p._ly = p.y;
+          var h = t.homePos(p, m), far = U2.dist(p.x, p.y, h.x, h.y) > 40;
+          p._stillT = !moved && far ? (p._stillT || 0) + 1 : 0;
+          s.worst = Math.max(s.worst, p._stillT);
+          if (p._stillT === 120) { s.count++; if (s.who.length < 6) s.who.push(p.data.short + ' ' + p.state + (p.mustPass ? ' mustPass' : '') + ' y' + Math.round(p.y)); }
+        });
+      });
+    }
     function trackControl(m, c) {
       m.teams.forEach(function (t) {
         if (!t.user) return;
@@ -145,6 +161,7 @@
           if (m.state === 'fulltime') break;
           m.savePrev(); m.update();
           trackControl(m, out.control);          // check right after the game tick, before the fake player acts
+          trackStuck(m, out.stuck);
           if (human === 0) {
             autoUser(m, m.teams[0], t);
             if (t % 140 === 0) m.teams[0].setOrder(['ATTACK', 'DEFEND', 'PRESS'][(t / 140 | 0) % 3], m);
@@ -217,6 +234,20 @@
         window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Numpad4' }));
         SKL.input.clear();
         out.p2Moves = Math.round(x0 - c2.x);
+      })();
+      (function () {      // your throw-in taker loses the ball: he must walk back, not stay frozen on the line
+        var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true });
+        sm.state = 'play';
+        var tm0 = sm.teams[0];
+        sm.setupRestart('throw', tm0, 300, 0);
+        var taker = sm.ball.owner;
+        for (var i = 0; i < 40; i++) { sm.savePrev(); sm.update(); }
+        var thief = sm.teams[1].onField[3];
+        thief.x = taker.x + 6; thief.y = taker.y + 4;
+        sm.ball.setOwner(thief);
+        var y0 = taker.y;
+        for (var j = 0; j < 150; j++) { sm.savePrev(); sm.update(); }
+        out.throwInTakerFreed = { mustPass: taker.mustPass, movedIn: Math.round(taker.y - y0), isUser: tm0.user === taker };
       })();
       out.pkLog = SKL.pkLog;
       // mechanics checks

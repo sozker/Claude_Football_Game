@@ -96,5 +96,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   LB (`switchPlayer`) switches; the keeper is yours only while he holds it (1P). PASS-ME order removed (keys 1-3 only).
   Self-test `control`: onBallBad and offPitch must be 0, lostBallOk ~95%+, qOk ~all. The self-test's fake human (`autoUser`)
   passes/shoots, so goal counts in human matches are not a balance measure; use CPU-vs-CPU numbers.
+- v1.5: stuck-player fix (a restart taker who lost the ball kept `mustPass` and stood frozen; now cleared when he no
+  longer owns the ball, and a human taker passes automatically after 5 s). Self-test `stuck.count` and
+  `throwInTakerFreed.mustPass` must be 0/false. Action animations: multi-frame `kick` (strike/follow-through/recover),
+  `pass` (side-foot), `punch` (wind-up/jab/recoil, `reachF`/`fistF` stretch the arm past the big head), `slide` (low,
+  leg out), `charge`; `actionLines` in draw.js adds motion lines; shots get a flash + speed lines, passes a ring,
+  slides kick up turf. Check poses with the gallery (#scene=gallery).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

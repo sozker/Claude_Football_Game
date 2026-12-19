@@ -215,7 +215,8 @@
     }
 
     this.allPlayers().forEach(function (p) {
-      // the taker of a restart can't wander off with the ball
+      // the taker of a restart can't wander off with the ball (once he has lost it, he is free again)
+      if (p.mustPass && self.ball.owner !== p) p.mustPass = false;
       if (p.mustPass) { p.input.mx = 0; p.input.my = 0; }
       if (self.state === 'kickoff' && self.ball.owner !== p) { p.input.mx = 0; p.input.my = 0; }
       if (self.state === 'kickoff' && self.ball.owner === p) { p.input.mx = 0; p.input.my = 0; }
@@ -310,6 +311,7 @@
       return;
     }
     if (hasBall) this.specialCue(p); else if (p.state !== 'jump') p.windowCue = false;
+    if (hasBall && p.mustPass && p.holdT > 150) { p.shortPass(this, d.x, d.y); return; }   // a restart can't be held forever
     if (hasBall) {
       if (I.pressed('shortPass')) p.shortPass(this, d.x, d.y);
       else if (I.pressed('longPass')) p.longPass(this, d.x, d.y);
