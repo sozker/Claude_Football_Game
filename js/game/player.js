@@ -76,6 +76,8 @@
     if (this.skidT > 0) this.skidT--;
     if (this.catchT > 0) this.catchT--;
     if (this.trapT > 0) this.trapT--;
+    if (this.turnT > 0) this.turnT--;
+    if (this.turnCool > 0) this.turnCool--;
     if (this.flashT > 0) this.flashT--;
     if (this.punchPose > 0) this.punchPose--;
     if (this.boostPose > 0) this.boostPose--;
@@ -102,6 +104,7 @@
           if (mx !== 0) {
             var nf = mx > 0 ? 1 : -1;
             // turning hard at speed: a quick skid with a spray of turf
+            if (nf !== this.facing && !(this.turnCool > 0)) { this.turnT = 3; this.turnCool = 14; }   // a front-on frame mid-turn
             if (nf !== this.facing && pvx * nf < -1.3 && !hasBall && !(this.skidT > 0)) {
               this.skidT = 6;
               if (!match.silent) match.burst(this.x - nf * 2, this.y, 1, '#d8d0a0', 5);
@@ -396,7 +399,7 @@
     var throwIn = this.mustPass && !this.isGK && (this.y <= 2 || this.y >= SKL.FIELD_H - 2);
     this.mustPass = false;
     this.kickPose = 12;
-    this.kickKind = throwIn ? 'throw' : kind;
+    this.kickKind = throwIn ? 'throw' : (this.isGK && kind === 'pass' && match.inBox(this.team, this.x, this.y)) ? 'gkroll' : kind;
     if (this.state === 'normal') this.setState('kick', 8);
     match.sfx(kind === 'shoot' ? 'shoot' : 'pass');
     var b = match.ball, f = this.facing || 1;

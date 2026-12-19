@@ -168,6 +168,7 @@
     if (p.kickPose > 0) {
       if (p.kickKind === 'pass') return ['pass', p.kickPose > 7 ? 0 : 1];
       if (p.kickKind === 'throw') return ['throw', 1];
+      if (p.kickKind === 'gkroll') return ['gkroll', p.kickPose > 9 ? 0 : 1];
       if (p.kickKind === 'header') return ['header', p.kickPose > 9 ? 0 : 1];
       return ['kick', p.kickPose > 9 ? 0 : p.kickPose > 3 ? 1 : 2];                // strike, follow-through, recover
     }
@@ -196,6 +197,11 @@
   // p: a Player (or a lookalike with teamData). opts: { pose, scale }
   function drawPlayer(c, p, sx, sy, kit, opts) {
     ctx = c;
+    if (!opts && p.turnT > 0 && !(p.skidT > 0) && p.state === 'normal' && p.z < 1 && !p.kickPose && !p.ssPose) {
+      // turning round: one front-facing frame between left and right
+      SKL.Sprites.drawCard(ctx, lookOf(p), p.isGK ? 'gk' : (Math.abs(p.vx) + Math.abs(p.vy) > 0.25 ? 'run' : 'stand'), p.facing || 1, sx, sy, 1);
+      return;
+    }
     var ps = opts && opts.pose ? [opts.pose, opts.frame || 0] : poseOf(p);
     SKL.Sprites.draw(ctx, lookOf(p), ps[0], ps[1], p.facing || 1, sx + (p.blockShake || 0) * 0.5, sy, opts && opts.scale,
       (opts && opts.white) || (!(opts && opts.pose) && p.flashT > 0 && (p.flashT & 2)));
@@ -217,7 +223,7 @@
       ctx.beginPath();
       if (f > 0) ctx.arc(sx + 2, sy - 22, 9, -1.4, -0.2); else ctx.arc(sx - 2, sy - 22, 9, Math.PI + 0.2, Math.PI + 1.4);
       ctx.stroke();
-    } else if (p.kickPose > 3 && p.kickKind !== 'pass' && p.kickKind !== 'throw' && p.kickKind !== 'header' && p.state !== 'jump' && p.z < 1) {   // shot: the swing of the leg
+    } else if (p.kickPose > 3 && p.kickKind !== 'pass' && p.kickKind !== 'throw' && p.kickKind !== 'gkroll' && p.kickKind !== 'header' && p.state !== 'jump' && p.z < 1) {   // shot: the swing of the leg
       ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.75;
       ctx.beginPath();
       if (f > 0) ctx.arc(sx, sy - 7, 9, -1.2, 0.4); else ctx.arc(sx, sy - 7, 9, Math.PI - 0.4, Math.PI + 1.2);

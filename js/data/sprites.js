@@ -99,6 +99,10 @@
     gkready: { frames: 2, get: function (f) { return f === 0
       ? { lean: 0.3, legF: [0.4, 0.7], legB: [-0.3, 0.7], armF: [1.0, 0.5], armB: [0.8, 0.5] }
       : { lean: 0.36, legF: [0.5, 1.05], legB: [-0.38, 1.0], armF: [1.15, 0.45], armB: [0.95, 0.45] }; } },
+    // keeper's underarm throw-out: 0 = arm swung back low, 1 = release out in front, stepping into it
+    gkroll: { frames: 2, get: function (f) { return f === 0
+      ? { lean: 0.45, legF: [0.75, 0.9], legB: [-0.55, 0.5], armF: [-1.3, 0.2], armB: [0.9, 0.6], reachF: 1.2, face: 'grit' }
+      : { lean: 0.35, legF: [0.85, 0.8], legB: [-0.6, 0.4], armF: [1.45, 0.05], armB: [-0.6, 0.5], reachF: 1.3 }; } },
     // first touch: the foot comes up to cushion a hard pass
     trap: { frames: 1, get: function () { return { lean: -0.1, legF: [1.15, 0.75], legB: [-0.05, 0.15], armF: [1.3, 0.3], armB: [-1.0, 0.35] }; } },
     // out of puff: hands on the knees, chest heaving (2 frames)
