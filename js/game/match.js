@@ -99,6 +99,7 @@
     this.netTear = null;
     var kt = this.teams[teamIdx];
     if (!first) this.cpuSubsAtStoppage();            // after a goal
+    var was = this.allPlayers().map(function (p) { return { p: p, x: p.x, y: p.y }; });
     this.placeTeam(this.teams[0]);
     this.placeTeam(this.teams[1]);
     this.ball.reset(FW / 2, FH / 2);
@@ -112,6 +113,15 @@
     this.ball.lastTouch = taker;
     this.state = 'kickoff';
     this.stateT = first ? 80 : 60;
+    if (!first) {                                     // after a goal everyone jogs back to his spot instead of popping there
+      this.stateT = 72;
+      was.forEach(function (w) {
+        var p = w.p;
+        if (!isFinite(w.x) || !isFinite(w.y)) return;
+        p.koTo = { x: p.x, y: p.y };
+        p.x = U.clamp(w.x, 4, FW - 4); p.y = U.clamp(w.y, 2, FH - 2);
+      });
+    }
     this.kickoffTeam = teamIdx;
     this.showBanner(this.half === 2 && first ? 'SECOND HALF' : 'KICK OFF', '#ffffff', this.stateT);
   };
@@ -181,7 +191,10 @@
 
     switch (this.state) {
       case 'kickoff':
-        if (--this.stateT <= 0) { this.state = 'play'; this.sfx('whistle'); }
+        if (--this.stateT <= 0) {
+          this.state = 'play'; this.sfx('whistle');
+          this.allPlayers().forEach(function (p) { if (p.koTo) { p.x = p.koTo.x; p.y = p.koTo.y; p.koTo = null; } });
+        }
         break;
       case 'play':
         this.clock -= 1 / (60 * SKL.GAME_SPEED);   // sim runs slower than real time
@@ -228,6 +241,17 @@
       if (p.mustPass) { p.input.mx = 0; p.input.my = 0; }
       if (self.state === 'kickoff' && self.ball.owner !== p) { p.input.mx = 0; p.input.my = 0; }
       if (self.state === 'kickoff' && self.ball.owner === p) { p.input.mx = 0; p.input.my = 0; }
+      if (self.state === 'kickoff' && p.koTo) {        // jogging back into position for the kickoff
+        var kx = p.koTo.x - p.x, ky = p.koTo.y - p.y, kd = Math.sqrt(kx * kx + ky * ky);
+        if (kd > 0.8) {
+          var sp = Math.min(kd, Math.max(1.1, kd / Math.max(1, self.stateT - 14)));
+          p.vx = kx / kd * sp; p.vy = ky / kd * sp; p.running = sp > 1.7;
+          if (Math.abs(kx) > 2) p.facing = kx > 0 ? 1 : -1;
+          p.x += p.vx; p.y += p.vy; p.animDist = (p.animDist || 0) + sp; p.animT++;
+          return;
+        }
+        p.x = p.koTo.x; p.y = p.koTo.y; p.vx = p.vy = 0; p.koTo = null; p.facing = p.team.attackDir; p.running = false;
+      }
       p.update(self);
     });
     this.separate();

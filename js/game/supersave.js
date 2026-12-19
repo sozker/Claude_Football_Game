@@ -253,6 +253,7 @@
       gk.z = 0; gk.setState('normal');
       m.gainBall(gk);
       gk.mustPass = false; gk.holdT = 0;
+      if (m.updateControl) m.updateControl();
     } else {
       gk.z = 0;
       var vx, vy, vz;
@@ -272,6 +273,7 @@
     }
     m.notice('SUPER SAVE! ' + S.def.name, S.def.color, 90);
     m.superSave = null;
+    if (!CATCH[kind] && m.updateControl) m.updateControl();
   }
 
   function themeBurst(m, x, y, z, d, n) {
