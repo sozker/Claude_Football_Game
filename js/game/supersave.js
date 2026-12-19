@@ -1,0 +1,436 @@
+// Keeper SUPER SAVES: a scripted, frozen-time sequence where the keeper stops a special shot with his
+// own signature move (js/data/supersaves.js). Timeline (sim ticks): a cut-in panel, a slow-motion
+// approach to the meeting point, the contact, then the keeper's follow-through and the ball going away.
+(function () {
+  var U = SKL.util, M = SKL.Match, R = SKL.render;
+  var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
+  var INTRO = 26, APPROACH = 16, RESOLVE = 24;
+  var CONTACT = INTRO + APPROACH, T = CONTACT + RESOLVE;
+  var CATCH = { grip: 1, blink: 1 };
+
+  function smooth(f) { f = U.clamp(f, 0, 1); return f * f * (3 - 2 * f); }
+
+  M.prototype.canSuperSave = function (team) {
+    if (SKL.devSuperSave) return !this.superSave;
+    return this.state === 'play' && !this.superSave && !this.duel && !!this.ball.special &&
+      (team.superSaves || 0) < SKL.MAX_SUPER_SAVES;
+  };
+
+  // A special heading for goal with the keeper out of the way: he may still get there with his super save.
+  M.prototype.superSaveScan = function () {
+    var b = this.ball;
+    if (!b.special || !b.shot || this.superSave || this.duel || this.cutin || this.state !== 'play') return;
+    for (var i = 0; i < 2; i++) {
+      var team = this.teams[i];
+      if (b.shot.team === team) continue;
+      var gx = team.ownGoalX(), dist = Math.abs(gx - b.x);
+      if ((gx - b.x) * b.vx <= 0 || dist > 72 || dist < 14) continue;
+      b.special.ssScan = b.special.ssScan || {};
+      if (b.special.ssScan[i]) continue;
+      b.special.ssScan[i] = true;
+      var tt = dist / Math.max(0.5, Math.abs(b.vx)), py = b.y + b.vy * tt;
+      if (py < SKL.GOAL_TOP - 8 || py > SKL.GOAL_BOTTOM + 8) continue;      // going wide anyway
+      var gk = team.gk();
+      if (!gk || gk.isDown() || gk.state === 'hurt') continue;
+      var p = U.clamp(0.2 + (gk.st.tackle + gk.st.strength - 22) * 0.012, 0.12, 0.42) + SKL.AI.tuneFor(this, team).keeperBonus;
+      if (this.canSuperSave(team) && (SKL.devSuperSave || U.chance(p))) { this.startSuperSave(gk, team); return; }
+    }
+  };
+
+  M.prototype.startSuperSave = function (gk, team) {
+    var b = this.ball, def = SKL.devSuperSave ? SKL.SUPER_SAVES[SKL.devSuperSave] : SKL.superSaveFor(gk.data);
+    var goalDir = -team.attackDir, gx = team.ownGoalX();
+    var cx = b.x + (gx - b.x) * 0.3;                                   // meet it a little nearer the goal
+    if (Math.abs(gx - cx) < 10) cx = gx + team.attackDir * 10;
+    var tt = Math.abs((cx - b.x) / (b.vx || 1));
+    var cy = U.clamp(b.y + b.vy * tt, SKL.GOAL_TOP + 2, SKL.GOAL_BOTTOM - 2);
+    var cz = U.clamp(b.z, 3, 24);
+    if (def.variant === 'pounce' || def.variant === 'heel') cz = Math.min(cz, 6);
+    this.superSave = {
+      gk: gk, team: team, def: def, t: 0, goalDir: goalDir, shotDef: b.special.def,
+      gk0: { x: gk.x, y: gk.y, z: gk.z }, b0: { x: b.x, y: b.y, z: b.z }, c: { x: cx, y: cy, z: cz },
+      k: { x: cx + goalDir * 6, y: cy, z: Math.max(0, cz - 12) },      // where the keeper's body ends up
+      side: U.sign(cy - gk.y) || (U.chance(0.5) ? 1 : -1), trail: []
+    };
+    if (def.variant === 'matador') { this.superSave.k.y = U.clamp(cy - this.superSave.side * 10, 2, SKL.FIELD_H - 2); this.superSave.k.z = 0; }
+    gk.setState('wait');
+    gk.blockPose = 0; gk.dive = 0; gk.punchPose = 0;
+    gk.facing = team.attackDir;
+    gk.vx = gk.vy = gk.vz = 0;
+    b.vx = b.vy = b.vz = 0;
+    team.superSaves = (team.superSaves || 0) + 1;
+    this.saveStats = this.saveStats || { checks: 0, saves: 0 };
+    this.saveStats.superSaves = (this.saveStats.superSaves || 0) + 1;
+    this.sfx('ting');
+  };
+
+  // Called from update() instead of the normal tick while the sequence runs.
+  M.prototype.superSaveTick = function () {
+    var S = this.superSave, gk = S.gk, b = this.ball, d = S.def, kind = d.kind, t = ++S.t;
+    var gd = S.goalDir, out = -gd;
+    if (t <= INTRO) { this.updateCamera(); return; }
+    if (t <= CONTACT) {
+      var f = (t - INTRO) / APPROACH, e = smooth(f);
+      if (kind === 'glide') e = f;                                   // the slow-motion glide is even
+      b.x = U.lerp(S.b0.x, S.c.x, f); b.y = U.lerp(S.b0.y, S.c.y, f); b.z = U.lerp(S.b0.z, S.c.z, f);
+      b.spin += 0.6;
+      approach(this, S, gk, e, t);
+      S.trail.push({ x: gk.x, y: gk.y, z: gk.z, pose: gk.ssPose });
+      if (S.trail.length > 7) S.trail.shift();
+      if (t % 2 === 0) this.particles.push({ x: b.x, y: b.y, z: b.z + 4, vx: out * U.rand(0.2, 0.8), vy: U.rand(-0.4, 0.4), vz: U.rand(-0.3, 0.6),
+        life: 12, color: S.shotDef.color, size: 2, float: true });
+      if (t === CONTACT) contact(this, S, gk, b);
+    } else {
+      var g = (t - CONTACT) / RESOLVE;
+      resolve(this, S, gk, b, g, t);
+    }
+    gk.vx = gk.vy = 0;
+    this.updateCamera();
+    if (t >= T) finish(this, S, gk, b);
+  };
+
+  function approach(m, S, gk, e, t) {
+    var kind = S.def.kind, k = S.k, g0 = S.gk0;
+    var up = S.side < 0;
+    gk.x = U.lerp(g0.x, k.x, e); gk.y = U.lerp(g0.y, k.y, e);
+    gk.ssHidden = false;
+    var v = S.def.variant;
+    if (v === 'pounce') { gk.z = Math.sin(e * Math.PI) * 4 + U.lerp(0, k.z, e); gk.ssPose = [up ? 'gkdiveup' : 'gkdivedown', e < 0.3 ? 0 : 1]; return; }
+    if (v === 'heel') {                     // spins on the spot as the ball arrives
+      gk.z = 0; gk.facing = ((t >> 1) & 1) ? 1 : -1; gk.ssPose = ['kick', 1];
+      if (e > 0.8) { gk.facing = -S.goalDir; gk.ssPose = ['kick', 0]; }
+      return;
+    }
+    if (v === 'rebound') { gk.z = 0; gk.ssPose = ['gkready', 0]; return; }
+    if (v === 'lance') { gk.z = Math.max(0, U.lerp(0, S.c.z - 9, e)); gk.facing = -S.goalDir; gk.ssPose = ['charge', 0]; return; }
+    if (v === 'giant') {                    // grows, then leaps
+      gk.ssScale = 1 + 0.7 * smooth(e * 1.5);
+      gk.z = e > 0.6 ? (e - 0.6) / 0.4 * Math.max(0, k.z - 6) : 0;
+      gk.ssPose = e < 0.6 ? ['gkready', 0] : ['gkpunch', 0];
+      return;
+    }
+    if (v === 'double') {
+      gk.z = (k.z + 14) * Math.sin(Math.min(1, e * 1.05) * Math.PI / 2);
+      gk.ssPose = e < 0.7 ? ['flip', (t >> 0) % 4] : ['overhead', 0];
+      return;
+    }
+    if (v === 'matador') { gk.z = 0; gk.facing = -S.goalDir; gk.ssPose = e < 0.85 ? ['gkready', 0] : ['hips', 0]; return; }
+    switch (kind) {
+      case 'grip':
+        gk.z = U.lerp(0, k.z, e) + Math.sin(e * Math.PI) * 8;
+        gk.ssPose = [up ? 'gkdiveup' : 'gkdivedown', e < 0.35 ? 0 : 1];
+        break;
+      case 'glide':
+        gk.z = U.lerp(0, k.z, e) + Math.sin(e * Math.PI) * 14;
+        gk.ssPose = [up ? 'gkdiveup' : 'gkdivedown', e < 0.2 ? 0 : 1];
+        break;
+      case 'fists':
+        gk.z = Math.max(k.z, 6) * Math.sin(Math.min(1, e * 1.1) * Math.PI / 2);
+        gk.ssPose = [e < 0.75 ? 'gkjump' : 'gkpunch', 0];
+        break;
+      case 'scissor':
+        gk.z = (k.z + 8) * Math.sin(Math.min(1, e * 1.05) * Math.PI / 2);
+        gk.ssPose = e < 0.55 ? ['gkjump', 0] : ['overhead', 0];
+        break;
+      case 'cyclone':
+        gk.z = U.lerp(0, k.z, e) + Math.sin(e * Math.PI) * 10;
+        gk.ssPose = e < 0.85 ? ['flip', (t >> 1) % 4] : [up ? 'gkdiveup' : 'gkdivedown', 1];
+        break;
+      case 'wall':
+        gk.z = 0;
+        gk.ssPose = ['gkblock', (t >> 1) & 1];
+        break;
+      case 'header':
+        gk.z = U.lerp(0, Math.max(0, S.c.z - 6), e) + Math.sin(e * Math.PI) * 4;
+        gk.ssPose = [e < 0.25 ? 'gkready' : 'gkdivedown', 1];
+        break;
+      case 'blink':                         // gone in a puff, back in the ball's path
+        if (e < 0.5) { gk.x = g0.x; gk.y = g0.y; gk.z = 0; gk.ssHidden = e > 0.12; gk.ssPose = ['gkready', 0]; }
+        else { gk.x = k.x; gk.y = k.y; gk.z = k.z * 0.6; gk.ssPose = ['gkready', 0]; }
+        if (Math.abs(e - 0.12) < 0.07 || Math.abs(e - 0.5) < 0.07) smokePuff(m, gk, S.def);
+        break;
+    }
+  }
+
+  function contact(m, S, gk, b) {
+    var d = S.def, kind = d.kind;
+    if (kind === 'grip' || kind === 'blink') gk.ssPose = ['gkhold', 0];
+    if (kind === 'fists') gk.ssPose = ['gkpunch', 0];
+    if (kind === 'header' || kind === 'glide') gk.ssPose = [S.side < 0 ? 'gkdiveup' : 'gkdivedown', 1];
+    var v = d.variant;
+    if (v === 'pounce') gk.ssPose = ['gkhold', 0];
+    if (v === 'rebound') gk.ssPose = ['gkblock', 1];
+    if (v === 'heel') gk.ssPose = ['kick', 1];
+    if (v === 'lance') gk.ssPose = ['charge', 0];
+    if (v === 'matador') gk.ssPose = ['hips', 0];
+    if (v === 'double') for (var i = 0; i < 14; i++) m.particles.push({ x: b.x + U.rand(-8, 8), y: b.y + U.rand(-3, 3), z: 0,
+      vx: U.rand(-0.3, 0.3), vy: 0, vz: U.rand(1.5, 3.2), life: U.randInt(14, 24), color: i % 3 ? d.color : d.color2, size: 2 });
+    m.particles.push({ impact: true, float: true, x: b.x, y: b.y + 0.5, z: b.z + 4, life: 12, color: d.color, size: 11 });
+    m.particles.push({ ring: true, x: b.x, y: b.y, z: b.z + 4, r: 3, dr: 2.4, life: 12, color: d.color2 });
+    m.particles.push({ ring: true, x: b.x, y: b.y, z: b.z + 4, r: 2, dr: 1.4, life: 14, color: d.color });
+    themeBurst(m, b.x, b.y, b.z + 4, d, 18);
+    b.special = null;                       // the shot is dead: its trail and glow go
+    m.shake(7);
+    m.flashT = 5;
+    m.sfx('knock');
+    m.particles.push({ text: 'SUPER SAVE!', x: gk.x, y: gk.y, z: gk.z + 34, vx: 0, vy: 0, vz: 0.25, life: 50, max: 50, color: d.color2, float: true });
+  }
+
+  function resolve(m, S, gk, b, g, t) {
+    var kind = S.def.kind, gd = S.goalDir, out = -gd, k = S.k;
+    var fall = Math.max(0, 1 - g * 1.6), v = S.def.variant;
+    if (v === 'pounce') {                   // rolls back over with the ball tucked in
+      gk.x = k.x + gd * 14 * smooth(g); gk.z = k.z * fall;
+      gk.ssPose = g < 0.75 ? ['flip', ((g * 10) | 0) % 4] : ['gkhold', 0];
+      b.x = gk.x + out * 3; b.y = gk.y + 1; b.z = gk.z + 8;
+      if (t % 3 === 0) skid(m, gk, S.def);
+      return;
+    }
+    if (v === 'rebound') {                  // bounces straight back off the gate
+      b.x = S.c.x + out * 56 * g; b.z = S.c.z * (1 - g) + Math.abs(Math.sin(g * 7)) * 7 * (1 - g);
+      gk.ssPose = g < 0.4 ? ['gkblock', 1] : ['hips', 0];
+      return;
+    }
+    if (v === 'heel') {
+      b.y = S.c.y + S.side * 34 * g; b.z = 4 + 8 * Math.sin(g * Math.PI * 0.8);
+      gk.ssPose = g < 0.4 ? ['kick', 2] : ['gkready', 0];
+      return;
+    }
+    if (v === 'giant') {
+      gk.ssScale = 1.7 - 0.7 * smooth(g);
+    }
+    if (v === 'matador') {                  // the ball follows the cape away from goal
+      b.y = S.c.y - S.side * 36 * g; b.x = S.c.x + gd * 4 * g; b.z = S.c.z * (1 - g * 0.6);
+      gk.ssPose = ['hips', 0];
+      return;
+    }
+    if (v === 'lance') {
+      gk.ssPose = gk.z > 1 ? ['charge', 0] : ['gkready', 0];
+    }
+    switch (kind) {
+      case 'grip': case 'blink':            // ball held to the chest; the grip skids back toward the line
+        if (kind === 'grip') { gk.x = k.x + gd * 10 * smooth(g); if (t % 2 === 0) skid(m, gk, S.def); }
+        gk.z = k.z * (kind === 'grip' ? fall : 1 - smooth(g));
+        gk.ssPose = ['gkhold', 0];
+        b.x = gk.x + out * 5; b.y = gk.y + 1; b.z = gk.z + 10;
+        break;
+      case 'fists':                         // punched up and out
+        b.x = S.c.x + out * 26 * g; b.y = S.c.y + S.side * 4 * g; b.z = S.c.z + 30 * Math.sin(g * Math.PI * 0.6);
+        gk.z = Math.max(0, gk.z - 0.7);
+        gk.ssPose = gk.z > 0.5 ? ['gkjump', 0] : ['gkready', 0];
+        break;
+      case 'scissor': case 'header':       // cleared long up the pitch
+        b.x = S.c.x + out * 70 * g; b.z = S.c.z + 16 * Math.sin(g * Math.PI * 0.7); b.y = S.c.y + S.side * 6 * g;
+        gk.z = Math.max(0, gk.z - (kind === 'scissor' ? 0.9 : 0.6));
+        if (v === 'lance') { /* keeps the charge pose */ }
+        else if (kind === 'scissor') gk.ssPose = gk.z > 1 ? ['flip', Math.min(3, (g * 6) | 0)] : ['gkland', 0];
+        else gk.ssPose = gk.z > 1 ? ['gkdivedown', 1] : ['gkland', 0];
+        gk.x += out * 0.25;
+        break;
+      case 'cyclone': case 'glide':        // swatted out wide
+        b.y = S.c.y + S.side * 34 * g; b.x = S.c.x + gd * 6 * g; b.z = S.c.z + 10 * Math.sin(g * Math.PI * 0.8);
+        gk.z = Math.max(0, gk.z - 0.8);
+        gk.y += S.side * 0.25;
+        gk.ssPose = gk.z > 1 ? [S.side < 0 ? 'gkdiveup' : 'gkdivedown', 1] : ['gkland', 0];
+        break;
+      case 'wall':                          // stopped dead, drops at his feet
+        b.x = S.c.x + out * 6 * g; b.z = Math.max(0, S.c.z * (1 - g * 1.4)) + Math.abs(Math.sin(g * 9)) * 3 * (1 - g);
+        gk.ssPose = g < 0.5 ? ['gkblock', 1] : ['gkready', 0];
+        break;
+    }
+    b.spin += 0.4;
+    b.y = U.clamp(b.y, 1, SKL.FIELD_H - 1);
+    if (t % 3 === 0 && kind !== 'grip' && kind !== 'blink') m.particles.push({ x: b.x, y: b.y, z: b.z + 4, vx: 0, vy: 0, vz: 0.2, life: 10, color: S.def.color2, size: 2, float: true });
+  }
+
+  function finish(m, S, gk, b) {
+    var kind = S.def.kind, out = -S.goalDir;
+    gk.ssPose = null; gk.ssHidden = false; gk.ssScale = 0;
+    gk.facing = -S.goalDir;
+    b.special = null; b.shot = null;
+    gk.y = U.clamp(gk.y, 2, SKL.FIELD_H - 2);
+    if (CATCH[kind]) {
+      gk.z = 0; gk.setState('normal');
+      m.gainBall(gk);
+      gk.mustPass = false; gk.holdT = 0;
+    } else {
+      gk.z = 0;
+      var vx, vy, vz;
+      var v = S.def.variant;
+      if (v === 'rebound') { vx = out * 3.4; vy = U.rand(-0.6, 0.6); vz = 1.2; }
+      else if (v === 'heel') { vx = -out * 0.3; vy = S.side * 3.4; vz = 1.6; }
+      else if (v === 'matador') { vx = -out * 0.3; vy = -S.side * 3.6; vz = 0.8; }
+      else if (kind === 'fists') { vx = out * 2.4; vy = S.side * 0.6; vz = 3.6; }
+      else if (kind === 'scissor' || kind === 'header') { vx = out * 6; vy = U.rand(-1, 1); vz = 2.2; }
+      else if (kind === 'cyclone' || kind === 'glide') { vx = -out * 0.4; vy = S.side * 3.4; vz = 2.2; }
+      else { vx = out * 0.6; vy = 0; vz = 0.6; }
+      b.kick(gk, vx, vy, vz);
+      b.lastTouch = gk;
+      b.ignore[gk.id] = 20;
+      if (kind === 'wall' || kind === 'fists' || v === 'heel' || v === 'matador') gk.setState('normal');
+      else gk.setState('getup', 12);
+    }
+    m.notice('SUPER SAVE! ' + S.def.name, S.def.color, 90);
+    m.superSave = null;
+  }
+
+  function themeBurst(m, x, y, z, d, n) {
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2;
+      m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sparks' });
+    }
+  }
+  function smokePuff(m, gk, d) {
+    for (var i = 0; i < 10; i++) m.particles.push({ x: gk.x + U.rand(-5, 5), y: gk.y + U.rand(-2, 2), z: U.rand(2, 20),
+      vx: U.rand(-0.6, 0.6), vy: U.rand(-0.3, 0.3), vz: U.rand(0, 0.6), life: 18, color: i % 2 ? d.color : d.color2, size: 3, float: true });
+  }
+  function skid(m, gk, d) {
+    m.particles.push({ x: gk.x - S_out(gk) * 4, y: gk.y + U.rand(-2, 2), z: 0.5, vx: U.rand(-0.3, 0.3), vy: U.rand(-0.3, 0.3), vz: U.rand(0.5, 1.2),
+      life: 16, color: d.fx === 'flame' ? (U.chance(0.5) ? d.color : '#ffd040') : '#d8d0a0', size: 2, float: true });
+  }
+  function S_out(gk) { return gk.facing || 1; }
+
+  // ----------------------------------------------------------------- drawing
+  SKL.SuperSave = {
+    // world-space effects (shields, afterimages, spin streaks, lightning), drawn over the players
+    drawWorld: function (ctx, m, camX, ox, oy, PT) {
+      var S = m.superSave; if (!S || S.t <= INTRO) return;
+      var d = S.def, gk = S.gk, t = S.t, fxk = d.kind;
+      var sx = gk.x - camX + ox, sy = PT + gk.y + oy - gk.z;
+      var bx = m.ball.x - camX + ox, by = PT + m.ball.y + oy - m.ball.z - 5;
+      // afterimages for the fast movers
+      if ((fxk === 'glide' || fxk === 'grip' || fxk === 'header' || fxk === 'cyclone') && t <= CONTACT + 4) {
+        S.trail.forEach(function (q, i) {
+          if (!q.pose || i === S.trail.length - 1) return;
+          ctx.globalAlpha = 0.12 + i * 0.05;
+          SKL.Draw.player(ctx, gk, q.x - camX + ox, PT + q.y + oy - q.z, null, { pose: q.pose[0], frame: q.pose[1] });
+        });
+        ctx.globalAlpha = 1;
+      }
+      var v = d.variant;
+      if (v === 'rebound' && t < T - 6) {          // an iron portcullis in front of him
+        var ga = Math.min(1, (t - INTRO) / 5), gx0 = sx - S.goalDir * 8, hit = t >= CONTACT && t < CONTACT + 6 ? (t & 1) : 0;
+        ctx.globalAlpha = 0.85 * ga; ctx.fillStyle = hit ? '#ffffff' : d.color;
+        var rise = Math.min(1, (t - INTRO) / 8) * 30;        // the gate drops down from above
+        ctx.globalAlpha = 0.3 * ga; ctx.fillStyle = d.color2; ctx.fillRect(gx0 - 2, sy + 8 - rise - 14, 4, rise + 6);
+        ctx.globalAlpha = 0.9 * ga; ctx.fillStyle = hit ? '#ffffff' : d.color;
+        for (var gb = 0; gb < rise + 6; gb += 3) ctx.fillRect(gx0 - 2, sy + 8 - rise - 14 + gb, 4, 1);
+        ctx.fillRect(gx0 - 2.5, sy + 8 - rise - 14, 1, rise + 6); ctx.fillRect(gx0 + 1.5, sy + 8 - rise - 14, 1, rise + 6);
+        ctx.globalAlpha = 1;
+      }
+      if (v === 'clones' && t > INTRO + APPROACH * 0.5 && t < CONTACT + 3) {   // shadow copies above and below
+        [-15, 15].forEach(function (dy) {
+          ctx.globalAlpha = 0.45 + 0.15 * Math.sin(t);
+          SKL.Draw.player(ctx, gk, sx + U.rand(-0.5, 0.5), sy + dy, null, { pose: 'gkready', frame: 0, white: true });
+          ctx.globalAlpha = 0.5; ctx.fillStyle = d.color; ctx.fillRect(sx - 6, sy + dy + 13, 12, 1);
+        });
+        ctx.globalAlpha = 1;
+      }
+      if (v === 'lance' && t <= CONTACT + 2) {      // a lance of light out in front
+        var lf = -S.goalDir, ly = sy - 10;
+        ctx.fillStyle = d.color2; ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 26), ly, 20, 1);
+        ctx.fillStyle = d.color; ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 24), ly - 1, 18, 0.5); ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 24), ly + 1, 18, 0.5);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + lf * 26 - 1, ly - 1, 2, 3);
+      }
+      if (v === 'matador' && t > INTRO + APPROACH * 0.4 && t < CONTACT + 10) {   // the cape sweeps through the ball's path
+        var cf = U.clamp((t - INTRO - APPROACH * 0.4) / (APPROACH * 0.6 + 10), 0, 1), cw = 18;
+        var ang = (-0.9 + 1.8 * cf) * S.side;
+        var hx = sx - S.goalDir * 3, hy = sy - 14;
+        ctx.fillStyle = d.color; ctx.globalAlpha = 0.95;
+        ctx.beginPath(); ctx.moveTo(hx, hy);
+        ctx.lineTo(hx - S.goalDir * cw * Math.cos(ang) , hy + cw * 0.8 * Math.sin(ang) + 2);
+        ctx.lineTo(hx - S.goalDir * cw * 0.7 * Math.cos(ang + 0.5 * S.side), hy + cw * 0.8 * Math.sin(ang + 0.5 * S.side) + 10);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = d.color2; ctx.fillRect(hx - 1, hy - 1, 2, 2);
+        ctx.globalAlpha = 1;
+      }
+      if (fxk === 'wall' && v !== 'rebound' && t < T - 4) {            // a shimmering shield in front of him
+        var a = Math.min(1, (t - INTRO) / 6) * (t > CONTACT + 14 ? (T - t) / 10 : 1);
+        var cx = sx - S.goalDir * 9, cy = sy - 12, pulse = t >= CONTACT && t < CONTACT + 8 ? (t - CONTACT) : 0;
+        ctx.globalAlpha = 0.25 * a; ctx.fillStyle = d.color;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 5 + pulse * 0.4, 16 + pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.8 * a; ctx.strokeStyle = d.color2; ctx.lineWidth = 0.75;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 5 + pulse * 0.4, 16 + pulse, 0, 0, Math.PI * 2); ctx.stroke();
+        for (var h = -12; h <= 12; h += 6) { ctx.beginPath(); ctx.moveTo(cx - 3, cy + h); ctx.lineTo(cx + 3, cy + h + 2); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+      }
+      if (fxk === 'cyclone' && v !== 'heel' && t <= CONTACT + 6) {     // wind spiral around him
+        ctx.strokeStyle = d.color2; ctx.lineWidth = 0.75;
+        for (var i = 0; i < 3; i++) {
+          var a0 = t * 0.7 + i * 2.1;
+          ctx.globalAlpha = 0.7;
+          ctx.beginPath(); ctx.ellipse(sx, sy - 10, 12, 5, 0, a0, a0 + 1.6); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (fxk === 'fists' && t >= CONTACT && t < CONTACT + 10) {   // shockwave lines off the fists
+        ctx.strokeStyle = d.color2; ctx.lineWidth = 1;
+        for (var j = 0; j < 6; j++) {
+          var aa = -Math.PI / 2 + (j - 2.5) * 0.35 + (S.goalDir > 0 ? Math.PI * 0.15 : -Math.PI * 0.15), r0 = 6 + (t - CONTACT) * 2;
+          ctx.beginPath(); ctx.moveTo(bx + Math.cos(aa) * r0, by + Math.sin(aa) * r0); ctx.lineTo(bx + Math.cos(aa) * (r0 + 6), by + Math.sin(aa) * (r0 + 6)); ctx.stroke();
+        }
+      }
+      if (fxk === 'scissor' && t > INTRO + APPROACH * 0.5 && t < CONTACT + 8) {   // the boot's arc
+        ctx.strokeStyle = d.color; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.arc(sx, sy - 12, 13, -Math.PI * 0.9, -Math.PI * 0.1); ctx.stroke();
+        ctx.strokeStyle = d.color2; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.arc(sx, sy - 12, 15, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      if (d.fx === 'bolt' && t >= CONTACT - 6 && t < CONTACT + 10) {   // crackling lightning off the head
+        ctx.strokeStyle = (t & 1) ? d.color2 : d.color; ctx.lineWidth = 0.75;
+        for (var q = 0; q < 3; q++) {
+          var x = bx, y = by; ctx.beginPath(); ctx.moveTo(x, y);
+          for (var s = 0; s < 4; s++) { x += U.rand(-6, 6); y += U.rand(-7, 2); ctx.lineTo(x, y); }
+          ctx.stroke();
+        }
+      }
+      if (d.fx === 'cape' && v !== 'matador' && t > INTRO && t < CONTACT + 6) {            // a red cape sweeping behind
+        ctx.fillStyle = d.color; ctx.globalAlpha = 0.8;
+        var w = Math.sin((t - INTRO) / APPROACH * Math.PI) * 12;
+        ctx.beginPath(); ctx.moveTo(sx, sy - 16); ctx.quadraticCurveTo(sx + S.goalDir * w, sy - 10, sx + S.goalDir * (w + 4), sy - 2);
+        ctx.lineTo(sx, sy - 6); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      if (t >= CONTACT && t < CONTACT + 3) {                            // contact flash on the ball
+        ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.arc(bx, by, 9 - (t - CONTACT) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    },
+
+    // the cut-in: the keeper's move announced on a band before the action plays
+    drawOverlay: function (ctx, m, alpha) {
+      var S = m.superSave; if (!S || S.t > INTRO + 2) return;
+      var d = S.def, gk = S.gk, t = S.t + (alpha === undefined ? 1 : alpha);
+      var fadeIn = Math.min(1, t / 4);
+      ctx.globalAlpha = 0.55 * fadeIn; ctx.fillStyle = '#000010'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
+      var bandH = 110 * Math.min(1, t / 5), by = 112 - bandH / 2;
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#0c1020'; ctx.fillRect(0, by, VW, bandH); ctx.globalAlpha = 1;
+      ctx.fillStyle = d.color; ctx.fillRect(0, by, VW, 1); ctx.fillRect(0, by + bandH - 1, VW, 1);
+      for (var i = 0; i < 24; i++) {                    // speed lines running the other way to the shooter's cut-in
+        var seed = (i * 7919) % 97, ly = by + 4 + (seed / 97) * (bandH - 8);
+        var lx = ((seed * 11 + t * 26) % 460 + 460) % 460 - 60;
+        ctx.globalAlpha = 0.3 + (i % 3) * 0.2; ctx.fillStyle = i % 2 ? d.color : d.color2;
+        ctx.fillRect(lx, ly, 18 + (i % 4) * 10, 0.5);
+      }
+      ctx.globalAlpha = 1;
+      if (bandH < 60) return;
+      var e = Math.min(1, (t - 3) / 7); e = 1 - (1 - e) * (1 - e);
+      var fx = VW + 60 - 118 * Math.max(0, e);
+      var keep = gk.facing; gk.facing = -1;
+      var hidden = gk.ssHidden; gk.ssHidden = false;
+      SKL.Draw.player(ctx, gk, fx, by + bandH - 8, null, { pose: t < INTRO * 0.55 ? 'gkready' : 'gkjump', scale: 3 });
+      gk.facing = keep; gk.ssHidden = hidden;
+      var tx = -120 + 200 * Math.min(1, Math.max(0, (t - 5) / 6));
+      R.text('SUPER SAVE', Math.max(tx, 8), by + 14, '#ffffff', { scale: 1, shadow: '#000' });
+      R.text(d.name, Math.max(tx, 8), by + 26, d.color, { scale: 2, shadow: '#000' });
+      R.nameText(gk.data.name, Math.max(tx, 8), by + 48, '#ffffff');
+      R.text(gk.team.data.name, Math.max(tx, 8), by + 60, SKL.UI.teamColor(gk.team.data));
+      if (t > INTRO - 4) { ctx.globalAlpha = Math.min(1, (t - (INTRO - 4)) / 4) * 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+    },
+    INTRO: INTRO, T: T
+  };
+})();

@@ -142,6 +142,7 @@
 
   // Choose the sprite pose and frame from the player's state.
   function poseOf(p) {
+    if (p.ssPose) return p.ssPose;
     var st = p.state, moving = Math.abs(p.vx) + Math.abs(p.vy) > 0.25;
     switch (st) {
       case 'down': return p.z > 2 ? ['tumble', (p.animT >> 2) & 1] : ['down', 0];
@@ -191,7 +192,7 @@
     ctx = c;
     var ps = opts && opts.pose ? [opts.pose, opts.frame || 0] : poseOf(p);
     SKL.Sprites.draw(ctx, lookOf(p), ps[0], ps[1], p.facing || 1, sx + (p.blockShake || 0) * 0.5, sy, opts && opts.scale,
-      !(opts && opts.pose) && p.flashT > 0 && (p.flashT & 2));
+      (opts && opts.white) || (!(opts && opts.pose) && p.flashT > 0 && (p.flashT & 2)));
   }
 
   // Motion lines that make a move readable at a glance: the jab, the shoulder charge, the shot's swing.
@@ -354,11 +355,11 @@
       if (it.ball) { drawBall(m); return; }
       var p = it.p;
       var sx = p.x - camX + ox, gy = PT + p.y + oy;
-      if (sx < -30 || sx > VW + 30) return;
+      if (sx < -30 || sx > VW + 30 || p.ssHidden) return;
       shadow(sx, gy, 14);
       p.hasBallFlag = m.ball.owner === p;
       if (p.invuln > 0 && (p.invuln >> 2) % 2) return;
-      drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit);
+      drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit, p.ssScale ? { scale: p.ssScale } : undefined);
       actionLines(p, sx, gy - p.z);
       if (p.state === 'down' && p.z < 1 && p.stateT > 18) dizzy(p, sx, gy, m.tick);
       var isP2 = m.p2 && p === m.teams[m.p2.team].p2Player();
@@ -409,10 +410,12 @@
 
     // particles
     m.particles.forEach(function (q) { drawParticle(q, q.x - camX + ox, PT + q.y + oy - q.z); });
+    if (m.superSave && SKL.SuperSave) SKL.SuperSave.drawWorld(ctx, m, camX, ox, oy, PT);
 
     SKL.Env.drawSky(ctx, m, camX, ox, oy, PT, rect);
     if (SKL.debug) drawDebug(m, camX);
     if (m.cutin && SKL.SpecialFX) { SKL.SpecialFX.drawCutin(ctx, m, alpha); drawHUD(m); return; }
+    if (m.superSave && m.superSave.t <= SKL.SuperSave.INTRO + 2) { SKL.SuperSave.drawOverlay(ctx, m, alpha); return; }
 
     drawHUD(m);
     if (m.subShow && SKL.SubShow) { SKL.SubShow.draw(ctx, m); return; }

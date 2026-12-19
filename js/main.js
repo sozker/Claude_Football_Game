@@ -33,6 +33,9 @@
   var gkt = (h.match(/gkTest=(\w+)/) || [])[1];
   if (gkt && SKL.scenes.match.match) SKL.devKeeperShot(gkt);
   var spId = (h.match(/special=(\w+)/) || [])[1];
+  // #special=COMET&ss=TIDE_WALL : the keeper answers with that super save (screenshots)
+  var ssId = (h.match(/[&#]ss=(\w+)/) || [])[1];
+  if (ssId && SKL.SUPER_SAVES[ssId]) SKL.devSuperSave = ssId;
   if (spId && SKL.SPECIALS[spId]) {
     SKL.session.mode = '1P'; SKL.session.humanTeam = 0;
     SKL.scenes.match.start();
@@ -140,6 +143,7 @@
           difficulty: (location.hash.match(/diff=(\w+)/) || [])[1] || 'NORMAL',
           weather: (location.hash.match(/weather=(\w+)/) || [])[1] || 'CLEAR', pitch: (location.hash.match(/pitch=(\w+)/) || [])[1] || 'GRASS' });
         var stats = { specials: 0, restarts: 0, maxStill: 0, states: {}, knockdowns: 0, subsOk: true };
+        m.logForm = true;
         var origSpecial = m.onSpecial, origRestart = m.setupRestart, origGoal = m.scoreGoal;
         stats.goalInfo = [];
         m.scoreGoal = function (team, scorer) {
@@ -190,7 +194,10 @@
         out.matches.push({ score: r.home + ' ' + r.homeScore + '-' + r.awayScore + ' ' + r.away, shots: r.shots,
           events: r.events.map(function (e) { return e.scorer + (e.own ? '(og)' : '') + ' ' + e.minute; }),
           saves: m.saveStats, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
-          maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half });
+          maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
+          form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
+          superSaves: m.teams.map(function (t) { return t.superSaves || 0; }) });
+        m.teams.forEach(function (t) { if ((t.superSaves || 0) > SKL.MAX_SUPER_SAVES) out.superSaveOverCap = (out.superSaveOverCap || 0) + 1; });
       }
       // penalty shootouts (CPU vs CPU and with a human team that gives no input)
       out.shootouts = [];

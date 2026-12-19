@@ -67,7 +67,7 @@
 
   function updateTeam(match, team) {
     team.tickOrders(match);
-    if (!team.human) cpuCaptainOrders(match, team);
+    if (!team.human) { cpuCaptainOrders(match, team); cpuFormation(match, team); }
     var chasers = pickChasers(match, team);
     var markTargets = {};
     team.onField.forEach(function (p) {
@@ -119,6 +119,40 @@
       o = r < 0.55 ? 'NORMAL' : r < 0.75 ? 'PRESS' : r < 0.88 ? 'ATTACK' : 'DEFEND';
     }
     if (o !== team.order) team.setOrder(o, match);
+  }
+
+  // ------------------------------------------------------------ CPU formation
+  // Before kickoff: a much stronger opponent -> 2-2-1 (an extra midfielder to hold the middle);
+  // a clearly weaker one -> 1-2-2 now and then; otherwise the usual 2-1-2.
+  function cpuStartFormation(match, team) {
+    var mine = SKL.groupRating(team.onField.map(function (p) { return p.data; })).ovr;
+    var theirs = SKL.groupRating(match.otherTeam(team).onField.map(function (p) { return p.data; })).ovr;
+    var gap = theirs - mine, f = team.data.defaultFormation || '2-1-2';
+    if (gap >= 4 || (gap >= 2 && U.chance(0.5))) f = '2-2-1';
+    else if (gap <= -5 && U.chance(0.5)) f = '1-2-2';
+    team.startFormation = f;
+    team.formation = f;
+    team.formT = 0;
+  }
+  // During the match: chasing a goal late on -> 1-2-2 (two strikers, one defender); protecting a lead
+  // late on -> 2-2-1; back to the starting shape when level again.
+  function cpuFormation(match, team) {
+    if (match.state !== 'play' && match.state !== 'restart') return;
+    if ((team.formT = (team.formT || 0) - 1) > 0) return;
+    team.formT = 150;                                        // think about it every ~5 seconds
+    var diff = team.score - match.otherTeam(team).score, half2 = match.half === 2;
+    var left = match.clock / match.halfSeconds;              // share of this half still to play
+    var start = team.startFormation || '2-1-2', want = start;
+    if (diff <= -2) want = '1-2-2';                                         // well behind: all in
+    else if (diff === -1 && half2) want = left < 0.6 ? '1-2-2' : (start === '2-2-1' ? '2-1-2' : start);
+    else if (diff > 0 && half2 && left < 0.45) want = '2-2-1';              // hold on to the lead
+    if (want !== team.formation) {
+      team.formation = want;
+      team.formT = 600;                                      // settle into it before changing again
+      match.formationChanges = (match.formationChanges || 0) + 1;
+      if (!match.silent || match.logForm) (match.formLog = match.formLog || []).push(team.data.id + ' ' + want + ' @' + match.half + ':' + Math.round(match.clock));
+      match.notice(team.data.shortName + ' SWITCH TO ' + want, '#c0e0ff', 90);
+    }
   }
 
   // ------------------------------------------------------------ field player
@@ -441,5 +475,6 @@
     return bd;
   }
 
-  SKL.AI = { TUNE: TUNE, PRESETS: PRESETS, tuneFor: tuneFor, updateTeam: updateTeam, steer: steer, idle: idle, keeper: keeper };
+  SKL.AI = { TUNE: TUNE, PRESETS: PRESETS, tuneFor: tuneFor, updateTeam: updateTeam, steer: steer, idle: idle, keeper: keeper,
+    startFormation: cpuStartFormation };
 })();

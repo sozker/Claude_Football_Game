@@ -57,6 +57,12 @@
     }
     this.ctrl1 = SKL.input.ctrl(1);
     this.teams.forEach(function (t) { t.user = t.human ? t.captain : null; });   // controlled player starts as the captain
+    var selfM = this;
+    this.teams.forEach(function (t) {
+      if (t.human) return;
+      SKL.AI.startFormation(selfM, t);
+      if (t.startFormation !== '2-1-2' && selfM.notices) selfM.notice(t.data.shortName + ' LINE UP ' + t.startFormation, '#c0e0ff', 150);
+    });   // CPU picks its shape for this opponent
     this.lastOwner = null;
     this.difficulty = cfg.difficulty || (SKL.session && SKL.session.difficulty) || 'NORMAL';
     this.teams.forEach(function (t) { t.shots = 0; });
@@ -161,6 +167,7 @@
   Match.prototype.update = function () {
     this.updateEffects();
     if (this.subShow && this.subShowTick()) { this.frozenTick = true; return; }
+    if (this.superSave) { this.superSaveTick(); this.frozenTick = true; return; }
     this.frozenTick = this.freezeT > 0;
     if (this.freezeT > 0) {
       this.freezeT--;
@@ -459,8 +466,10 @@
     }
     if (this.state === 'goal' || this.state === 'halftime' || this.state === 'fulltime') return;
 
+    this.superSaveScan();
+    if (this.superSave) return;
     this.keeperCheck();
-    if (ball.owner) return;
+    if (this.superSave || ball.owner) return;
     if (ball.special) { this.specialCollisions(); return; }
 
     var best = null, bestD = 1e9;
@@ -543,7 +552,10 @@
         if (gk.staminaPct() < 0.25) chanceSave -= 0.05;
         if (pkKick) chanceSave += 0.15;                      // the keeper is set and waiting
         chanceSave = U.clamp(chanceSave, 0.03, 0.5);
-        this.startDuel(gk, team, U.chance(chanceSave));
+        var saved = U.chance(chanceSave);
+        // a keeper with a super save left turns most of his saves into one (and finds a few more)
+        if (this.canSuperSave(team) && (saved || U.chance(0.15))) { this.startSuperSave(gk, team); return; }
+        this.startDuel(gk, team, saved);
         return;
       } else if (pkKick) {
         chanceSave = 0.55 + skill - (dy / reachY) * 0.2;
