@@ -131,13 +131,16 @@
     rect(x0, top + 4, nw, 1, '#c8c8c8');
   }
 
-  function goalFront(camX, side) {
+  function goalFront(camX, side, m) {
     var gx = (side ? FW : 0) - camX + ox, d = side ? 1 : -1;
     var top = PT + GT - GH + oy;
-    // far post, near post, crossbar (drawn edge-on)
-    rect(gx - 1, top, 2, GH, '#ffffff');
-    rect(gx - 1, PT + GB - GH + oy, 2, GH, '#ffffff');
-    rect(gx - 1, top, 2, GB - GT, '#ffffff');
+    // far post, near post, crossbar (drawn edge-on). A hit part rings: it flashes yellow and shivers.
+    var ww = m && m.woodwork && m.woodwork.side === side ? m.woodwork : null;
+    function part(name) { return ww && ww.post === name ? { c: (ww.t >> 1) & 1 ? '#ffff80' : '#ffffff', dx: ww.t > 4 ? ((ww.t & 1) ? 1 : -1) * (ww.t > 10 ? 1 : 0.5) : 0 } : { c: '#ffffff', dx: 0 }; }
+    var pf = part('far'), pn = part('near'), pb = part('bar');
+    rect(gx - 1 + pf.dx, top, 2, GH, pf.c);
+    rect(gx - 1 + pn.dx, PT + GB - GH + oy, 2, GH, pn.c);
+    rect(gx - 1 + pb.dx, top, 2, GB - GT, pb.c);
     rect(gx + d * 14, top + 4, 1, 1, '#ffffff');
     // roof line from crossbar back
     for (var i = 0; i < 14; i++) rect(gx + d * i, top + Math.floor(i * 4 / 14), 1, 1, '#e0e0e0');
@@ -417,7 +420,7 @@
         if (m.p2 && m.ball.owner !== p) R.text(isP2 ? '2P' : '1P', sx, ty - 8, isP2 ? '#40ffff' : '#ffff00', { align: 'center' });
       }
     });
-    goalFront(camX, 0); goalFront(camX, 1);
+    goalFront(camX, 0, m); goalFront(camX, 1, m);
 
     // controlled player off-screen: blinking arrow at the edge
     if (human && human.user && !m.pk) {

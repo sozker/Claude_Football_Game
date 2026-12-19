@@ -933,6 +933,23 @@
       var left = b.x < 0;
       var defTeam = t0.ownGoalX() === (left ? 0 : FW) ? t0 : t1;
       var attTeam = this.otherTeam(defTeam);
+      // off the woodwork: a post (either side) or the underside of the crossbar sends it back out
+      var GTp = SKL.GOAL_TOP, GBp = SKL.GOAL_BOTTOM, GHp = SKL.GOAL_HEIGHT;
+      var postY = Math.abs(b.y - GTp) < 3.5 ? GTp : Math.abs(b.y - GBp) < 3.5 ? GBp : null;
+      var onPost = postY !== null && b.z < GHp + 1, onBar = !onPost && b.y > GTp && b.y < GBp && b.z >= GHp - 2 && b.z < GHp + 2;
+      if (!b.special && (onPost || onBar) && Math.abs(b.vx) > 1.5) {
+        b.x = left ? 1 : FW - 1;
+        b.vx = -b.vx * 0.5;
+        if (onBar) { b.vz = -Math.abs(b.vz) * 0.4 - 0.4; b.z = GHp - 3; }
+        else b.vy = (b.vy || 0) * 0.5 + (postY === GTp ? -0.9 : 0.9);          // glances away from the goal mouth
+        this.woodworkHits = (this.woodworkHits || 0) + 1;
+        this.woodwork = { side: left ? 0 : 1, post: onPost ? (postY === GTp ? 'far' : 'near') : 'bar', t: 16 };
+        this.sfx('ting'); this.shake(4);
+        this.particles.push({ impact: true, float: true, x: b.x, y: b.y + 0.5, z: b.z + 4, life: 9, color: '#ffffff', size: 7 });
+        this.notice(onBar ? 'OFF THE BAR!' : 'OFF THE POST!', '#ffffff', 70);
+        if (b.shot) b.shot = null;
+        return;
+      }
       if (b.y > SKL.GOAL_TOP && b.y < SKL.GOAL_BOTTOM && b.z < SKL.GOAL_HEIGHT) {
         this.scoreGoal(attTeam, b.lastTouch);
         return;
@@ -1156,6 +1173,7 @@
   };
 
   Match.prototype.updateEffects = function () {
+    if (this.woodwork && --this.woodwork.t <= 0) this.woodwork = null;
     if (this.shakeT > 0) this.shakeT--;
     if (this.flashT > 0) this.flashT--;
     if (this.banner && --this.banner.t <= 0) this.banner = null;

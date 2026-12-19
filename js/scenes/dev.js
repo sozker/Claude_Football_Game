@@ -81,7 +81,8 @@
     gk.x = gx - team.attackDir * 10; gk.y = cy; gk.setState('normal'); gk.vx = gk.vy = 0;
     p.x = gx - team.attackDir * 70; p.y = cy; p.facing = team.attackDir;
     gkT.onField.forEach(function (q) { if (q !== gk) { q.x = gx - team.attackDir * 150; } });
-    var ty = kind === 'up' ? cy - 19 : kind === 'down' ? cy + 19 : cy, tz = kind === 'high' ? 3.2 : 1.0;
+    var ty = kind === 'up' ? cy - 19 : kind === 'down' ? cy + 19 : kind === 'post' ? SKL.GOAL_TOP : cy, tz = kind === 'high' ? 3.2 : 1.0;
+    if (kind === 'post') gk.y = SKL.GOAL_BOTTOM + 20;            // keeper beaten: only the woodwork can save him
     var b = m.ball; b.reset(p.x + team.attackDir * 8, p.y);
     b.kick(p, team.attackDir * 7, (ty - p.y) / 8.5, tz);
     b.shot = { by: p, team: team, power: 6, special: null, fromX: b.x };
