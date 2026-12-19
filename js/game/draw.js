@@ -12,10 +12,14 @@
   // ------------------------------------------------------------------ pitch
   var crowdColors = ['#d04040', '#4060d0', '#e0e0e0', '#e0c040', '#40a040', '#a040a0', '#f08040'];
 
-  function drawStands(camX) {
+  function drawStands(camX, m) {
     rect(0, 0, VW, PT - 12, '#1c1c2c');
-    // crowd (parallax)
-    var par = camX * 0.6;
+    // crowd (parallax). Fans of each side sit at their own end in their shirt colours; on a goal the
+    // whole stand jumps with arms up and confetti falls, and a cut-in or super save brings them to their feet.
+    var par = camX * 0.6, fr = SKL._frame || 0;
+    var excite = !m ? 0 : m.state === 'goal' ? 2 : (m.cutin || m.superSave) ? 1 : 0;
+    var homeC = m ? m.teams[0].data.kit.shirt : null, awayC = m ? m.teams[1].data.kit.shirt : null;   // teams[1] already wears its away kit
+    var standMid = ((SKL.FIELD_W - VW) * 0.6 + VW) / 2;
     for (var row = 0; row < 6; row++) {
       var y = 14 + row * 6;
       rect(0, y + 4, VW, 2, row % 2 ? '#262636' : '#2c2c40');
@@ -24,9 +28,19 @@
         var h = U.hash('c' + i + '_' + row);
         if (h % 7 === 0) continue;
         var x = i * 5 - par + (row % 2) * 2;
-        var bob = (h % 3 === 0 && (SKL._frame >> 3) % 2) ? -1 : 0;
-        rect(x, y + bob, 3, 3, crowdColors[h % crowdColors.length]);
+        var bob = (h % 3 === 0 && (fr >> 3) % 2) ? -1 : 0;
+        if (excite) bob = ((fr + h) >> (excite > 1 ? 2 : 3)) % 2 ? -excite : 0;
+        var col = crowdColors[h % crowdColors.length];
+        if (homeC && h % 10 < 3) col = i * 5 < standMid ? homeC : awayC;   // supporters in team colours
+        rect(x, y + bob, 3, 3, col);
         rect(x + 1, y - 2 + bob, 1, 2, '#e8b888');
+        if (excite > 1 && h % 2) { rect(x - 1, y - 3 + bob, 1, 2, '#e8b888'); rect(x + 3, y - 3 + bob, 1, 2, '#e8b888'); }   // arms up
+      }
+    }
+    if (excite > 1) {                                       // confetti over the stands
+      for (var k = 0; k < 40; k++) {
+        var hk = U.hash('cf' + k), cx = (hk % 400 + Math.sin((fr + hk) * 0.05) * 6) % VW, cy = ((hk >> 3) % 60 + fr * (0.4 + (hk % 5) * 0.1)) % (PT - 12);
+        rect(cx, cy, 1.5, 1, crowdColors[(hk >> 2) % crowdColors.length]);
       }
     }
     // advertising boards (move with pitch)
@@ -365,7 +379,7 @@
     if (m.shakeT > 0) { ox = Math.round(U.rand(-1, 1) * m.shakeT / 4); oy = Math.round(U.rand(-1, 1) * m.shakeT / 5); }
     var camX = Math.round(m.camX);
     rect(0, 0, VW, VH, '#000');
-    drawStands(camX);
+    drawStands(camX, m);
     drawPitch(camX, m);
     SKL.Env.drawGround(ctx, m, camX, ox, oy, PT, rect);
     goalBack(camX, 0, m); goalBack(camX, 1, m);

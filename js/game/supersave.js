@@ -32,7 +32,7 @@
       if (py < SKL.GOAL_TOP - 8 || py > SKL.GOAL_BOTTOM + 8) continue;      // going wide anyway
       var gk = team.gk();
       if (!gk || gk.isDown() || gk.state === 'hurt') continue;
-      var p = U.clamp(0.2 + (gk.st.tackle + gk.st.strength - 22) * 0.012, 0.12, 0.42) + SKL.AI.tuneFor(this, team).keeperBonus;
+      var p = U.clamp(0.3 + (gk.st.tackle + gk.st.strength - 22) * 0.012, 0.2, 0.5) + SKL.AI.tuneFor(this, team).keeperBonus;
       if (this.canSuperSave(team) && (SKL.devSuperSave || U.chance(p))) { this.startSuperSave(gk, team); return; }
     }
   };
