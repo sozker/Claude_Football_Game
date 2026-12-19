@@ -55,7 +55,7 @@
     });
     [kicker, gk].forEach(function (p) {
       p.setState('normal'); p.z = 0; p.vx = p.vy = p.vz = 0; p.invuln = 0;
-      p.blockPose = 0; p.punchPose = 0; p.dive = 0; p.ai.plan = null; p.ai.cmd = null; p.mustPass = false; p.holdT = 0;
+      p.blockPose = 0; p.punchPose = 0; p.dive = 0; p.dejected = null; p.ai.plan = null; p.ai.cmd = null; p.mustPass = false; p.holdT = 0;
     });
     kicker.x = gx - dir * (SPOT + 7); kicker.y = FH / 2; kicker.facing = dir;
     gk.x = gx - dir * 5; gk.y = FH / 2; gk.facing = -dir; gk.ai.actCool = 20;
@@ -196,7 +196,10 @@
       this.showBanner(sup ? 'SUPER GOAL!!' : 'GOAL!', sup ? '#ff8040' : '#ffff40', 70, SKL.displayName(k.data));
       this.sfx('goal');
       if (k.free() || k.state === 'land' || k.state === 'kick') k.setState('celebrate');
+      P.gk.dejected = 'gkslump';                                 // shows once his dive is over
     } else {
+      k.dejected = 'headhands';
+      if (text === 'SAVED!') P.gk.dejected = 'cheer';           // the keeper pumps his arms once he is back on his feet
       this.showBanner(text || 'MISSED!', '#80ffff', 70, SKL.displayName(text === 'SAVED!' ? P.gk.data : k.data));
       this.sfx('save');
     }

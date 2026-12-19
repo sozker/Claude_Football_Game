@@ -178,7 +178,7 @@
         return ['celebrate', (p.animT >> 3) & 1];
       }
     }
-    if (p.dejected && st === 'normal' && !moving && p.z < 1) return p.dejected === 'gkslump' ? ['getup', 0] : [p.dejected, (p.animT >> 5) & 1];
+    if (p.dejected && st === 'normal' && !moving && p.z < 1) return p.dejected === 'gkslump' ? ['getup', 0] : p.dejected === 'cheer' ? ['celebrate', (p.animT >> 3) & 1] : [p.dejected, (p.animT >> 5) & 1];
     if (p.blockPose) return ['gkblock', (p.animT >> 1) & 1];
     if (p.punchPose > 0) return ['gkpunch', 0];
     if (p.boostPose > 0) return ['boost', 0];
