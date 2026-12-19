@@ -223,7 +223,8 @@
     this.pkScore = [sa, sb];
     var win = this.teams[sa > sb ? 0 : 1];
     this.state = 'fulltime';
-    this.allPlayers().forEach(function (p) { p.setState(p.team === win ? 'celebrate' : 'normal'); });
+    this.allPlayers().forEach(function (p) { p.setState(p.team === win ? 'celebrate' : 'normal'); p.celeb = null; });
+    this.dejectTeam(this.otherTeam(win));
     this.showBanner(win.data.shortName + ' WIN ON PENALTIES', '#ffff40', 160, sa + ' - ' + sb);
     this.sfx('longWhistle');
   };

@@ -94,8 +94,9 @@
       ? { rot: -0.15, lean: -0.5, legF: [0.4, 0.1], legB: [-0.3, 0.2], armF: [2.5, 0.5], armB: [-1.2, 0.3], face: 'hurt' }
       : { lean: 0.38, legF: [0.3, 0.45], legB: [-0.25, 0.55], armF: [0.7, 1.9], armB: [0.5, 1.7], face: 'hurt' }; } },
     celebrate: { frames: 2, get: function (f) {
-      return f === 0 ? stance({ lean: -0.05, armF: [2.9, 0.2], armB: [3.0, 0.2], face: 'shout' })
-                     : stance({ lean: -0.1, armF: [2.5, 0.7], armB: [3.1, 0.1], legF: [0.6, 1.5], face: 'shout' });
+      // arms flung up in a V (one up in front of the head, one up behind it) so they clear the big head
+      return f === 0 ? stance({ lean: -0.08, armF: [2.0, 0.05], armB: [3.95, 0.1], reachF: 1.95, reachB: 1.65, face: 'shout' })
+                     : stance({ lean: -0.12, armF: [1.85, 0.5], armB: [4.1, 0.2], reachF: 1.8, reachB: 1.6, legF: [0.6, 1.5], face: 'shout' });
     } },
     // throw-in: 0 = ball held back behind the head, 1 = release, arms snapping forward
     throw: { frames: 2, get: function (f) { return f === 0

@@ -1119,7 +1119,9 @@
       homeScore: this.teams[0].score, awayScore: this.teams[1].score,
       events: this.events.slice(),
       pk: this.pkScore ? this.pkScore.slice() : null,
-      shots: [this.teams[0].shots, this.teams[1].shots]
+      shots: [this.teams[0].shots, this.teams[1].shots],
+      teamData: [this.teams[0].data, this.teams[1].data],                 // as worn (the away side in its away kit)
+      captains: [this.teams[0].captain.data, this.teams[1].captain.data]
     };
   };
 

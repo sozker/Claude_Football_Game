@@ -339,6 +339,12 @@
       this.t = 0;
       A.playMusic('win');
       var self = this;
+      // the two captains, drawn big at the sides: the winner celebrates, the loser hangs his head
+      this.figs = (res.captains || []).map(function (pd, i) {
+        var td = res.teamData[i], p = new SKL.Player(pd, { data: td });
+        p.isCaptain = true; p.facing = i ? -1 : 1;
+        return p;
+      });
       this.menu = new UI.Menu([
         { label: 'REMATCH', action: function () { SKL.scenes.match.start(); } },
         { label: 'MAIN MENU', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
@@ -364,6 +370,14 @@
         else { R.text(txt, VW / 2 + 20, yr, '#ffffff'); yr += 10; }
       });
       R.text('SHOTS ' + r.shots[0] + ' - ' + r.shots[1], VW / 2, 150, '#c0c0c0', { align: 'center' });
+      var won = r.pk ? (r.pk[0] > r.pk[1] ? 0 : 1) : r.homeScore === r.awayScore ? -1 : r.homeScore > r.awayScore ? 0 : 1, t = this.t;
+      (this.figs || []).forEach(function (p, i) {
+        var x = i ? VW - 44 : 44, y = 150, pose = 'stand', fr = 0;
+        if (won === i) { pose = 'celebrate'; fr = (t >> 4) & 1; y -= Math.abs(Math.sin(t * 0.1)) * 8; }
+        else if (won >= 0) { pose = 'headhands'; fr = (t >> 5) & 1; }
+        R.rect(x - 22, 148, 44, 4, 'rgba(0,0,0,0.35)');
+        SKL.Draw.player(ctx, p, x, y, null, { pose: pose, frame: fr, scale: 3 });
+      });
       this.menu.draw(VW / 2, 172, 14);
       UI.hint('ARROWS: CHOOSE   S: OK');
     }
