@@ -164,7 +164,7 @@
       case 'land': if (!p.kickPose) return ['land', 0]; break;
       case 'slide': return ['slide', p.stateT > 25 ? 0 : 1];
       case 'punch': return ['punch', p.stateT > 12 ? 0 : p.stateT > 5 ? 1 : 2];      // wind-up, jab (hits at 11), recoil
-      case 'charge': return ['charge', 0];
+      case 'charge': return ['charge', p.stateT <= 6 ? 2 : ((p.animDist || 0) / 7 | 0) % 2];   // two-step drive, then pull up
       case 'hurt': return ['hurt', (p.hurtT0 || 0) - p.stateT < 5 ? 0 : 1];          // snap back, then double over
       case 'celebrate': {
         var cb = p.celeb;
@@ -206,7 +206,8 @@
     if (p.trapT > 0 && p.hasBallFlag) return ['trap', 0];
     if (!moving && st === 'normal' && !p.hasBallFlag && p.staminaPct && p.staminaPct() < 0.22) return ['tired', (p.animT >> 4) & 1];
     if (moving) return [p.running ? 'run' : 'walk', Math.floor((p.animDist || 0) / (p.running ? 6 : 4.5))];
-    return ['stand', (p.animT >> 5) & 1];
+    var bt = ((p.animT || 0) + (p.id || 0) * 41) % 170;                // blink now and then
+    return [bt < 4 ? 'blink' : 'stand', (p.animT >> 5) & 1];
   }
 
   // p: a Player (or a lookalike with teamData). opts: { pose, scale }
@@ -394,7 +395,7 @@
       var p = it.p;
       var sx = p.x - camX + ox, gy = PT + p.y + oy;
       if (sx < -30 || sx > VW + 30 || p.ssHidden) return;
-      shadow(sx, gy, 14);
+      shadow(sx, gy, Math.max(8, 14 - Math.round(p.z / 4)));            // smaller the higher he is
       p.hasBallFlag = m.ball.owner === p;
       if (p.invuln > 0 && (p.invuln >> 2) % 2) return;
       drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit, p.ssScale ? { scale: p.ssScale } : undefined);

@@ -39,6 +39,8 @@
   }
   var POSES = {
     stand: { frames: 2, get: function (f) { return stance({ lean: 0.02, legF: [0.1, f ? 0.22 : 0.05], legB: [-0.1, f ? 0.22 : 0.05] }); } },
+    // the idle stance with the eyes shut for a moment: a blink
+    blink: { frames: 2, get: function (f) { return stance({ lean: 0.02, legF: [0.1, f ? 0.22 : 0.05], legB: [-0.1, f ? 0.22 : 0.05], face: 'closed' }); } },
     walk: { frames: 6, get: function (f) { return cycle(f, 6, 0.5, 0.08, 0.5); } },
     run: { frames: 6, get: function (f) { return cycle(f, 6, 1.0, 0.24, 1.25); } },
     // jump: 0 = going up (knees tucked, arms thrown up), 1 = coming down (legs reaching for the ground, arms out)
@@ -82,7 +84,11 @@
       { lean: 0.38, legF: [0.7, 0.1], legB: [-0.65, 0.15], armF: [1.32, 0.0], armB: [-0.8, 1.5], reachF: 1.7, fistF: 3.9, face: 'shout' },
       { lean: 0.25, legF: [0.55, 0.1], legB: [-0.55, 0.15], armF: [1.25, 0.25], armB: [-0.5, 1.4], reachF: 1.3, fistF: 3.3, face: 'shout' }][f]; } },
     // shoulder charge: body low and leaning hard into it, arm tucked, shoulder first
-    charge: { frames: 1, get: function () { return { lean: 0.62, legF: [0.7, 0.7], legB: [-0.85, 0.3], armF: [0.5, 2.1], armB: [-1.0, 0.6], face: 'shout' }; } },
+    // 0 = drive (body low, shoulder first), 1 = stride between pushes, 2 = pulling up at the end
+    charge: { frames: 3, get: function (f) { return [
+      { lean: 0.62, legF: [0.7, 0.7], legB: [-0.85, 0.3], armF: [0.5, 2.1], armB: [-1.0, 0.6], face: 'shout' },
+      { lean: 0.58, legF: [-0.3, 0.9], legB: [0.6, 0.6], armF: [0.55, 2.0], armB: [-0.8, 0.7], face: 'shout' },
+      { lean: 0.15, legF: [0.65, 0.3], legB: [-0.4, 0.4], armF: [0.6, 1.2], armB: [-0.5, 0.6], face: 'grit' }][f]; } },
     // hit: 0 = head snaps back, arms flung; 1 = doubled over, clutching
     hurt: { frames: 2, get: function (f) { return f === 0
       ? { rot: -0.15, lean: -0.5, legF: [0.4, 0.1], legB: [-0.3, 0.2], armF: [2.5, 0.5], armB: [-1.2, 0.3], face: 'hurt' }
