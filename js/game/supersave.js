@@ -4,7 +4,7 @@
 (function () {
   var U = SKL.util, M = SKL.Match, R = SKL.render;
   var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
-  var INTRO = 26, APPROACH = 16, RESOLVE = 24;
+  var INTRO = 56, APPROACH = 16, RESOLVE = 24;
   var CONTACT = INTRO + APPROACH, T = CONTACT + RESOLVE;
   var CATCH = { grip: 1, blink: 1 };
 
@@ -424,7 +424,7 @@
       var fx = VW + 60 - 118 * Math.max(0, e);
       var keep = gk.facing; gk.facing = -1;
       var hidden = gk.ssHidden; gk.ssHidden = false;
-      SKL.Draw.player(ctx, gk, fx, by + bandH - 8, null, { pose: t < INTRO * 0.55 ? 'gkready' : 'gkjump', scale: 3 });
+      SKL.Draw.player(ctx, gk, fx, by + bandH - 8, null, { pose: t < INTRO - 12 ? 'gkready' : 'gkjump', scale: 3 });
       gk.facing = keep; gk.ssHidden = hidden;
       var tx = -120 + 200 * Math.min(1, Math.max(0, (t - 5) / 6));
       R.text('SUPER SAVE', Math.max(tx, 8), by + 14, '#ffffff', { scale: 1, shadow: '#000' });

@@ -290,13 +290,13 @@
     // shooter at 3x size sliding in
     var e = Math.min(1, (t - 3) / 7); e = 1 - (1 - e) * (1 - e);
     var fx = -60 + 170 * Math.max(0, e);
-    var pose = t < dur * 0.6 ? 'windup' : 'overhead';
+    var pose = t < dur - 14 ? 'windup' : 'overhead';
     var facing = p.facing;
     var keep = p.facing; p.facing = 1;
     SKL.Draw.player(ctx, p, fx, by + bandH - 8, p.team.data.kit, { pose: pose, scale: 3 });
     p.facing = keep;
     if (pose === 'overhead') {
-      var bt = (t - dur * 0.6) * 0.9;
+      var bt = (t - (dur - 14)) * 0.9;
       disc(ctx, fx + 60 + bt * 8, by + bandH / 2 - 10, 18, def.color);
       SKL.Sprites.drawBall(ctx, fx + 60 + bt * 8, by + bandH / 2 - 10, t, FX[def.id] && FX[def.id].tint, 3);
     }

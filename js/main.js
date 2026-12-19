@@ -110,7 +110,7 @@
         if ((m.state === 'play' || m.state === 'restart') && o && o.team === t && !(t.p2role === 'keeper' && o.isGK)) {
           c.onBall++; if (t.user !== o) c.onBallBad++;
         }
-        if (t.user.isGK && o !== t.user && m.state !== 'pk') c.gkBad++;
+        if (t.user.isGK && o !== t.user && m.state !== 'pk') { c.gkBad++; c.gkBadWhy = (c.gkBadWhy || []).concat([m.state + (m.superSave ? ' ss' + m.superSave.t : '') + (m.freezeT > 0 ? ' frz' : '') + ' own:' + (o ? o.data.short : '-')]).slice(-6); }
         if (t._checkLost) {                     // the tick after losing the ball: the closest outfield player is now yours
           t._checkLost = false;
           var best = m.closestOutfield(t), b = m.ball;
@@ -181,7 +181,7 @@
             if (t % 140 === 0) m.teams[0].setOrder(['ATTACK', 'DEFEND', 'PRESS'][(t / 140 | 0) % 3], m);
             var bo = m.ball.owner, me = m.teams[0].user;
             if (bo && bo.team !== me.team && t % 49 === 0) { var mt = m.nearestMate(me.team, bo, me); if (mt) m.teamCommand(me.team, mt, t % 98 ? 'slide' : 'charge'); }
-            if (t % 900 === 450 && m.state === 'play' && bo !== me) {       // Q: switch to the closest other teammate
+            if (t % 900 === 450 && m.state === 'play' && bo !== me && !(m.freezeT > 0) && !m.superSave) {       // Q: switch to the closest other teammate
               var want = m.closestOutfield(me.team, me);
               window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' }));
               m.savePrev(); m.update(); t++;

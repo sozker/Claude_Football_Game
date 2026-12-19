@@ -11,9 +11,10 @@ window.SKL = {
   HALF_SECONDS: 180,    // 3 minutes per half (real time)
   GAME_SPEED: 0.5,      // simulation speed: 0.5 = half speed (sim runs at 30 Hz)
   SPECIAL_WINDOW_VZ: 0.9,   // |vertical speed| below this = top of the jump: a super shot for sure
-  JUMP_SUPER_CHANCE: 0.4,
+  JUMP_SUPER_CHANCE: 0.4,  // any other jumping shot becomes a super shot this often
   KO_TICKS: 150,          // a knocked-down player stays on the turf 5 s (sim ticks at 30/s), stars over his head
-  MAX_SUBS: 5,              // substitutions per team per match   // any other jumping shot becomes a super shot this often
+  STAMINA_DRAIN: 0.67,    // running/jump/slide/charge stamina cost multiplier (33% slower drain)
+  MAX_SUBS: 5,              // substitutions per team per match
   debug: false,
   util: {}
 };

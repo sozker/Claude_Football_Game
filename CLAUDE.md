@@ -115,5 +115,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `lastManPasses` must be 0, per-match `lastMan`. Restarts: the ball waits on the spot and the taker sprints to it
   (`match.restartRun`, `restartArrive`; nobody can pick it up meanwhile); self-test `restartRun.arrived/stolen`.
   With these, Normal CPU matches average about 8 goals, about 80% from specials (was about 5).
+- v1.7b: `SKL.STAMINA_DRAIN` 0.67 scales run/jump/slide/charge stamina costs (not special costs or damage). Special
+  cut-in 64 ticks (`onSpecial`), super-save intro `INTRO` 56: both about 1 s longer than before.
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

@@ -1158,8 +1158,8 @@
 
   Match.prototype.onSpecial = function (p, def) {
     p.team.shots++;
-    this.cutin = { p: p, def: def, t: 0, dur: 34 };
-    this.freezeT = 34;                    // about 1.1 real seconds of cut-in
+    this.cutin = { p: p, def: def, t: 0, dur: 64 };
+    this.freezeT = 64;                    // about 2.1 real seconds of cut-in
     this.sfx('special');
   };
 

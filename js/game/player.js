@@ -93,7 +93,7 @@
         var len = Math.sqrt(mx * mx + my * my);
         var spd = this.speed(hasBall) * SKL.Env.playerSpeedMul(match, this);
         var running = this.input.run && len > 0 && this.stamina > 1;
-        if (running) { spd *= 1.5; this.useStamina(0.07); }
+        if (running) { spd *= 1.5; this.useStamina(0.07 * SKL.STAMINA_DRAIN); }
         else this.stamina = Math.min(this.maxStamina, this.stamina + (len > 0 ? 0.03 : 0.06));
         if (len > 0) {
           this.vx = mx / len * spd;
@@ -248,7 +248,7 @@
     if (dash) {                       // running jump: higher and longer (clears slide tackles)
       this.vz = 4.0;
       this.vx = this.vx * 1.3; this.vy = this.vy * 1.1;
-      this.useStamina(2);
+      this.useStamina(2 * SKL.STAMINA_DRAIN);
       match.burst(this.x, this.y, 1, '#d8d0a0', 5);
     } else {
       this.vz = 3.5;
@@ -446,7 +446,7 @@
     if (ax) this.facing = ax > 0 ? 1 : -1;
     this.setState('slide', 30);
     this.vx = ax / l * spd; this.vy = ay / l * spd * 0.8;
-    this.useStamina(3);
+    this.useStamina(3 * SKL.STAMINA_DRAIN);
     match.sfx('tackle');
     return true;
   };
@@ -465,7 +465,7 @@
       this.setState('charge', 22);
       this.vx = ax / l * spd; this.vy = ay / l * spd * 0.7;
     }
-    this.useStamina(2);
+    this.useStamina(2 * SKL.STAMINA_DRAIN);
     return true;
   };
 
