@@ -553,8 +553,16 @@
     var team = m.teams[ti], p = staminaFocus(m, team);
     if (!p) return;
     var w = 124, h = 14, x = ti === 0 ? 2 : VW - w - 2, y = VH - h - 1;
-    rect(x, y, w, h, 'rgba(0,0,0,0.65)');
     var col = hudColor(team.data), hasBall = m.ball.owner === p;
+    // above the card: the team's formation and its current order
+    var ord = team.activeOrder ? team.activeOrder() : null, form = team.formation || '';
+    var ot = ord ? ord.label : '', fw = R.textWidth(form), tw = fw + (ot ? 6 + R.textWidth(ot) : 0) + 8;
+    var tx = ti === 0 ? x : x + w - tw, ty = y - 11;
+    rect(tx, ty, tw, 10, 'rgba(0,0,0,0.6)');
+    rect(ti === 0 ? tx : tx + tw - 2, ty, 2, 10, col);
+    R.text(form, tx + 5 - (ti === 0 ? 0 : 1), ty + 2, '#ffffff');
+    if (ot) R.text(ot, tx + 5 - (ti === 0 ? 0 : 1) + fw + 6, ty + 2, ord.color);
+    rect(x, y, w, h, 'rgba(0,0,0,0.65)');
     rect(ti === 0 ? x : x + w - 2, y, 2, h, col);             // team colour edge
     var name = SKL.displayName(p.data);
     var nx = ti === 0 ? x + 5 : x + w - 5;

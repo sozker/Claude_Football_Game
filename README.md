@@ -131,6 +131,10 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **CPU formations**: against a clearly stronger side the CPU lines up 2-2-1 (it may go 1-2-2 against a weak one).
   During the match it goes 1-2-2 when chasing a goal and 2-2-1 to protect a late lead ("TUR SWITCH TO 1-2-2").
 
+## Match screen
+- Bottom corners: each team's player nearest the ball (or on it) with his stamina; just above it, the team's current
+  formation (e.g. 2-1-2, which the CPU changes during the match) and its order (NORMAL, ALL ATTACK, ALL DEFEND, PRESS & MARK).
+
 ## Knockdowns, shooting and restarts
 - A knocked-down player stays on the turf for 5 seconds with stars circling his head, then gets up.
 - CPU players never pass back when they are the last attacker in shooting range: they shoot, and if nobody is
