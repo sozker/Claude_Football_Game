@@ -98,7 +98,8 @@
           var h = t.homePos(p, m), far = U2.dist(p.x, p.y, h.x, h.y) > 40;
           p._stillT = !moved && far && p.state === 'normal' ? (p._stillT || 0) + 1 : 0;   // fights (punch, charge) don't count
           s.worst = Math.max(s.worst, p._stillT);
-          if (p._stillT === 120) { s.count++; if (s.who.length < 6) s.who.push(p.data.short + ' ' + p.state + (p.mustPass ? ' mustPass' : '') + ' y' + Math.round(p.y)); }
+          if (p._stillT === 120) { s.count++; if (s.who.length < 6) s.who.push(p.data.short + ' ' + p.state + (p.mustPass ? ' mustPass' : '') + ' y' + Math.round(p.y) + ' x' + Math.round(p.x) +
+            ' | ball ' + Math.round(m.ball.x) + ',' + Math.round(m.ball.y) + ',' + Math.round(m.ball.z) + (m.ball.special ? ' sp ' + m.ball.special.id + ' t' + m.ball.special.t : '') + (m.ball.owner ? ' own ' + m.ball.owner.data.short : '') + ' ai ' + (p.ai && p.ai.plan)); }
         });
       });
     }
@@ -310,6 +311,36 @@
           var mx = 0, py = b.y;
           for (var t = 0; t < 40; t++) { b.update(null); mx = Math.max(mx, Math.abs(b.y - py)); py = b.y; }
           out.checks.specialMaxStep[id] = Math.round(mx * 10) / 10;
+        });
+        // Turkey's signature shots: 30 shots each with two defenders in the lane; their own rules must fire
+        out.checks.signature = {};
+        ['WOLF', 'DRUM', 'EYE', 'FERRY'].forEach(function (id) {
+          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, blocked: 0 };
+          for (var k = 0; k < 30; k++) {
+            var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
+            var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
+            sh.data = Object.create(sh.data); sh.data.special = id;
+            sh.x = gx - dir * 130; sh.y = 40 + (k % 7) * 11; sh.facing = dir;
+            [1, 2].forEach(function (j, n) { var d = sm.teams[0].onField[j]; d.x = gx - dir * (95 - n * 30); d.y = sh.y + (n ? 4 : -2); d.vx = d.vy = 0; });
+            sm.ball.setOwner(sh); sm.ball.y = sh.y; sh.setState('jump'); sh.z = 14; sh.vz = 0.5; sh.stamina = sh.maxStamina;
+            sh.specialShot(sm, 0);
+            var s = sm.ball.special; if (!s) continue;
+            r.n++;
+            var hurtSeen = false, calm = 0;
+            for (var t = 0; t < 400 && sm.state === 'play'; t++) {
+              sm.update();
+              if (sm.teams[0].onField.some(function (q) { return q.state === 'hurt'; })) hurtSeen = true;
+              calm = !sm.ball.special && !sm.duel && !sm.superSave && !sm.cutin && !(sm.freezeT > 0) ? calm + 1 : 0;
+              if (calm > 30) break;                       // the shot is over and the ball has settled
+            }
+            if (sm.state === 'goal') r.goals++;
+            if (sm.saveStats && sm.saveStats.superSaves) r.superSaves++;
+            if (s.pierced) r.pierced++;
+            if (hurtSeen) r.shoved++;
+            if (s.snapped) r.snapped++;
+            if (s.popX) r.popped++;
+          }
+          out.checks.signature[id] = r;
         });
       })();
       // pause + result screens

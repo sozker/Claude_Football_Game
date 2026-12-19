@@ -66,10 +66,10 @@ TEAMS = {
    'Zeki \u00c7elik': ('\u00c7ELIK', 2, L('short', '#1e1410', beard='short', expr='fierce'), 'HOP'),
    'Hakan \u00c7alhano\u011flu': ('\u00c7ALHANO\u011eLU', 10, L('swept', '#2a1a12', beard='full', expr='calm'), 'BANANA'),
    'Orkun K\u00f6k\u00e7\u00fc': ('K\u00d6K\u00c7\u00dc', 6, L('wavy', '#1e1410', beard='full', expr='fierce'), 'SPLIT'),
-   'Arda G\u00fcler': ('G\u00dcLER', 8, L('wavy', '#2a1a12', expr='calm'), 'TORNADO'),
-   'Kenan Y\u0131ld\u0131z': ('YILDIZ', 19, L('quiff', '#2a1a12', expr='grin'), 'VANISH'),
-   'Bar\u0131\u015f Alper Y\u0131lmaz': ('YILMAZ', 21, L('buzz', '#1e1410', beard='stubble', expr='grit')),
-   'Yunus Akg\u00fcn': ('AKG\u00dcN', 11, L('quiff', '#1e1410', beard='stubble', expr='grin'))}},
+   'Arda G\u00fcler': ('G\u00dcLER', 8, L('wavy', '#2a1a12', expr='calm'), 'WOLF'),
+   'Kenan Y\u0131ld\u0131z': ('YILDIZ', 19, L('quiff', '#2a1a12', expr='grin'), 'DRUM'),
+   'Bar\u0131\u015f Alper Y\u0131lmaz': ('YILMAZ', 21, L('buzz', '#1e1410', beard='stubble', expr='grit'), 'FERRY'),
+   'Yunus Akg\u00fcn': ('AKG\u00dcN', 11, L('quiff', '#1e1410', beard='stubble', expr='grin'), 'EYE')}},
  'ARG': {'folder': 'Argentina', 'captain': 'Lionel Messi', 'header': """    id: 'ARG', name: 'ARGENTINA', shortName: 'ARG',
     kit: { shirt: '#3884d2', shirtDark: '#235282', shorts: '#1c1c28', socks: '#3884d2',
            gkShirt: '#c828c8', gkDark: '#841a84', number: '#ffffff', hud: '#92bbe6',
@@ -193,6 +193,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY']      # Turkey's own shots (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still
@@ -202,7 +203,7 @@ def unique_specials(final):
     for q in final:
         if q['pos'] == 'GK': q['special'] = '-'; continue
         sp = conv.convert(q)[2]
-        if sp in ALL_SPECIALS and sp not in used: q['special'] = sp; used.add(sp)
+        if (sp in ALL_SPECIALS or sp in SIGNATURE) and sp not in used: q['special'] = sp; used.add(sp)
         else: todo.append(q)
     free = [s for s in ALL_SPECIALS if s not in used]
     for q in todo:

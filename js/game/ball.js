@@ -64,6 +64,7 @@
       travel: Math.max(1, dist / def.speed),
       side: this.y < targetY ? 1 : -1
     };
+    if (def.aim) { def.aim(this.special, by); this.special.side = this.y < this.special.targetY ? 1 : -1; }
     this.shot = { by: by, team: by.team, power: def.power, special: def, fromX: this.x };
     this.vx = this.special.dir * def.speed;
     this.vy = 0; this.vz = 0;
@@ -91,12 +92,14 @@
     if (this.owner) return;   // carried – positioned by the owner
 
     if (this.special) {
-      var s = this.special;
+      var s = this.special, def = s.def;
       s.t++;
-      var prog = Math.min(1, s.t / s.travel);
-      var off = s.def.path(prog, s.t, s.side) || {};
       var prevX = this.x, prevY = this.y;
-      this.x = s.x0 + s.dir * s.def.speed * s.t;
+      s.dist = (s.dist || 0) + def.speed * (def.speedMul ? def.speedMul(s) : 1);   // some shots start slow or lose pace
+      this.x = s.x0 + s.dir * s.dist;
+      s.cx = this.x;
+      var prog = Math.min(1, s.dist / (def.speed * s.travel));
+      var off = def.path(prog, s.t, s.side, s) || {};
       var baseY = U.lerp(s.y0, s.targetY, prog);
       var baseZ = U.lerp(s.z0, 10, prog);
       var ramp = Math.min(1, s.t / 6);                // ease the curve in: no sideways jump on the first frames
@@ -106,7 +109,8 @@
       this.z = Math.max(0, nz);
       this.vx = this.x - prevX; this.vy = this.y - prevY; this.vz = 0;
       this.spin += 0.6;
-      if (s.t > s.travel + 60) this.endSpecial();
+      if (def.fly && match) def.fly(this, s, match);       // phases: a pop-up lob, a snap off the post...
+      if (this.special && s.t > s.travel + 60) this.endSpecial();
       return;
     }
 

@@ -230,7 +230,7 @@
    "long_throws": 8,
    "penalty_taking": 14
   },
-  "special": "TORNADO",
+  "special": "WOLF",
   "default": true
  },
  {
@@ -277,7 +277,7 @@
    "long_throws": 4,
    "penalty_taking": 13
   },
-  "special": "VANISH",
+  "special": "DRUM",
   "default": true
  },
  {
@@ -367,7 +367,7 @@
    "long_throws": 8,
    "penalty_taking": 8
   },
-  "special": "PHOENIX"
+  "special": "COMET"
  },
  {
   "name": "Ferdi Kadıoğlu",
@@ -504,7 +504,7 @@
    "long_throws": 5,
    "penalty_taking": 10
   },
-  "special": "CANNON"
+  "special": "EYE"
  },
  {
   "name": "Barış Alper Yılmaz",
@@ -550,6 +550,6 @@
    "long_throws": 7,
    "penalty_taking": 12
   },
-  "special": "COMET"
+  "special": "FERRY"
  }
 ]

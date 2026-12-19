@@ -267,6 +267,186 @@
     }
   };
 
+
+  // ===================================================== Turkey's signature shots: the ball turns into something
+  function ell(ctx, x, y, rx, ry, c) {                  // filled ellipse in half-pixel rows
+    ctx.fillStyle = c;
+    for (var dy = -ry; dy <= ry; dy += 0.5) {
+      var w = rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry)));
+      ctx.fillRect(Math.round((x - w) * 2) / 2, Math.round((y + dy) * 2) / 2, Math.round(w * 4) / 2, 0.5);
+    }
+  }
+  // drawing in the shot's own frame: +x = the way it flies
+  function frame(ctx, sx, sy, d) {
+    return {
+      r: function (lx, ly, w, h, c) { px(ctx, d > 0 ? sx + lx : sx - lx - w, sy + ly, w, h, c); },
+      d: function (lx, ly, r, c) { disc(ctx, sx + lx * d, sy + ly, r, c); },
+      e: function (lx, ly, rx, ry, c) { ell(ctx, sx + lx * d, sy + ly, rx, ry, c); },
+      l: function (x1, y1, x2, y2, c, w) { line(ctx, sx + x1 * d, sy + y1, sx + x2 * d, sy + y2, c, w); }
+    };
+  }
+  // the first ticks: the ball squeezes into a glowing core before it changes
+  function morphCore(ctx, sx, sy, t, c1, c2) {
+    var k = t / 5;
+    ctx.globalAlpha = 0.6; disc(ctx, sx, sy, 7 - k * 3, c1); ctx.globalAlpha = 1;
+    disc(ctx, sx, sy, 3.2 - k * 1.2, c2); disc(ctx, sx, sy, 1.4, '#ffffff');
+  }
+  function always() { return true; }
+
+  // ------------------------------------------------------------ BOZKURT VOLLEY: a grey wolf at full stretch
+  function wolfShape(f, body, snout, dark, stretch) {
+    f.e(-7, 0.5, 2.4, 1.6, body);                         // hind legs tucked into a nosecone
+    f.e(-2, 0, 6, 3, body);                               // body
+    f.e(-2, 1.6, 5, 1.2, snout);                          // pale belly fur
+    f.d(4.5, -1, 2.8, body);                              // head
+    f.r(5.5, -2.2, 4, 1.8, snout);                        // upper jaw / snout
+    f.r(6, 0.6, 3.2, 1, snout);                           // lower jaw, open
+    f.r(6.5, -0.4, 2.8, 1, dark);                         // the open mouth
+    f.r(8.6, -0.6, 0.5, 0.5, '#ffffff'); f.r(7.6, -0.6, 0.5, 0.5, '#ffffff');   // fangs
+    f.r(3, -4.6, 1, 1.8, body); f.r(4.3, -5, 1, 1.8, body);                     // ears
+    f.l(1, 2, 1 + stretch, 3.4, body, 1);                 // front legs reaching
+  }
+  FX.WOLF = {
+    tint: '#c8f0ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-1, 3), vx: -s.dir * U.rand(0.2, 0.8), vy: 0,
+        vz: U.rand(-0.1, 0.3), life: 10, float: true, fade: true, size: 1, color: U.chance(0.5) ? '#e8f8ff' : '#8ab8e0' });
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special, tr = b.trail, n = tr.length;
+      if (s.t < 5) return;
+      var steps = [[3, '#4a5a70', 0.35], [2, '#6a9ccc', 0.55], [1, '#e8f8ff', 0.75]];   // slate tail, steel body, white snout
+      for (var i = 0; i < steps.length; i++) {
+        var tp0 = tr[Math.max(0, n - 1 - steps[i][0] * 2)]; if (!tp0) continue;
+        var p = tp(tp0, camX, ox, oy);
+        ctx.globalAlpha = steps[i][2];
+        frame(ctx, p[0], p[1], s.dir).e(-2, 0, 7, 3, steps[i][1]);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special, d = s.dir;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#60e0ff', '#d0d8e0'); return; }
+      var f = frame(ctx, sx, sy, d), st = Math.sin(m.tick * 0.9) * 1.2;
+      ctx.globalAlpha = 0.9; wolfShape(frame(ctx, sx - d * 0.5, sy - 0.5, d), '#fff4c0', '#fff4c0', '#fff4c0', 4);   // crescent-moon rim light
+      ctx.globalAlpha = 1;
+      wolfShape(f, '#6a8cb0', '#eef6ff', '#102030', 4 + st);
+      f.r(-6, -2.6, 2, 0.5, '#9ab8d8'); f.r(-3, -3, 2.5, 0.5, '#9ab8d8'); f.r(0.5, -2.8, 2, 0.5, '#9ab8d8');   // fur streaks
+      f.r(4.6, -2, 0.8, 0.6, '#ffd040');                   // amber eye
+    }
+  };
+
+  // ------------------------------------------------------------ MEHTER THUNDER: a war drum with tassels and a banner
+  FX.DRUM = {
+    tint: '#ffd0d0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 5 === 0) {
+        particle(m, { x: b.x, y: b.y, z: b.z, ring: true, r: 3, dr: 1.3, flat: 1, life: 13, fade: true, color: s.t % 10 ? '#fff0d8' : '#e02838' });
+        if (s.t % 10 === 0 && !m.silent) { m.sfx('bounce'); m.shake(2); }
+      }
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      var s = b.special, d = s.dir; if (s.t < 5) return;
+      for (var i = 0; i < 22; i++) {                       // the sancak ribbon fluttering behind
+        var wy = Math.sin(m.tick * 0.6 - i * 0.45) * (1 + i * 0.12);
+        px(ctx, sx - d * (6 + i), sy - 3 + wy, 1, 2.2, i > 17 ? '#ff5060' : '#d01020');
+      }
+      px(ctx, sx - d * 14 - (d < 0 ? 1 : 0), sy - 2.8 + Math.sin(m.tick * 0.6 - 8 * 0.45) * 2, 1, 1, '#ffffff');   // the crescent badge
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ff6070', '#ffd040'); return; }
+      var pulse = 1 + 0.25 * Math.max(0, Math.sin(m.tick * 0.8)), f = frame(ctx, sx, sy, s.dir);
+      f.e(0, 4, 6.5, 2.2, '#701018');                      // drum shell, tilted toward the camera
+      f.r(-6.5, -2, 13, 6, '#b01828');
+      f.r(-6.5, -2, 13, 0.8, '#e0b030'); f.r(-6.5, 3.4, 13, 0.8, '#e0b030');   // gold rims
+      for (var i = 0; i < 4; i++) { f.l(-5 + i * 3.2, -1.2, -3.4 + i * 3.2, 3.2, '#f0c850', 0.5); f.l(-3.4 + i * 3.2, -1.2, -5 + i * 3.2, 3.2, '#f0c850', 0.5); }   // cords
+      f.e(0, -2.2, 6.8, 2.4, '#e0b030');                   // drumhead, pulsing like a speaker
+      f.e(0, -2.2, 6 * pulse, 1.9 * pulse, '#f6ecd0');
+      f.e(0, -2.2, 2.5 * pulse, 0.8 * pulse, '#fffaf0');
+      var sw = Math.sin(m.tick * 0.7) * 1;                 // gold tassels
+      f.l(-6.5, 0, -7.5 + sw, 5, '#f0c040', 0.5); f.l(6.5, 0, 7.5 + sw, 5, '#f0c040', 0.5);
+      f.d(-7.5 + sw, 5.4, 0.8, '#e02838'); f.d(7.5 + sw, 5.4, 0.8, '#e02838');
+    }
+  };
+
+  // ------------------------------------------------------------ EVIL EYE RICOCHET: a spinning nazar bead
+  FX.EYE = {
+    tint: '#c0d8ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) {
+        var a = s.t * 0.7;
+        particle(m, { x: b.x + Math.cos(a) * 5, y: b.y + Math.sin(a) * 2, z: b.z + Math.sin(a) * 4, vx: -s.dir * 0.4, vy: 0, vz: 0.3,
+          life: 10, float: true, star: true, color: U.chance(0.5) ? '#ffffff' : '#a8dcff' });
+      }
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {
+        var p = tp(tr[i], camX, ox, oy); ctx.globalAlpha = (i + 1) / tr.length * 0.5;
+        disc(ctx, p[0], p[1], 1 + (i + 1) / tr.length * 2.5, i % 2 ? '#2040c0' : '#a8dcff');
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#3060ff', '#a8dcff'); return; }
+      var squash = 0.85 + 0.15 * Math.abs(Math.cos(m.tick * 0.5));   // spinning
+      ell(ctx, sx, sy, 5.6 * squash, 5.6, '#1838c0');
+      ell(ctx, sx, sy, 4.2 * squash, 4.2, '#a8dcff');
+      ell(ctx, sx, sy, 3 * squash, 3, '#ffffff');
+      // the pupil watches the goal
+      var vx = s.dir * 3, vy = ((SKL.GOAL_TOP + SKL.GOAL_BOTTOM) / 2 - b.y) * 0.05, l = Math.max(1, Math.sqrt(vx * vx + vy * vy));
+      disc(ctx, sx + vx / l * 1.1 * squash, sy + vy / l * 1.1, 1.5, '#06060c');
+      px(ctx, sx - 2, sy - 3.5, 1.5, 0.5, '#ffffff');      // shine
+      var a = m.tick * 0.6;                                // a star glint running round the rim
+      px(ctx, sx + Math.cos(a) * 5.6 * squash - 0.5, sy + Math.sin(a) * 5.6 - 0.5, 1, 1, '#ffffff');
+    }
+  };
+
+  // ------------------------------------------------------------ BOSPHORUS FERRY: a ferry on a bow wave, gulls alongside
+  function gull(ctx, x, y, flap, bank) {
+    var f = flap ? -1.6 : 0.4;
+    line(ctx, x - 3, y + f + bank, x, y, '#ffffff', 0.5); line(ctx, x, y, x + 3, y + f - bank, '#ffffff', 0.5);
+    px(ctx, x - 0.5, y, 1, 0.5, '#9098a0');
+  }
+  FX.FERRY = {
+    tint: '#ffffff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 2, y: b.y, z: b.z + 11, vx: -s.dir * 0.6, vy: 0, vz: 0.35, life: 18, float: true, fade: true,
+        size: 2, color: s.t % 6 ? '#4a4a50' : '#303036' });               // funnel smoke
+      if (!s.popX && s.t % 2 === 0) particle(m, { x: b.x + s.dir * 6, y: b.y + U.rand(-3, 3), z: 0.5, vx: U.rand(-0.4, 0.4) - s.dir * 0.4,
+        vy: U.rand(-0.8, 0.8), vz: U.rand(0.3, 0.9), life: 10, size: 1, color: '#ffffff' });   // bow spray
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special; if (s.t < 5) return;
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {               // the white wake
+        var p = tp(tr[i], camX, ox, oy), k = (i + 1) / tr.length;
+        ctx.globalAlpha = 0.5 * k; px(ctx, p[0] - 4, p[1] + 3 + Math.sin(i + m.tick * 0.5), 8, 1, '#ffffff');
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special, d = s.dir;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#b8e0ff', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy, d);
+      if (!s.popX) { f.e(8.5, 3.6, 3, 1.4, '#ffffff'); f.e(-2, 4, 10, 1, '#d8f0ff'); }   // bow wave and foam
+      f.r(-9, 1, 18, 2.6, '#1a2440'); f.r(9, 1, 1.5, 1.6, '#1a2440');                    // dark hull, raked bow
+      f.r(-8.5, -2, 17, 3, '#f4f4ee');                                                   // main deck
+      for (var i = 0; i < 7; i++) f.r(-7.5 + i * 2.3, -1.2, 1, 1, '#2c4c9c');              // windows
+      f.r(-5, -4.5, 9, 2.5, '#ffffff'); f.r(-4, -3.8, 7, 0.6, '#2c4c9c');                 // upper deck
+      f.r(-1.2, -8, 2.6, 3.6, '#f0e0a0'); f.r(-1.2, -8, 2.6, 1, '#181818');               // funnel
+      var t = m.tick, flap = (t >> 2) % 2;
+      gull(ctx, sx + d * (4 + Math.sin(t * 0.2) * 2), sy - 12 + Math.sin(t * 0.15), flap, 0.6);
+      gull(ctx, sx - d * (6 + Math.cos(t * 0.2) * 2), sy + 9 + Math.cos(t * 0.17), 1 - flap, -0.6);
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;

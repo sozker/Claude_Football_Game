@@ -586,6 +586,7 @@
       if (ball.shot.team === team || ball.shot.checked === gk) continue;
       if (gk.isDown() || gk.state === 'hurt') continue;
       if (!this.inBox(team, ball.x, ball.y)) continue;
+      if (ball.special && ball.special.def.skipKeeper && ball.special.def.skipKeeper(this, gk, ball.special)) continue;
       var dx = Math.abs(ball.x - gk.x), dy = Math.abs(ball.y - gk.y);
       var rel = ball.z - gk.z;
       var pkKick = this.state === 'pk';
@@ -602,6 +603,9 @@
         var by = ball.special.by;
         chanceSave = 0.08 + Math.max(0, st.tackle + st.strength - 22) * 0.011 + Math.max(0, fromDist - 110) / 600;
         chanceSave -= Math.max(0, by.st.shoot - 10) * 0.008;
+        var sdf = ball.special.def;
+        if (sdf.keeperMod) chanceSave += sdf.keeperMod(this, gk, ball.special);
+        if (sdf.onKeeper) sdf.onKeeper(this, gk, ball.special);
         if (gk.staminaPct() < 0.25) chanceSave -= 0.05;
         if (pkKick) chanceSave += 0.15;                      // the keeper is set and waiting
         chanceSave = U.clamp(chanceSave, 0.03, 0.5);
@@ -685,9 +689,10 @@
   Match.prototype.startDuel = function (gk, team, saved) {
     var ball = this.ball;
     var goalDir = -team.attackDir;                           // towards the keeper's own net
-    var lineX = team.ownGoalX();
-    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: 26, goalDir: goalDir,
-      startX: gk.x, endX: saved ? gk.x + goalDir * Math.max(4, Math.abs(lineX - gk.x) * 0.55) : lineX + goalDir * 3,
+    var lineX = team.ownGoalX(), heavy = ball.special && ball.special.def.heavy;
+    if (heavy && saved && gk.staminaPct() < 0.35) { saved = false; this.notice('CARRIED OVER THE LINE!', '#ff6070', 90); }   // a tired keeper is driven back into the net
+    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy,
+      startX: gk.x, endX: saved ? gk.x + goalDir * Math.max(4, Math.abs(lineX - gk.x) * (heavy ? 0.85 : 0.55)) : lineX + goalDir * 3,
       z: U.clamp(ball.z, 4, 20), y: U.clamp(U.clamp(ball.y, gk.y - 8, gk.y + 8), SKL.GOAL_TOP + 5, SKL.GOAL_BOTTOM - 5) };
     gk.setState('wait');
     gk.facing = team.attackDir;
@@ -733,6 +738,14 @@
       ball.special = null;
       ball.kick(gk, -D.goalDir * U.rand(0.6, 1.4), U.rand(-1.5, 1.5), 4.2);
       ball.lastTouch = gk;
+      if (D.heavy && gk.st.strength >= 14) {                 // a big keeper braces, absorbs it and drops it at his feet
+        gk.takeDamage(def ? def.power : 5);
+        this.gainBall(gk); gk.mustPass = false; gk.dive = 0;
+        this.notice('BRACED! ' + gk.data.short, '#80ffff', 100);
+        this.hitStop(6); this.shake(6); this.sfx('knock');
+        if (this.updateControl) this.updateControl();
+        return;
+      }
       gk.takeDamage(def ? def.power * 2 : 10);
       gk.hurt(this, 30, D.goalDir * 0.8);
       gk.dive = 0;
@@ -761,19 +774,24 @@
     var shooterTeam = s.by.team;
     this.otherTeam(shooterTeam).onField.forEach(function (p) {
       if (!ball.special || p.isGK || p.isDown() || ball.ignore[p.id]) return;
-      if (U.dist(p.x, p.y, ball.x, ball.y) > 10) return;
+      if (U.dist(p.x, p.y, ball.x, ball.y) > (s.def.reach || 10)) return;
       if (Math.abs(ball.z - (p.z + 10)) > 15) return;
       ball.ignore[p.id] = 60;
-      var blocked = !s.def.pierce && p.st.strength >= 13 && U.chance(0.1);
-      p.takeDamage(s.def.power * 2);
-      p.knockDown(self, 70, s.dir * 3);
-      p.flashT = 4;
-      self.hitStop(3);
-      self.burst(p.x, p.y, 10, s.def.color, 10);
+      // a shot's own rule for defenders: true = handled, 'block' = stopped without knocking him over
+      var r = s.def.hitDefender ? s.def.hitDefender(self, p, ball, s) : false;
+      if (r === true) return;
+      var blocked = r === 'block' || (!s.def.pierce && p.st.strength >= 13 && U.chance(0.1));
+      if (r !== 'block') {
+        p.takeDamage(s.def.power * 2);
+        p.knockDown(self, 70, s.dir * 3);
+        p.flashT = 4;
+        self.hitStop(3);
+        self.burst(p.x, p.y, 10, s.def.color, 10);
+      }
       if (blocked) {
         ball.special = null;
         ball.kick(p, -s.dir * 2, U.rand(-1.5, 1.5), 3);
-        self.notice(p.data.short + ' BLOCKS IT!', '#ffffff', 70);
+        self.notice(p.data.short + (s.def.blockText || ' BLOCKS IT!'), '#ffffff', 70);
       }
     });
   };

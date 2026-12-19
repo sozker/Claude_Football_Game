@@ -72,6 +72,24 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Every substitution plays a short scene: the board shows the numbers, one player walks off, the other runs on.
   S / Enter skips it. Dev: `#watch&subTest`.
 
+## Super shots
+- 10 shared super shots (Comet Blast, Lightning Zigzag, Rising Phoenix, Iron Cannon, Mirage Split, Dive Drill, Banana Bend,
+  Ghost Shot, Rabbit Hop, Tornado Spiral). Within a team no two players have the same one; keepers have none (they have
+  their own super saves instead).
+- Turkey's forwards each have their own signature shot, where the ball turns into something else:
+  - **Bozkurt Volley** (Güler): a grey wolf on a flat, straight line. Goes straight through defenders (a frost scuff, no
+    tackle can stop it) but slows a little after the second one; stuns the keeper on contact. A keeper already in its
+    lane is much more likely to parry it.
+  - **Mehter Thunder** (Yıldız): a war drum on a heavy rising arc with a slow start. Its shock wave shoves defenders out
+    of the lane; a defender who jumps into it can body-check it. It drives the keeper back hard and carries a tired one
+    over the line, but a big keeper can brace and drop it at his feet.
+  - **Evil Eye Ricochet** (Akgün): a nazar bead bent wide onto the near post, which snaps inside along the line past a
+    keeper who went with the curve. A keeper already on that post (or a good one who reads it) can deal with it; struck
+    from the middle there is no angle, and it comes off the post as a dead ball.
+  - **Bosphorus Ferry** (Yılmaz): a ferry skimming ankle-high (slide tackles go under it), then popping up into a lob
+    that clears a keeper who came off his line. During the lob a defender can head it clear; a keeper deep on his line
+    can still tip it away.
+
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side
   always in its away kit, so the two teams are easy to tell apart. Kit colours are in `js/data/teams.js` (`kit` / `away`).

@@ -23,6 +23,7 @@
     for (var i = 0; i < 2; i++) {
       var team = this.teams[i];
       if (b.shot.team === team) continue;
+      if (b.special.def.skipKeeper && b.special.def.skipKeeper(this, team.gk(), b.special)) continue;
       var gx = team.ownGoalX(), dist = Math.abs(gx - b.x);
       if ((gx - b.x) * b.vx <= 0 || dist > 72 || dist < 6) continue;
       b.special.ssScan = b.special.ssScan || {};
