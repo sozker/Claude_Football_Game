@@ -1020,7 +1020,8 @@
     var own = scorer && scorer.team !== team;
     if (scorer && !own) scorer.goals++;
     var minute = Math.floor((this.halfSeconds - this.clock) / 60) + (this.half === 2 ? Math.round(this.halfSeconds / 60) : 0) + 1;
-    this.events.push({ team: team.index, scorer: scorer ? scorer.data.short : '?', own: own, half: this.half, minute: minute });
+    this.events.push({ team: team.index, scorer: scorer ? scorer.data.short : '?', name: scorer ? SKL.displayName(scorer.data) : '?',
+      own: own, half: this.half, minute: minute });
     this.state = 'goal';
     this.stateT = 130;
     this.nextKickoff = this.otherTeam(team).index;

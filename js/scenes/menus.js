@@ -363,11 +363,21 @@
       R.text(verdict, VW / 2, 60, '#ffff60', { align: 'center', scale: 2 });
       if (r.pk) R.text('(' + r.pk[0] + ' - ' + r.pk[1] + ' ON PENALTIES)', VW / 2, 76, '#ffffff', { align: 'center' });
       // scorers
-      var yl = 86, yr = 86;
-      r.events.forEach(function (e) {
-        var txt = e.scorer + ' ' + e.minute + "'" + (e.own ? ' OG' : '');
-        if (e.team === 0) { R.text(txt, VW / 2 - 20, yl, '#ffffff', { align: 'right' }); yl += 10; }
-        else { R.text(txt, VW / 2 + 20, yr, '#ffffff'); yr += 10; }
+      // one line per scorer with his goals, most first: "Guler (3)"; own goals listed separately
+      [0, 1].forEach(function (side) {
+        var list = [], by = {};
+        r.events.forEach(function (e) {
+          if (e.team !== side) return;
+          var key = (e.name || e.scorer) + (e.own ? '|og' : '');
+          if (!by[key]) { by[key] = { name: e.name || e.scorer, own: e.own, n: 0, first: list.length }; list.push(by[key]); }
+          by[key].n++;
+        });
+        list.sort(function (p, q) { return q.n - p.n || p.first - q.first; });
+        var step = list.length > 6 ? 64 / list.length : 10;
+        list.forEach(function (s, i) {
+          var txt = s.name + ' (' + (s.own ? (s.n > 1 ? s.n + ', OG' : 'OG') : s.n) + ')';
+          R.nameText(txt, side === 0 ? VW / 2 - 20 : VW / 2 + 20, 85 + i * step, '#ffffff', { align: side === 0 ? 'right' : 'left' });
+        });
       });
       R.text('SHOTS ' + r.shots[0] + ' - ' + r.shots[1], VW / 2, 150, '#c0c0c0', { align: 'center' });
       var won = r.pk ? (r.pk[0] > r.pk[1] ? 0 : 1) : r.homeScore === r.awayScore ? -1 : r.homeScore > r.awayScore ? 0 : 1, t = this.t;
