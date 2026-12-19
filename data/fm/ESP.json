@@ -40,7 +40,8 @@
    "stamina": 12,
    "strength": 11
   },
-  "default": true
+  "default": true,
+  "special": "-"
  },
  {
   "name": "Pau Cubarsí",
@@ -86,7 +87,8 @@
    "long_throws": 10,
    "penalty_taking": 10
   },
-  "default": true
+  "default": true,
+  "special": "HOP"
  },
  {
   "name": "Eric García",
@@ -132,7 +134,8 @@
    "long_throws": 8,
    "penalty_taking": 9
   },
-  "default": true
+  "default": true,
+  "special": "ZIGZAG"
  },
  {
   "name": "Pedri",
@@ -178,7 +181,8 @@
    "long_throws": 6,
    "penalty_taking": 11
   },
-  "default": true
+  "default": true,
+  "special": "BANANA"
  },
  {
   "name": "Lamine Yamal",
@@ -224,7 +228,8 @@
    "long_throws": 7,
    "penalty_taking": 15
   },
-  "default": true
+  "default": true,
+  "special": "PHOENIX"
  },
  {
   "name": "Mikel Oyarzábal",
@@ -271,7 +276,8 @@
    "penalty_taking": 18
   },
   "default": true,
-  "captain": true
+  "captain": true,
+  "special": "TORNADO"
  },
  {
   "name": "Unai Simón",
@@ -310,7 +316,8 @@
    "natural_fitness": 14,
    "stamina": 14,
    "strength": 13
-  }
+  },
+  "special": "-"
  },
  {
   "name": "Marc Cucurella",
@@ -355,7 +362,8 @@
    "free_kick_taking": 7,
    "long_throws": 12,
    "penalty_taking": 7
-  }
+  },
+  "special": "CANNON"
  },
  {
   "name": "Marcos Llorente",
@@ -400,7 +408,8 @@
    "free_kick_taking": 8,
    "long_throws": 7,
    "penalty_taking": 11
-  }
+  },
+  "special": "SPLIT"
  },
  {
   "name": "Fermín",
@@ -445,7 +454,8 @@
    "free_kick_taking": 10,
    "long_throws": 6,
    "penalty_taking": 12
-  }
+  },
+  "special": "COMET"
  },
  {
   "name": "Dani Olmo",
@@ -490,7 +500,8 @@
    "free_kick_taking": 14,
    "long_throws": 6,
    "penalty_taking": 15
-  }
+  },
+  "special": "DRILL"
  },
  {
   "name": "Nico Williams",
@@ -535,6 +546,7 @@
    "free_kick_taking": 11,
    "long_throws": 8,
    "penalty_taking": 14
-  }
+  },
+  "special": "VANISH"
  }
 ]

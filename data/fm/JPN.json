@@ -41,7 +41,8 @@
    "stamina": 12,
    "strength": 10
   },
-  "default": true
+  "default": true,
+  "special": "-"
  },
  {
   "name": "Hiroki Ito",
@@ -274,7 +275,7 @@
    "long_throws": 12,
    "penalty_taking": 15
   },
-  "special": "COMET",
+  "special": "CANNON",
   "default": true
  },
  {
@@ -321,7 +322,7 @@
    "free_kick_taking": 8,
    "penalty_taking": 7
   },
-  "special": "CANNON"
+  "special": "-"
  },
  {
   "name": "Tsuyoshi Watanabe",
@@ -366,7 +367,8 @@
    "free_kick_taking": 9,
    "long_throws": 11,
    "penalty_taking": 9
-  }
+  },
+  "special": "TORNADO"
  },
  {
   "name": "Gotoku Sakai",
@@ -411,7 +413,8 @@
    "free_kick_taking": 13,
    "long_throws": 11,
    "penalty_taking": 6
-  }
+  },
+  "special": "HOP"
  },
  {
   "name": "Kaishu Sano",
@@ -456,7 +459,8 @@
    "free_kick_taking": 6,
    "long_throws": 6,
    "penalty_taking": 8
-  }
+  },
+  "special": "PHOENIX"
  },
  {
   "name": "Daichi Kamada",

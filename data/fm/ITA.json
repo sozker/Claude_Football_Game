@@ -42,7 +42,8 @@
    "strength": 13,
    "free_kick_taking": 6
   },
-  "default": true
+  "default": true,
+  "special": "-"
  },
  {
   "name": "Alessandro Bastoni",
@@ -88,7 +89,8 @@
    "long_throws": 16,
    "penalty_taking": 8
   },
-  "default": true
+  "default": true,
+  "special": "DRILL"
  },
  {
   "name": "Giovanni Di Lorenzo",
@@ -134,7 +136,8 @@
    "long_throws": 14,
    "penalty_taking": 10
   },
-  "default": true
+  "default": true,
+  "special": "HOP"
  },
  {
   "name": "Nicolò Barella",
@@ -181,7 +184,8 @@
    "penalty_taking": 11
   },
   "default": true,
-  "captain": true
+  "captain": true,
+  "special": "SPLIT"
  },
  {
   "name": "Nicolò Zaniolo",
@@ -227,7 +231,8 @@
    "long_throws": 5,
    "penalty_taking": 11
   },
-  "default": true
+  "default": true,
+  "special": "COMET"
  },
  {
   "name": "Mateo Retegui",
@@ -273,7 +278,8 @@
    "long_throws": 7,
    "penalty_taking": 17
   },
-  "default": true
+  "default": true,
+  "special": "ZIGZAG"
  },
  {
   "name": "Marco Carnesecchi",
@@ -316,7 +322,8 @@
    "pace": 12,
    "stamina": 15,
    "strength": 13
-  }
+  },
+  "special": "-"
  },
  {
   "name": "Gianluca Mancini",
@@ -361,7 +368,8 @@
    "free_kick_taking": 3,
    "long_throws": 8,
    "penalty_taking": 6
-  }
+  },
+  "special": "CANNON"
  },
  {
   "name": "Federico Dimarco",
@@ -406,7 +414,8 @@
    "free_kick_taking": 18,
    "long_throws": 8,
    "penalty_taking": 13
-  }
+  },
+  "special": "BANANA"
  },
  {
   "name": "Sandro Tonali",
@@ -451,7 +460,8 @@
    "free_kick_taking": 13,
    "long_throws": 9,
    "penalty_taking": 12
-  }
+  },
+  "special": "PHOENIX"
  },
  {
   "name": "Matteo Politano",
@@ -496,7 +506,8 @@
    "free_kick_taking": 14,
    "long_throws": 11,
    "penalty_taking": 14
-  }
+  },
+  "special": "TORNADO"
  },
  {
   "name": "Mattia Zaccagni",
@@ -541,6 +552,7 @@
    "free_kick_taking": 12,
    "long_throws": 3,
    "penalty_taking": 15
-  }
+  },
+  "special": "VANISH"
  }
 ]

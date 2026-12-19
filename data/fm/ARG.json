@@ -41,7 +41,8 @@
    "stamina": 12,
    "strength": 12
   },
-  "default": true
+  "default": true,
+  "special": "-"
  },
  {
   "name": "Cristian Romero",
@@ -87,7 +88,8 @@
    "long_throws": 4,
    "penalty_taking": 8
   },
-  "default": true
+  "default": true,
+  "special": "HOP"
  },
  {
   "name": "Lisandro Martínez",
@@ -133,7 +135,8 @@
    "long_throws": 10,
    "penalty_taking": 10
   },
-  "default": true
+  "default": true,
+  "special": "DRILL"
  },
  {
   "name": "Enzo Fernández",
@@ -179,7 +182,8 @@
    "long_throws": 8,
    "penalty_taking": 14
   },
-  "default": true
+  "default": true,
+  "special": "TORNADO"
  },
  {
   "name": "Lautaro Martínez",
@@ -225,7 +229,8 @@
    "long_throws": 4,
    "penalty_taking": 15
   },
-  "default": true
+  "default": true,
+  "special": "VANISH"
  },
  {
   "name": "Lionel Messi",
@@ -272,7 +277,8 @@
    "penalty_taking": 17
   },
   "default": true,
-  "captain": true
+  "captain": true,
+  "special": "COMET"
  },
  {
   "name": "Juan Musso",
@@ -312,7 +318,8 @@
    "pace": 12,
    "stamina": 12,
    "strength": 12
-  }
+  },
+  "special": "-"
  },
  {
   "name": "Juan Foyth",
@@ -357,7 +364,8 @@
    "free_kick_taking": 11,
    "long_throws": 8,
    "penalty_taking": 8
-  }
+  },
+  "special": "ZIGZAG"
  },
  {
   "name": "Nicolás Tagliafico",
@@ -402,7 +410,8 @@
    "free_kick_taking": 11,
    "long_throws": 13,
    "penalty_taking": 6
-  }
+  },
+  "special": "PHOENIX"
  },
  {
   "name": "Nico Paz",
@@ -447,7 +456,8 @@
    "free_kick_taking": 16,
    "long_throws": 4,
    "penalty_taking": 13
-  }
+  },
+  "special": "BANANA"
  },
  {
   "name": "Alexis Mac Allister",
@@ -492,7 +502,8 @@
    "free_kick_taking": 13,
    "long_throws": 4,
    "penalty_taking": 14
-  }
+  },
+  "special": "CANNON"
  },
  {
   "name": "Gianluca Prestianni",
@@ -537,6 +548,7 @@
    "free_kick_taking": 12,
    "long_throws": 5,
    "penalty_taking": 10
-  }
+  },
+  "special": "SPLIT"
  }
 ]

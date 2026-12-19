@@ -41,7 +41,7 @@
    "stamina": 13,
    "strength": 13
   },
-  "special": "CANNON",
+  "special": "-",
   "default": true
  },
  {
@@ -320,7 +320,8 @@
    "pace": 6,
    "stamina": 7,
    "strength": 13
-  }
+  },
+  "special": "-"
  },
  {
   "name": "Ozan Kabak",
@@ -365,7 +366,8 @@
    "free_kick_taking": 4,
    "long_throws": 8,
    "penalty_taking": 8
-  }
+  },
+  "special": "PHOENIX"
  },
  {
   "name": "Ferdi Kadıoğlu",
@@ -501,7 +503,8 @@
    "free_kick_taking": 10,
    "long_throws": 5,
    "penalty_taking": 10
-  }
+  },
+  "special": "CANNON"
  },
  {
   "name": "Barış Alper Yılmaz",
@@ -546,6 +549,7 @@
    "free_kick_taking": 7,
    "long_throws": 7,
    "penalty_taking": 12
-  }
+  },
+  "special": "COMET"
  }
 ]

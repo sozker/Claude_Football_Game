@@ -43,7 +43,8 @@
    "free_kick_taking": 1,
    "penalty_taking": 8
   },
-  "default": true
+  "default": true,
+  "special": "-"
  },
  {
   "name": "Dayot Upamecano",
@@ -89,7 +90,8 @@
    "long_throws": 10,
    "penalty_taking": 10
   },
-  "default": true
+  "default": true,
+  "special": "DRILL"
  },
  {
   "name": "William Saliba",
@@ -135,7 +137,8 @@
    "long_throws": 6,
    "penalty_taking": 8
   },
-  "default": true
+  "default": true,
+  "special": "TORNADO"
  },
  {
   "name": "Manu Koné",
@@ -181,7 +184,8 @@
    "long_throws": 7,
    "penalty_taking": 7
   },
-  "default": true
+  "default": true,
+  "special": "VANISH"
  },
  {
   "name": "Kylian Mbappé",
@@ -228,7 +232,8 @@
    "penalty_taking": 18
   },
   "default": true,
-  "captain": true
+  "captain": true,
+  "special": "ZIGZAG"
  },
  {
   "name": "Michael Olise",
@@ -274,7 +279,8 @@
    "long_throws": 6,
    "penalty_taking": 14
   },
-  "default": true
+  "default": true,
+  "special": "COMET"
  },
  {
   "name": "Lucas Chevalier",
@@ -317,7 +323,8 @@
    "pace": 12,
    "stamina": 14,
    "strength": 12
-  }
+  },
+  "special": "-"
  },
  {
   "name": "Jules Koundé",
@@ -362,7 +369,8 @@
    "free_kick_taking": 9,
    "long_throws": 13,
    "penalty_taking": 11
-  }
+  },
+  "special": "HOP"
  },
  {
   "name": "Théo Hernández",
@@ -407,7 +415,8 @@
    "free_kick_taking": 11,
    "long_throws": 12,
    "penalty_taking": 10
-  }
+  },
+  "special": "CANNON"
  },
  {
   "name": "Boubacar Kamara",
@@ -452,7 +461,8 @@
    "free_kick_taking": 6,
    "long_throws": 5,
    "penalty_taking": 7
-  }
+  },
+  "special": "PHOENIX"
  },
  {
   "name": "Ousmane Dembélé",
@@ -497,7 +507,8 @@
    "free_kick_taking": 10,
    "long_throws": 5,
    "penalty_taking": 16
-  }
+  },
+  "special": "SPLIT"
  },
  {
   "name": "Marcus Thuram",
@@ -542,6 +553,7 @@
    "free_kick_taking": 5,
    "long_throws": 4,
    "penalty_taking": 13
-  }
+  },
+  "special": "BANANA"
  }
 ]

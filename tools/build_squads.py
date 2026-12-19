@@ -192,6 +192,22 @@ def js(v):
 def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
+ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
+
+def unique_specials(final):
+    """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still
+    free (starters first, then the bench by rating); the rest get the unused shots. Keepers get none: they have
+    their own super saves, and 10 outfield players already use all 10 shots."""
+    used, todo = set(), []
+    for q in final:
+        if q['pos'] == 'GK': q['special'] = '-'; continue
+        sp = conv.convert(q)[2]
+        if sp in ALL_SPECIALS and sp not in used: q['special'] = sp; used.add(sp)
+        else: todo.append(q)
+    free = [s for s in ALL_SPECIALS if s not in used]
+    for q in todo:
+        q['special'] = free.pop(0) if free else '-'
+
 def build(tid):
     T = TEAMS[tid]
     folder = os.path.join(ROOT, 'team manual scrap', T['folder'])
@@ -231,6 +247,7 @@ def build(tid):
         if p is cap: q['captain'] = True
         q['_look'] = p['_look']; q['_ovr'] = p['_ovr']
         final.append(q)
+    unique_specials(final)
     with open(os.path.join(ROOT, 'data', 'fm', tid + '.json'), 'w', encoding='utf-8') as f:
         json.dump([{k: v for k, v in q.items() if not k.startswith('_')} for q in final], f, ensure_ascii=False, indent=1)
     lines = []
