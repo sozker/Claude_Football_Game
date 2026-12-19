@@ -103,6 +103,9 @@
     gkroll: { frames: 2, get: function (f) { return f === 0
       ? { lean: 0.45, legF: [0.75, 0.9], legB: [-0.55, 0.5], armF: [-1.3, 0.2], armB: [0.9, 0.6], reachF: 1.2, face: 'grit' }
       : { lean: 0.35, legF: [0.85, 0.8], legB: [-0.6, 0.4], armF: [1.45, 0.05], armB: [-0.6, 0.5], reachF: 1.3 }; } },
+    // conceded: hands on the head (2 frames, a slow sway), or down on the knees
+    headhands: { frames: 2, get: function (f) { return stance({ lean: f ? -0.12 : -0.05, armF: [2.75, 1.75], armB: [2.6, 1.8], reachF: 1.15, reachB: 1.15, face: 'hurt' }); } },
+    kneel: { frames: 1, get: function () { return { lean: 0.32, legF: [0.05, 1.62], legB: [-0.05, 1.62], armF: [0.15, 0.25], armB: [-0.1, 0.25], face: 'closed' }; } },
     // first touch: the foot comes up to cushion a hard pass
     trap: { frames: 1, get: function () { return { lean: -0.1, legF: [1.15, 0.75], legB: [-0.05, 0.15], armF: [1.3, 0.3], armB: [-1.0, 0.35] }; } },
     // out of puff: hands on the knees, chest heaving (2 frames)

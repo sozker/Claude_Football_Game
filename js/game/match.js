@@ -95,6 +95,7 @@
 
   Match.prototype.setupKickoff = function (teamIdx, first) {
     this.duel = null;
+    this.allPlayers().forEach(function (p) { p.dejected = null; });
     this.netTear = null;
     var kt = this.teams[teamIdx];
     if (!first) this.cpuSubsAtStoppage();            // after a goal
@@ -957,7 +958,16 @@
       else if (p === scorer) { p.celeb = { style: style, t: 0 }; p.facing = p.x < FW / 2 ? 1 : -1; if (style === 'backflip') p.animT = 29; }
       else if (!p.isGK) p.celeb = { style: 'join', target: scorer, t: 0 };
     });
+    this.dejectTeam(this.otherTeam(team));
     if (superGoal) this.netTear = { side: this.netBulge.side, y: this.ball.y, z: U.clamp(this.ball.z, 6, SKL.GOAL_HEIGHT - 6) };
+  };
+
+  // The side that conceded (or lost): hands on heads, a few on their knees, the keeper slumped on the turf.
+  Match.prototype.dejectTeam = function (team) {
+    team.onField.forEach(function (p, i) {
+      if (p.isDown()) return;
+      p.dejected = p.isGK ? 'gkslump' : (U.hash(p.data.name) + i) % 3 === 0 ? 'kneel' : 'headhands';
+    });
   };
 
   // Keep the ball inside the net after a goal.
@@ -990,6 +1000,12 @@
     } else {
       this.state = 'fulltime';
       this.showBanner('FULL TIME', '#ffffff', 120);
+      var s0 = this.teams[0].score, s1 = this.teams[1].score;
+      if (s0 !== s1) {                                    // winners jump for joy, losers hang their heads
+        var win = this.teams[s0 > s1 ? 0 : 1];
+        win.onField.forEach(function (p) { if (!p.isDown()) { p.setState('celebrate'); p.celeb = null; } });
+        this.dejectTeam(this.otherTeam(win));
+      }
     }
   };
 
