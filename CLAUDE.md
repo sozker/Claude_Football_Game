@@ -1,6 +1,6 @@
 # Street Kick League: notes for Claude
 
-An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no Nekketsu Soccer League). It must **feel** like Goal 3 without copying its name, characters, art, music or levels. The current version is v1.2. The user-facing docs are in `README.md`, and the latest design review is in `docs/consult-report.md`.
+An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no Nekketsu Soccer League). It must **feel** like Goal 3 without copying its name, characters, art, music or levels. The current version is v1.6. The user-facing docs are in `README.md`, and the latest design review is in `docs/consult-report.md`.
 
 ## Hard rules
 - The game must run opened straight from `file://`: vanilla JS, classic `<script>` tags (no ES modules), everything on `window.SKL`. Don't use image files that need pixel reads.
@@ -102,5 +102,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `pass` (side-foot), `punch` (wind-up/jab/recoil, `reachF`/`fistF` stretch the arm past the big head), `slide` (low,
   leg out), `charge`; `actionLines` in draw.js adds motion lines; shots get a flash + speed lines, passes a ring,
   slides kick up turf. Check poses with the gallery (#scene=gallery).
+- v1.6 (2026-12-19): CPU formations (`cpuStartFormation`/`cpuFormation` in ai.js, self-test `form`); keeper super saves
+  (`js/data/supersaves.js` = 16 moves, one per keeper via `SKL.KEEPER_SAVE`; `js/game/supersave.js` = frozen
+  sequence: cut-in, approach, contact, resolve; `SKL.MAX_SUPER_SAVES` 2 per team per match, also in shootouts;
+  self-test `superSaves`, `superSaveOverCap` must be absent). Many new poses/frames (see README Animations);
+  `p.dejected` = reaction pose, `p.koTo` = jog-back target at kickoff, `Match.walkOff` at half time, woodwork
+  (`m.woodwork`, self-test `woodwork`). Stuck test now counts only players in the normal state. With super saves,
+  CPU matches average about 4.5-5.5 goals.
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

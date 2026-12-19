@@ -86,7 +86,7 @@
           var moved = Math.abs(p.x - (p._lx || 0)) + Math.abs(p.y - (p._ly || 0)) > 0.3;
           p._lx = p.x; p._ly = p.y;
           var h = t.homePos(p, m), far = U2.dist(p.x, p.y, h.x, h.y) > 40;
-          p._stillT = !moved && far ? (p._stillT || 0) + 1 : 0;
+          p._stillT = !moved && far && p.state === 'normal' ? (p._stillT || 0) + 1 : 0;   // fights (punch, charge) don't count
           s.worst = Math.max(s.worst, p._stillT);
           if (p._stillT === 120) { s.count++; if (s.who.length < 6) s.who.push(p.data.short + ' ' + p.state + (p.mustPass ? ' mustPass' : '') + ' y' + Math.round(p.y)); }
         });

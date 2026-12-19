@@ -81,7 +81,24 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   for the team with the ball (yellow name and a ball mark), and the player closest to the ball for the other team.
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
-  Dev: `#watch&gkTest=up|down|high|mid` fires a shot at the away keeper.
+  Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
+- **Super saves**: every keeper has his own signature move for stopping a special shot (16 different ones, e.g.
+  Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
+  clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
+  Dev: `#special=COMET&ss=TIDE_WALL` plays a given one (ids in `js/data/supersaves.js`).
+- **CPU formations**: against a clearly stronger side the CPU lines up 2-2-1 (it may go 1-2-2 against a weak one).
+  During the match it goes 1-2-2 when chasing a goal and 2-2-1 to protect a late lead ("TUR SWITCH TO 1-2-2").
+
+## Animations
+- Actions: header, throw-in (ball overhead, then release), keeper catch and underarm throw-out, keeper punch clear,
+  3-frame shoulder charge, trapping a hard pass, jump up/down with a landing crouch, skid on sharp turns,
+  a front-facing frame when turning round, dribble touches in step with the stride.
+- Reactions: 2-frame hit reaction, sit up / kneel / rise after a knockdown, tired players rest hands on knees and
+  sweat, blinking, keeper bouncing on his toes. The side that concedes puts hands on heads or kneels (the keeper
+  slumps); winners celebrate at full time, and both captains appear on the result screen.
+- Match flow: players jog back for the kickoff after a goal and walk off at half time; shots can come back off the
+  post or bar; the crowd wears team colours, jumps with confetti on goals and stands up for cut-ins.
+- Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
 - Eight teams: Japan, Turkey, England, Argentina, Brazil, France, Italy and Spain, with FM27 data from player
