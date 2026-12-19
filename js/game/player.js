@@ -72,6 +72,7 @@
     if (this.invuln > 0) this.invuln--;
     if (this.kickPose > 0) this.kickPose--;
     if (this.dive > 0) this.dive--;
+    if (this.switchFlash > 0) this.switchFlash--;
     if (this.flashT > 0) this.flashT--;
     if (this.punchPose > 0) this.punchPose--;
     if (this.boostPose > 0) this.boostPose--;

@@ -141,19 +141,18 @@
       UI.background(ctx, 'rgba(0,0,30,0.75)');
       UI.title('CONTROLS', 6);
       var rows = [
-        ['ARROWS', 'MOVE YOUR CAPTAIN / AIM'],
+        ['ARROWS', 'MOVE / AIM (YOU PLAY WHOEVER HAS THE BALL)'],
         ['W (HOLD)', 'RUN (USES STAMINA)'],
-        ['', 'WITH BALL', 'WITHOUT BALL', 'MATE HAS BALL'],
-        ['A', 'LONG PASS', 'SLIDE TACKLE', 'CROSS TO ME!'],
-        ['S', 'SHORT PASS', 'CHARGE/PUNCH', 'PASS TO ME!'],
-        ['D', 'SHOOT', 'HEADER/VOLLEY', 'SHOOT NOW!'],
-        ['E', 'JUMP', 'JUMP', 'JUMP'],
+        ['Q', 'SWITCH TO THE PLAYER CLOSEST TO THE BALL'],
+        ['', 'WITH BALL', 'WITHOUT BALL'],
+        ['A', 'LONG PASS', 'SLIDE TACKLE'],
+        ['S', 'SHORT PASS', 'CHARGE/PUNCH'],
+        ['D', 'SHOOT', 'HEADER/VOLLEY'],
         ['E THEN D', 'SPECIAL SHOT AT THE TOP OF THE JUMP!'],
         ['FAR AWAY', 'A / S: SEND A TEAMMATE TO TACKLE'],
-        ['W + E', 'RUNNING JUMP   E IN AIR: SHOULDER JUMP'],
+        ['E', 'JUMP  (W+E: RUNNING JUMP, E IN AIR: SHOULDER JUMP)'],
         ['', 'TEAM ORDERS'],
-        ['1 / 2', 'ALL ATTACK / ALL DEFEND'],
-        ['3 / 4', 'PRESS & MARK / PASS TO ME!'],
+        ['1/2/3', 'ALL ATTACK / ALL DEFEND / PRESS & MARK'],
         ['ESC / P', 'PAUSE, SUBS, FORMATION']
       ];
       var X = [8, 62, 160, 268];
@@ -168,7 +167,7 @@
         y += 12;
       });
       R.text('PLAYER 2: NUMPAD 8456 MOVE, 1 / 0 / 3 = A / S / D,', VW / 2, y + 1, '#80e0ff', { align: 'center' });
-      R.text('7 RUN, 9 JUMP  (OR A GAMEPAD)', VW / 2, y + 10, '#80e0ff', { align: 'center' });
+      R.text('7 RUN, 9 JUMP, + SWITCH  (OR A GAMEPAD, LB = SWITCH)', VW / 2, y + 10, '#80e0ff', { align: 'center' });
       UI.hint('S / ESC: BACK');
     }
   };

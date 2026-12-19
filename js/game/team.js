@@ -77,15 +77,15 @@
   // world x for a "fraction of the pitch towards the opponent goal"
   Team.prototype.fxToX = function (fx) { return this.ownGoalX() + this.attackDir * fx * SKL.FIELD_W; };
   Team.prototype.xToFx = function (x) { return (x - this.ownGoalX()) * this.attackDir / SKL.FIELD_W; };
+  // A human side controls one player at a time (team.user): whoever has the ball, or the one picked to defend.
   Team.prototype.isAIControlled = function (p) {
-    if (this.human && p === this.captain) return false;
-    if (this.p2role === 'captain' && p === this.captain) return false;
+    if (this.user && p === this.user) return false;
     if (this.p2role === 'keeper' && p === this.onField[0]) return false;
     return true;
   };
   // The player that player 2 controls on this team (or null).
   Team.prototype.p2Player = function () {
-    return this.p2role === 'captain' ? this.captain : this.p2role === 'keeper' ? this.onField[0] : null;
+    return this.p2role === 'captain' ? (this.user || this.captain) : this.p2role === 'keeper' ? this.onField[0] : null;
   };
   Team.prototype.activeOrder = function () { return SKL.ORDERS[this.order]; };
 
@@ -172,6 +172,7 @@
     if (match && match.ball.owner === out) match.ball.setOwner(benchPlayer);
     if (match && match.ball.passTo === out) match.ball.passTo = null;
     this.onField[fieldIdx] = benchPlayer;
+    if (out === this.user) this.user = benchPlayer;
     var wasCaptain = out === this.captain;
     if (wasCaptain) this.captain = benchPlayer;
     if (fieldIdx === 0 && wasCaptain) this.captain = this.onField[1];

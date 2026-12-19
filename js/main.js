@@ -70,6 +70,40 @@
       }
       return ok;
     };
+    // who the human controls: always the man on the ball; the keeper only while he holds it
+    out.control = { onBall: 0, onBallBad: 0, gkBad: 0, lostBall: 0, lostBallOk: 0, q: 0, qOk: 0, offPitch: 0 };
+    var U2 = SKL.util;
+    function trackControl(m, c) {
+      m.teams.forEach(function (t) {
+        if (!t.user) return;
+        var o = m.ball.owner;
+        if (t.onField.indexOf(t.user) < 0) c.offPitch++;
+        if ((m.state === 'play' || m.state === 'restart') && o && o.team === t && !(t.p2role === 'keeper' && o.isGK)) {
+          c.onBall++; if (t.user !== o) c.onBallBad++;
+        }
+        if (t.user.isGK && o !== t.user && m.state !== 'pk') c.gkBad++;
+        if (t._checkLost) {                     // the tick after losing the ball: the closest outfield player is now yours
+          t._checkLost = false;
+          var best = m.closestOutfield(t), b = m.ball;
+          c.lostBall++;
+          if (best && U2.dist(t.user.x, t.user.y, b.x, b.y) <= U2.dist(best.x, best.y, b.x, b.y) + 8) c.lostBallOk++;
+        }
+        if (o && o.team !== t && m._prevPoss === t && m.state === 'play') t._checkLost = true;
+      });
+      if (m.ball.owner) m._prevPoss = m.ball.owner.team;
+    }
+    // a crude "human": moves about, passes and shoots with the ball, tackles without it
+    function autoUser(m, team, t) {
+      var c = team.user;
+      if (!c || t % 7) return;
+      c.input.mx = [-1, 0, 1][(t / 50 | 0) % 3]; c.input.my = [-1, 0, 1][(t / 70 | 0) % 3];
+      if (m.ball.owner === c) {
+        if (c.holdT > 50 && t % 3 === 0) { if (c.isGK || c.mustPass || t % 2) c.shortPass(m, team.attackDir, 0); else c.shoot(m, 0); }
+      } else {
+        if (t % 63 === 0) c.slideTackle(m, 1, 0);
+        if (t % 77 === 0) c.attack(m, 1, 0);
+      }
+    }
     var nMatches = parseInt((location.hash.match(/n=(\d+)/) || [])[1] || '4', 10);
     try {
       // render every screen once
@@ -110,18 +144,19 @@
           }
           if (m.state === 'fulltime') break;
           m.savePrev(); m.update();
-          if (human === 0 && t % 7 === 0) {
-            // crude random "player": give the captain random inputs
-            var c = m.teams[0].captain;
-            c.input.mx = [-1, 0, 1][(t / 50 | 0) % 3]; c.input.my = [-1, 0, 1][(t / 70 | 0) % 3];
-            if (t % 140 === 0) m.teams[0].setOrder(['ATTACK', 'DEFEND', 'PRESS', 'PASSME'][(t / 140 | 0) % 4], m);
-            if (m.ball.owner === c && t % 91 === 0) c.shoot(m, 0);
-            if (m.ball.owner !== c && t % 63 === 0) c.slideTackle(m, 1, 0);
-            if (m.ball.owner !== c && t % 77 === 0) c.attack(m, 1, 0);
-            // direct orders to teammates (pass / cross / shoot / slide / charge)
-            var bo = m.ball.owner;
-            if (bo && bo !== c && bo.team === c.team && t % 35 === 0) m.teamCommand(c.team, bo, ['pass', 'cross', 'shoot'][(t / 35 | 0) % 3]);
-            if (bo && bo.team !== c.team && t % 49 === 0) { var mt = m.nearestMate(c.team, bo, c); if (mt) m.teamCommand(c.team, mt, t % 98 ? 'slide' : 'charge'); }
+          trackControl(m, out.control);          // check right after the game tick, before the fake player acts
+          if (human === 0) {
+            autoUser(m, m.teams[0], t);
+            if (t % 140 === 0) m.teams[0].setOrder(['ATTACK', 'DEFEND', 'PRESS'][(t / 140 | 0) % 3], m);
+            var bo = m.ball.owner, me = m.teams[0].user;
+            if (bo && bo.team !== me.team && t % 49 === 0) { var mt = m.nearestMate(me.team, bo, me); if (mt) m.teamCommand(me.team, mt, t % 98 ? 'slide' : 'charge'); }
+            if (t % 900 === 450 && m.state === 'play' && bo !== me) {       // Q: switch to the closest other teammate
+              var want = m.closestOutfield(me.team, me);
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' }));
+              m.savePrev(); m.update(); t++;
+              window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyQ' })); SKL.input.endTick();
+              out.control.q++; if (m.teams[0].user === want || m.ball.owner === m.teams[0].user) out.control.qOk++;
+            }
           }
           stats.states[m.state] = (stats.states[m.state] || 0) + 1;
           m.allPlayers().forEach(function (p) { if (p.state === 'down' && p.stateT === 1) stats.knockdowns++; });
@@ -166,15 +201,17 @@
         while (tm.state !== 'fulltime' && n < 30000) {
           if (tm.state === 'halftime') tm.startSecondHalf();
           tm.savePrev(); tm.update(); n++;
+          trackControl(tm, out.control);
+          tm.teams.forEach(function (tt) { if (tt.user) autoUser(tm, tt, n); });
           if (n % 400 === 0) SKL.Draw.match(SKL.render.ctx, tm, 0.5);
         }
         var r2 = tm.result();
         out.twoPlayer.push({ role: p2.role, ticks: n, state: tm.state, score: r2.homeScore + '-' + r2.awayScore, pk: r2.pk });
       });
-      (function () {      // a held P2 key moves P2's captain
+      (function () {      // a held P2 key moves P2's player
         var vm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true, p2: { team: 1, role: 'captain' } });
         vm.state = 'play';
-        var c2 = vm.teams[1].captain, x0 = c2.x;
+        var c2 = vm.teams[1].user, x0 = c2.x;
         window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Numpad4' }));
         for (var i = 0; i < 30; i++) { vm.savePrev(); vm.update(); }
         window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Numpad4' }));

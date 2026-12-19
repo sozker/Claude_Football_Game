@@ -253,9 +253,9 @@
     }
 
     // captain ordered "pass to me"
-    if (team.human && team.order === 'PASSME' && ai.obeys && !team.captain.isDown() && safeTarget(team, team.captain)) {
-      var dc = U.dist(p.x, p.y, team.captain.x, team.captain.y);
-      if (dc < 120) p.shortPass(match, 0, 0, team.captain); else p.longPass(match, 0, 0, team.captain);
+    if (team.user && team.order === 'PASSME' && ai.obeys && !team.user.isDown() && safeTarget(team, team.user)) {
+      var dc = U.dist(p.x, p.y, team.user.x, team.user.y);
+      if (dc < 120) p.shortPass(match, 0, 0, team.user); else p.longPass(match, 0, 0, team.user);
       team.order = team.prevOrder || 'NORMAL';
       return;
     }
@@ -292,9 +292,9 @@
         ai.dodgeY = opp.p.y > p.y ? -1 : 1;
         if (p.y < 15) ai.dodgeY = 1; else if (p.y > SKL.FIELD_H - 15) ai.dodgeY = -1;
       } else if (U.chance(0.3)) ai.dodgeY = 0;
-      // human team: feed the captain when he's in a better spot
-      if (team.human && p !== team.captain && !team.captain.isDown() && !isFW) {
-        var c = team.captain;
+      // human team (only the co-op keeper carries for it): feed the player the human controls
+      if (team.user && p !== team.user && !team.user.isDown() && !isFW) {
+        var c = team.user;
         var ahead = (c.x - p.x) * dir;
         var cOpen = nearestOpponent(match, c).d > 28;
         var feed = (0.03 + p.tr.obey * 0.004) * TUNE.passToCaptainBias;
@@ -316,7 +316,7 @@
 
   // The captain told the ball carrier to pass / cross / shoot.
   function obeyCarrierOrder(match, p, team) {
-    var cmd = p.ai.cmd, c = team.captain;
+    var cmd = p.ai.cmd, c = team.user || team.captain;
     if (match.state !== 'play' && match.state !== 'restart') return false;
     if (cmd.kind === 'pass' || cmd.kind === 'cross') {
       p.ai.cmd = null;
@@ -366,9 +366,9 @@
       if (match.state === 'pk') return;
       var pressed = nearestOpponent(match, p).d < 45;
       if (match.state === 'play' && p.holdT > (pressed ? 20 : TUNE.keeperHold)) {
-        var c = team.captain;
+        var c = team.user || team.captain;
         var target = null;
-        if (team.human && !c.isDown() && (c.x - p.x) * dir > 10 && safeTarget(team, c) && (team.order === 'PASSME' || U.chance(0.5))) target = c;
+        if (team.user && !c.isDown() && (c.x - p.x) * dir > 10 && safeTarget(team, c) && (team.order === 'PASSME' || U.chance(0.5))) target = c;
         if (!target) target = match.findPassTarget(p, dir, 0, 'auto');
         if (target) {
           var d = U.dist(p.x, p.y, target.x, target.y);

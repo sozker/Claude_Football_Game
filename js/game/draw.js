@@ -330,9 +330,14 @@
       drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit);
       if (p.state === 'down' && p.z < 1 && p.stateT > 18) dizzy(p, sx, gy, m.tick);
       var isP2 = m.p2 && p === m.teams[m.p2.team].p2Player();
-      if (((human && p === human.captain) || isP2) && !p.isDown()) {
+      if (((human && p === human.user) || isP2) && !p.isDown()) {
         var blink = (m.tick >> 4) % 2, mc = isP2 ? (blink ? '#40ffff' : '#ffffff') : (blink ? '#ffff00' : '#ffffff');
         var ty = gy - p.z - 34;
+        if (p.switchFlash > 0) {                       // just switched to him: a quick ring so the eye finds him
+          var rr = 4 + (14 - p.switchFlash) * 0.9;
+          ctx.strokeStyle = isP2 ? 'rgba(64,255,255,0.8)' : 'rgba(255,255,0,0.8)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(sx, gy, rr * 1.6, rr * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+        }
         rect(sx - 3, ty, 7, 1, mc);
         rect(sx - 2, ty + 1, 5, 1, mc);
         rect(sx - 1, ty + 2, 3, 1, mc);
@@ -342,9 +347,9 @@
     });
     goalFront(camX, 0); goalFront(camX, 1);
 
-    // captain off-screen: blinking arrow at the edge
-    if (human && !m.pk) {
-      var cp = human.captain, csx = cp.x - camX + ox, cy = U.clamp(PT + cp.y + oy - 12, PT + 6, VH - 30);
+    // controlled player off-screen: blinking arrow at the edge
+    if (human && human.user && !m.pk) {
+      var cp = human.user, csx = cp.x - camX + ox, cy = U.clamp(PT + cp.y + oy - 12, PT + 6, VH - 30);
       if ((csx < -4 || csx > VW + 4) && (m.tick >> 3) % 2) {
         var right = csx > VW, ax = right ? VW - 4 : 3;
         for (var k = 0; k < 5; k++) rect(right ? ax - k : ax + k, cy - k, 1, k * 2 + 1, '#ffff00');
@@ -356,7 +361,7 @@
     var o = m.ball.owner;
     if (o) {
       var nx = o.x - camX + ox, ny = PT + o.y + oy - o.z - 44;
-      R.nameText(SKL.displayName(o.data), nx, Math.max(PT - 6, ny) + 1, o.team === human ? '#ffff80' : '#ffffff', { align: 'center' });
+      R.nameText(SKL.displayName(o.data) + (o.isCaptain ? ' (C)' : ''), nx, Math.max(PT - 6, ny) + 1, o.team === human ? '#ffff80' : '#ffffff', { align: 'center' });
     }
 
     // speech bubbles
@@ -426,8 +431,8 @@
     if (human) {
       var ord = human.activeOrder();
       R.text(ord.label, VW - 4, 2, ord.color, { align: 'right' });
-      // captain stamina
-      var c = human.captain;
+      // the controlled player's stamina
+      var c = human.user || human.captain;
       rect(0, 12, 128, 9, 'rgba(0,0,0,0.55)');
       R.nameText(SKL.displayName(c.data), 3, 13, '#ffff80');
       var bw = 50, bx = 74;
@@ -508,7 +513,7 @@
       var col = hudColor(t.data);
       t.onField.forEach(function (p) {
         var px = x0 + U.clamp(p.x / FW, 0, 1) * (w - 1), py = y0 + U.clamp(p.y / FH, 0, 1) * (h - 2);
-        var cc = (human && p === human.captain && (m.tick >> 3) % 2) ? '#ffff00' : col;
+        var cc = (human && p === human.user && (m.tick >> 3) % 2) ? '#ffff00' : col;
         rect(px, py, 2, 2, cc);
       });
     });

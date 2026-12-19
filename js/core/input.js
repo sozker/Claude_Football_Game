@@ -14,12 +14,12 @@
     order1: ['Digit1'],
     order2: ['Digit2'],
     order3: ['Digit3'],
-    order4: ['Digit4'],
+    switchPlayer: ['KeyQ', 'Pad1LB'],     // control the teammate closest to the ball
     // player 2 (2-player modes): numpad, or the first gamepad
     p2Up: ['Numpad8', 'Pad0Up'], p2Down: ['Numpad5', 'Numpad2', 'Pad0Down'],
     p2Left: ['Numpad4', 'Pad0Left'], p2Right: ['Numpad6', 'Pad0Right'],
     p2LongPass: ['Numpad1', 'Pad0Y'], p2ShortPass: ['NumpadDecimal', 'Numpad0', 'Pad0X'], p2Shoot: ['Numpad3', 'Pad0A'],
-    p2Run: ['Numpad7', 'Pad0RB'], p2Jump: ['Numpad9', 'Pad0B'],
+    p2Run: ['Numpad7', 'Pad0RB'], p2Jump: ['Numpad9', 'Pad0B'], p2SwitchPlayer: ['NumpadAdd', 'Pad0LB'],
     pause: ['Escape', 'KeyP', 'Pad0Start', 'Pad1Start'],
     confirm: ['Enter', 'KeyS', 'Space', 'Pad0A', 'Pad1A'],
     back: ['Escape', 'KeyA', 'Backspace', 'Pad0B', 'Pad1B'],
@@ -33,7 +33,7 @@
   var PREVENT = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1, Backspace: 1, F2: 1 };
 
   // Gamepads (standard mapping) become virtual key codes: pad 0 = player 2, pad 1 = player 1.
-  var PAD_BUTTONS = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 5: 'RB', 7: 'RB', 9: 'Start', 12: 'Up', 13: 'Down', 14: 'Left', 15: 'Right' };
+  var PAD_BUTTONS = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 7: 'RB', 9: 'Start', 12: 'Up', 13: 'Down', 14: 'Left', 15: 'Right' };
   function pollPads() {
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (var n = 0; n < 2; n++) {

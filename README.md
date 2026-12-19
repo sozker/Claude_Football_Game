@@ -8,26 +8,29 @@ Double-click `index.html`, or drag it into Chrome, Edge or Firefox.
 Keep the folder together, because the game needs the `css` and `js` folders next to `index.html`.
 
 ## Controls
-| Key | With the ball | Without the ball | A teammate has the ball |
-|---|---|---|---|
-| Arrows | Move / aim | Move | Move |
-| W (hold) | Run (uses stamina) | Run | Run |
-| A | Long pass (in the air) | Sliding tackle* | "Cross it to me!" |
-| S | Short pass | Shoulder charge / punch* | "Pass it to me!" |
-| D | Shoot (Up/Down aims high/low corner) | Header / volley | "Shoot now!" (he tries his special if he can) |
-| E | Jump | Jump | Jump |
+| Key | With the ball | Without the ball |
+|---|---|---|
+| Arrows | Move / aim | Move |
+| W (hold) | Run (uses stamina) | Run |
+| A | Long pass (in the air) | Sliding tackle* |
+| S | Short pass | Shoulder charge / punch* |
+| D | Shoot (Up/Down aims high/low corner) | Header / volley |
+| E | Jump | Jump |
+| Q | | Switch to your player closest to the ball |
 
 \* If you are far from the opponent with the ball (more than about 40 px), A / S instead send
 your nearest teammate to slide-tackle / charge him.
 | **E, then D in the air** | **Special shot** (needs stamina; "SP" flashes in the HUD when ready) | |
-| 1 / 2 / 3 / 4 | Orders: All Attack / All Defend / Press & Mark / Pass to me | |
+| 1 / 2 / 3 | Team orders: All Attack / All Defend / Press & Mark | |
 | Esc or P | Pause: substitutions, formation, controls, quit | |
 | F / M | Fullscreen / sound on-off | |
 
-You control only the captain, marked by the arrow above his head. Teammates follow orders
-depending on their **OBEY** trait and how tired they are. "OK!" means they will follow the order and "NO!" means they won't.
-Press the same order key again to go back to NORMAL. Direct orders (pass / cross / shoot / tackle)
-use the same rule: selfish players say yes to "shoot now!" more readily, aggressive ones to "tackle him!".
+You control whoever has the ball, marked by the arrow above his head; control moves to a teammate when he
+receives your pass. When the other team wins the ball, you take your outfield player closest to it, and **Q** switches
+to the closest other teammate. Your keeper is yours only while he holds the ball (S throws it, A / D kick it long);
+saves are automatic. The captain wears the armband and takes kickoffs.
+Teammates follow team orders depending on their **OBEY** trait and how tired they are. "OK!" means they will follow
+the order and "NO!" means they won't. Press the same order key again to go back to NORMAL.
 
 ## Adding teams (future versions)
 Open `js/data/teams.js`, copy one team block, change the `id`, kit colours and the 12 players,
@@ -106,8 +109,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - F2 during play: debug overlay (player states, FPS)
 
 ## v1.2 changes (from the game-consult list)
-- **Direct orders**: when a teammate has the ball, A / S / D tell him to cross, pass or shoot ("shoot now!" makes him try his special if he can).
-  When the opponent with the ball is far away, A / S send your nearest teammate to slide-tackle or charge him. Each order can be refused.
+- **Sending a teammate in**: when the opponent with the ball is far away, A / S send your nearest teammate to slide-tackle
+  or charge him. He can refuse.
 - **Hit-stop and knockback**: hits freeze the action for a moment, the victim flashes white, and knocked-down players tumble
   through the air before landing, with dizzy stars while they are down.
 - **Keeper vs super shot duel**: instead of a hidden dice roll, the keeper gets a hand to the shot and is pushed back towards
@@ -135,14 +138,14 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - Pitch: GRASS / BEACH SAND (slow, the ball stops quickly) / STREET COURT (fast, lively bounce, hard falls).
   - Weather: CLEAR / RAIN (puddles slow players and stop the ball) / WIND (high balls drift) /
     STORM (rain + wind + lightning that knocks out anyone under it) / RANDOM.
-- Readability: notices have a dark backing, an arrow shows where your captain is when he's off-screen, and a buzz
+- Readability: notices have a dark backing, an arrow shows where your player is when he's off-screen, and a buzz
   tells you when an order is ignored because you pressed it too soon after the last one.
 
 ### Two players (local)
-- **2P CO-OP (P2 IN GOAL)**: player 1 is the captain, player 2 keeps goal for the same team. The keeper moves around the box;
+- **2P CO-OP (P2 IN GOAL)**: player 1 plays the outfield (whoever has the ball, Q to switch), player 2 keeps goal for the same team. The keeper moves around the box;
   A / S / D dive in the arrow direction (S next to an attacker smothers the ball), E jumps. With the ball: S throws it short,
   A or D kicks it long.
-- **1P VS 2P**: each player captains a team.
+- **1P VS 2P**: each player controls a team the same way (player 2 switches with numpad +, or LB on a gamepad).
 - Player 2 keys: **numpad** 8/4/5/6 move, 1 = A (long pass / slide), 0 or . = S (short pass / charge), 3 = D (shoot),
   7 = run, 9 = jump. A **gamepad** also works: the first pad is player 2 and a second pad is player 1
   (A shoot, B jump, X short pass, Y long pass, RB run, Start pause).

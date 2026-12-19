@@ -75,12 +75,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   (git-ignored), then `python tools/fm_pages_to_json.py "<folder>" out.json` reads the attributes, build
   `data/fm/<ID>.json`, run `tools/fm_to_game.py`, append the block + `look` data. England was added this way
   from **FM27** pages (JPN/TUR are FM26). Spain/Italy/Germany squads were picked by fm-scout (Nov 2026 call-ups)
-  but have no stats yet. England is local only until the user says to push. Dev: `#watch&home=ENG&away=TUR`.
+  but have no stats yet. Dev: `#watch&home=ENG&away=TUR`.
 - 2026-12-19: forwards shoot when in range (`isFW` in ai.js carrier), mistimed jump shots are super shots 40% of
   the time, CPU half-time subs are like for like (self-test `subs.wrongPos` must be 0, `checks.earlyJumpSuperPct` ~40).
 - 2026-12-19 later: 5 new teams + JPN/TUR rebuilt from saved FM27 pages; in-game names use `R.nameText`
   (system font snapped to pixels, slightly smaller, mixed case); 0-100 ratings on team select and the subs screen.
-  Not pushed yet - the user tests locally first.
+  Pushed to GitHub as v1.3 (commit b9f2ad3, 2026-12-19). Push only when the user asks.
 - 2026-12-19 last: 5 subs per team (`SKL.MAX_SUBS`, no re-entry, `Team.available/subsLeft`); CPU also subs at stoppages
   (`Match.cpuSubsAtStoppage`, from setupRestart/setupKickoff). Bottom-corner stamina cards (`drawStaminaCard` in draw.js).
   Keeper dives: `Player.keeperDive(match, dirY, 'side'|'jump'|'block')`, poses gkdiveup/gkdivedown/gkjump/gkland, chosen in
@@ -91,5 +91,10 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   the away kit (`Match.awayKitFor`; also on team select and the lineup screen). Home shorts are dark too, away shorts light,
   so the side-view figure reads dark vs light. Keeper colours were picked to stand out from all 16 outfield kits.
   Kit blocks for ARG/BRA/FRA/ITA/ESP also live in `tools/build_squads.py` headers (keep both in step).
+- Control (user request, after v1.3 push): the human plays `team.user`, not only the captain. `Match.updateControl` (run at the
+  start and end of each tick) gives you the ball carrier; when the ball changes sides you get `closestOutfield`; Q / Numpad+ /
+  LB (`switchPlayer`) switches; the keeper is yours only while he holds it (1P). PASS-ME order removed (keys 1-3 only).
+  Self-test `control`: onBallBad and offPitch must be 0, lostBallOk ~95%+, qOk ~all. The self-test's fake human (`autoUser`)
+  passes/shoots, so goal counts in human matches are not a balance measure; use CPU-vs-CPU numbers.
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

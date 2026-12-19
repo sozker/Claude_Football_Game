@@ -56,6 +56,8 @@
       this.watchMode = false;
     }
     this.ctrl1 = SKL.input.ctrl(1);
+    this.teams.forEach(function (t) { t.user = t.human ? t.captain : null; });   // controlled player starts as the captain
+    this.lastOwner = null;
     this.difficulty = cfg.difficulty || (SKL.session && SKL.session.difficulty) || 'NORMAL';
     this.teams.forEach(function (t) { t.shots = 0; });
     SKL.Env.init(this, cfg);
@@ -120,7 +122,8 @@
       if (!cands.length) cands = team.onField.slice(1);
       cands.sort(function (a, b) { return U.dist(a.x, a.y, x, y) - U.dist(b.x, b.y, x, y); });
       taker = cands[0];
-      if (team.human && !team.captain.isDown() && U.dist(team.captain.x, team.captain.y, x, y) < 120) taker = team.captain;
+      var me = team.user;
+      if (me && !me.isGK && !me.isDown() && U.dist(me.x, me.y, x, y) < 120) taker = me;
     }
     if (taker.isDown()) { taker.setState('normal'); }
     taker.x = x; taker.y = y; taker.z = 0; taker.vx = taker.vy = 0;
@@ -195,7 +198,8 @@
     var active = this.state === 'play' || this.state === 'restart';
     if (active || this.state === 'kickoff') {
       var ht = this.humanTeam();
-      if (ht && active) this.humanControl(ht.captain, this.ctrl1);
+      this.updateControl();
+      if (ht && active) this.humanControl(ht.user, this.ctrl1);
       else if (ht && this.state === 'kickoff') this.humanOrderKeys(ht);
       if (this.p2 && active) {
         var p2t2 = this.teams[this.p2.team], pp = p2t2.p2Player();
@@ -219,6 +223,7 @@
     });
     this.separate();
     if (this.p2 && this.p2.role === 'keeper' && this.state !== 'pk') this.clampKeeper(this.teams[this.p2.team].onField[0]);
+    this.teams.forEach(function (t) { if (t.user && t.user.isGK && self.state !== 'pk') self.clampKeeper(t.user); });
     SKL.Env.tick(this);
     if (this.duel) this.duelTick();
     else {
@@ -228,6 +233,7 @@
     if (this.state === 'play') this.checkBoundaries();
     else if (this.state === 'pk') { this.pkConstrain(); this.pkCheckBall(); }
     else if (this.state === 'goal') this.ballInNet();
+    if (this.state === 'play' || this.state === 'restart' || this.state === 'kickoff') this.updateControl();   // switch the same tick
     this.updateCamera();
   };
 
@@ -236,14 +242,64 @@
     if (I.pressed('order1')) team.setOrder('ATTACK', this);
     else if (I.pressed('order2')) team.setOrder('DEFEND', this);
     else if (I.pressed('order3')) team.setOrder('PRESS', this);
-    else if (I.pressed('order4')) team.setOrder('PASSME', this);
+  };
+
+  // ---------------------------------------------------------------- who the human controls
+  // Each human side controls one player (team.user): the one on the ball; when the other team wins it,
+  // the outfield player closest to the ball; Q (P2: Numpad +) switches to the closest other teammate.
+  Match.prototype.closestOutfield = function (team, exclude) {
+    var b = this.ball, best = null, bd = 1e9;
+    team.onField.forEach(function (q) {
+      if (q === exclude || q.slot <= 0) return;
+      var d = U.dist(q.x, q.y, b.x, b.y) + (q.isDown() ? 400 : 0);     // a floored player only as a last resort
+      if (d < bd) { bd = d; best = q; }
+    });
+    return best;
+  };
+  Match.prototype.setUser = function (team, p) {
+    if (!p || team.user === p) return;
+    var old = team.user;
+    if (old) { old.input.mx = old.input.my = 0; old.input.run = false; }
+    p.ai.plan = null; p.ai.cmd = null;
+    team.user = p;
+    p.switchFlash = 14;
+    this.switchStats = (this.switchStats || 0) + 1;
+  };
+  Match.prototype.updateControl = function () {
+    var o = this.ball.owner, self = this;
+    if (o && o !== this.lastOwner) {
+      var ot = o.team;
+      if (ot.user && !(ot.p2role === 'keeper' && o.isGK)) this.setUser(ot, o);          // you play whoever has the ball
+      if (this.possTeam && this.possTeam !== ot) {                                       // the ball changed sides
+        var lt = this.otherTeam(ot);
+        if (lt.user) this.setUser(lt, this.closestOutfield(lt));
+      }
+      this.possTeam = ot;
+    }
+    this.lastOwner = o;
+    this.teams.forEach(function (t) {           // the keeper is only yours while he holds the ball
+      if (t.user && t.user.isGK && o !== t.user) self.setUser(t, self.closestOutfield(t));
+      if (t.user && t.onField.indexOf(t.user) < 0) t.user = self.closestOutfield(t);
+    });
   };
 
   Match.prototype.humanControl = function (p, ctrl) {
     var I = ctrl || this.ctrl1 || SKL.input.ctrl(1), d = I.dir();
+    if (!p) return;
     if (I.n !== 2) this.humanOrderKeys(p.team);
-    p.input.mx = d.x; p.input.my = d.y; p.input.run = I.held('run');
     var hasBall = this.ball.owner === p;
+    if (!hasBall && I.pressed('switchPlayer')) {
+      var nxt = this.closestOutfield(p.team, p);
+      if (nxt) { this.setUser(p.team, nxt); this.sfx('menuMove'); p.input.mx = p.input.my = 0; return; }
+    }
+    p.input.mx = d.x; p.input.my = d.y; p.input.run = I.held('run');
+    if (hasBall && p.isGK && this.state === 'play') {      // your keeper has it: throw or kick it out
+      p.facing = p.team.attackDir;
+      if (I.pressed('shortPass')) p.shortPass(this, d.x || p.team.attackDir, d.y);
+      else if (I.pressed('longPass') || I.pressed('shoot') || p.holdT > 240) p.longPass(this, d.x || p.team.attackDir, d.y);
+      p.mustPass = false;
+      return;
+    }
     if (this.state === 'restart') {
       p.input.mx = 0; p.input.my = 0;
       var rOwner = this.ball.owner;                    // a teammate takes the restart: ask for it
@@ -341,7 +397,7 @@
 
   // The captain gives a direct order to one teammate. He may refuse (traits, tiredness).
   Match.prototype.teamCommand = function (team, mate, kind) {
-    if (!mate || mate === team.captain) return false;
+    if (!mate || mate === team.user || (!team.user && mate === team.captain)) return false;
     if (team.cmdCool > 0) { this.sfx('refuse'); return false; }     // still waiting on the last order
     var chance = team.obeyChance(mate);
     if (kind === 'shoot') chance = Math.max(chance, 0.35 + mate.tr.selfish * 0.04);    // selfish players love to shoot
@@ -791,7 +847,7 @@
     var ndx = hasDir ? dx / l : p.facing, ndy = hasDir ? dy / l : 0;
     var best = null, bestScore = -1e9;
     var opps = this.otherTeam(team).onField;
-    var humanPasser = team.human && p === team.captain;
+    var humanPasser = !!team.user && p === team.user;
     team.onField.forEach(function (q) {
       if (q === p || q.isDown() || q.isGK) return;
       var vx = q.x - p.x, vy = q.y - p.y, d = Math.sqrt(vx * vx + vy * vy);
@@ -805,7 +861,6 @@
       var score;
       if (kind === 'auto') {
         score = open / 25 + (vx * team.attackDir) / 60 - d / 175 - (lane ? 1.5 : 0);
-        if (team.human && q === team.captain) score += SKL.AI.TUNE.passToCaptainBias;
       } else {
         if (humanPasser && cos < 0.25) return;
         score = cos * 3 + open / 35 - (lane && kind === 'short' ? 1 : 0);

@@ -1,189 +1,280 @@
-# Game consult – 2026-12-18 (third run, after the v1.2 follow-up batch)
+# Game consult – 2026-12-19 (fourth run: player identity and Goal 3 move sets)
+
+**Previously done:** checked in the code on 2026-12-19. All items from the first three lists are done except fix 14 (league/cup):
+- Fix 22: special shots no longer snap sideways. The selftest's largest step per special is now 6 px or less.
+- Fix 19: PK keeper reach is ±7 px standing and ±20 px diving (`match.js:472`).
+- Fix 20: PK result phase inputs are zeroed and an out-of-play ball is frozen (`shootout.js:189-190`).
+- Fix 9: uppercuts now happen (1 per match in some selftest matches).
+- Fix 23: corners now happen (`match.js:520`).
+- Fix 24: long-range specials can be stopped (`match.js:483`).
+- Fix 13b: on Easy, nobody uses specials (`ai.js:25`).
+- Fix 18: the gallery uses 13 columns (`dev.js:56`).
+- Fix 21: co-op and versus modes exist.
+
+## About the video (please read)
+- I can't watch video. Fetching https://www.youtube.com/watch?v=Tdfi6ZoMSvE and YouTube's oEmbed endpoint gave only these:
+  - Title: "Kunio-kun's Nekketsu Soccer League - GOAL 3 (Nintendo) - Longplay"
+  - Channel: FARAWAY GAMER
+- The page showed no description, chapters, comments or transcript. So **nothing below comes from watching the first 10 minutes**.
+- Every Goal 3 fact comes from two GameFAQs guides, hosted as PDFs by Video Games Museum (see Sources):
+  - Dammit9x's FAQ/Move List (2008), written from a fan-translated ROM. It has a full move list and each player's moves.
+  - RCREX's FAQ (2004). It has notes on each opponent team.
+- Where the two guides disagree, I say so. Anything marked *(inferred)* is my own design judgement, not a sourced fact.
+
 ## Summary
-Street Kick League now covers nearly all of Goal 3's core loop: timed jump specials, the keeper push-back duel, brawling with hit-stop, direct orders to teammates, keeper punches, PK shootouts, weather, difficulty levels and play styles. All 12 fixes from this batch work. Lost duels now always score (43 of 43 in a 10-match harness), and none of the runs logged a script error.
+The core loop is already close to Goal 3: timed jump specials, the keeper duel, brawling with hit-stop, orders, PKs, weather and co-op/versus. What's missing is **player identity**.
+- In Goal 3, every team member has a signature shot **plus one or two extra signature moves** from a move list:
+  - special dribbles
+  - charging or drilling attacks
+  - spin jumps
+  - a keeper's spinning punch
+- Opponent teams differ in how *tough* they are. Weak players get hurt when they hit strong ones. Keepers can't be fouled and send attackers flying.
+- In Street Kick League, every tackle, punch, slide and charge is the same move, scaled only by stats (`match.js:681-785`, `player.js:388-419`).
 
-The biggest gaps left:
-- The **PK shootout plays like a lottery**. A normal penalty scores only 16% of the time, specials score 78%, and a human keeper who presses nothing still saves, so his input hardly matters.
-- **Most specials jump 15-17 px sideways on their first frame.** ZIGZAG, TORNADO, BANANA and VANISH are the specials of most starting forwards, so this shows up in every match.
-- **There is no local 2-player mode.** In Goal 3, a second player keeps goal for the first player's team, and up to 4 can play in versus mode.
-- The **league and cup structure** (fix 14) is still missing.
+The plan:
+1. Add a data-driven **signature tackle per player** (fix 25).
+2. Add **toughness recoil** and **untouchable keepers** (fixes 26-27).
+3. Add the **air attacks everyone has** in Goal 3: drop kick, diving header and volley-tackle (fix 28).
 
-New baseline (`#selftest&n=6`; the previous run's values are in brackets):
-- 7.3 goals per match [6.2]. 27 of 44 (61%) were super goals [51%].
-- 5.7 specials per match [4.8]. 79% of specials scored [66%]. Keepers reached 30 specials and won the duel 3 times.
-- Keepers save 91% of the ordinary shots they reach [93%] and punch about 6 balls clear per match.
-- About 48 knockdowns per match [54] and about 6.3 restarts per match [5.7]. No errors.
-- Human-team matches gave 123-142 direct orders each, and 56% were obeyed.
-- Shootouts: all 3 CPU vs CPU shootouts finished, scoring 3-2, 1-2 and 1-3. In the "human" shootouts nobody presses anything, so the human side ran out of time on every kick, as expected.
+Those four items give the biggest gain in identity and feel for moderate work.
 
-Scratch harness I wrote in the scratchpad: it loads the game scripts and wraps match functions; no game files were changed.
-- 10 Normal matches on clear grass:
-  - 6.8 goals per match.
-  - 43 of 43 lost duels became goals.
-  - 83 hit-stops per match [90], with 266 frozen sim ticks per match [350], about 9 s of real time.
-  - 1 corner kick in 10 matches.
-  - About 8 keeper punches per match, but 0 uppercuts.
-- Special window: 9 of 34 airborne ticks, about 0.3 s, opening about 0.43 s after take-off. A running jump gives 9 of 39 ticks.
-- Difficulty:
-  - Easy: 4.7 goals per match. The CPU fires no specials, but the human team's teammates still do.
-  - Hard: 7.0 goals and 6.5 specials per match.
-- Weather (8 matches each):
-  - Storm: 6.3 goals per match, about 11 lightning strikes and about 3.4 players zapped.
-  - Wind: 6.8 goals per match, with ordinary goals at 2.9 per match against 1.7 on a clear day.
-  - Rain on sand: 5.5 goals per match. Street court: 5.4.
-- PK harness: 20 CPU shootouts, 192 kicks.
-  - 106 specials, 83 scored (78%).
-  - 86 ordinary kicks, 14 scored (16%).
-  - 74 kicks were saved and 21 missed.
-  - On Easy, only 22% of kicks scored, and a shootout lasted about 12 kicks.
-
-## Fixes verified this run
-- **Fix 4 – Keeper duel always scores when lost: DONE.**
-  - Every player ignores the ball for 30 ticks and the duel stays inside the goal mouth (`match.js:471-473`, `531`).
-  - The dead special-save code is gone (`match.js:405-413`).
-  - Harness result: 43 of 43 lost duels scored.
-- **Fix 2 – Special only at the top of the jump: DONE.**
-  - `inSpecialWindow` uses `|vz| < 0.9` (`player.js:281-283`, `namespace.js:13`).
-  - An early or late press gives a "MISTIMED" volley (`player.js:268-275`).
-  - The "ting" plays and the sparkle shows (`match.js:241-250`).
-  - The CPU uses the same window (`ai.js:226`).
-  - The window lasts 0.3 s, which is fair if the player reacts to the ting.
-  - The CPU mistimed only 4 shots in 10 matches.
-- **Fix 16 – Keep inputs during hit-stop: DONE.**
-  - Frozen ticks keep the presses (`match.js:128`, `matchscene.js:59-60`).
-  - The freezes are now 2, 4 and 5 ticks (`match.js:630-633`).
-  - Frozen ticks per match fell from 350 to 266.
-- **Fix 6 – Running jump: DONE.** `vz` 4.0 and `vx` ×1.3 (`player.js:186-192`).
-- **Fix 9 – Keeper punch and uppercut: PARTIAL.**
-  - Punch-clears work, about 8 per match (`match.js:448-464`, `ai.js:377-382`).
-  - The uppercut almost never fires: 0 in 10 Normal matches and 1 in 6 Hard ones. See fix 9 below.
-- **Fix 7 – PK shootout: DONE, with balance and polish problems.**
-  - Best of 5, then sudden death, with 7 s kicks and a human keeper (`js/game/shootout.js`).
-  - The new problems are in fixes 19 and 20.
-- **Fix 12 – Torn net and celebrations: DONE.**
-  - The torn-net hole and the ball flying out the back show up in `#special=ZIGZAG` (`draw.js`, `match.js:794`, `802`).
-  - Backflip, knee slide, airplane and pile-on all work (`player.js:146-169`).
-- **Fix 17 – Readability: DONE.** Notices are drawn on a dark strip, an arrow points to an off-screen captain (`draw.js:335`), and a refuse sound plays (`match.js:272`).
-- **Fix 13 – Difficulty: DONE.**
-  - Small gap: on Easy, Goal 3 has neither side using specials (敵も味方も, ja.wikipedia). Here the human's teammates still fire them, because `tuneFor` returns Normal `TUNE` for the human team (`ai.js:23-26`). It's a one-line change if you want it to match.
-- **Fix 8 – Play styles: DONE.** FREE / PASS / SHOOT on the lineup and half-time screens change the pass and shoot odds (`ai.js:262-299`).
-  - Small issue: the keeper's row also offers a style, which does nothing.
-- **Fix 10 – Weather and pitches: DONE.**
-  - Puddles, rain, wind drift, lightning with a warning shadow and fleeing players (`js/game/weather.js`, `ai.js:57-65`).
-  - Grass, sand and street pitches, and the conditions screen.
-  - The goal tallies stay sensible on every surface and in every weather.
-- **Fix 15 – Shoulder jump: DONE.** The selftest check passes, with a peak height of 63 (`player.js:203-221`). The CPU uses it too (`ai.js:225`).
-- **Fix 18 – Gallery: PARTIAL.** It now has 36 poses in 11 columns, so a 4th row (FLIP1, FLIP2, BOOST) lands at y 218. Its labels fall off the screen and overlap the "SWITCH FIGURE" footer (`dev.js:56-58`).
+Baseline (`#selftest&n=4`, Normal, today):
+- 5.5 goals and 4.5 specials per match.
+- About 52 knockdowns per match. Keepers save about 80% of the shots they reach.
+- 0 errors, and all matches reach full time.
 
 ## Fix list (do these in order)
-### 22. NEW: Specials snap 15-17 px sideways on their first frame   [Impact: Med · Effort: S]
-- Goal 3: specials come smoothly off the foot after the kick pose (feel note, not a sourced fact).
-- Now: `Ball.update` places a special at `lerp(y0, targetY, prog) + path.dy` from the first tick (`ball.js:93-104`).
-  - ZIGZAG's triangle wave starts at −1, which is a −17 px offset at t = 1 (`specials.js:10-17`).
-  - TORNADO uses `cos`, which starts at full amplitude: +15 px (`specials.js:52-58`).
-  - BANANA and VANISH fired from short range jump by `lerp/travel` (`travel` is 5-13 ticks).
-  - The harness measured per-tick steps of 16-25 px against a normal 7 px. These are the specials of KUBO, MITOMA, GÜLER, YILDIZ, KADIOĞLU and ÇALHANOĞLU, who score most goals.
-- Fix:
-  - In the special branch of `Ball.update`, multiply `off.dy` and `off.dz` by `ramp = Math.min(1, s.t / 6)`.
-  - Clamp the per-tick change of `this.y` to ±6 px (it catches up once `prog` reaches 1).
-  - Optional: phase-shift ZIGZAG (`(t + 6) % 24`) and use `sin` for TORNADO's `dy`.
-- How to check: run `#special=ZIGZAG&ticks=72&freeze` and `ticks=74`. The ball should still be next to the boot. In the harness, the largest special step should be ≤ 10 px.
 
-### 19. NEW: PK shootout – make it a keeper guessing duel   [Impact: Med · Effort: S]
-- Goal 3: PKs have a moving kicker and 7 s per kick, and the human controls the keeper when defending (obscurevideogames.com; gamecola.net).
-- Now:
-  - `keeperCheck` gives the keeper a reach of ±16 px in y (`match.js:398`) on a 42 px goal mouth. A keeper standing still in the centre reaches every ordinary penalty.
-  - The normal save chance starts at 1.12 (`match.js:415`).
-  - Result: ordinary penalties score 16% and specials 78%. In the selftest, a human keeper who pressed nothing still stopped 40% of the opposing kicks. Dives (`shootout.js:137-146`) barely matter.
-- Fix: when `state === 'pk'`:
-  - Keeper reach is ±7 px when standing and ±20 px while `gk.dive > 0`.
-  - The normal save chance is about 0.55 + skill.
-  - CPU keeper: pick a dive side when the shot is struck (`U.chance(0.45 + tackle*0.01)` to guess right) and set `dive`/`vy` the way `pkHumanKeeper` does.
-  - Aim: ordinary penalties score about 55-65% and specials about 75%.
-- How to check: the harness or selftest shootouts should convert about 60% overall. A no-input human keeper should save at most about 15%, and on Easy a shootout should last about 10 kicks, not 12.
+### 25. Signature hard tackle for every player   [Impact: High · Effort: M]
+- **Goal 3** (Dammit9x, sections 2c and 3a):
+  - "Each Nekketsu member has one special shot and up to two other moves."
+  - The defensive moves on the list:
+    - an "Explosive Attack" (crouch + B near the ball carrier)
+    - a "Drill Attack" (dash + A/B while an opponent has the ball)
+    - a "Triple Accel" spin jump (jump while an opponent has the ball)
+    - a keeper's "Tornado Punch"
+  - RCREX describes whole opponent teams by their defensive move:
+    - a "fast jump knee bash"
+    - a "spinning jump move"
+    - a "spinning drill move that can go through multiple enemies at once"
+- **Now:** every player uses the same three attacks.
+  - `slideTackle` (`player.js:388`)
+  - `attack`, a punch or charge (`player.js:402`)
+  - `resolveSlide` / `resolveCharge` / `hit` (`match.js:689-785`). Stats only scale damage.
+  - The CPU picks between them using `aggro` alone (`ai.js:210-220`).
+- **Fix:** add a new data file `js/data/tackles.js`. Load it after `specials.js` in `index.html`. It holds `SKL.TACKLES` and `SKL.tackleFor(pData)`.
+  - Each move is a small table of numbers, so the code stays generic. All moves are original.
 
-### 21. NEW: Local 2-player – P2 keeps goal (co-op) and a VS mode   [Impact: Med-High · Effort: M]
-- Goal 3: up to 2 players in the league mode, where 2P plays the keeper, and up to 4 in the versus mode, where 3P and 4P keep goal (ja.wikipedia: 熱血リーグモードでは最大2人…2Pがキーパー). OpenRetro lists 1-4 simultaneous players.
-- Now: only "1 PLAYER VS CPU" and "CPU VS CPU" exist (`menus.js:177-181`).
-  - `KEYMAP` has a single key set (`input.js:4-24`), although its comment already plans for a 2nd player.
-  - Keeper control already exists for the PK (`shootout.js:137-146`).
-- Fix:
-  - Add a second key set, P2: IJKL to move, U/O/P to dive or pass, plus the Gamepad API.
-  - Add the modes "2P CO-OP (P2 = KEEPER)" and "1P VS 2P".
-  - Co-op: run `pkHumanKeeper`-style control on `team.gk()` during play, and use `keeper()` AI only when P2 is idle.
-  - VS: the second team gets `human` with its own `humanControl(captain, inputSet)`.
-- How to check: two people on one keyboard. In co-op, P2's dives decide saves.
+  | id | Name shown | What it does | Dmg ×(base `hit`) | Knockback | Range / travel | Startup / active / recovery (sim ticks, 30 Hz) | Stamina | Visual |
+  |---|---|---|---|---|---|---|---|---|
+  | RAM | BULLDOZER | Straight shoulder ram. Stops on the first hit, and the carrier always loses the ball | 1.5 | 4.5, launches (vz 3) | travels 70 px | 5 / 14 / 14 | 6 | `charge` pose, dust trail, speed lines, hit-stop 6, shake 4 |
+  | DRILL | CORKSCREW | Body spins horizontally and passes through up to 3 opponents | 0.9 each | 2.5, upward | travels 80 px | 6 / 20 / 24 (dizzy) | 9 | `flip` pose spinning, spiral trail in team colour |
+  | KNEE | SKY KNEE | Short hop knee. Hits at z 4-24, so it beats jumpers and shoulder-jumps | 1.3 | 3.0 | hop of 30 px | 4 / 8 / 16 (a whiff lands `down` 20) | 5 | `jump` pose with the knee forward, white star |
+  | SCISSOR | SCISSOR SLIDE | Long two-footed slide. If it wins the ball, the carrier always falls | 1.1 | 3.0 | 1.4× a normal slide | 2 / 24 / 18 (a miss means `down` 50) | 5 | `slide` pose, double dust cloud |
+  | DROPKICK | ROCKET BOOTS | Two-footed flying kick that lands the attacker on his back | 1.4 | 5.0, big tumble | arc of 40 px | 7 / 10 / 30 | 6 | new `dropkick` pose, flash ring |
+  | LARIAT | WINDMILL | Spins on the spot twice. Hits everyone within 18 px (an anti-swarm move) | 0.8 | 2.5, outward | radius 18 | 3 / 16 / 10 | 7 | arms-out spin (`celebrate` frame plus rotation), whoosh |
+  | HOOK | PICKPOCKET | Quick foot hook. Takes the ball straight to the tackler (`gainBall`) | 0.3 | 0.5 | 16 px | 2 / 6 / 6 | 3 | `kick` pose, green sparkle, "STOLEN!" pop |
+  | HIP | HIP CHECK | Very short-range bump. The victim flies and knocks over anyone he hits ("pinball") | 1.1 | 6.0, sideways | 10 px | 2 / 6 / 8 | 4 | `charge` pose, big comic "BOOF" star |
+  | GLOVES (GK only) | GLOVE CYCLONE | Keeper's spinning double fist. Only works in his own box. Clears the ball 120 px and floors attackers within 20 px | 1.0 | 5.0 | radius 20 | 4 / 12 / 14 | 8 | `gkpunch` pose with rotation, orange ring |
 
-### 20. NEW: PK and full-time polish   [Impact: Low · Effort: S]
-- Now:
-  - In the PK `'result'` phase, `pkUpdate` returns before any AI or input runs (`shootout.js:74`), so the keeper (and sometimes the kicker) keep their last input. In the screenshots, the keeper ran out of the box and the kicker ended up by the far touchline.
-  - A ball parried over the touchline keeps flying and is drawn over the score HUD.
-  - On "MISSED!", the subtitle names the keeper instead of the kicker (`shootout.js:178`).
-  - In `'fulltime'`, `Match.update` returns before players update (`match.js:155-156`), so the "WIN ON PENALTIES" celebration (`shootout.js:204`) is a frozen pose.
-- Fix:
-  - In the result phase, idle and zero the inputs of the kicker and keeper, and freeze the ball once it's out (`b.vx = b.vy = b.vz = 0`).
-  - Use `k.data.short` as the subtitle for MISSED and TIME UP.
-  - In `'fulltime'`, still run `p.update` for players in `'celebrate'`.
-- How to check: take a `#watch&halfSeconds=3&ticks=1800&freeze` screenshot. The keeper should be on his line and the HUD clean, and the winners should hop at the end.
+- **Who gets which move:** `tackleFor()` derives it from stats, so nobody hand-edits stats.
+  - It reads an explicit `tackle` field first. That field is not a stat, so add it in `tools/build_squads.py` next to `look`/`special` if you want overrides.
+  - Otherwise the rules, in order:
+    1. GK: GLOVES
+    2. strength ≥ 13: RAM
+    3. tackle ≥ 13 and speed ≥ 11: SCISSOR
+    4. aggro ≥ 13: DROPKICK
+    5. speed ≥ 13: KNEE
+    6. pass ≥ 13 and tackle ≤ 8: HOOK
+    7. strength ≥ 11 and aggro ≥ 11: HIP
+    8. Everyone else: `U.hash(name) % 3`, which gives DRILL, LARIAT or KNEE.
+  - Check that every starting six ends up with at least 3 different moves.
+- **Input (human):** hold run (W) and press the charge/punch button (S) without the ball.
+  - Plain S stays the generic punch/charge, and A stays the generic slide.
+  - Goal 3 also uses "dash + button" for its Drill Attack.
+- **Code:**
+  - `Player`: set `this.tackleId`.
+  - `Player.prototype.signatureTackle(match, dx, dy)`: switch to state `'sig'`.
+  - New `case 'sig'` in `Player.update`: run the startup, active and recovery phases from the table.
+  - `Match.resolveSig(p)`: reuse the `resolveCharge` and `resolveSlide` hit tests with the table's range, pierce and z-band.
+  - Give `hit(p, q, kind, mul)` damage and knockback multipliers.
+  - Pop the move name with `textPop(p, def.name, color)`.
+- **CPU:** in `tryAttack` (`ai.js:210`), when stamina > cost + 10 and the player's own `ai.sigCool` (about 150 ticks) has run out, use the signature move with chance `0.25 + aggro*0.02`.
+- **How to check:**
+  - Add a dev hash `#tackle=RAM` (staged like `#special=`) and take screenshots of each move.
+  - Add a selftest counter `sigTackles: {id: n}`: expect 8-15 per match spread over at least 5 ids.
+  - Knockdowns should rise to about 55-70 per match, no higher than 75. Goals should stay at 5-6.
 
-### 9. Keeper uppercut practically never happens (rest of fix 9)   [Impact: Low · Effort: S]
-- Goal 3: keepers fight for high balls and can uppercut the ball and attackers (gamecola.net).
-- Now: an uppercut needs an opponent within 15 px of the keeper and a 40% roll (`match.js:457-461`). The harness logged 0 uppercuts in 10 Normal matches, against about 8 punches per match.
-- Fix: use 22 px and 0.5. Also let an attacker who is jumping for the same ball (`q.state === 'jump'`) always be hit.
-- How to check: the harness should show 1-2 uppercuts per match and "UPPERCUT!" pops on crosses in `#watch`.
+### 26. Toughness: hitting a stronger player hurts you   [Impact: High · Effort: S]
+- **Goal 3:**
+  - RCREX on weak teams: "when they attack you with elbow smash… they will hurt themselves in the process of hitting you (you still get hit but you don't fall)".
+  - On strong ones: "if you hit anyone here, you'll hurt yourself".
+  - Some single players are tough, for example "1 player on their team you can get hurt if you try to hit him".
+- **Now:** `hit()` never damages the attacker (`match.js:709-735`). Strength only scales damage by ±20%.
+- **Fix:**
+  - In `hit()`, for `punch`, `charge` and signature body moves (not slides or hooks), compute `gap = q.st.strength - p.st.strength`.
+  - If `gap ≥ 3`: the attacker takes `gap*1.5` damage and goes to `hurt` for 16 ticks, pushed back `-push*0.6`.
+  - If `gap ≥ 5`: the victim only goes to `hurt`, never `down`.
+  - Show a "CLANG" star in grey. This makes strong players feel like walls.
+- **How to check:** add a selftest counter `recoils`. Expect about 3-8 per match, mostly against the strongest players (strength 13 or more).
 
-### 23. NEW: Corners almost never happen   [Impact: Low · Effort: S]
-- Goal 3: corners and throw-ins are normal restarts (obscurevideogames.com).
-- Now: every keeper parry and punch goes out toward the field or the wing (`match.js:434`, `451`). The harness counted 1 corner in 10 matches, against 56 throw-ins.
-- Fix:
-  - About 30% of parries of fast shots (speed > 6) deflect behind: `vx = -dirOut * 1.5`, `vz` 3, `lastTouch = gk`.
-  - Shots that are blocked near the line can also go behind.
-- How to check: the harness should show about 1-2 corners per match.
+### 27. Keepers can't be fouled and send attackers flying   [Impact: Med · Effort: S]
+- **Goal 3:** Dammit9x, 1c: "Goalkeepers are immune to direct attacks and always send attackers flying."
+- **Now:**
+  - Keepers are protected only while they hold the ball (`match.js:714`).
+  - A slide on a keeper in his box only hurts him for 8 ticks (`resolveSlide`, `match.js:747`).
+  - Elsewhere, keepers take normal damage.
+- **Fix:**
+  - In `hit()` and `resolveSlide`, when `q.isGK && inBox(q.team, q.x, q.y)`: the keeper takes no damage, and the attacker gets `knockDown(40, -push*1.2)` with a "BOUNCE!" pop.
+  - This makes crowding the keeper a bad idea, as it is in Goal 3.
+- **How to check:** in the selftest, add `keeperKnockdowns` (keepers knocked down in their own box). It should be 0.
 
-### 24. NEW (optional): Goal count a bit high – let long-range specials be stoppable   [Impact: Low · Effort: S]
-- Now: 6.8-7.3 goals per match, against the 4-6 target in fix 5, and 79% of specials score. The duel save chance only gains a distance bonus past 200 px (`match.js:408`), but the CPU fires specials from 55-180 px (`ai.js:273`). Distance therefore never matters, so there's no reason to get closer before shooting.
-- Fix: use `Math.max(0, fromDist - 110) / 300` instead of `/600` beyond 200, and a base of 0.08.
-- How to check: run `#selftest&n=6`. Expect about 6 goals per match, about 70% of specials scoring, and specials still more than 50% of goals.
+### 28. Air attacks for everyone: drop kick, diving header, flying volley   [Impact: High · Effort: M]
+- **Goal 3:** Dammit9x, 2b, moves every character has:
+  - "Jump + A: Drop kick (attack the opponent)" when an opponent has the ball.
+  - "Crouch + B / f/b + B: Diving header (attack and shoot)" when no one has the ball.
+  - "Dash jump + B: Tornado kick (attack and shoot)" and "f + B: Flip kicks" while a pass is in the air.
+  - All of these hit any player in the way *and* strike the ball.
+- **Now:**
+  - Without the ball in the air, the attack buttons do nothing. `attack` and `slideTackle` need `free()` (`player.js:388-405`), and `humanControl` calls them while airborne (`match.js:283-288`).
+  - `strikeLooseBall` only shoots (`player.js:366`) and never hits a body.
+- **Fix:** three moves.
+  - **Generic drop kick:** in the air, without the ball, with the punch or slide button. Damage ×1.0, knockback 3, hits at z 0-20, and lands `down` for 20 ticks. A player whose signature is DROPKICK does the stronger fix 25 version instead.
+  - **Diving header:** on the ground, run + shoot at a loose ball with z 2-14 within 20 px. A low flying dive (vx 3.5, z 4) that shoots on contact and floors opponents in the path (damage ×0.8). The player then lies `down` for 24 ticks.
+  - **Flying volley:** a running jump + shoot that meets a ball in flight (`ball.passTo` set or `ball.vz` ≠ 0) is a heavy volley. It knocks over defenders in the ball's path for 10 ticks, using a light version of `specialCollisions`.
+  - The CPU uses the diving header when the AI's existing "meet the ball with a header" branch (`ai.js:132`) fires near goal.
+- **How to check:** selftest counters `dropKicks`, `divingHeaders` and `volleys`. Each should be at least 1 per match. Goal totals should stay at or below 6.5.
 
-### 13b. Easy: the human's teammates still use specials   [Impact: Low · Effort: S]
-- Goal 3: on Easy, neither the enemy nor your own team shoots specials (ja.wikipedia).
-- Now: `tuneFor` returns Normal `TUNE` for the human team (`ai.js:23-26`). On Easy there were 5 specials, all from the human side.
-- Fix: on Easy, return `PRESETS.EASY.specialChance` for every team, and have `obeyCarrierOrder` skip the jump special (`ai.js:325`). Decide whether the captain himself keeps his special.
-- How to check: running `#selftest&n=6&diff=EASY` should give 0 specials.
+### 29. Signature dribble (2nd move slot) for attackers   [Impact: Med-High · Effort: M]
+- **Goal 3:** Dammit9x, 2c/3a. Players carry dribble moves as signature moves:
+  - "Mortal Dribble" (dash + up,up or down,down while holding the ball)
+  - "Tsubame Return" (a jump while holding the ball)
+  - The general "Dash + u,u/d,d: defensive dribbling attack"
+  - Of the 12 Nekketsu players, 5 have a dribble or attack move as their second move.
+- **Now:** the human carrier can only run, pass, shoot or jump. The CPU's "dodge" is just a sideways step (`ai.js:287-293`).
+- **Fix:** add `SKL.DRIBBLES` in the same file as fix 25, with a `dribble` id per player (same rule-based assignment; FW and MF only).
+  - **SPIN TURN:** a 360° spin that sidesteps 14 px. Invulnerable for 10 ticks, 4 stamina.
+  - **ELBOW RUN:** for 24 ticks, the first opponent touched goes to `hurt` and the carrier keeps the ball. 5 stamina.
+  - **HOP STEP:** a small hop with the ball (vz 2.5). Slides pass underneath. 3 stamina.
+  - **AFTERBURNER:** 1.8× speed for 18 ticks with a speed trail. 6 stamina.
+  - Trigger: with the ball, while running, double-tap up or down within 10 ticks. The CPU uses it in the "under pressure" branch with chance `0.3 + selfish*0.02`.
+- **How to check:** a selftest counter `dribbleMoves`, about 6-12 per match. The share of tackles that win the ball should drop by about 10 points.
 
-### 18. Gallery 4th row overflows (rest of fix 18)   [Impact: Low · Effort: S]
-- Now: 36 poses in 11 columns put the 4th row at y 218 (`dev.js:56-58`).
-- Fix: use 12 columns at 31 px and a row step of 52, or move the footer and runners lower.
-- How to check: in `#scene=gallery`, all labels should be readable.
+### 30. One shared "alternate" super shot from a directional press   [Impact: Med · Effort: S]
+- **Goal 3:**
+  - Dammit9x, 2c: "A regular special shot is done while pressing B without the D-pad. The alternate shot is done by pressing B with any direction… Each character has a specific special shot but they all have the same alternate shot."
+  - "If done at medium or near distance, it quickly travels to the ground and bounces, possibly over the goalie."
+  - RCREX lists the forward one as a heated header and the back one as an overhead kick. The two guides describe the input differently; both agree it is shared by all players.
+- **Now:** at the peak, the D-pad's up/down only aims the player's own special (`player.js:285-295`, `goalTargetY`). There's no second shot type.
+- **Fix:**
+  - Add a shared `SKL.SPECIALS.BOUNCER` that no player owns. It flies low and fast, hits the turf at p ≈ 0.65 and bounces to z ≈ 26, just under the bar, over a standing keeper.
+  - Fire it when **back + shoot** is pressed in the window. Up/down still aims the player's own special.
+  - Cost: 70% of the player's own special. The CPU uses it 25% of the time it tries a special from more than 120 px.
+- **How to check:** `#special=BOUNCER` screenshots. In the selftest, BOUNCER should be about 20% of specials and score about 60%, against about 75% for a player's own special.
 
-### 14. League and cup structure   [Impact: Med · Effort: L (when more teams exist)]
-- Goal 3: a league against the other teams, with points, followed by a knockout cup (obscurevideogames.com).
-- Now (still open): friendlies only. `match.result()` already carries the PK score (`match.js:856-864`), and `SKL.scenes.match.start(cfg, onFinish)` is ready.
-- Fix: once there are 4 or more teams, add League → Cup mode. Use the shootout for knockout draws (the one tuned in fix 19), and save progress in localStorage.
-- How to check: play through it.
+### 31. Team defence style + keeper sweeper setting   [Impact: Med · Effort: S]
+- **Goal 3:** the strategy screen has a defence setting and a keeper setting.
+  - RCREX: "Tackle with elbow / both / sliding tackle or jump kick", and for the keeper "forward and goalie at the same time / sometimes comes out / stays".
+  - Dammit9x: "how much defenders spontaneously attack opponents… how much the GK attempts to play the ball outside of his box".
+- **Now:** styles exist only per player for attack: FREE, PASS or SHOOT (`lineup.js:51-79`, `ai.js:262-299`). Defence choice is fixed by `aggro` (`ai.js:206`, `ai.js:214-217`).
+  - Small issue: the keeper's row still offers a style that does nothing.
+- **Fix:**
+  - On the lineup and half-time screens, add a team-level `defStyle` (BODY, MIX or SLIDE) and a `gkStyle` (STAY, NORMAL or SWEEP). Use the keeper's row for `gkStyle`.
+  - BODY: `punchP` × 1.8, slides × 0.4, more signature moves.
+  - SLIDE: slides and drop kicks only.
+  - Aggression scales the opportunistic chance (`ai.js:206`): × 0.6, 1 or 1.6.
+  - `gkStyle` scales how far the keeper comes out in `keeper()`.
+  - CPU teams pick a default from the team's average strength (strong teams play BODY).
+- **How to check:** run the selftest with each style and compare `knockdowns` and the slide/punch counts. There should be a visible gap, about ±30%.
+
+### 32. Keeper personalities: catcher vs puncher   [Impact: Low-Med · Effort: S]
+- **Goal 3:** RCREX's notes on each team show the keeper types vary:
+  - "doesn't try to hold the ball… just tries to hit it away"
+  - "tries to catch the ball if it is in the air"
+  - keepers who come out "sometimes" or "never"
+- **Now:** one rule for every keeper. A high ball (`rel > 17`) is punched, and everything else is caught or dived at (`match.js:512-534`).
+- **Fix:** add `gkType` from stats.
+  - If strength > tackle: PUNCHER. Punches when `rel > 10`, and also punches 40% of catchable shots faster than 6.
+  - Otherwise: CATCHER. Punches only when `rel > 22`.
+  - Show the type on the roster card.
+- **How to check:** in the selftest, compare `punches` per keeper. Punchers should land about 10 or more per match, catchers about 3.
+
+### 33. Double-tap dash and a faster "hustle"   [Impact: Med · Effort: S] *(feel inferred from the controls)*
+- **Goal 3:** Dammit9x, 2b: "D-pad x2: Dash", then "D-pad x2: Hustle (run fast)". Each speed has its own jump ("Dashing jump", "Fast dashing jump").
+- **Now:** a held run key gives 1.5× speed for 0.07 stamina per tick (`player.js`, `case 'normal'`).
+- **Fix:**
+  - Keep W, and also start a run when the same direction is tapped twice within 10 ticks.
+  - A second double-tap while running gives HUSTLE: 1.8× speed for 0.14 stamina per tick. The jump from it gets vz 4.3.
+  - Both are needed for signature moves that "start from a dash".
+- **How to check:** reason from the code, then ask the user to playtest with a gamepad.
+
+### 34. Conceding team reacts (slump/tears), scorer keeps the stage   [Impact: Med · Effort: S]
+- **Goal 3:** RCREX on one team: "Unique thing about them is that if you score, they don't cry like everyone else". So the conceding team normally reacts visibly.
+- **Now:** `scoreGoal` only sets the scoring team to `celebrate` (`match.js:860-890`). The other side just stands there.
+- **Fix:**
+  - During `'goal'`, put the conceding outfield players in a new `slump` pose: on their knees, head down, with 2-frame tear drops.
+  - The keeper lies flat if the goal was a super goal.
+  - Add an optional `stoic: true` team flag, a non-stat field in teams.js, for teams who just shrug.
+- **How to check:** `#watch` screenshot during a goal. Both teams should show emotion.
+
+### 35. Move list on roster cards and the subs screen   [Impact: Med · Effort: S]
+- **Goal 3:** each player's profile lists his signature moves next to his stats (Dammit9x, 3a; the "captain profile" between halves).
+- **Now:** roster cards show the look, the stats and the one special (`js/scenes/roster.js`). Tackles have no identity to show.
+- **Fix:**
+  - Add up to 3 lines per card: special, tackle (fix 25) and dribble (fix 29), each with an icon in the move's colour.
+  - On the subs screen, show the incoming player's tackle name, so a sub becomes a tactical choice ("bring on the RAM").
+- **How to check:** `#scene=squad` and `#scene=lineup` screenshots. No text should overflow at 384×224.
+
+### 36. Ball float / self-juggle to set up specials   [Impact: Low-Med · Effort: M]
+- **Goal 3:** Dammit9x, 2b: "A+B: Float the ball straight up (lose control)", with A to keep juggling, "u/d + A+B: Jump with the ball (keep control)", and moves "after jumping on the ball".
+- **Now:** a jump with the ball always keeps the ball glued to the player (`match.js:396`). There's no pop-up.
+- **Fix:**
+  - Down + jump while standing with the ball pops it up (vz 4.5, 8 ticks of `ignore` for the popper).
+  - The player can then jump into it and meet it at the peak for a special. This is a skill route to specials that avoids the 40% roll.
+- **How to check:** a new self-check `popSpecial`, like the existing `shoulderJump` check, should pass.
+
+### 37. Half length and match pace   [Impact: Low · Effort: S]
+- **Goal 3:** Dammit9x, 1b: "Games consist of two 2-minute halves". Ties in the league go to PKs.
+- **Now:** `HALF_SECONDS: 180` (`namespace.js:11`).
+- **Fix:** add a 2-minute option, the Goal 3 default, on the conditions screen. Keep 3 minutes too; the stamina and sub systems were tuned for it.
+- **How to check:** with `#selftest&halfSeconds=120`, expect about 4 goals per match.
+
+### 14. League and cup structure (still open)   [Impact: Med · Effort: L]
+- **Goal 3:**
+  - Dammit9x, 1b: a league against 12 teams. "16 wins and 70 points" unlock the playoffs, then a 4-match knockout. Ties go to PKs.
+  - RCREX describes the same league, followed by a championship.
+- **Now:** friendlies only. There are 8 teams, which is enough now.
+- **Fix:**
+  - A double round-robin of the 8 teams, 14 matches, then a top-4 knockout, with PKs for draws (`shootout.js`).
+  - Save progress in localStorage. Build it on `SKL.scenes.match.start(cfg, onFinish)`.
+- **How to check:** play through it with `#halfSeconds=5`.
 
 ## Already close to Goal 3
-- Specials only at the top of the jump, with an audio and visual cue and a mistimed-volley fallback (fix 2).
-- A keeper push-back duel that always pays off with a super goal and a torn net when the keeper loses (fixes 4, 12).
-- Hit-stop with no lost inputs, big knockback tumbles and dizzy stars (fixes 3, 16).
-- Running jump and shoulder jump (fixes 6, 15).
-- Keepers punch crosses clear (fix 9).
-- PK shootout: best of 5 plus sudden death, a 7 s moving kicker and a human-controlled keeper (fix 7).
-- Weather and surfaces: rain puddles, wind drift, lightning, sand and street (fix 10).
-- Easy/Normal/Hard (fix 13), and pre-match and half-time play styles (fix 8).
-- Direct orders to the teammate on the ball, with obedience based on traits (fix 1).
-- Chunky original chibi characters with team celebrations (fixes 11, 12).
-- 6-a-side teams with 12-man squads, formations and captain choice. You control only the captain.
-- Brawling: slides, charges, punches, stamina and knock-outs. No fouls, short halves, throw-ins and goal kicks.
-- Readability: notices on a dark backing, an off-screen captain arrow, a refuse buzz, a radar and a scrolling camera with look-ahead (fix 17).
+- Timed specials at the top of the jump with a "ting" cue, one per player. All 10 move without snapping.
+- Keeper vs special push-back duel, super goal and torn net.
+- Hit-stop, knockback tumbles, dizzy stars and screen shake.
+- Running jump and shoulder jump (Goal 3's "jumping on a teammate").
+- Orders to the teammate on the ball. Pressing the button when the carrier is far away sends the nearest teammate to slide or charge, close to Goal 3's "Hold A/B: order teammate to slide/shoulder tackle".
+- Weather and pitch types:
+  - Goal 3 has grass, dirt and sand, with wet patches, wind and lightning (Dammit9x, 1e).
+  - SKL has grass, sand and street, with puddles, wind and storms.
+  - Not added (optional): Goal 3's electrified ball after a lightning strike, and moving tornadoes.
+- PK shootouts with a keeper guessing game and a human keeper. 2P co-op with P2 in goal, and versus, as in Goal 3's 2P league and 4P match modes.
+- Easy/Normal/Hard, with no specials on Easy. Pass and shoot styles for each player.
+- 6-a-side, 12-man squads, captain-only control, 5 subs, and stamina cards.
+- No fouls, throw-ins, corners and goal kicks. Keeper punches and uppercuts.
+
+## Not recommended (checked)
+- Goal 3's "team meeting" mood/items system (Dammit9x, 3b). It's a lot of menu work for a small effect on play, and it clashes with the FM-based stats. Revisit after the league (fix 14).
 
 ## Sources
-- Japanese Wikipedia, くにおくんの熱血サッカーリーグ. Up to 2 players in league mode with 2P as keeper, up to 4 in versus mode, PK mode, and Easy meaning no specials for either side: https://ja.wikipedia.org/wiki/くにおくんの熱血サッカーリーグ
-- OpenRetro entry. Players 1-4 simultaneous: https://openretro.org/game/6488835d-6bf4-4c3d-9675-be48857428a7
-- Obscure Video Games, "NES – Nekketsu Soccer League": https://obscurevideogames.com/category/nes-nekketsu-soccer-league/
-- Gamecola, "Localization Anxiety: Kunio-kun no Nekketsu Soccer League": https://gamecola.net/2014/09/localization-anxiety-kunio-kun-no-nekketsu-soccer-league
-- Home of the Underdogs review: https://www.homeoftheunderdogs.net/game.php?id=3623
-- Kunio-kun no Nekketsu Soccer League FAQ PDF. Special-shot timing near the jump peak, as summarized in search results: https://www.video-games-museum.com/en/faqs/Nes/5709-Kunio-Kun-no-Nekketsu-Soccer-League.pdf
+- Video page (title and channel only; I couldn't watch the video): https://www.youtube.com/watch?v=Tdfi6ZoMSvE. Metadata via YouTube oEmbed: https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=Tdfi6ZoMSvE&format=json
+- Dammit9x, "Kunio-Kun no Nekketsu Soccer League (Import) FAQ/Move List", v1.0, 2008 (GameFAQs guide hosted by VGM): https://www.video-games-museum.com/en/faqs/Nes/5709-Kunio-Kun-no-Nekketsu-Soccer-League.pdf
+  - Used for: controls, air attacks, the move list, each player's moves, keeper immunity, the alternate shot, 2-minute halves, the league rules and the strategy screen.
+- RCREX, "Kunio-Kun no Nekketsu Soccer League (Import) FAQ", v1.0, 2004 (hosted by VGM): https://www.video-games-museum.com/en/faqs/Nes/5710-Kunio-Kun-no-Nekketsu-Soccer-League.pdf
+  - Used for: per-team defensive moves, toughness and self-damage, keeper types, the defence style option, conceding players crying, and the directional alternate shots.
+  - Its button mapping ("A slide, B elbow bash") differs from Dammit9x's ("B shoulder tackle"). Both agree there is one slide and one body attack.
+- Earlier sources (ja.wikipedia, obscurevideogames.com, gamecola.net) are listed in the 2026-12-18 report and were not re-used here.
 - Notes on accuracy:
-  - Goal 3's exact PK save rates and special success rates are not documented. Fixes 19, 22 and 24 are judged from feel and from this game's statistics.
-  - The harness numbers come from a scratch page that loads the game scripts and wraps `Match` methods. No game files were changed.
+  - The frame data, damage and stamina numbers in fixes 25-29 are my original design values, tuned to this game's 30 Hz simulation. They are not taken from Goal 3.
+  - All move names are original.
