@@ -505,6 +505,7 @@
 
   Match.prototype.gainBall = function (p) {
     var ball = this.ball;
+    if (!p.isGK && ball.speed() > 2.5) p.trapT = 7;          // cushions a hard ball
     var wasHigh = ball.z > 8;
     ball.setOwner(p);
     p.holdT = 0;
@@ -1080,6 +1081,13 @@
   };
 
   Match.prototype.shake = function (n) { this.shakeT = Math.max(this.shakeT, n * 3); };
+
+  // colour of dust kicked up from this pitch
+  Match.prototype.dustColor = function () {
+    var e = this.env || {};
+    if (e.weather === 'RAIN' || e.weather === 'STORM') return '#c8e4ff';
+    return e.pitch === 'SAND' ? '#ead69c' : e.pitch === 'STREET' ? '#b8b8b8' : '#cfdca0';
+  };
 
   Match.prototype.burst = function (x, y, z, color, n) {
     for (var i = 0; i < n; i++) {

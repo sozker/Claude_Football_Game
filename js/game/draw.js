@@ -183,10 +183,12 @@
     if (st === 'jump' || p.z > 1) return ['jump', p.vz > 0.2 ? 0 : 1];               // going up, coming down
     if (p.isGK) {
       if (p.hasBallFlag) return ['gkhold', p.catchT > 0 ? 0 : 1];                  // the catch, then held
-      if (!moving) return ['gkready', 0];
+      if (!moving) return ['gkready', (p.animT >> 4) & 1];
     }
     if (p.mustPass && p.hasBallFlag && !p.isGK && (p.y <= 1 || p.y >= SKL.FIELD_H - 1)) return ['throw', 0];
     if (p.skidT > 0) return ['skid', 0];
+    if (p.trapT > 0 && p.hasBallFlag) return ['trap', 0];
+    if (!moving && st === 'normal' && !p.hasBallFlag && p.staminaPct && p.staminaPct() < 0.22) return ['tired', (p.animT >> 4) & 1];
     if (moving) return [p.running ? 'run' : 'walk', Math.floor((p.animDist || 0) / (p.running ? 6 : 4.5))];
     return ['stand', (p.animT >> 5) & 1];
   }

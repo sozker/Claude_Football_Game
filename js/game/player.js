@@ -75,6 +75,7 @@
     if (this.switchFlash > 0) this.switchFlash--;
     if (this.skidT > 0) this.skidT--;
     if (this.catchT > 0) this.catchT--;
+    if (this.trapT > 0) this.trapT--;
     if (this.flashT > 0) this.flashT--;
     if (this.punchPose > 0) this.punchPose--;
     if (this.boostPose > 0) this.boostPose--;
@@ -202,6 +203,20 @@
     this.x += this.vx;
     this.y += this.vy;
     this.animDist = (this.animDist || 0) + Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+    if (!match.silent) {
+      if (this.running && this.state === 'normal' && this.z <= 0) {           // footstep dust when sprinting
+        var stp = Math.floor(this.animDist / 18);
+        if (stp !== this.stepN) {
+          this.stepN = stp;
+          match.particles.push({ x: this.x - this.facing * 3, y: this.y + U.rand(-1, 1), z: 0.5, vx: -this.vx * 0.15, vy: 0, vz: U.rand(0.3, 0.7),
+            life: 10, color: match.dustColor(), size: 1 });
+        }
+      }
+      if (this.staminaPct() < 0.22 && this.animT % 26 === 0 && this.state !== 'down') {   // sweat when exhausted
+        match.particles.push({ x: this.x + U.rand(-3, 3), y: this.y, z: this.z + 25, vx: U.rand(-0.5, 0.5), vy: 0, vz: U.rand(0.6, 1.0),
+          life: 16, color: '#a8dcff', size: 1 });
+      }
+    }
     // keep players near the pitch
     this.x = U.clamp(this.x, -30, SKL.FIELD_W + 30);
     this.y = U.clamp(this.y, -6, SKL.FIELD_H + 8);

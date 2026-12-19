@@ -120,6 +120,9 @@
     if (this.z <= 0) {
       this.z = 0;
       if (this.vz < -1.3) {
+        if (match && !match.silent && this.vz < -1.8) {                 // a puff where it lands
+          for (var i = 0; i < 3; i++) match.particles.push({ x: this.x + U.rand(-2, 2), y: this.y, z: 0.5, vx: U.rand(-0.5, 0.5), vy: U.rand(-0.2, 0.2), vz: U.rand(0.3, 0.8), life: 10, color: match.dustColor(), size: 1 });
+        }
         this.vz = -this.vz * (match ? SKL.Env.ballBounce(match) : 0.45);
         if (match) match.sfx('bounce');
       } else this.vz = 0;

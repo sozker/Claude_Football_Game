@@ -95,7 +95,14 @@
     throw: { frames: 2, get: function (f) { return f === 0
       ? stance({ lean: -0.28, armF: [3.45, 0.3], armB: [3.35, 0.35], reachF: 2.0, reachB: 2.0, legF: [0.35, 0.1], legB: [-0.3, 0.3] })
       : { lean: 0.28, legF: [0.45, 0.15], legB: [-0.45, 0.35], armF: [1.95, 0.1], armB: [1.8, 0.15], reachF: 1.5, reachB: 1.5, face: 'shout' }; } },
-    gkready: { frames: 1, get: function () { return { lean: 0.3, legF: [0.4, 0.7], legB: [-0.3, 0.7], armF: [1.0, 0.5], armB: [0.8, 0.5] }; } },
+    // keeper set: a little bounce on the knees (frame 1 = lower)
+    gkready: { frames: 2, get: function (f) { return f === 0
+      ? { lean: 0.3, legF: [0.4, 0.7], legB: [-0.3, 0.7], armF: [1.0, 0.5], armB: [0.8, 0.5] }
+      : { lean: 0.36, legF: [0.5, 1.05], legB: [-0.38, 1.0], armF: [1.15, 0.45], armB: [0.95, 0.45] }; } },
+    // first touch: the foot comes up to cushion a hard pass
+    trap: { frames: 1, get: function () { return { lean: -0.1, legF: [1.15, 0.75], legB: [-0.05, 0.15], armF: [1.3, 0.3], armB: [-1.0, 0.35] }; } },
+    // out of puff: hands on the knees, chest heaving (2 frames)
+    tired: { frames: 2, get: function (f) { return { lean: f ? 0.5 : 0.58, legF: [0.28, 0.4], legB: [-0.18, 0.4], armF: [0.95, 0.25], armB: [0.75, 0.3], face: 'hurt' }; } },
     // keeper dives. frame 0 = take-off, 1 = full stretch. 'gkdiveup' = toward the top of the screen (far post),
     // 'gkdivedown' = toward the bottom (near post), 'gkjump' = straight up for a high ball, 'gkland' = on the turf after.
     gkdiveup: { frames: 2, get: function (f) { return f === 0
