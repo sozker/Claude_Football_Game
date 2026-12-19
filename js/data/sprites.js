@@ -128,7 +128,10 @@
     gkjump: { frames: 1, get: function () { return { lean: 0.05, legF: [0.45, 1.0], legB: [-0.1, 0.5], armF: [3.05, 0.05], armB: [2.85, 0.1], face: 'shout' }; } },
     gkland: { frames: 1, get: function () { return { rot: 1.5, lean: 0, legF: [0.05, 0.3], legB: [-0.15, 0.5], armF: [2.9, 0.15], armB: [2.6, 0.3], face: 'grit' }; } },
     gkdive: { frames: 1, get: function () { return { rot: 1.25, lean: 0, legF: [-0.05, 0.15], legB: [-0.35, 0.5], armF: [2.95, 0], armB: [2.7, 0.1], face: 'shout' }; } },
-    gkpunch: { frames: 1, get: function () { return { lean: -0.15, legF: [0.5, 0.9], legB: [-0.2, 0.4], armF: [2.95, 0.05], armB: [2.2, 0.8], face: 'shout' }; } },
+    // keeper punching clear: 0 = fist driven up through the ball (long arm, big glove), 1 = coming back down
+    gkpunch: { frames: 2, get: function (f) { return f === 0
+      ? { lean: -0.2, legF: [0.55, 1.0], legB: [-0.25, 0.4], armF: [2.3, 0.0], armB: [0.6, 1.6], reachF: 2.2, fistF: 3.9, face: 'shout' }
+      : { lean: -0.05, legF: [0.4, 0.6], legB: [-0.2, 0.4], armF: [2.0, 0.3], armB: [0.7, 1.4], reachF: 1.7, fistF: 3.3, face: 'grit' }; } },
     kneeslide: { frames: 1, get: function () { return { lean: -0.3, legF: [0.45, 2.1], legB: [0.25, 2.0], armF: [2.9, 0.25], armB: [3.0, 0.2], face: 'shout' }; } },
     airplane: { frames: 1, get: function (f) { return { lean: 0.35, legF: [0.6, 0.5], legB: [-0.5, 0.6], armF: [1.9, 0.0], armB: [-1.3, 0.0], face: 'shout' }; } },
     flip: { frames: 4, get: function (f) { return { rot: -f * Math.PI / 2, lean: 0, legF: [1.7, 2.3], legB: [1.5, 2.3], armF: [1.3, 1.6], armB: [1.1, 1.6], face: 'shout' }; } },

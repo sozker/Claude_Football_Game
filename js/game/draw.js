@@ -180,7 +180,7 @@
     }
     if (p.dejected && st === 'normal' && !moving && p.z < 1) return p.dejected === 'gkslump' ? ['getup', 0] : p.dejected === 'cheer' ? ['celebrate', (p.animT >> 3) & 1] : [p.dejected, (p.animT >> 5) & 1];
     if (p.blockPose) return ['gkblock', (p.animT >> 1) & 1];
-    if (p.punchPose > 0) return ['gkpunch', 0];
+    if (p.punchPose > 0) return ['gkpunch', p.punchPose > 4 ? 0 : 1];
     if (p.boostPose > 0) return ['boost', 0];
     if (p.specialPose > 0) return ['overhead', 0];
     if (p.kickPose > 0) {
@@ -231,7 +231,9 @@
     var f = p.facing || 1, st = p.state;
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     function line(x0, x1, y) { var a = Math.min(x0, x1), b = Math.max(x0, x1); ctx.fillRect(Math.round(a * 2) / 2, Math.round(y * 2) / 2, Math.round((b - a) * 2) / 2, 0.5); }
-    if (st === 'punch' && p.stateT <= 12 && p.stateT > 5) {          // jab: streaks behind the fist
+    if (p.punchPose > 5) {                                          // keeper's punch: streaks up behind the glove
+      line(sx + f * 3, sx + f * 6, sy - 30); line(sx + f * 2, sx + f * 5, sy - 26); line(sx + f * 4, sx + f * 8, sy - 34);
+    } else if (st === 'punch' && p.stateT <= 12 && p.stateT > 5) {          // jab: streaks behind the fist
       line(sx + f * 2, sx + f * 7, sy - 11); line(sx + f * 1, sx + f * 6, sy - 9); line(sx + f * 3, sx + f * 7, sy - 7);
     } else if (st === 'charge' && Math.abs(p.vx) + Math.abs(p.vy) > 1) {   // shoulder charge: speed lines trailing him
       line(sx - f * 7, sx - f * 15, sy - 14); line(sx - f * 8, sx - f * 18, sy - 10); line(sx - f * 7, sx - f * 14, sy - 6);
