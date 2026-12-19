@@ -1,4 +1,4 @@
-// Pause menu with substitutions (any time, unlimited) and formation changes.
+// Pause menu with substitutions (any time, up to SKL.MAX_SUBS per match; a player taken off can't return) and formation changes.
 (function () {
   var R = SKL.render, I = SKL.input, A = SKL.audio, UI = SKL.UI, U = SKL.util;
   var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
@@ -69,9 +69,11 @@
         if (this.subCol === 0) {
           if (this.subSel === 7) { this.doneSubs(); return; }
           if (this.subSel === 6) { this.cycleFormation(1); A.play('menuMove'); return; }
+          if (t.subsLeft() <= 0) { this.subMsg = 'NO SUBSTITUTIONS LEFT (' + SKL.MAX_SUBS + ' USED)'; this.subMsgT = 90; A.play('menuBack'); return; }
           this.subPicked = this.subSel; this.subCol = 1; this.subSel = 0; A.play('menuOk');
         } else {
           var incoming = bench[this.subSel];
+          if (incoming && incoming.subbedOff) { this.subMsg = incoming.data.short + ' WAS TAKEN OFF - CAN\'T RETURN'; this.subMsgT = 90; A.play('menuBack'); return; }
           if (incoming) {
             t.substitute(this.subPicked, incoming, this.match);
             A.play('menuOk');
@@ -113,16 +115,38 @@
       var t = this.team, td = t.data, self = this;
       var bench = t.bench();
       R.rect(0, 0, VW, VH, 'rgba(0,0,30,0.6)');
-      R.text('SUBSTITUTIONS  (' + t.subsMade + ' MADE)', 6, 4, '#ffff60');
+      R.text('SUBSTITUTIONS  ' + t.subsMade + '/' + SKL.MAX_SUBS, 6, 4, t.subsLeft() > 0 ? '#ffff60' : '#ff8060');
+      if (this.subMsgT > 0) { this.subMsgT--; R.text(this.subMsg, VW / 2, 124, '#ff8060', { align: 'center' }); }
+      // both teams' strength (players on the pitch, 0-100)
+      var opp = this.match && this.match.otherTeam ? this.match.otherTeam(t) : null;
+      function onPitch(team) { return SKL.groupRating(team.onField.map(function (q) { return q.data; })).ovr; }
+      var mine = onPitch(t), RC = SKL.UI.ratingColor;
+      var hx = VW - 6;
+      if (opp) {
+        var theirs = onPitch(opp);
+        R.text(String(theirs), hx, 4, RC(theirs), { align: 'right' });
+        hx -= R.textWidth(String(theirs)) + 4;
+        R.text(opp.data.shortName, hx, 4, '#c0c0c0', { align: 'right' });
+        hx -= R.textWidth(opp.data.shortName) + 4;
+        R.text('VS', hx, 4, '#808080', { align: 'right' });
+        hx -= R.textWidth('VS') + 4;
+      }
+      R.text(String(mine), hx, 4, RC(mine), { align: 'right' });
+      hx -= R.textWidth(String(mine)) + 4;
+      R.text(td.shortName, hx, 4, '#c0c0c0', { align: 'right' });
+      R.text('OVR', 141, 18, '#808080'); R.text('OVR', 337, 18, '#808080');
       function row(p, x, y, label, sel, picked) {
         R.rect(x, y - 2, 176, 11, picked ? 'rgba(80,200,255,0.35)' : sel ? 'rgba(255,255,0,0.22)' : 'rgba(0,0,0,0.35)');
         R.text(label, x + 3, y, label === 'GK' ? '#ffd040' : '#80c0ff');
-        R.text(p.data.short, x + 24, y, sel ? '#ffff60' : '#ffffff');
+        R.text(p.data.short, x + 24, y, p.subbedOff ? '#707070' : sel ? '#ffff60' : '#ffffff');
+        if (p.subbedOff) R.text('OFF', x + 78, y, '#e06060');
         if (p === t.captain) R.text('C', x + 86, y, '#ffd800');
         if (p.style && p.style !== 'FREE' && label !== 'SUB') R.text(p.style.charAt(0), x + 93, y, SKL.STYLE_COLOR[p.style]);
         var pct = p.staminaPct();
-        R.rect(x + 100, y, 52, 7, '#000');
-        R.rect(x + 101, y + 1, Math.round(50 * pct), 5, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
+        R.rect(x + 100, y, 36, 7, '#000');
+        R.rect(x + 101, y + 1, Math.round(34 * pct), 5, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
+        var ovr = SKL.playerOverall(p.data);
+        R.text(String(ovr), x + 139, y, SKL.UI.ratingColor(ovr));
         R.text(p.data.pos, x + 156, y, '#a0a0a0');
       }
       R.text('ON THE PITCH', 6, 18, '#c0c0c0');
@@ -149,6 +173,9 @@
         var pd = cur.data;
         R.box(4, 136, 376, 72, '#141c40', '#606080');
         R.text('#' + pd.num + ' ' + pd.name + '  (' + pd.pos + ')', 10, 142, '#ffff60');
+        var ov = SKL.playerOverall(pd);
+        R.text('OVERALL', 372 - 22 - R.textWidth('OVERALL') - 4, 144, '#c0c0c0');
+        R.text(String(ov), 372, 140, SKL.UI.ratingColor(ov), { align: 'right', scale: 2 });
         var st = pd.stats;
         R.text('SPD ' + st.speed + '  SHT ' + st.shoot + '  TCK ' + st.tackle + '  PAS ' + st.pass + '  STR ' + st.strength + '  STA ' + st.stamina, 10, 156, '#ffffff');
         R.text('OBEY ' + pd.traits.obey + '  AGGRO ' + pd.traits.aggro + '  SELFISH ' + pd.traits.selfish, 10, 168, '#c0c0c0');
@@ -156,7 +183,8 @@
         R.text('SPECIAL: ' + (sp ? sp.name : '-'), 10, 180, sp ? sp.color : '#fff');
         R.text('ENERGY ' + Math.round(cur.staminaPct() * 100) + '%', 10, 192, '#80ff80');
       }
-      UI.hint(this.subCol === 1 ? 'CHOOSE WHO COMES ON   A: CANCEL'
+      UI.hint(t.subsLeft() <= 0 && this.subCol === 0 ? 'NO SUBS LEFT  \u2190\u2192: STYLE  D: CAPTAIN  A: DONE'
+        : this.subCol === 1 ? 'CHOOSE WHO COMES ON   A: CANCEL'
         : 'S: TAKE OFF  \u2190\u2192: STYLE  D: CAPTAIN  A: DONE');
     }
   };

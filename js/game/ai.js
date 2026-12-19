@@ -264,6 +264,7 @@
     var styleShoot = p.style === 'SHOOT' ? 3 : p.style === 'PASS' ? 0.3 : 1;
     var stylePass = p.style === 'PASS' ? 0.35 : p.style === 'SHOOT' ? -0.25 : 0;
     var styleRange = p.style === 'SHOOT' ? 45 : p.style === 'PASS' ? -30 : 0;
+    var isFW = p.slot > 0 && team.role(p) === 'FW' && p.style !== 'PASS';
     ai.thinkT--;
     if (ai.thinkT <= 0) {
       ai.thinkT = U.randInt(6, 12);
@@ -275,17 +276,24 @@
           U.chance((TUNE.specialChance + p.tr.selfish * 0.004) * (p.style === 'SHOOT' ? 1.5 : p.style === 'PASS' ? 0.5 : 1))) {
         if (p.jump(match)) { ai.plan = 'special'; ai.lastSpecial = match.tick; return; }
       }
+      // forwards: shoot whenever the goal is in range (no passing back) - often with a jumping super shot
+      if (isFW && dx < TUNE.longShotRange + Math.max(0, styleRange) && Math.abs(p.y - gy) < 64) {
+        if (def && p.stamina > def.cost + 15 && dx > 55 && match.tick - (ai.lastSpecial || -9999) > TUNE.specialCooldown * 0.6 &&
+            U.chance(TUNE.specialChance * 1.4) && p.jump(match)) { ai.plan = 'special'; ai.lastSpecial = match.tick; return; }
+        p.shoot(match, 0); return;
+      }
       // long shot
       if (dx < TUNE.longShotRange + styleRange && p.holdT > 15 && U.chance((0.012 + p.tr.selfish * 0.003) * styleShoot)) { p.shoot(match, 0); return; }
       // under pressure: pass or dodge
       if (opp.p && opp.d < 34 && oppFront) {
         var passP = 0.25 + (16 - p.tr.selfish) * 0.035 + stylePass;
+        if (isFW) passP *= 0.35;                       // forwards keep going at goal
         if (U.chance(passP) && passBest(match, p, team)) return;
         ai.dodgeY = opp.p.y > p.y ? -1 : 1;
         if (p.y < 15) ai.dodgeY = 1; else if (p.y > SKL.FIELD_H - 15) ai.dodgeY = -1;
       } else if (U.chance(0.3)) ai.dodgeY = 0;
       // human team: feed the captain when he's in a better spot
-      if (team.human && p !== team.captain && !team.captain.isDown()) {
+      if (team.human && p !== team.captain && !team.captain.isDown() && !isFW) {
         var c = team.captain;
         var ahead = (c.x - p.x) * dir;
         var cOpen = nearestOpponent(match, c).d > 28;
@@ -297,7 +305,7 @@
         }
       }
       // keep the ball moving
-      if (p.holdT > (p.style === 'PASS' ? 35 : 80 + p.tr.selfish * 8) && U.chance(0.4) && passBest(match, p, team)) return;
+      if (!isFW && p.holdT > (p.style === 'PASS' ? 35 : 80 + p.tr.selfish * 8) && U.chance(0.4) && passBest(match, p, team)) return;
     }
 
     // dribble towards goal

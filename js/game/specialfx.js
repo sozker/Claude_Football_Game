@@ -303,7 +303,7 @@
     // special name
     var tx = VW + 120 - 200 * Math.min(1, Math.max(0, (t - 5) / 6));
     R.text(def.name, Math.min(tx, VW - 8), by + 24, def.color, { align: 'right', scale: 2, shadow: '#000' });
-    R.text(p.data.name, Math.min(tx, VW - 8), by + 46, '#ffffff', { align: 'right' });
+    R.nameText(p.data.name, Math.min(tx, VW - 8), by + 46, '#ffffff', { align: 'right' });
     R.text(p.team.data.name, Math.min(tx, VW - 8), by + 58, SKL.UI.teamColor(p.team.data), { align: 'right' });
     // flash at the end
     if (t > dur - 6) { ctx.globalAlpha = Math.min(1, (t - (dur - 6)) / 6); px(ctx, 0, 0, VW, VH, '#ffffff'); ctx.globalAlpha = 1; }

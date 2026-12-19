@@ -56,6 +56,37 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - CPU behaviour: `SKL.AI.TUNE` at the top of `js/game/ai.js`. Keeper save chances (normal and special shots) are in `keeperCheck` in `js/game/match.js`.
 - Character art: the poses are in `js/data/sprites.js`. Special-shot animations are in `js/game/specialfx.js`.
 
+## Shooting and substitutions
+- Forwards shoot whenever the goal is in range instead of passing back (often with a jumping super shot).
+- Jump and shoot: perfect timing at the top of the jump is always a super shot; any other jumping shot has a
+  40% chance of becoming one (`SKL.JUMP_SUPER_CHANCE` in `js/core/namespace.js`).
+  On Easy the CPU side gets no super shots at all.
+- **5 substitutions per team per match** (`SKL.MAX_SUBS`), made any time from the pause menu (Esc / P).
+  A player who has been taken off can't come back (he shows as OFF on the bench).
+- CPU teams substitute like for like (GK for GK, DF for DF, MF for MF, FW for FW): at half time, and during the
+  match at a stoppage (throw-in, corner, goal kick, after a goal) when a player is nearly out of energy.
+  They keep some changes for the second half.
+- Every substitution plays a short scene: the board shows the numbers, one player walks off, the other runs on.
+  S / Enter skips it. Dev: `#watch&subTest`.
+
+## Kits
+- Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side
+  always in its away kit, so the two teams are easy to tell apart. Kit colours are in `js/data/teams.js` (`kit` / `away`).
+
+## Stamina and keepers
+- Bottom left (home) and bottom right (away) show one player per team with his name and energy: the ball carrier
+  for the team with the ball (yellow name and a ball mark), and the player closest to the ball for the other team.
+- Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
+  post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
+  Dev: `#watch&gkTest=up|down|high|mid` fires a shot at the away keeper.
+
+## Teams and ratings
+- Eight teams: Japan, Turkey, England, Argentina, Brazil, France, Italy and Spain, with FM27 data from player
+  pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
+- Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
+  attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.
+- During matches player names are shown in mixed case ("Kane", "Mbappé") in a slightly smaller font.
+
 ## Squads and player looks
 - **Title > SQUADS** shows every team as player cards (6 per page): a big, detailed figure of each player with
   their name underneath. Left/Right changes the page, Up/Down changes the team.
@@ -66,7 +97,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - When two teams' shirts look alike, the away side wears its `away` kit (if the team has one).
 
 ## Developer shortcuts (add to the URL)
-- `#scene=roster&team=TUR&page=1` opens the squad cards; `#scene=squad` shows every in-game sprite.
+- `#watch&home=ENG&away=TUR` watches a chosen pairing. `#scene=roster&team=TUR&page=1` opens the squad cards; `#scene=squad` shows every in-game sprite.
 - `index.html#watch`: jump straight into a CPU vs CPU match
 - `index.html#play`: jump straight into a 1P match (Japan vs Turkey)
 - `index.html#selftest&n=4`: simulate 4 full matches without graphics and print statistics

@@ -50,7 +50,7 @@
       R.clear('#3a8a3a');
       var poses = [['stand', 0], ['stand', 1], ['walk', 0], ['walk', 2], ['run', 0], ['run', 1], ['run', 2], ['run', 3], ['run', 4], ['run', 5],
         ['jump', 0], ['kick', 0], ['windup', 0], ['overhead', 0], ['slide', 0], ['down', 0], ['getup', 0], ['punch', 0], ['punch', 1],
-        ['charge', 0], ['hurt', 0], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['gkready', 0], ['gkdive', 0], ['gkhold', 0],
+        ['charge', 0], ['hurt', 0], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['gkready', 0], ['gkdiveup', 0], ['gkdiveup', 1], ['gkdivedown', 0], ['gkdivedown', 1], ['gkjump', 0], ['gkland', 0], ['gkhold', 0],
         ['gkblock', 0], ['gkpunch', 0], ['tumble', 0], ['tumble', 1], ['kneeslide', 0], ['airplane', 0], ['flip', 1], ['flip', 2], ['boost', 0]];
       var self = this, fig = this.figs[this.show || 0];
       poses.forEach(function (ps, i) {
@@ -72,6 +72,21 @@
   };
 
   // Set up the human captain in front of goal and fire a given special.
+  // #watch&gkTest=up|down|high|mid : a plain shot at the away keeper, to look at his dive
+  SKL.devKeeperShot = function (kind) {
+    var m = SKL.scenes.match.match, team = m.teams[0], p = team.onField[5], gkT = m.teams[1], gk = gkT.gk();
+    m.state = 'play'; m.banner = null;
+    var gx = team.oppGoalX(), cy = SKL.FIELD_H / 2;
+    gk.x = gx - team.attackDir * 10; gk.y = cy; gk.setState('normal'); gk.vx = gk.vy = 0;
+    p.x = gx - team.attackDir * 70; p.y = cy; p.facing = team.attackDir;
+    gkT.onField.forEach(function (q) { if (q !== gk) { q.x = gx - team.attackDir * 150; } });
+    var ty = kind === 'up' ? cy - 19 : kind === 'down' ? cy + 19 : cy, tz = kind === 'high' ? 3.2 : 1.0;
+    var b = m.ball; b.reset(p.x + team.attackDir * 8, p.y);
+    b.kick(p, team.attackDir * 7, (ty - p.y) / 8.5, tz);
+    b.shot = { by: p, team: team, power: 6, special: null, fromX: b.x };
+    m.camX = gx - (team.attackDir > 0 ? SKL.VIEW_W - 60 : 60);
+  };
+
   SKL.devSpecial = function (id) {
     var sc = SKL.scenes.match, m = sc.match;
     var team = m.teams[0], p = team.captain;

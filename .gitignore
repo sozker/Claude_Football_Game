@@ -2,3 +2,6 @@
 Sertac_yapilacak_notlar.txt
 # local Claude settings
 .claude/settings.local.json
+# FM pages saved by hand (site content, read locally only)
+team manual scrap/
+__pycache__/

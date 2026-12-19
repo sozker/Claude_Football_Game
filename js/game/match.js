@@ -17,8 +17,9 @@
     return kitDist(h.shirt, a.shirt) < 110 || kitDist(h.gkShirt, a.shirt) < 70 || kitDist(h.shirt, a.gkShirt) < 70;
   }
   Match.kitsClash = kitsClash;
+  // Home side wears its dark home kit, the away side always its light away kit, so the two teams never look alike.
   Match.awayKitFor = function (hd, ad) {
-    if (!ad.away || !kitsClash(hd.kit, ad.kit) || kitsClash(hd.kit, ad.away)) return ad;
+    if (!ad.away) return ad;
     var alt = Object.create(ad);          // same team, other kit
     alt.kit = ad.away; alt.kitTag = 'A';
     return alt;
@@ -88,6 +89,7 @@
     this.duel = null;
     this.netTear = null;
     var kt = this.teams[teamIdx];
+    if (!first) this.cpuSubsAtStoppage();            // after a goal
     this.placeTeam(this.teams[0]);
     this.placeTeam(this.teams[1]);
     this.ball.reset(FW / 2, FH / 2);
@@ -107,6 +109,7 @@
 
   Match.prototype.setupRestart = function (type, team, x, y) {
     var ball = this.ball;
+    this.cpuSubsAtStoppage();
     ball.reset(x, y);
     var taker;
     if (type === 'goalkick') {
@@ -154,6 +157,7 @@
   // ----------------------------------------------------------------- update
   Match.prototype.update = function () {
     this.updateEffects();
+    if (this.subShow && this.subShowTick()) { this.frozenTick = true; return; }
     this.frozenTick = this.freezeT > 0;
     if (this.freezeT > 0) {
       this.freezeT--;
@@ -304,8 +308,8 @@
     var o = ball.owner;
     if (I.pressed('shortPass') && o && o.team !== team && U.dist(gk.x, gk.y, o.x, o.y) < 16) { this.keeperGrab(gk, o); return; }
     if (I.pressed('shoot') || I.pressed('shortPass') || I.pressed('longPass')) {
-      gk.setState('dive', 16); gk.dive = 16;
-      gk.vy = (d.y || 0) * 3.4; gk.vx = (d.x || 0) * 1.4;
+      gk.keeperDive(this, d.y ? U.sign(d.y) : 0, d.y ? 'side' : 'jump');
+      gk.vx = (d.x || 0) * 1.4;
       this.sfx('jump');
     } else if (I.pressed('jump')) gk.jump(this);
   };
@@ -497,11 +501,18 @@
       if (gk.staminaPct() < 0.25) chanceSave -= 0.15;
       chanceSave += SKL.AI.tuneFor(this, team).keeperBonus;
       var dirOut = team.attackDir;
+      // how the keeper goes for it: leap for a high ball he is under, full-stretch dive toward the ball's side,
+      // or stand big when it comes straight at him
+      var sideY = ball.y - gk.y + ball.vy * 5, reachDir = Math.abs(sideY) < 4 ? 0 : U.sign(sideY);   // where it is going
+      var diveKind = rel > 12 && !reachDir ? 'jump' : reachDir ? 'side' : 'block';
+      var alreadyDiving = gk.state === 'dive';                     // penalty: he guessed already
       if (U.chance(chanceSave)) {
         this.saveStats.saves++;
         this.sfx('save');
-        if (rel > 17) { this.keeperPunch(gk); return; }    // high ball: fist it away
+        if (rel > 17) { if (!alreadyDiving) gk.keeperDive(this, reachDir, 'jump'); this.keeperPunch(gk); return; }   // high ball: fist it away
         if (ball.speed() < 6.6 && U.chance(0.7)) {
+          if (!alreadyDiving && diveKind === 'side') gk.keeperDive(this, reachDir, 'side', Math.min(1, Math.abs(sideY) / 14));
+          else if (!alreadyDiving && diveKind === 'jump') gk.keeperDive(this, 0, 'jump');
           this.gainBall(gk);
           gk.mustPass = false;
           this.notice('SAVED BY ' + gk.data.short, '#80ffff', 70);
@@ -516,10 +527,11 @@
           ball.lastTouch = gk;
           this.notice('PARRIED!', '#80ffff', 60);
         }
-        gk.dive = 16;
+        if (!alreadyDiving && !gk.hasBallFlag && this.ball.owner !== gk) gk.keeperDive(this, reachDir, diveKind, Math.min(1, Math.abs(sideY) / 12));
         return;
       } else {
-        gk.dive = 16;
+        // beaten: he still goes full stretch, just too late
+        if (!alreadyDiving) gk.keeperDive(this, reachDir || U.pick([-1, 1]), diveKind === 'jump' ? 'jump' : 'side', 1);
         ball.ignore[gk.id] = 40;
       }
     }
@@ -860,7 +872,7 @@
     this.ball.shot = null;
     this.netBulge = { side: this.ball.x < FW / 2 ? 0 : 1, t: superGoal ? 40 : 20 };
     this.showBanner(superGoal ? 'SUPER GOAL!!' : 'GOAL!!', superGoal ? '#ff8040' : '#ffff40', 160,
-      (scorer ? scorer.data.short : '') + (own ? ' (OWN GOAL)' : ''));
+      (scorer ? SKL.displayName(scorer.data) : '') + (own ? ' (own goal)' : ''));
     if (superGoal) { this.flashT = 12; this.burst(this.ball.x, this.ball.y, this.ball.z, '#ffffff', 30); }
     this.sfx('goal');
     this.shake(6);
@@ -911,30 +923,50 @@
   };
 
   Match.prototype.startSecondHalf = function () {
+    var self = this;
     this.half = 2;
     this.clock = this.halfSeconds;
     this.teams.forEach(function (t) {
       t.attackDir = -t.attackDir;
       t.roster.forEach(function (p) { p.stamina = Math.min(p.maxStamina, p.stamina + p.maxStamina * 0.3); });
-      if (!t.human) autoSubs(t);
+      if (!t.human) autoSubs(t, self);
     });
     this.setupKickoff(1 - this.firstKickoff, true);
   };
 
-  // CPU swaps its two most tired outfield players at half time.
-  function autoSubs(team) {
-    for (var n = 0; n < 2; n++) {
-      var tired = null;
-      team.onField.forEach(function (p, i) {
-        if (i === 0) return;
-        if (!tired || p.staminaPct() < tired.p.staminaPct()) tired = { p: p, i: i };
-      });
-      if (!tired || tired.p.staminaPct() > 0.6) return;
-      var fresh = team.bench().filter(function (b) { return b.data.pos !== 'GK'; })
+  // CPU swaps up to two tired players at half time, always like for like:
+  // a GK only for a GK, a DF for a DF, an MF for an MF, an FW for an FW.
+  function autoSubs(team, match) {
+    var made = 0;
+    var tiredFirst = team.onField.map(function (p, i) { return { p: p, i: i }; })
+      .filter(function (o) { return o.p.staminaPct() <= 0.6; })
+      .sort(function (a, b) { return a.p.staminaPct() - b.p.staminaPct(); });
+    for (var k = 0; k < tiredFirst.length && made < 2; k++) {
+      var out = tiredFirst[k].p;
+      var fresh = team.available().filter(function (b) { return b.data.pos === out.data.pos; })
         .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
-      if (fresh && fresh.staminaPct() > tired.p.staminaPct() + 0.2) team.substitute(tired.i, fresh, null);
+      if (fresh && fresh.staminaPct() > out.staminaPct() + 0.2 && team.substitute(tiredFirst[k].i, fresh, match)) made++;
     }
   }
+  Match.autoSubs = autoSubs;
+
+  // During the match, at a stoppage: a CPU team replaces one exhausted player (like for like),
+  // keeping a sub in hand for the second half while it can.
+  Match.prototype.cpuSubsAtStoppage = function () {
+    var self = this;
+    this.teams.forEach(function (team) {
+      if (team.human || team.subsLeft() <= 0) return;
+      var keep = self.half === 1 ? 3 : 0;                  // save some changes for the second half
+      if (team.subsLeft() <= keep) return;
+      var tired = team.onField.map(function (p, i) { return { p: p, i: i }; })
+        .filter(function (o) { return o.p.staminaPct() < 0.3 && !o.p.hasBallFlag && self.ball.owner !== o.p; })
+        .sort(function (a, b) { return a.p.staminaPct() - b.p.staminaPct(); })[0];
+      if (!tired) return;
+      var fresh = team.available().filter(function (b) { return b.data.pos === tired.p.data.pos; })
+        .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
+      if (fresh && fresh.staminaPct() > tired.p.staminaPct() + 0.35) team.substitute(tired.i, fresh, self);
+    });
+  };
 
   Match.prototype.result = function () {
     return {

@@ -15,12 +15,23 @@
   if (h.indexOf('watch') >= 0 || h.indexOf('play') >= 0 || h.indexOf('coop') >= 0 || h.indexOf('versus') >= 0) {
     SKL.session.mode = h.indexOf('watch') >= 0 ? 'CPU' : h.indexOf('coop') >= 0 ? 'COOP' : h.indexOf('versus') >= 0 ? 'VS' : '1P';
     SKL.session.humanTeam = SKL.session.mode === 'CPU' ? null : 0;
+    var hh = (h.match(/home=(\w+)/) || [])[1], aa = (h.match(/away=(\w+)/) || [])[1];   // e.g. &home=ENG&away=TUR
+    if (hh && SKL.teamById(hh)) SKL.session.homeId = hh;
+    if (aa && SKL.teamById(aa)) SKL.session.awayId = aa;
     SKL.scenes.match.start();
   } else if (sceneArg && SKL.scenes[sceneArg]) {
     SKL.loop.setScene(SKL.scenes[sceneArg]);
   } else {
     SKL.loop.setScene(SKL.scenes.title);
   }
+  // #watch&subTest : play the substitution scene for the away team's #2 player right away
+  if (h.indexOf('subTest') >= 0 && SKL.scenes.match.match) {
+    var sm = SKL.scenes.match.match, st = sm.teams[1], outP = st.onField[1];
+    var inP = st.bench().filter(function (b) { return b.data.pos === outP.data.pos; })[0] || st.bench()[0];
+    st.substitute(1, inP, sm);
+  }
+  var gkt = (h.match(/gkTest=(\w+)/) || [])[1];
+  if (gkt && SKL.scenes.match.match) SKL.devKeeperShot(gkt);
   var spId = (h.match(/special=(\w+)/) || [])[1];
   if (spId && SKL.SPECIALS[spId]) {
     SKL.session.mode = '1P'; SKL.session.humanTeam = 0;
@@ -44,6 +55,21 @@
     var errors = [];
     window.onerror = function (msg, src, line) { errors.push(msg + ' @' + line); };
     var out = { matches: [], errors: errors };
+    // every CPU substitution must be like for like (GK/DF/MF/FW)
+    out.subs = { made: 0, wrongPos: 0, pairs: [], inPlay: 0, maxTeam: 0, overLimit: 0 };
+    var origSub = SKL.Team.prototype.substitute;
+    SKL.Team.prototype.substitute = function (i, inP, m) {
+      var outP = this.onField[i], ok = origSub.apply(this, arguments);
+      if (ok && !this.human) {
+        out.subs.made++;
+        if (outP.data.pos !== inP.data.pos) out.subs.wrongPos++;
+        if (m && m.state !== 'halftime') out.subs.inPlay++;          // made during the match, not at the break
+        out.subs.maxTeam = Math.max(out.subs.maxTeam, this.subsMade);
+        if (this.subsMade > SKL.MAX_SUBS) out.subs.overLimit++;
+        if (out.subs.pairs.length < 8) out.subs.pairs.push(outP.data.pos + ':' + outP.data.short + '>' + inP.data.short);
+      }
+      return ok;
+    };
     var nMatches = parseInt((location.hash.match(/n=(\d+)/) || [])[1] || '4', 10);
     try {
       // render every screen once
@@ -172,6 +198,15 @@
         // special only near the top of the jump
         var p2 = cm.teams[0].onField[2]; cm.ball.setOwner(p2); p2.jump(cm); p2.update(cm);
         out.checks.earlyPressIsVolley = !p2.inSpecialWindow();
+        // a mistimed jumping shot still becomes a super shot about 40% of the time
+        var supers = 0, tries = 300;
+        for (var q = 0; q < tries; q++) {
+          var jm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true }); jm.state = 'play';
+          var js = jm.teams[0].onField[3]; jm.ball.setOwner(js); js.jump(jm); js.update(jm);
+          js.shoot(jm, 0);
+          if (jm.ball.special) supers++;
+        }
+        out.checks.earlyJumpSuperPct = Math.round(supers / tries * 100);
         // special paths: biggest per-tick sideways step
         out.checks.specialMaxStep = {};
         Object.keys(SKL.SPECIALS).forEach(function (id) {

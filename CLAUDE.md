@@ -24,10 +24,14 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: Japan and Turkey.
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+    (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
+  - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
+    `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
   - `specials.js`: the 10 special shots.
 - `js/game/`
   - `match.js`: the core. State machine: kickoff, play, restart, goal, halftime, fulltime, pk. It holds the keeper/special duel, hit-stop, team commands and P2 control.
+  - `subshow.js`: the substitution scene (`match.subShow`, freezes play; skipped in silent self-test matches).
   - `shootout.js`: penalty shootouts. Kicks are timed by a clock and the keeper guesses a side.
   - `weather.js` (`SKL.Env`): pitch types (GRASS, SAND, STREET) and weather (CLEAR, RAIN, WIND, STORM, with puddles, wind and lightning).
   - `ai.js`: AI behaviour. Has TUNE, the difficulty presets EASY/NORMAL/HARD and `tuneFor`.
@@ -49,7 +53,7 @@ chrome --headless=new --disable-gpu --virtual-time-budget=900000 --dump-dom "fil
 To take screenshots, use `--screenshot=out.png --window-size=768,448` with these dev hashes:
 - Modes: `#watch`, `#play`, `#coop`, `#versus`.
 - Screens: `#scene=gallery|squad|conditions|controls|mode|lineup|title`.
-- Specials and frames: `#special=COMET`, `#ticks=N`, `#freeze`.
+- Specials and frames: `#special=COMET`, `#ticks=N`, `#freeze`, keeper dives `#watch&gkTest=up|down|high|mid`.
 - Short halves: `#halfSeconds=N`.
 - Conditions: `&weather=..&pitch=..`, `&boltTest`.
 - Simulated key taps: `#press=KeyD,KeyD`.
@@ -66,5 +70,26 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   with fm-scout but the agents stopped at the usage limit before writing anything; re-run them (each writes
   `data/fm/<ID>.team.js`, then merge into teams.js and give the players `look` data in the same style).
   Away-kit clash swap (`Match.awayKitFor`) and `#selftest&teams=all` are ready for them. The user asked to pause game-consult.
+- 2026-12-19: fminside/sortitoutsi now block automated access (403 / Cloudflare); don't try to get around it.
+  Workflow that works: the user saves each player's fminside page (Ctrl+S) into `team manual scrap/<Team>/`
+  (git-ignored), then `python tools/fm_pages_to_json.py "<folder>" out.json` reads the attributes, build
+  `data/fm/<ID>.json`, run `tools/fm_to_game.py`, append the block + `look` data. England was added this way
+  from **FM27** pages (JPN/TUR are FM26). Spain/Italy/Germany squads were picked by fm-scout (Nov 2026 call-ups)
+  but have no stats yet. England is local only until the user says to push. Dev: `#watch&home=ENG&away=TUR`.
+- 2026-12-19: forwards shoot when in range (`isFW` in ai.js carrier), mistimed jump shots are super shots 40% of
+  the time, CPU half-time subs are like for like (self-test `subs.wrongPos` must be 0, `checks.earlyJumpSuperPct` ~40).
+- 2026-12-19 later: 5 new teams + JPN/TUR rebuilt from saved FM27 pages; in-game names use `R.nameText`
+  (system font snapped to pixels, slightly smaller, mixed case); 0-100 ratings on team select and the subs screen.
+  Not pushed yet - the user tests locally first.
+- 2026-12-19 last: 5 subs per team (`SKL.MAX_SUBS`, no re-entry, `Team.available/subsLeft`); CPU also subs at stoppages
+  (`Match.cpuSubsAtStoppage`, from setupRestart/setupKickoff). Bottom-corner stamina cards (`drawStaminaCard` in draw.js).
+  Keeper dives: `Player.keeperDive(match, dirY, 'side'|'jump'|'block')`, poses gkdiveup/gkdivedown/gkjump/gkland, chosen in
+  `poseOf`; dive direction comes from where the ball is heading (`ball.vy`). Dive length is tuned: longer dives raised goals
+  to ~7/match. Self-test `subs.overLimit` must be 0, `maxTeam` ≤ 5. Easy: CPU never gets the 40% jump super shot.
+  Known: a 2P versus test with no keys pressed can sit in endless sudden death (every kick times out); pre-existing.
+- Kits (user's colour scheme): every team has a dark home `kit` and a light `away` kit, and the away side ALWAYS wears
+  the away kit (`Match.awayKitFor`; also on team select and the lineup screen). Home shorts are dark too, away shorts light,
+  so the side-view figure reads dark vs light. Keeper colours were picked to stand out from all 16 outfield kits.
+  Kit blocks for ARG/BRA/FRA/ITA/ESP also live in `tools/build_squads.py` headers (keep both in step).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

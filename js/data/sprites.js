@@ -62,7 +62,17 @@
     } },
     throw: { frames: 1, get: function () { return stance({ lean: -0.12, armF: [3.0, 0.9], armB: [2.9, 0.9] }); } },
     gkready: { frames: 1, get: function () { return { lean: 0.3, legF: [0.4, 0.7], legB: [-0.3, 0.7], armF: [1.0, 0.5], armB: [0.8, 0.5] }; } },
-    gkdive: { frames: 1, get: function () { return { rot: -1.45, lean: 0, legF: [0.1, 0.2], legB: [-0.15, 0.3], armF: [3.0, 0], armB: [2.8, 0], face: 'shout' }; } },
+    // keeper dives. frame 0 = take-off, 1 = full stretch. 'gkdiveup' = toward the top of the screen (far post),
+    // 'gkdivedown' = toward the bottom (near post), 'gkjump' = straight up for a high ball, 'gkland' = on the turf after.
+    gkdiveup: { frames: 2, get: function (f) { return f === 0
+      ? { rot: 0.15, lean: 0.1, legF: [0.5, 1.1], legB: [-0.3, 0.6], armF: [2.6, 0.2], armB: [2.3, 0.3], face: 'shout' }
+      : { rot: 0.45, lean: 0, legF: [-0.15, 0.2], legB: [-0.5, 0.6], armF: [3.1, 0.0], armB: [2.8, 0.05], face: 'shout' }; } },
+    gkdivedown: { frames: 2, get: function (f) { return f === 0
+      ? { rot: 0.6, lean: 0.1, legF: [0.6, 1.0], legB: [-0.4, 0.7], armF: [2.4, 0.2], armB: [2.1, 0.3], face: 'shout' }
+      : { rot: 1.25, lean: 0, legF: [-0.05, 0.15], legB: [-0.35, 0.5], armF: [2.95, 0.0], armB: [2.7, 0.1], face: 'shout' }; } },
+    gkjump: { frames: 1, get: function () { return { lean: 0.05, legF: [0.45, 1.0], legB: [-0.1, 0.5], armF: [3.05, 0.05], armB: [2.85, 0.1], face: 'shout' }; } },
+    gkland: { frames: 1, get: function () { return { rot: 1.5, lean: 0, legF: [0.05, 0.3], legB: [-0.15, 0.5], armF: [2.9, 0.15], armB: [2.6, 0.3], face: 'grit' }; } },
+    gkdive: { frames: 1, get: function () { return { rot: 1.25, lean: 0, legF: [-0.05, 0.15], legB: [-0.35, 0.5], armF: [2.95, 0], armB: [2.7, 0.1], face: 'shout' }; } },
     gkpunch: { frames: 1, get: function () { return { lean: -0.15, legF: [0.5, 0.9], legB: [-0.2, 0.4], armF: [2.95, 0.05], armB: [2.2, 0.8], face: 'shout' }; } },
     kneeslide: { frames: 1, get: function () { return { lean: -0.3, legF: [0.45, 2.1], legB: [0.25, 2.0], armF: [2.9, 0.25], armB: [3.0, 0.2], face: 'shout' }; } },
     airplane: { frames: 1, get: function (f) { return { lean: 0.35, legF: [0.6, 0.5], legB: [-0.5, 0.6], armF: [1.9, 0.0], armB: [-1.3, 0.0], face: 'shout' }; } },
@@ -209,6 +219,12 @@
     arm(pose.armB, 1, false);
     leg(pose.legB, 2);
     capP([td[0] * 4.2, td[1] * 4.2], [neck[0] - td[0] * 1.2, neck[1] - td[1] * 1.2], 7.4, look.shirt, 3);
+    if (look.stripes) {       // vertical stripes across the torso
+      capP([td[0] * 4.2, td[1] * 4.2], [neck[0] - td[0] * 1.2, neck[1] - td[1] * 1.2], 7.4, look.stripes, 3, function (x, y) {
+        var q = rot2(x, y, -rot), a = q[0] * -td[1] + q[1] * td[0];
+        return Math.floor((a + 30) / 2.6) % 2 === 0;
+      });
+    }
     if (look.band) {          // chest band: the torso, clipped to a strip across the chest
       capP([td[0] * 4.2, td[1] * 4.2], [neck[0] - td[0] * 1.2, neck[1] - td[1] * 1.2], 7.4, look.band, 3, function (x, y) {
         var q = rot2(x, y, -rot), a = q[0] * td[0] + q[1] * td[1];
@@ -224,6 +240,10 @@
         capP(cc, cc, 1.12, look.band || look.shirt, 3);
         var st = [ec[0] + fr[0] * 1.35, ec[1] + fr[1] * 1.35];
         capP(st, st, 0.5, look.emblemT, 3);
+      } else if (look.emblem === 'cross') {   // red cross on a white roundel
+        capP(ec, ec, 1.7, look.roundel, 3);
+        capP([ec[0], ec[1] - 1.1], [ec[0], ec[1] + 1.1], 0.42, look.emblemT, 3);
+        capP([ec[0] - 1.1, ec[1]], [ec[0] + 1.1, ec[1]], 0.42, look.emblemT, 3);
       } else {                // 'disc': coloured disc on a white roundel
         capP(ec, ec, 1.7, look.roundel, 3);
         capP(ec, ec, 1.0, look.emblemT, 3);
@@ -303,11 +323,17 @@
       cp([-3.4, -9.6], [3.4, -9.6], 4.8, sh, 3, function (x, y) { return sideShade(x, y) && (!clip || clip(x, y)); });
     }
     torso(look.shirt);
+    if (look.stripes) torso(look.stripes, function (x, y) { return Math.floor((x + 30) / 2.6) % 2 === 0; });
     if (look.band) torso(look.band, function (x, y) { return y > -9.8 && y < -6.6; });
     if (look.emblem === 'crescent') {
       cp([0.4, -8.2], [0.4, -8.2], 1.45, look.emblemT, 3);
       cp([0.95, -8.25], [0.95, -8.25], 1.12, look.band || look.shirt, 3);
       cp([1.95, -8.2], [1.95, -8.2], 0.5, look.emblemT, 3);
+    } else if (look.emblem === 'cross') {
+      cp([-3.6, -10.6], [-3.6, -10.6], 1.9, flat([30, 40, 80]), 3);
+      cp([-3.6, -10.6], [-3.6, -10.6], 1.6, look.roundel, 3);
+      cp([-3.6, -11.8], [-3.6, -9.4], 0.42, look.emblemT, 3);
+      cp([-4.8, -10.6], [-2.4, -10.6], 0.42, look.emblemT, 3);
     } else if (look.emblem) {
       cp([-3.6, -10.6], [-3.6, -10.6], 1.7, look.roundel, 3);
       cp([-3.6, -10.6], [-3.6, -10.6], 1.0, look.emblemT, 3);
@@ -566,7 +592,7 @@
       shirt: tone(isGK ? k.gkShirt : k.shirt, 0.4),
       shorts: tone(isGK ? '#303038' : k.shorts, 0.3),
       socks: tone(isGK ? k.gkShirt : k.socks, 0.4),
-      band: !isGK && k.band ? tone(k.band, 0.25) : null, bandLo: k.bandLo || 9.6, bandHi: k.bandHi || 12.4,
+      band: !isGK && k.band ? tone(k.band, 0.25) : null, stripes: !isGK && k.stripes ? tone(k.stripes, 0.25) : null, bandLo: k.bandLo || 9.6, bandHi: k.bandHi || 12.4,
       emblem: k.emblem || null, emblemAt: (k.bandLo || 9.6) / 2 + (k.bandHi || 12.4) / 2,
       emblemT: flat(hexRgb(k.emblemColor || '#ffffff')), roundel: flat([250, 250, 250]),
       stripe: !isGK && k.stripe ? flat(hexRgb(k.stripe)) : null,

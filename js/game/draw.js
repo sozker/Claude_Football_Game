@@ -164,6 +164,14 @@
     if (p.boostPose > 0) return ['boost', 0];
     if (p.specialPose > 0) return ['overhead', 0];
     if (p.kickPose > 0) return ['kick', 0];
+    if (p.isGK && p.state === 'dive') {
+      var dk = p.diveKind;
+      if (dk === 'block') return ['gkblock', (p.animT >> 1) & 1];
+      if (dk === 'jump') return p.z > 0.5 ? ['gkjump', 0] : ['gkready', 0];
+      if (p.diveLanded || p.z <= 0) return ['gkland', 0];
+      var stretch = p.vz < 0.9 ? 1 : 0;                       // take-off, then full stretch
+      return [p.diveDir < 0 ? 'gkdiveup' : 'gkdivedown', stretch];
+    }
     if (p.isGK && p.dive > 0) return ['gkdive', 0];
     if (st === 'jump' || p.z > 1) return ['jump', 0];
     if (p.isGK) {
@@ -340,7 +348,7 @@
       if ((csx < -4 || csx > VW + 4) && (m.tick >> 3) % 2) {
         var right = csx > VW, ax = right ? VW - 4 : 3;
         for (var k = 0; k < 5; k++) rect(right ? ax - k : ax + k, cy - k, 1, k * 2 + 1, '#ffff00');
-        R.text(cp.data.short, right ? ax - 8 : ax + 8, cy - 3, '#ffff80', { align: right ? 'right' : 'left' });
+        R.nameText(SKL.displayName(cp.data), right ? ax - 8 : ax + 8, cy - 3, '#ffff80', { align: right ? 'right' : 'left' });
       }
     }
 
@@ -348,7 +356,7 @@
     var o = m.ball.owner;
     if (o) {
       var nx = o.x - camX + ox, ny = PT + o.y + oy - o.z - 44;
-      R.text(o.data.short, nx, Math.max(PT - 6, ny), o.team === human ? '#ffff80' : '#ffffff', { align: 'center' });
+      R.nameText(SKL.displayName(o.data), nx, Math.max(PT - 6, ny) + 1, o.team === human ? '#ffff80' : '#ffffff', { align: 'center' });
     }
 
     // speech bubbles
@@ -370,6 +378,7 @@
     if (m.cutin && SKL.SpecialFX) { SKL.SpecialFX.drawCutin(ctx, m, alpha); drawHUD(m); return; }
 
     drawHUD(m);
+    if (m.subShow && SKL.SubShow) { SKL.SubShow.draw(ctx, m); return; }
     if (m.flashT > 0) {
       ctx.globalAlpha = m.flashT / 14;
       rect(0, 0, VW, VH, '#ffffff');
@@ -420,7 +429,7 @@
       // captain stamina
       var c = human.captain;
       rect(0, 12, 128, 9, 'rgba(0,0,0,0.55)');
-      R.text(c.data.short, 3, 13, '#ffff80');
+      R.nameText(SKL.displayName(c.data), 3, 13, '#ffff80');
       var bw = 50, bx = 74;
       rect(bx - 1, 14, bw + 2, 5, '#000');
       var pct = c.staminaPct();
@@ -441,6 +450,41 @@
     }
 
     drawRadar(m);
+    if (!m.pk) { drawStaminaCard(m, 0); drawStaminaCard(m, 1); }
+  }
+
+  // Bottom corners: the ball carrier of the team in possession, and the player nearest the ball
+  // for the other team (both teams when the ball is loose), with how much energy he has left.
+  function staminaFocus(m, team) {
+    var b = m.ball, own = b.owner;
+    if (own && own.team === team) return own;
+    var best = null, bd = 1e9;
+    team.onField.forEach(function (p) {
+      var d = U.dist(p.x, p.y, b.x, b.y);
+      if (d < bd) { bd = d; best = p; }
+    });
+    return best;
+  }
+  function drawStaminaCard(m, ti) {
+    var team = m.teams[ti], p = staminaFocus(m, team);
+    if (!p) return;
+    var w = 124, h = 14, x = ti === 0 ? 2 : VW - w - 2, y = VH - h - 1;
+    rect(x, y, w, h, 'rgba(0,0,0,0.65)');
+    var col = hudColor(team.data), hasBall = m.ball.owner === p;
+    rect(ti === 0 ? x : x + w - 2, y, 2, h, col);             // team colour edge
+    var name = SKL.displayName(p.data);
+    var nx = ti === 0 ? x + 5 : x + w - 5;
+    R.nameText(name, nx, y + 2, hasBall ? '#ffff80' : '#ffffff', { align: ti === 0 ? 'left' : 'right' });
+    var pct = p.staminaPct(), bw = 46;
+    var bx = ti === 0 ? x + w - bw - 5 : x + 5;
+    rect(bx - 1, y + 4, bw + 2, 6, '#000');
+    rect(bx, y + 5, Math.max(0, Math.round(bw * pct)), 4, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
+    var label = String(Math.round(pct * 100));
+    R.text(label, ti === 0 ? bx - 3 : bx + bw + 3, y + 4, '#c0c0c0', { align: ti === 0 ? 'right' : 'left' });
+    if (hasBall) {                                            // small ball marker next to the name
+      var mx = ti === 0 ? nx + Math.min(46, R.nameWidth(name)) + 3 : nx - Math.min(46, R.nameWidth(name)) - 7;
+      rect(mx, y + 5, 4, 4, '#ffffff'); rect(mx + 1, y + 6, 2, 2, '#303030');
+    }
   }
 
   function hudColor(td) { return td.kit.hud || lighten(td.kit.shirt); }
@@ -483,7 +527,7 @@
     var y = 80;
     rect(0, y - 6, VW, 7 * s + 12 + (b.sub ? 10 : 0), 'rgba(0,0,0,0.5)');
     R.text(b.text, x, y, b.color, { align: 'center', scale: s });
-    if (b.sub) R.text(b.sub, x, y + 7 * s + 4, '#ffffff', { align: 'center' });
+    if (b.sub) R.nameText(b.sub, x, y + 7 * s + 4, '#ffffff', { align: 'center' });
   }
 
   SKL.Draw = { match: drawMatch, player: drawPlayer, ball: ballSprite, lighten: lighten,

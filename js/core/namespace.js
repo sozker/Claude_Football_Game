@@ -10,7 +10,9 @@ window.SKL = {
   GOAL_HEIGHT: 28,      // crossbar height (world z)
   HALF_SECONDS: 180,    // 3 minutes per half (real time)
   GAME_SPEED: 0.5,      // simulation speed: 0.5 = half speed (sim runs at 30 Hz)
-  SPECIAL_WINDOW_VZ: 0.9,   // |vertical speed| below this = top of the jump: special shots allowed
+  SPECIAL_WINDOW_VZ: 0.9,   // |vertical speed| below this = top of the jump: a super shot for sure
+  JUMP_SUPER_CHANCE: 0.4,
+  MAX_SUBS: 5,              // substitutions per team per match   // any other jumping shot becomes a super shot this often
   debug: false,
   util: {}
 };

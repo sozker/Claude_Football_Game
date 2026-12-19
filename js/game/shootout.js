@@ -89,8 +89,7 @@
         var guess = U.pick([-1, 0, 1]);
         var aimed = ball.vy > 0.25 ? 1 : ball.vy < -0.25 ? -1 : 0;
         if (U.chance(0.15 + gk.st.tackle * 0.015)) guess = aimed;   // good keepers read it
-        gk.setState('dive', 16); gk.dive = 16;
-        gk.vy = guess * 3.4; gk.vx = 0;
+        gk.keeperDive(this, guess, guess ? 'side' : 'block', 1); gk.vx = 0;
       }
     }
   };
@@ -157,9 +156,8 @@
     var d = I.dir();
     gk.input.mx = d.x; gk.input.my = d.y; gk.input.run = true;
     if (gk.free() && (I.pressed('shoot') || I.pressed('shortPass') || I.pressed('longPass'))) {
-      gk.setState('dive', 16);
-      gk.dive = 16;
-      gk.vy = (d.y || 0) * 3.4; gk.vx = (d.x || 0) * 1.2;
+      gk.keeperDive(this, d.y ? U.sign(d.y) : 0, d.y ? 'side' : 'jump', 1);
+      gk.vx = (d.x || 0) * 1.2;
       this.sfx('jump');
     }
   };
@@ -195,11 +193,11 @@
       b.special = null; b.inNet = true;
       this.netBulge = { side: b.x < FW / 2 ? 0 : 1, t: sup ? 40 : 20 };
       if (sup) this.netTear = { side: this.netBulge.side, y: b.y, z: U.clamp(b.z, 6, SKL.GOAL_HEIGHT - 6) };
-      this.showBanner(sup ? 'SUPER GOAL!!' : 'GOAL!', sup ? '#ff8040' : '#ffff40', 70, k.data.short);
+      this.showBanner(sup ? 'SUPER GOAL!!' : 'GOAL!', sup ? '#ff8040' : '#ffff40', 70, SKL.displayName(k.data));
       this.sfx('goal');
       if (k.free() || k.state === 'land' || k.state === 'kick') k.setState('celebrate');
     } else {
-      this.showBanner(text || 'MISSED!', '#80ffff', 70, text === 'SAVED!' ? P.gk.data.short : k.data.short);
+      this.showBanner(text || 'MISSED!', '#80ffff', 70, SKL.displayName(text === 'SAVED!' ? P.gk.data : k.data));
       this.sfx('save');
     }
   };

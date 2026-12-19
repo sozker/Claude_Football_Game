@@ -238,7 +238,7 @@
       UI.title(this.step === 0 ? 'CHOOSE ' + heads[0] : 'CHOOSE ' + heads[1], 8);
       for (var side = 0; side < 2; side++) {
         var team = SKL.TEAMS[this.idx[side]];
-        if (side === 1) team = SKL.Match.awayKitFor(SKL.TEAMS[this.idx[0]], team);   // clash -> away kit
+        if (side === 1) team = SKL.Match.awayKitFor(SKL.TEAMS[this.idx[0]], team);   // the away side wears its light away kit
         var cx = side === 0 ? 96 : VW - 96;  // panels 16..176 and 208..368
         var active = this.step === side;
         var shown = side === 0 || this.step === 1;
@@ -249,17 +249,24 @@
         // flag-like kit swatch
         R.rect(cx - 20, 64, 40, 6, team.kit.shirt);
         R.rect(cx - 20, 70, 40, 3, team.kit.shorts);
-        if (team.kitTag) R.text('AWAY KIT', cx, 76, '#a0a0a0', { align: 'center' });
+        R.text(team.kitTag ? 'AWAY KIT' : 'HOME KIT', cx, 76, '#a0a0a0', { align: 'center' });
         // players preview
         UI.figure(ctx, team, team.players[0], cx - 40, 120, true, 1, 0);
         var cap = team.players.filter(function (p) { return p.captain; })[0] || team.players[1];
         UI.figure(ctx, team, cap, cx, 120, false, 1, active ? this.t : 0);
         UI.figure(ctx, team, team.players[4], cx + 40, 120, false, -1, 0);
         R.text('CAPTAIN: ' + cap.short, cx, 132, '#ffffff', { align: 'center' });
-        var avg = teamRating(team);
-        R.text('ATTACK  ' + stars(avg.att), cx - 64, 148, '#ffd040');
-        R.text('DEFENCE ' + stars(avg.def), cx - 64, 160, '#ffd040');
-        R.text('SPEED   ' + stars(avg.spd), cx - 64, 172, '#ffd040');
+        // team strength on a 0-100 scale (starting six), with bars
+        var avg = SKL.teamRating(team);
+        R.text('OVERALL', cx - 64, 144, '#ffffff');
+        R.text(String(avg.ovr), cx + 64, 140, ratingColor(avg.ovr), { align: 'right', scale: 2 });
+        [['ATTACK', avg.att], ['DEFENCE', avg.def], ['SPEED', avg.spd]].forEach(function (r, i) {
+          var ry = 158 + i * 10;
+          R.text(r[0], cx - 64, ry, '#c0c0c0');
+          R.rect(cx - 14, ry + 1, 52, 5, '#000');
+          R.rect(cx - 13, ry + 2, Math.round(50 * Math.max(0, r[1] - 40) / 59), 3, ratingColor(r[1]));
+          R.text(String(r[1]), cx + 64, ry, ratingColor(r[1]), { align: 'right' });
+        });
       }
       R.text('VS', VW / 2, 100, '#ff6060', { align: 'center', scale: 2 });
       UI.hint('\u2190 \u2192: CHANGE TEAM   S: OK   A / ESC: BACK');
@@ -322,19 +329,9 @@
     }
   };
 
-  function teamRating(team) {
-    var att = 0, def = 0, spd = 0, n = 0;
-    team.players.forEach(function (p) {
-      if (p.pos === 'GK') return;
-      att += (p.stats.shoot + p.stats.pass) / 2; def += (p.stats.tackle + p.stats.strength) / 2; spd += p.stats.speed; n++;
-    });
-    return { att: att / n, def: def / n, spd: spd / n };
-  }
-  function stars(v) {
-    var n = U.clamp(Math.round((v - 6) / 2), 1, 5), s = '';
-    for (var i = 0; i < 5; i++) s += i < n ? '*' : '-';
-    return s;
-  }
+  // colour for a 0-100 rating
+  function ratingColor(v) { return v >= 85 ? '#40ff80' : v >= 80 ? '#a0ff50' : v >= 75 ? '#ffe040' : v >= 70 ? '#ffa040' : '#ff6060'; }
+  UI.ratingColor = ratingColor;
 
   // ----------------------------------------------------------------- result
   SKL.scenes.result = {

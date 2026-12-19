@@ -118,9 +118,17 @@
         if (this.stateT > 6) match.resolveCharge(this); else { this.vx *= 0.8; this.vy *= 0.8; }
         if (this.stateT <= 0) this.setState('normal');
         break;
-      case 'dive':                 // keeper's dive (penalty shootout, human keeper)
-        this.vx *= 0.9; this.vy *= 0.88;
-        if (this.stateT <= 0) this.setState('normal');
+      case 'dive':                 // keeper's dive: a leap toward a post (or straight up), then a short landing
+        if (this.z > 0 || this.vz > 0) {
+          this.vz -= P.GRAV; this.z = Math.max(0, this.z + this.vz);
+          this.vx *= 0.9; this.vy *= 0.9;
+          if (this.isGK) this.y = Math.max(SKL.GOAL_TOP - 8, Math.min(SKL.GOAL_BOTTOM + 8, this.y));   // stays near the goal mouth
+          if (this.z === 0) {
+            this.vz = 0; this.diveLanded = true;
+            if (this.diveKind !== 'jump') match.burst(this.x, this.y, 1, '#d8d0a0', 6);   // thud on the turf
+          }
+        } else { this.vx *= 0.7; this.vy *= 0.7; }
+        if (this.stateT <= 0 && this.z <= 0) { this.setState('normal'); this.diveKind = null; }
         break;
       case 'hurt':
         this.vx *= 0.85; this.vy *= 0.85;
@@ -178,6 +186,21 @@
   };
 
   // ---------------------------------------------------------------- actions
+  // Keeper dive. dirY: -1 = toward the top of the screen, +1 = toward the bottom, 0 = straight up.
+  // kind: 'side' (full stretch toward a post), 'jump' (leap for a high ball), 'block' (stay big, no leap).
+  Player.prototype.keeperDive = function (match, dirY, kind, power) {
+    power = power == null ? 1 : power;
+    kind = kind || (dirY ? 'side' : 'jump');
+    this.setState('dive', kind === 'block' ? 8 : kind === 'jump' ? 22 : 14);
+    this.diveKind = kind; this.diveDir = dirY || 0; this.diveLanded = false;
+    this.dive = this.stateT;
+    if (kind === 'side') { this.vz = 1.05 + 0.25 * power; this.vy = (dirY || 0) * (1.1 + 0.7 * power); }
+    else if (kind === 'jump') { this.vz = 2.2; this.vy = (dirY || 0) * 0.5; }
+    else { this.vz = 0; this.vy = 0; }
+    if (kind !== 'block') this.z = Math.max(this.z, 0.6);
+    if (match && kind === 'side') match.burst(this.x, this.y, 1, '#d8d0a0', 4);
+  };
+
   Player.prototype.jump = function (match) {
     if (!this.free()) return false;
     var dash = this.running && (Math.abs(this.vx) + Math.abs(this.vy)) > 1;
@@ -263,8 +286,9 @@
     var ball = match.ball;
     if (ball.owner !== this) return false;
     if (this.airborne()) {
-      // the special only comes off near the top of the jump; otherwise a mistimed volley
+      // perfect timing (top of the jump) is always a super shot; otherwise a 40% chance, else a mistimed volley
       if (this.inSpecialWindow()) return this.specialShot(match, aimY);
+      if ((this.team.human || SKL.AI.tuneFor(match, this.team).specialChance > 0) && U.chance(SKL.JUMP_SUPER_CHANCE) && this.specialShot(match, aimY)) return true;   // Easy: not for the CPU side
       this.normalShot(match, aimY, 1.1);
       if (ball.z > 6) ball.vz = Math.min(ball.vz, -0.8);          // scuffed into the ground, it bounces
       match.textPop(this, 'MISTIMED', '#c0c0c0');

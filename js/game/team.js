@@ -65,6 +65,9 @@
     var on = this.onField;
     return this.roster.filter(function (p) { return on.indexOf(p) < 0; });
   };
+  // bench players who may still come on (a player taken off can't return)
+  Team.prototype.available = function () { return this.bench().filter(function (p) { return !p.subbedOff; }); };
+  Team.prototype.subsLeft = function () { return Math.max(0, SKL.MAX_SUBS - this.subsMade); };
 
   Team.prototype.gk = function () { return this.onField[0]; };
   Team.prototype.ownGoalX = function () { return this.attackDir > 0 ? 0 : SKL.FIELD_W; };
@@ -161,6 +164,8 @@
   Team.prototype.substitute = function (fieldIdx, benchPlayer, match) {
     var out = this.onField[fieldIdx];
     if (!out || !benchPlayer || this.onField.indexOf(benchPlayer) >= 0) return false;
+    if (this.subsMade >= SKL.MAX_SUBS || benchPlayer.subbedOff) return false;
+    out.subbedOff = true;
     benchPlayer.resetState(out.x, out.y);
     benchPlayer.facing = out.facing;
     benchPlayer.ai.obeys = out.ai.obeys;
@@ -172,7 +177,10 @@
     if (fieldIdx === 0 && wasCaptain) this.captain = this.onField[1];
     this.applyLineup();
     this.subsMade++;
-    if (match) match.notice('SUB: ' + benchPlayer.data.short + ' IN, ' + out.data.short + ' OUT', '#ffff80', 120);
+    if (match) {
+      match.notice('SUB: ' + benchPlayer.data.short + ' IN, ' + out.data.short + ' OUT', '#ffff80', 120);
+      if (match.queueSubShow) match.queueSubShow(this, out, benchPlayer);
+    }
     return true;
   };
 

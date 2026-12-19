@@ -94,8 +94,13 @@
         ctx.restore();
         // name plate
         R.rect(x, y + ART, CARD_W, CARD_H - ART, '#16213a');
-        var parts = upper(p.data.name, td.id).split(' ');
-        var last = parts.pop(), first = parts.join(' ');
+        // surname line = the words of the short name (e.g. DI LORENZO), first-name line = the rest
+        var words = p.data.name.split(' '), disp = SKL.displayName(p.data).replace(/^(?:[^.\s]{1,2}\.)+/, '');
+        var dw = disp.split(' ').length, at = -1;
+        for (var wi = 0; wi + dw <= words.length; wi++) if (words.slice(wi, wi + dw).join(' ') === disp) at = wi;
+        if (at < 0 || dw === 1) { at = words.length - 1; dw = 1; }
+        if (words.length === 1) at = 0;
+        var last = upper(words.slice(at, at + dw).join(' '), td.id), first = upper(words.slice(0, at).concat(words.slice(at + dw)).join(' '), td.id);
         if (first) R.text(first, x + CARD_W / 2, y + ART + 1, '#ffffff', { align: 'center' });
         var big = R.textWidth(last, 2) <= CARD_W - 6;
         R.text(last, x + CARD_W / 2, y + ART + (big ? 16 : 15), '#ffffff', { align: 'center', scale: big ? 2 : 1 });

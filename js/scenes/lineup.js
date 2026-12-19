@@ -42,7 +42,7 @@
   SKL.scenes.lineup = {
     enter: function () {
       var s = SKL.session;
-      this.teamData = SKL.teamById(s.humanTeam === 1 ? s.awayId : s.homeId);
+      this.teamData = s.humanTeam === 1 ? SKL.Match.awayKitFor(SKL.teamById(s.homeId), SKL.teamById(s.awayId)) : SKL.teamById(s.homeId);   // away side: light kit
       var def = SKL.defaultLineup(this.teamData);
       var all = this.teamData.players.map(function (p, i) { return i; });
       var bench = all.filter(function (i) { return def.lineup.indexOf(i) < 0; });

@@ -93,7 +93,10 @@
     '\u00D6': ['O', 'umlaut'], '\u00DC': ['U', 'umlaut'], '\u0130': ['I', 'dot'],
     '\u00C4': ['A', 'umlaut'], '\u00C9': ['E', 'acute'], '\u00C1': ['A', 'acute'],
     '\u00D3': ['O', 'acute'], '\u00DA': ['U', 'acute'], '\u00CD': ['I', 'acute'],
-    '\u00D1': ['N', 'breve'], '\u0141': ['L', 'none'], '\u00D8': ['O', 'none'],
+    '\u00D1': ['N', 'tilde'], '\u0141': ['L', 'none'], '\u00D8': ['O', 'none'],
+    '\u00C3': ['A', 'tilde'], '\u00D5': ['O', 'tilde'], '\u00C0': ['A', 'grave'], '\u00C8': ['E', 'grave'],
+    '\u00CC': ['I', 'grave'], '\u00D2': ['O', 'grave'], '\u00D9': ['U', 'grave'], '\u00C2': ['A', 'circ'],
+    '\u00CA': ['E', 'circ'], '\u00D4': ['O', 'circ'], '\u00CB': ['E', 'umlaut'], '\u00CF': ['I', 'umlaut'],
     '\u014C': ['O', 'macron'], '\u016A': ['U', 'macron']
   };
 
@@ -124,6 +127,9 @@
       else if (m === 'acute') { ctx.fillRect(x + 3 * s, y - 2 * s, s, s); }
       else if (m === 'breve') { ctx.fillRect(x + 1 * s, y - 2 * s, 3 * s, s); }
       else if (m === 'macron') { ctx.fillRect(x + 1 * s, y - 2 * s, 3 * s, s); }
+      else if (m === 'grave') { ctx.fillRect(x + 1 * s, y - 2 * s, s, s); }
+      else if (m === 'tilde') { ctx.fillRect(x + 1 * s, y - 2 * s, s, s); ctx.fillRect(x + 2 * s, y - 3 * s, s, s); ctx.fillRect(x + 3 * s, y - 2 * s, s, s); }
+      else if (m === 'circ') { ctx.fillRect(x + 1 * s, y - 2 * s, s, s); ctx.fillRect(x + 2 * s, y - 3 * s, s, s); ctx.fillRect(x + 3 * s, y - 2 * s, s, s); }
       else if (m === 'cedilla') { ctx.fillRect(x + 2 * s, y + 7 * s, s, s); ctx.fillRect(x + 1 * s, y + 8 * s, s, s); }
     }
   }
@@ -155,6 +161,49 @@
     return w;
   }
 
+  // Mixed-case name text (e.g. "Kane", "Çalhanoğlu"): a little smaller than the bitmap font.
+  // Drawn once with the system font at buffer resolution, snapped to hard pixels and outlined,
+  // then cached, so it stays crisp like the rest of the pixel art.
+  var NAME_FONT = 'bold 13px Verdana, Tahoma, "DejaVu Sans", Arial, sans-serif';
+  var nameCache = {};
+  function hexToRgb(c) {
+    if (c.charAt(0) === '#') { var n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    var m = c.match(/\d+/g); return [+m[0], +m[1], +m[2]];
+  }
+  function nameCanvas(str, color, outline) {
+    var key = str + '|' + color + '|' + outline;
+    if (nameCache[key]) return nameCache[key];
+    var m = document.createElement('canvas').getContext('2d');
+    m.font = NAME_FONT;
+    var w = Math.ceil(m.measureText(str).width) + 6, h = 18;
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var g = cv.getContext('2d');
+    g.font = NAME_FONT; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+    g.fillText(str, 3, 13);
+    var img = g.getImageData(0, 0, w, h), d = img.data, on = new Uint8Array(w * h);
+    for (var i = 0; i < w * h; i++) on[i] = d[i * 4 + 3] >= 120 ? 1 : 0;
+    var col = hexToRgb(color), oc = outline ? hexToRgb(outline) : null;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var j = y * w + x, o = j * 4, c = null;
+      if (on[j]) c = col;
+      else if (oc && ((x > 0 && on[j - 1]) || (x < w - 1 && on[j + 1]) || (y > 0 && on[j - w]) || (y < h - 1 && on[j + w]) ||
+               (x > 0 && y > 0 && on[j - w - 1]) || (y < h - 1 && x > 0 && on[j + w - 1]))) c = oc;
+      if (c) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } else d[o + 3] = 0;
+    }
+    g.putImageData(img, 0, 0);
+    return (nameCache[key] = cv);
+  }
+  function nameWidth(str) { return (nameCanvas(str, '#ffffff', '#000000').width - 6) / RES; }
+  // y = top of the text in logical pixels (same convention as text())
+  function nameText(str, x, y, color, opts) {
+    opts = opts || {};
+    var cv = nameCanvas(String(str), color || '#ffffff', opts.outline === false ? null : (opts.outline || '#101018'));
+    var w = cv.width / RES, tw = (cv.width - 6) / RES;
+    var lx = opts.align === 'center' ? x - tw / 2 : opts.align === 'right' ? x - tw : x;
+    ctx.drawImage(cv, Math.round((lx - 3 / RES) * RES) / RES, Math.round((y - 3 / RES) * RES) / RES, w, cv.height / RES);
+    return tw;
+  }
+
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
@@ -175,6 +224,8 @@
     toggleFullscreen: toggleFullscreen,
     text: text,
     textWidth: textWidth,
+    nameText: nameText,
+    nameWidth: nameWidth,
     rect: rect,
     box: box,
     clear: function (color) { rect(0, 0, W, H, color || '#000'); }
