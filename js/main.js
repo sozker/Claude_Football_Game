@@ -314,8 +314,8 @@
         });
         // Turkey's signature shots: 30 shots each with two defenders in the lane; their own rules must fire
         out.checks.signature = {};
-        ['WOLF', 'DRUM', 'EYE', 'FERRY'].forEach(function (id) {
-          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, blocked: 0 };
+        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD'].forEach(function (id) {
+          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0 };
           for (var k = 0; k < 30; k++) {
             var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
             var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
@@ -339,6 +339,8 @@
             if (hurtSeen) r.shoved++;
             if (s.snapped) r.snapped++;
             if (s.popX) r.popped++;
+            if (s.spiked) r.spiked++;
+            if (s.orbited) r.orbited++;
           }
           out.checks.signature[id] = r;
         });

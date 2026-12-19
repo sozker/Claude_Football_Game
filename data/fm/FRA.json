@@ -231,9 +231,9 @@
    "long_throws": 3,
    "penalty_taking": 18
   },
+  "special": "ROOSTER",
   "default": true,
-  "captain": true,
-  "special": "ZIGZAG"
+  "captain": true
  },
  {
   "name": "Michael Olise",
@@ -279,8 +279,8 @@
    "long_throws": 6,
    "penalty_taking": 14
   },
-  "default": true,
-  "special": "COMET"
+  "special": "TGV",
+  "default": true
  },
  {
   "name": "Lucas Chevalier",
@@ -416,7 +416,7 @@
    "long_throws": 12,
    "penalty_taking": 10
   },
-  "special": "CANNON"
+  "special": "COMET"
  },
  {
   "name": "Boubacar Kamara",
@@ -508,7 +508,7 @@
    "long_throws": 5,
    "penalty_taking": 16
   },
-  "special": "SPLIT"
+  "special": "GARGOYLE"
  },
  {
   "name": "Marcus Thuram",
@@ -554,6 +554,6 @@
    "long_throws": 4,
    "penalty_taking": 13
   },
-  "special": "BANANA"
+  "special": "GOLD"
  }
 ]

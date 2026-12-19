@@ -89,6 +89,19 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Bosphorus Ferry** (Yılmaz): a ferry skimming ankle-high (slide tackles go under it), then popping up into a lob
     that clears a keeper who came off his line. During the lob a defender can head it clear; a keeper deep on his line
     can still tip it away.
+- France's forwards have theirs too:
+  - **Coq Foudre** (Mbappé): a lightning rooster on a diagonal drive into the far top corner, lifting late. Defenders
+    can block it early (a strong one heading it fizzles it), but inside the box its spark aura knocks them away. Slow
+    keepers struggle; one who reads the corner can palm it wide.
+  - **TGV Express** (Olise): a high-speed train nose on rails (rail ties flash under it). Starts steady, then
+    accelerates past the arc; no curve at all. It barges defenders aside with a stumble; two in a row slow it, and one
+    met early can knock it off its line. A parry rockets back out off the keeper's gloves.
+  - **Gargouille Dive** (Dembélé): a stone gargoyle lofted high over the defence, then a steep spike down past the
+    penalty spot (its violet shadow shows how high it is). Ground tackles can't touch it; an early jump can contest
+    the top of the arc. A keeper who stepped out is caught by the drop; one who stayed back catches it.
+  - **Tourbillon d'Or** (Thuram): a spinning gilded vortex bent round to the far post. If the keeper is covering it,
+    it hangs and orbits in the goalmouth, then swings to the other side. Its slipstream tugs defenders in and tangles
+    slide tackles; a parry spins back to an attacker, but a composed keeper can smother it.
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

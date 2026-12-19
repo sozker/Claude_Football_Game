@@ -179,6 +179,138 @@ SKL.SPECIALS = {
     },
     keeperMod: function (match, gk, s) { return Math.abs(gk.x - goalLine(s)) < 12 ? 0.12 : 0; }   // deep on his line: can tip it over
   };
+  // ---------------------------------------------------------------- France's signature shots (one per forward)
+  function boxDist(s, x) { return Math.abs(goalLine(s) - x); }
+  function prog(s) { return Math.min(1, s.dist / (s.def.speed * s.travel)); }
+
+  // 1. A lightning rooster: a diagonal drive into the top corner, rising late; unstoppable once in the box.
+  SKL.SPECIALS.ROOSTER = {
+    name: 'COQ FOUDRE', speed: 7.6, power: 9, cost: 22, color: '#ffe040', trail: 'rooster', blockText: ' HEADS IT AWAY!',
+    aim: function (s) {                                  // diagonal, across to the far top corner
+      var mid = goalMid();
+      var far = s.y0 < mid ? 1 : -1;
+      s.targetY = mid + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38;
+    },
+    path: function (p) { return { z: p < 0.62 ? 6 : 6 + (p - 0.62) / 0.38 * 16 }; },   // late lift under the bar
+    hitDefender: function (match, p, ball, s) {
+      if (boxDist(s, ball.x) < 76) {                     // spark aura inside the box: blocks just bounce off
+        p.takeDamage(s.def.power * 2); p.knockDown(match, 60, s.dir * 2.5); p.flashT = 4;
+        for (var i = 0; i < 6; i++) match.particles.push({ x: p.x, y: p.y, z: 10, vx: U.rand(-1.5, 1.5), vy: U.rand(-0.8, 0.8), vz: U.rand(0, 2),
+          life: 10, float: true, star: true, color: i % 2 ? '#ffffff' : '#ffe040' });
+        return true;
+      }
+      if (p.z < 1 && p.st.strength >= 12 && U.chance(0.3)) return 'block';   // a clean standing header early fizzles it
+      return false;
+    },
+    keeperMod: function (match, gk, s) {
+      var read = Math.abs(gk.y - s.targetY) < 6 ? 0.15 : 0;                    // he read the corner: palms it wide
+      return read - (gk.st.speed < 11 ? 0.08 : 0);                             // slow reactions: gloves up too late
+    }
+  };
+
+  // 2. A high-speed train: starts steady, accelerates past the arc, barges defenders aside, rebounds hard.
+  SKL.SPECIALS.TGV = {
+    name: 'TGV EXPRESS', speed: 7.4, power: 10, cost: 24, color: '#4878ff', trail: 'tgv', reach: 14,
+    path: function () { return { z: 4 }; },              // on rails: dead straight, no curve
+    speedMul: function (s) {
+      var m = boxDist(s, s.cx === undefined ? s.x0 : s.cx) > 92 ? 0.72 : Math.min(1.3, 0.72 + (s.tAcc = (s.tAcc || 0) + 1) * 0.06);   // ramps up past the arc
+      return m * ((s.hits || 0) >= 2 ? 0.8 : 1);         // two defenders stacked in front shave its speed
+    },
+    hitDefender: function (match, p, ball, s) {
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      s.hits = (s.hits || 0) + 1;
+      p.hurt(match, 22, s.dir * 1.5); p.vy = side * 2.4; p.flashT = 4;   // brushed aside with a stumble
+      if (s.hits === 2) match.textPop(p, 'SLOWED!', '#a0c0ff');
+      if (boxDist(s, ball.x) > 92) s.targetY = U.clamp(s.targetY - side * 9, SKL.GOAL_TOP - 14, SKL.GOAL_BOTTOM + 14);   // nudged off its line
+      for (var i = 0; i < 5; i++) match.particles.push({ x: p.x, y: p.y, z: 2, vx: U.rand(-1, 1), vy: side * U.rand(0.3, 1), vz: U.rand(0.5, 1.5), life: 12, size: 1.5, color: match.dustColor() });
+      return true;
+    },
+    onParry: function (match, gk, ball, D) {             // the parry rockets back out instead of dropping dead
+      ball.kick(gk, -D.goalDir * U.rand(4.5, 5.5), U.rand(-2.5, 2.5), 2.6);
+      match.notice('IT ROCKETS OFF HIS GLOVES!', '#a0c0ff', 70);
+    }
+  };
+
+  // 3. A gargoyle: lofted high over the defence, then a steep spike down past the penalty spot.
+  SKL.SPECIALS.GARGOYLE = {
+    name: 'GARGOUILLE DIVE', speed: 6.8, power: 9, cost: 22, color: '#9080c0', trail: 'gargoyle', blockText: ' GETS UP TO IT!',
+    path: function (p, t, side, s) {
+      var d = boxDist(s, s.cx), d0 = Math.max(60, Math.abs(goalLine(s) - s.x0));
+      if (d > 48) { var f = (d0 - d) / (d0 - 48); return { z: 4 + 38 * Math.sin(U.clamp(f, 0, 1) * Math.PI / 2) }; }   // the loft
+      var k = d / 48; return { z: Math.max(1.5, 42 * k * k) };                                                          // the spike
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (p.z < 3) return true;                          // ground tackles and low blocks can't touch it
+      var dropping = boxDist(s, ball.x) <= 48;
+      return U.chance(dropping ? 0.1 : 0.45) ? 'block' : true;   // an early jump can contest the apex
+    },
+    keeperMod: function (match, gk, s) {
+      var off = Math.abs(gk.x - goalLine(s));
+      return off > 12 ? -0.15 : off < 8 ? 0.15 : 0;     // stepped out: awkward low dive; stayed back: catches the drop
+    },
+    fly: function (ball, s, match) {
+      if (!s.spiked && boxDist(s, ball.x) <= 48) {
+        s.spiked = true;
+        match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: 'DIVE!', life: 20, fade: true, color: '#c0b0ff' });
+      }
+      if (s.spiked && !s.landed && ball.z < 2) {         // hits the turf and skids on
+        s.landed = true; match.shake(3);
+        for (var i = 0; i < 8; i++) match.particles.push({ x: ball.x, y: ball.y + U.rand(-2, 2), z: 0.5, vx: U.rand(-1, 1), vy: U.rand(-0.5, 0.5), vz: U.rand(0.5, 1.6), life: 14, size: 1.5, color: '#a0a0a8' });
+      }
+    }
+  };
+
+  // 4. A golden vortex: bends hard to the far post; if the keeper is covering it hangs there, orbits, and swings
+  //    to the other side. Parries spin back to an attacker; a composed keeper smothers it.
+  SKL.SPECIALS.GOLD = {
+    name: "TOURBILLON D'OR", speed: 7.0, power: 8, cost: 22, color: '#f0c040', trail: 'gold', reach: 18,
+    aim: function (s) {
+      var top = s.y0 < goalMid();
+      s.targetY = top ? SKL.GOAL_BOTTOM - 5 : SKL.GOAL_TOP + 5;   // the far post
+      s.bend = top ? -1 : 1;
+    },
+    path: function (p, t, side, s) {
+      if (s.orbitT > 0) {                                // hanging in the goalmouth, circling
+        var a = (14 - s.orbitT) / 14 * Math.PI * 2;
+        return { dy: Math.sin(a) * 7, z: 9 + Math.cos(a) * 5 };
+      }
+      var k = U.clamp(Math.abs(s.cx - s.x0) / Math.max(1, Math.abs(goalLine(s) - s.x0) - 30), 0, 1);
+      return { dy: Math.sin(k * Math.PI) * 28 * s.bend, dz: 0 };   // bends round the wall, back on target before the keeper
+    },
+    speedMul: function (s) { return s.orbitT > 0 ? 0 : s.orbited ? 0.6 : 1; },     // hangs, then swings across slower
+    fly: function (ball, s, match) {
+      if (s.orbitT > 0) {
+        if (--s.orbitT === 0) {                          // released: swings to the other side of the goal
+          s.targetY = s.targetY > goalMid() ? SKL.GOAL_TOP + 6 : SKL.GOAL_BOTTOM - 6;
+          s.y0 = ball.y; s.bend = 0;
+          match.sfx('special');
+        }
+        return;
+      }
+      if (s.orbited || boxDist(s, ball.x) > 24) return;
+      var gk = keeperOf(match, s);
+      if (Math.abs(gk.y - ball.y) > 10) return;          // keeper not covering it: no need
+      s.orbited = true; s.orbitT = 14;
+      match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: 'SPIN!', life: 22, fade: true, color: '#ffe080' });
+    },
+    hitDefender: function (match, p, ball, s) {          // slipstream: tugs blockers in and tangles a lunge
+      var d = U.dist(p.x, p.y, ball.x, ball.y);
+      if (p.state === 'slide') { p.hurt(match, 14, 0); match.textPop(p, 'TANGLED!', '#ffe080'); return true; }
+      if (d > 10) { p.vx += (ball.x - p.x) * 0.08; p.vy += (ball.y - p.y) * 0.08; return true; }
+      return false;
+    },
+    keeperMod: function (match, gk) { return gk.st.tackle >= 14 ? 0.1 : 0; },
+    onParry: function (match, gk, ball, D) {
+      if (gk.st.tackle >= 14 && U.chance(0.5)) return 'held';     // both hands on it: the vortex dies
+      var att = match.otherTeam(gk.team).onField.filter(function (q) { return !q.isGK && !q.isDown(); });
+      att.sort(function (a, b) { return U.dist(a.x, a.y, ball.x, ball.y) - U.dist(b.x, b.y, ball.x, ball.y); });
+      var t = att[0]; if (!t) return;
+      var dx = t.x - ball.x, dy = t.y - ball.y, l = Math.max(1, Math.sqrt(dx * dx + dy * dy)), v = Math.min(4.2, 1.2 + l * 0.04);
+      ball.kick(gk, dx / l * v, dy / l * v, 2.2);         // the spin carries it back to an attacker's feet
+      match.notice('IT SPINS BACK OUT!', '#ffe080', 70);
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

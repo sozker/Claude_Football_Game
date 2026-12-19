@@ -737,11 +737,12 @@
       this.saveStats.duelSaves = (this.saveStats.duelSaves || 0) + 1;
       ball.special = null;
       ball.kick(gk, -D.goalDir * U.rand(0.6, 1.4), U.rand(-1.5, 1.5), 4.2);
+      var held = def && def.onParry && def.onParry(this, gk, ball, D) === 'held';   // some shots decide where the parry goes
       ball.lastTouch = gk;
-      if (D.heavy && gk.st.strength >= 14) {                 // a big keeper braces, absorbs it and drops it at his feet
+      if (held || (D.heavy && gk.st.strength >= 14)) {       // a big keeper braces / smothers it and keeps it
         gk.takeDamage(def ? def.power : 5);
         this.gainBall(gk); gk.mustPass = false; gk.dive = 0;
-        this.notice('BRACED! ' + gk.data.short, '#80ffff', 100);
+        this.notice((held ? 'SMOTHERED! ' : 'BRACED! ') + gk.data.short, '#80ffff', 100);
         this.hitStop(6); this.shake(6); this.sfx('knock');
         if (this.updateControl) this.updateControl();
         return;

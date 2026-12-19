@@ -447,6 +447,165 @@
     }
   };
 
+  // ===================================================== France's signature shots
+  // tricolour spark as the ball changes
+  function triCore(ctx, sx, sy, t) {
+    var k = t / 5;
+    ctx.globalAlpha = 0.7; disc(ctx, sx, sy, 7 - k * 3, '#e02030'); disc(ctx, sx, sy, 5 - k * 2, '#ffffff'); ctx.globalAlpha = 1;
+    disc(ctx, sx, sy, 3 - k, '#2848c8'); disc(ctx, sx, sy, 1.2, '#ffffff');
+  }
+
+  // ------------------------------------------------------------ COQ FOUDRE: a lightning rooster mid-stride
+  FX.ROOSTER = {
+    tint: '#fff8c0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 3, y: b.y, z: b.z + 7 + U.rand(-1, 2), vx: U.rand(-0.8, 0.8), vy: U.rand(-0.4, 0.4), vz: U.rand(-0.5, 1),
+        life: 8, float: true, star: true, color: U.chance(0.5) ? '#ffffff' : '#ffe040' });
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special, tr = b.trail; if (s.t < 5) return;
+      var cols = ['#2848c8', '#ffffff', '#e02030'];
+      for (var i = 0; i < tr.length; i++) {               // a tricolour streak
+        var p = tp(tr[i], camX, ox, oy), k = (i + 1) / tr.length;
+        ctx.globalAlpha = 0.6 * k;
+        for (var c = 0; c < 3; c++) px(ctx, p[0] - 2, p[1] - 2 + c * 1.5, 4, 1, cols[c]);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { triCore(ctx, sx, sy, s.t); return; }
+      var f = frame(ctx, sx, sy, s.dir), step = (m.tick >> 2) % 2;
+      f.l(-4, -1, -11, -6, '#e02030', 1); f.l(-4, 0, -12, -3, '#ffffff', 1); f.l(-4, 1, -11, 0, '#2848c8', 1);   // tail rudder
+      f.l(-1, 3, -2.5 - step, 6, '#f0b020', 0.5); f.l(1, 3, 2.5 + step, 5.5, '#f0b020', 0.5);                    // legs mid-stride
+      f.e(-1, 0.5, 5, 3.2, '#2848c8');                     // body
+      f.e(2.6, 0.3, 2.8, 2.9, '#f4f4f8');                  // puffed chest
+      f.d(4.8, -3.2, 2, '#ffffff');                        // head
+      f.r(3.5, -6.6, 1, 1.6, '#e02030'); f.r(4.5, -7.2, 1, 2.2, '#e02030'); f.r(5.5, -6.6, 1, 1.6, '#e02030');   // comb
+      f.r(6, -2.2, 1, 1.6, '#e02030');                     // wattle
+      f.r(6.6, -3.6, 2, 0.9, '#ffc020');                   // beak
+      f.r(5.1, -3.9, 0.6, 0.6, '#101010');                 // eye
+      f.l(3, -2.5, 0.5, -4.5, '#ffe040', 0.5); f.l(0.5, -4.5, 1.5, -5, '#ffe040', 0.5); f.l(1.5, -5, -1.5, -6.5, '#ffe040', 0.5);   // hackles: lightning fins
+      if (m.tick % 3) {                                    // an electric arc crackling along the comb
+        var x0 = 3, y0 = -8;
+        for (var i = 0; i < 3; i++) { var x1 = x0 + 1.2, y1 = -8 + U.rand(-1, 1); f.l(x0, y0, x1, y1, i % 2 ? '#ffffff' : '#fff080', 0.5); x0 = x1; y0 = y1; }
+      }
+    }
+  };
+
+  // ------------------------------------------------------------ TGV EXPRESS: a high-speed train nose on rails
+  FX.TGV = {
+    tint: '#d8e0ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: 0.5, vx: -s.dir * U.rand(0.3, 1.2), vy: U.rand(-0.4, 0.4), vz: U.rand(0.2, 0.8),
+        life: 12, size: 1, color: U.chance(0.5) ? '#a09080' : m.dustColor() });   // ballast dust
+      if ((s.tAcc || 0) > 0 && s.t % 3 === 0) particle(m, { x: b.x - s.dir * 2, y: b.y, z: b.z + 8, vx: U.rand(-1, 1), vy: 0, vz: U.rand(0.5, 1.5),
+        life: 6, float: true, star: true, color: '#c0e0ff' });                    // pantograph sparks
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special; if (s.t < 5) return;
+      var gy = PT + b.y + oy, fast = (s.tAcc || 0) > 0;
+      for (var i = 1; i <= (fast ? 9 : 4); i++) {         // rail ties flashing on the pitch under its path
+        var tx = sx - s.dir * (i * 6 + (m.tick % 2) * 3);
+        ctx.globalAlpha = (fast ? 0.55 : 0.3) * (1 - i / 11);
+        px(ctx, tx, gy - 3, 1, 6, '#6a5a4a');
+      }
+      ctx.globalAlpha = fast ? 0.45 : 0.2; px(ctx, Math.min(sx, sx - s.dir * 60), gy - 2.5, 60, 0.5, '#d0d0d8'); px(ctx, Math.min(sx, sx - s.dir * 60), gy + 2, 60, 0.5, '#d0d0d8');
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#4878ff', '#d0d4dc'); return; }
+      var f = frame(ctx, sx, sy, s.dir);
+      f.r(-13, -2.5, 16, 5, '#c4c8d0');                    // carriage
+      f.e(4, 0, 5.5, 2.5, '#dcdfe6');                      // streamlined nose
+      f.r(-13, 0.4, 21, 1, '#2040a0');                     // cobalt stripe
+      f.r(-12, -1.6, 13, 0.8, '#283850');                  // windows
+      f.r(2.5, -1.8, 3.5, 1.2, '#3a5888');                 // cab glass
+      f.r(-13, 2.5, 16, 0.5, '#80848c');                   // underside
+      f.l(-5, -2.5, -3, -6, '#505058', 0.5); f.l(-3, -6, -1, -2.5, '#505058', 0.5); f.r(-4, -6.5, 2.5, 0.5, '#505058');   // pantograph
+      ctx.globalAlpha = 0.5; f.d(9.3, 1, 2, '#fff8c0'); ctx.globalAlpha = 1;
+      f.r(8.8, 0.6, 1, 1, '#ffffff');                      // headlight
+    }
+  };
+
+  // ------------------------------------------------------------ GARGOUILLE DIVE: a stone gargoyle, wings spread
+  FX.GARGOYLE = {
+    tint: '#c0c0d0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t < 8) particle(m, { x: b.x, y: b.y, z: b.z, vx: U.rand(-1, 1), vy: U.rand(-0.5, 0.5), vz: U.rand(-0.5, 1), life: 14, float: true, fade: true, size: 1.5, color: '#9a9aa2' });   // stone dust
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special, tr = b.trail; if (s.t < 5) return;
+      for (var i = 0; i < tr.length; i++) {               // violet-slate shadows on the ground: always shows how high it is
+        var p = tr[i], gx = p.x - camX + ox, gy = PT + p.y + oy;
+        ctx.globalAlpha = (i + 1) / tr.length * 0.35; ell(ctx, gx, gy, 3, 1.2, '#4a3a6a');
+      }
+      var gy0 = PT + b.y + oy;
+      ctx.globalAlpha = 0.5;
+      for (var y = gy0 - 2; y > sy + 4; y -= 3) px(ctx, sx - 0.25, y, 0.5, 1, '#7060a0');   // dotted drop line
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#9080c0', '#a0a0a8'); return; }
+      var f = frame(ctx, sx, sy, s.dir), flap = Math.sin(m.tick * 0.5) * 1.2;
+      for (var i = 0; i < 5; i++) {                        // wings spread wide
+        f.l(-1, -1, -8 + i * 0.6, -7 - flap + i * 1.6, '#5a5a68', 1);
+        f.l(1, -1, 4 + i * 0.5, -8 - flap + i * 1.4, '#5a5a68', 1);
+      }
+      f.l(-1, -1, -8, -7 - flap, '#b8b8c8', 0.5); f.l(1, -1, 4, -8 - flap, '#b8b8c8', 0.5);   // rim light on the wing edges
+      f.e(0, 0.5, 4, 3.4, '#8a8a92');                      // hunched body
+      f.d(3.4, 1.6, 2.4, '#9a9aa2');                       // head, lowered
+      f.l(2.6, -0.4, 1.6, -3, '#dcdce6', 0.5); f.l(4.2, -0.4, 4.8, -2.8, '#dcdce6', 0.5);       // horns
+      f.r(3.8, 2.6, 2.6, 1, '#20182a');                    // grimacing jaw, aimed down
+      f.r(4, 2.6, 0.5, 0.5, '#ffffff'); f.r(5.6, 2.6, 0.5, 0.5, '#ffffff');
+      f.r(3.4, 0.8, 0.8, 0.6, '#c070ff'); f.r(4.8, 0.8, 0.8, 0.6, '#c070ff');                 // glowing eyes
+      f.r(-3, 3.5, 1.5, 1, '#6a6a72'); f.r(0, 3.5, 1.5, 1, '#6a6a72');                         // claws
+    }
+  };
+
+  // ------------------------------------------------------------ TOURBILLON D'OR: a spinning gilded ironwork vortex
+  FX.GOLD = {
+    tint: '#fff0c0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x, y: b.y, z: b.z, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.4, 0.4), vz: U.rand(-0.3, 0.8), life: 12, float: true, fade: true,
+        size: 1, color: U.chance(0.5) ? '#f8e0a0' : '#c08830' });
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {
+        var p = tp(tr[i], camX, ox, oy); ctx.globalAlpha = (i + 1) / tr.length * 0.5;
+        disc(ctx, p[0], p[1], 1 + (i + 1) / tr.length * 2.5, i % 2 ? '#c08830' : '#f8e0a0');
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#f0c040', '#fff0c0'); return; }
+      var spin = m.tick * (s.orbitT > 0 ? 0.9 : 0.5), i, a;
+      ctx.globalAlpha = 0.35; disc(ctx, sx, sy, 7.5, '#f0c040'); ctx.globalAlpha = 1;
+      for (i = 0; i < 12; i++) { a = i / 12 * Math.PI * 2 + spin * 0.3; px(ctx, sx + Math.cos(a) * 7 - 0.25, sy + Math.sin(a) * 7 - 0.25, 0.5, 0.5, '#f8e0a0'); }   // lattice ring
+      for (var k = 0; k < 3; k++) {                        // scrollwork arms spiralling in
+        for (var r = 1; r <= 6.5; r += 0.5) {
+          a = spin + k * Math.PI * 2 / 3 + r * 0.55;
+          px(ctx, sx + Math.cos(a) * r - 0.5, sy + Math.sin(a) * r - 0.5, 1, 1, r > 5 ? '#c08830' : '#e8b048');
+        }
+        a = spin + k * Math.PI * 2 / 3 + 6.5 * 0.55;        // the curl at the end of each arm
+        px(ctx, sx + Math.cos(a + 0.5) * 5.5 - 0.5, sy + Math.sin(a + 0.5) * 5.5 - 0.5, 1, 1, '#f8e0a0');
+      }
+      disc(ctx, sx, sy, 1.5, '#fff4d0');
+      for (i = 0; i < 4; i++) {                            // brass motes orbiting the other way
+        a = -spin * 1.4 + i * Math.PI / 2;
+        px(ctx, sx + Math.cos(a) * 10 - 0.5, sy + Math.sin(a) * 4 - 0.5, 1, 1, '#d09838');
+      }
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;
