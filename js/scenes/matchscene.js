@@ -62,6 +62,7 @@
       var m = this.match;
       this.halfT++;
       m.updateEffects();
+      if ((this.halfT & 1) === 0) m.walkOff();
       if (m.watchMode) {
         if (this.halfT > 200 || (this.halfT > 30 && I.pressed('confirm'))) this.secondHalf();
         return;

@@ -1033,6 +1033,23 @@
     }
   };
 
+  // Half time: both teams stroll off toward the tunnel in the middle of the far touchline.
+  Match.prototype.walkOff = function () {
+    var self = this;
+    this.allPlayers().forEach(function (p) {
+      if (p.state !== 'normal') { p.setState('normal'); p.z = 0; p.vz = 0; p.kickPose = 0; }
+      var tx = FW / 2 + (p.team.index ? 8 : -8) + (p.slot - 2.5) * 2, ty = -10;
+      var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 1) { p.vx = p.vy = 0; return; }
+      var sp = Math.min(d, 0.85);
+      p.vx = dx / d * sp; p.vy = dy / d * sp; p.running = false;
+      if (Math.abs(dx) > 3) p.facing = dx > 0 ? 1 : -1;
+      p.x += p.vx; p.y += p.vy; p.animDist = (p.animDist || 0) + sp; p.animT++;
+    });
+    this.camX += ((FW - SKL.VIEW_W) / 2 - this.camX) * 0.03;
+    if (this.ball.owner) this.ball.owner = null;
+  };
+
   Match.prototype.startSecondHalf = function () {
     var self = this;
     this.half = 2;
