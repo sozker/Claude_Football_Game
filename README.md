@@ -89,6 +89,12 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **CPU formations**: against a clearly stronger side the CPU lines up 2-2-1 (it may go 1-2-2 against a weak one).
   During the match it goes 1-2-2 when chasing a goal and 2-2-1 to protect a late lead ("TUR SWITCH TO 1-2-2").
 
+## Knockdowns, shooting and restarts
+- A knocked-down player stays on the turf for 5 seconds with stars circling his head, then gets up.
+- CPU players never pass back when they are the last attacker in shooting range: they shoot, and if nobody is
+  marking them they go for a super shot (not on Easy).
+- Throw-ins, corners and goal kicks: the ball waits on the spot while the taker sprints over to it.
+
 ## Animations
 - Actions: header, throw-in (ball overhead, then release), keeper catch and underarm throw-out, keeper punch clear,
   3-frame shoulder charge, trapping a hard pass, jump up/down with a landing crouch, skid on sharp turns,

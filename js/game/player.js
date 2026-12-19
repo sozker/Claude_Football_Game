@@ -472,7 +472,7 @@
   // ---------------------------------------------------------------- damage
   Player.prototype.knockDown = function (match, ticks, pushX) {
     if (match.ball.owner === this) match.looseBall(this, pushX * 0.6, U.rand(-1, 1), 1.5);
-    this.setState('down', ticks);
+    this.setState('down', Math.max(ticks, SKL.KO_TICKS));
     this.vx = pushX; this.vy = 0;
     this.vz = this.z > 0 ? 0 : 2.4; this.z = Math.max(this.z, 0.1);
     this.mustPass = false;

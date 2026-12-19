@@ -109,5 +109,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `p.dejected` = reaction pose, `p.koTo` = jog-back target at kickoff, `Match.walkOff` at half time, woodwork
   (`m.woodwork`, self-test `woodwork`). Stuck test now counts only players in the normal state. With super saves,
   CPU matches average about 4.5-5.5 goals.
+- v1.7 (2026-12-19): knockdowns last at least `SKL.KO_TICKS` (150 = 5 s) with stars the whole time (self-test
+  `knockdownTicks` = 150). CPU "last man" rule (`lastManInRange` in ai.js): in long-shot range with no team-mate nearer
+  the goal he always shoots, a jumping super shot if no outfield opponent is within 32 (not on Easy); self-test
+  `lastManPasses` must be 0, per-match `lastMan`. Restarts: the ball waits on the spot and the taker sprints to it
+  (`match.restartRun`, `restartArrive`; nobody can pick it up meanwhile); self-test `restartRun.arrived/stolen`.
+  With these, Normal CPU matches average about 8 goals, about 80% from specials (was about 5).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

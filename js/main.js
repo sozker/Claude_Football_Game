@@ -60,6 +60,16 @@
     var out = { matches: [], errors: errors };
     // every CPU substitution must be like for like (GK/DF/MF/FW)
     out.subs = { made: 0, wrongPos: 0, pairs: [], inPlay: 0, maxTeam: 0, overLimit: 0 };
+    // a CPU player who is the last man in range must never pass (it should shoot)
+    out.lastManPasses = 0;
+    ['shortPass', 'longPass'].forEach(function (fn) {
+      var orig = SKL.Player.prototype[fn];
+      SKL.Player.prototype[fn] = function (match) {
+        if (match && match.ball && match.ball.owner === this && !this.team.human && match.state === 'play' && !this.mustPass &&
+            SKL.AI.lastManInRange(match, this, this.team)) out.lastManPasses++;
+        return orig.apply(this, arguments);
+      };
+    });
     var origSub = SKL.Team.prototype.substitute;
     SKL.Team.prototype.substitute = function (i, inP, m) {
       var outP = this.onField[i], ok = origSub.apply(this, arguments);
@@ -196,7 +206,7 @@
           saves: m.saveStats, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
-          superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0 });
+          superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null });
         m.teams.forEach(function (t) { if ((t.superSaves || 0) > SKL.MAX_SUPER_SAVES) out.superSaveOverCap = (out.superSaveOverCap || 0) + 1; });
       }
       // penalty shootouts (CPU vs CPU and with a human team that gives no input)
@@ -246,17 +256,26 @@
         var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true });
         sm.state = 'play';
         var tm0 = sm.teams[0];
+        var ru = tm0.onField[3]; ru.x = 300; ru.y = 90;           // starts well infield: he must sprint over
         sm.setupRestart('throw', tm0, 300, 0);
-        var taker = sm.ball.owner;
+        var taker = sm.restartRun ? sm.restartRun.taker : sm.ball.owner, runT = 0, stolen = false;
+        while (sm.restartRun && runT < 200) { sm.savePrev(); sm.update(); runT++; if (sm.ball.owner && sm.ball.owner !== taker) stolen = true; }
+        out.restartRun = { ticks: runT, arrived: sm.ball.owner === taker, onLine: Math.round(taker.y), stolen: stolen };
         for (var i = 0; i < 40; i++) { sm.savePrev(); sm.update(); }
         var thief = sm.teams[1].onField[3];
         thief.x = taker.x + 6; thief.y = taker.y + 4;
         sm.ball.setOwner(thief);
-        var y0 = taker.y;
+        var y0 = taker.y, x0 = taker.x;
         for (var j = 0; j < 150; j++) { sm.savePrev(); sm.update(); }
-        out.throwInTakerFreed = { mustPass: taker.mustPass, movedIn: Math.round(taker.y - y0), isUser: tm0.user === taker };
+        out.throwInTakerFreed = { mustPass: taker.mustPass, movedIn: Math.round(taker.y - y0), moved: Math.round(Math.abs(taker.y - y0) + Math.abs(taker.x - x0)), isUser: tm0.user === taker };
       })();
       out.pkLog = SKL.pkLog;
+      (function () {      // a knockdown keeps him on the turf for 5 s
+        var km = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); km.state = 'play';
+        var kp = km.teams[0].onField[2]; kp.knockDown(km, 40, 1);
+        var n = 0; while (kp.state === 'down' && n < 400) { kp.update(km); n++; }
+        out.knockdownTicks = n;
+      })();
       // mechanics checks
       out.checks = {};
       (function () {

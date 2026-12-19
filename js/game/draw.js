@@ -405,7 +405,7 @@
       if (p.invuln > 0 && (p.invuln >> 2) % 2) return;
       drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit, p.ssScale ? { scale: p.ssScale } : undefined);
       actionLines(p, sx, gy - p.z);
-      if (p.state === 'down' && p.z < 1 && p.stateT > 18) dizzy(p, sx, gy, m.tick);
+      if (p.state === 'down' && p.z < 1) dizzy(p, sx, gy, m.tick);              // stars the whole time he is down
       var isP2 = m.p2 && p === m.teams[m.p2.team].p2Player();
       if (((human && p === human.user) || isP2) && !p.isDown()) {
         var blink = (m.tick >> 4) % 2, mc = isP2 ? (blink ? '#40ffff' : '#ffffff') : (blink ? '#ffff00' : '#ffffff');

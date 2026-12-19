@@ -82,6 +82,7 @@
 
   function pickChasers(match, team) {
     var ball = match.ball, owner = ball.owner;
+    if (match.restartRun) return [];
     if (owner && owner.team === team) return [];
     if (owner && owner.isGK && match.inBox(owner.team, owner.x, owner.y)) return [];  // leave the keeper alone
     if (!owner && ball.passTo && ball.passTo.team === team) {
@@ -254,12 +255,23 @@
   }
 
   // ------------------------------------------------------------- ball carrier
+  // In shooting range of the goal with no team-mate nearer to it.
+  function lastManInRange(match, p, team) {
+    if (p.isGK || match.state !== 'play') return false;
+    var gx = team.oppGoalX(), gy = SKL.FIELD_H / 2, dGoal = U.dist(p.x, p.y, gx, gy);
+    if (Math.abs(gx - p.x) > tuneFor(match, team).longShotRange || Math.abs(p.y - gy) > 70) return false;
+    return team.onField.every(function (q) { return q === p || q.isGK || q.isDown() || U.dist(q.x, q.y, gx, gy) >= dGoal; });
+  }
+
   function carrier(match, p, team) {
     var ai = p.ai, ball = match.ball, TUNE = tuneFor(match, team);
     if (p.state === 'jump') {
       if (ai.plan === 'special' && !p.shoulderUsed && p.vz < 1.5 && p.vz > 0 && U.chance(0.4) && p.shoulderJump(match)) return;
       if (ai.plan === 'special' && p.inSpecialWindow()) { ai.plan = null; p.shoot(match, 0); }
-      else if (ai.plan !== 'special' && p.vz <= 0) { p.shortPass(match, team.attackDir, 0); }
+      else if (ai.plan !== 'special' && p.vz <= 0) {
+        if (!lastManInRange(match, p, team)) p.shortPass(match, team.attackDir, 0);
+        else if (TUNE.specialChance > 0 || !p.inSpecialWindow()) p.shoot(match, 0);   // Easy: no super shot for the CPU
+      }
       return;
     }
     if (!p.free()) return;
@@ -299,6 +311,19 @@
     var stylePass = p.style === 'PASS' ? 0.35 : p.style === 'SHOOT' ? -0.25 : 0;
     var styleRange = p.style === 'SHOOT' ? 45 : p.style === 'PASS' ? -30 : 0;
     var isFW = p.slot > 0 && team.role(p) === 'FW' && p.style !== 'PASS';
+    // last man: no team-mate is nearer the goal, so no passing back - he shoots, and with nobody marking him
+    // it is a super shot (from a jump, struck at its peak)
+    if (lastManInRange(match, p, team)) {
+      var sdef = SKL.SPECIALS[p.data.special];
+      var marker = nearestOpponent(match, p, function (q) { return !q.isGK; });
+      match.lastManStats = match.lastManStats || { shots: 0, supers: 0 };
+      if (sdef && marker.d > 32 && TUNE.specialChance > 0 && p.stamina > sdef.cost + 2 && dx > 40 && p.jump(match)) {
+        ai.plan = 'special'; ai.lastSpecial = match.tick; match.lastManStats.supers++;
+        return;
+      }
+      match.lastManStats.shots++;
+      p.shoot(match, 0); return;
+    }
     ai.thinkT--;
     if (ai.thinkT <= 0) {
       ai.thinkT = U.randInt(6, 12);
@@ -476,5 +501,5 @@
   }
 
   SKL.AI = { TUNE: TUNE, PRESETS: PRESETS, tuneFor: tuneFor, updateTeam: updateTeam, steer: steer, idle: idle, keeper: keeper,
-    startFormation: cpuStartFormation };
+    startFormation: cpuStartFormation, lastManInRange: lastManInRange };
 })();

@@ -95,6 +95,7 @@
 
   Match.prototype.setupKickoff = function (teamIdx, first) {
     this.duel = null;
+    this.restartRun = null;
     this.allPlayers().forEach(function (p) { p.dejected = null; });
     this.netTear = null;
     var kt = this.teams[teamIdx];
@@ -143,14 +144,13 @@
       if (me && !me.isGK && !me.isDown() && U.dist(me.x, me.y, x, y) < 120) taker = me;
     }
     if (taker.isDown()) { taker.setState('normal'); }
-    taker.x = x; taker.y = y; taker.z = 0; taker.vx = taker.vy = 0;
+    taker.z = 0; taker.vx = taker.vy = 0;
     taker.state = 'normal'; taker.stateT = 0;
-    taker.facing = x < FW / 2 ? 1 : -1;
-    if (type === 'goalkick') taker.facing = team.attackDir;
-    ball.x = x; ball.y = y;
-    ball.setOwner(taker);
-    taker.mustPass = true;
-    taker.holdT = 0;
+    ball.x = x; ball.y = y; ball.z = 0; ball.vx = ball.vy = ball.vz = 0;
+    ball.owner = null; ball.special = null; ball.shot = null;
+    // the ball waits on the spot while the taker sprints over to it (nobody else may touch it)
+    this.restartRun = { taker: taker, x: x, y: y, facing: type === 'goalkick' ? team.attackDir : (x < FW / 2 ? 1 : -1) };
+    if (U.dist(taker.x, taker.y, x, y) < 2) this.restartArrive();
     // opponents back off
     this.otherTeam(team).onField.forEach(function (q) {
       var d = U.dist(q.x, q.y, x, y);
@@ -165,6 +165,19 @@
     var label = type === 'throw' ? 'THROW-IN' : type === 'corner' ? 'CORNER KICK' : 'GOAL KICK';
     this.notice(label + ' - ' + team.data.shortName, '#ffffff', 70);
     this.sfx('whistle');
+  };
+
+  // The restart taker has reached the ball: he picks it up and the restart countdown begins.
+  Match.prototype.restartArrive = function () {
+    var R = this.restartRun; if (!R) return;
+    var t = R.taker;
+    t.x = R.x; t.y = R.y; t.vx = t.vy = 0; t.facing = R.facing; t.running = false;
+    if (t.isDown()) t.setState('normal');
+    this.ball.x = R.x; this.ball.y = R.y;
+    this.ball.setOwner(t);
+    t.mustPass = true; t.holdT = 0;
+    this.restartRun = null;
+    this.stateT = 30;
   };
 
   // Remember positions before a simulation tick (for smooth drawing).
@@ -201,7 +214,7 @@
         if (this.clock <= 0) { this.clock = 0; this.endHalf(); return; }
         break;
       case 'restart':
-        if (--this.stateT <= 0) this.state = 'play';
+        if (!this.restartRun && --this.stateT <= 0) this.state = 'play';
         break;
       case 'goal':
         if (--this.stateT <= 0) this.setupKickoff(this.nextKickoff);
@@ -241,6 +254,18 @@
       if (p.mustPass) { p.input.mx = 0; p.input.my = 0; }
       if (self.state === 'kickoff' && self.ball.owner !== p) { p.input.mx = 0; p.input.my = 0; }
       if (self.state === 'kickoff' && self.ball.owner === p) { p.input.mx = 0; p.input.my = 0; }
+      if (self.restartRun && self.restartRun.taker === p) {   // restart taker sprinting to the ball
+        var RR = self.restartRun, rx = RR.x - p.x, ry = RR.y - p.y, rd = Math.sqrt(rx * rx + ry * ry);
+        if (rd > 2 && !p.isDown()) {
+          var rs = Math.min(rd, Math.max(3.2, rd / 16));
+          p.vx = rx / rd * rs; p.vy = ry / rd * rs; p.running = true; p.state = 'normal'; p.z = 0;
+          if (Math.abs(rx) > 2) p.facing = rx > 0 ? 1 : -1;
+          p.x += p.vx; p.y += p.vy; p.animDist = (p.animDist || 0) + rs; p.animT++;
+          if (!self.silent && p.animT % 3 === 0) self.particles.push({ x: p.x - p.facing * 3, y: p.y, z: 0.5, vx: -p.vx * 0.15, vy: 0, vz: U.rand(0.3, 0.7), life: 10, color: self.dustColor(), size: 1 });
+          return;
+        }
+        self.restartArrive();
+      }
       if (self.state === 'kickoff' && p.koTo) {        // jogging back into position for the kickoff
         var kx = p.koTo.x - p.x, ky = p.koTo.y - p.y, kd = Math.sqrt(kx * kx + ky * ky);
         if (kd > 0.8) {
@@ -490,6 +515,7 @@
       return;
     }
     if (this.state === 'goal' || this.state === 'halftime' || this.state === 'fulltime') return;
+    if (this.restartRun) return;                      // the ball waits for the restart taker
 
     this.superSaveScan();
     if (this.superSave) return;
