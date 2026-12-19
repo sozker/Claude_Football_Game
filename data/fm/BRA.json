@@ -232,8 +232,8 @@
    "long_throws": 4,
    "penalty_taking": 14
   },
-  "default": true,
-  "special": "ZIGZAG"
+  "special": "JAGUAR",
+  "default": true
  },
  {
   "name": "Raphinha",
@@ -279,8 +279,8 @@
    "long_throws": 11,
    "penalty_taking": 17
   },
-  "default": true,
-  "special": "PHOENIX"
+  "special": "TAMBORIM",
+  "default": true
  },
  {
   "name": "Ederson",
@@ -417,7 +417,7 @@
    "long_throws": 14,
    "penalty_taking": 10
   },
-  "special": "CANNON"
+  "special": "ZIGZAG"
  },
  {
   "name": "Éderson",
@@ -463,7 +463,7 @@
    "long_throws": 5,
    "penalty_taking": 10
   },
-  "special": "SPLIT"
+  "special": "PHOENIX"
  },
  {
   "name": "Rodrygo",
@@ -509,7 +509,7 @@
    "long_throws": 8,
    "penalty_taking": 12
   },
-  "special": "BANANA"
+  "special": "ARARA"
  },
  {
   "name": "João Pedro",
@@ -555,6 +555,6 @@
    "long_throws": 6,
    "penalty_taking": 18
   },
-  "special": "TORNADO"
+  "special": "WAVE"
  }
 ]

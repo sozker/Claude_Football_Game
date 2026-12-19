@@ -100,7 +100,7 @@
     // an AI outfield player who stands still far from his spot for 4+ seconds of play is stuck
     out.stuck = { count: 0, worst: 0, who: [] };
     function trackStuck(m, s) {
-      if (m.state !== 'play' || m.subShow) return;
+      if (m.state !== 'play' || m.subShow || m.superSave || m.cutin || m.duel || m.freezeT > 0) return;   // paused frames don't count
       m.teams.forEach(function (t) {
         t.onField.forEach(function (p) {
           if (p.slot <= 0 || !t.isAIControlled(p) || p.isDown() || m.ball.owner === p) { p._stillT = 0; return; }
@@ -122,7 +122,7 @@
         if ((m.state === 'play' || m.state === 'restart') && o && o.team === t && !(t.p2role === 'keeper' && o.isGK)) {
           c.onBall++; if (t.user !== o) c.onBallBad++;
         }
-        if (t.user.isGK && o !== t.user && m.state === 'play' && !(m.freezeT > 0)) {   // frozen frames and after the whistle don't count
+        if (t.user.isGK && o !== t.user && m.state === 'play' && !(m.freezeT > 0) && !m.superSave && !m.duel) {   // frozen frames and after the whistle don't count
           c.gkBad++; c.gkBadWhy = (c.gkBadWhy || []).concat([m.state + (m.superSave ? ' ss' + m.superSave.t : '') + (m.freezeT > 0 ? ' frz' : '') + ' own:' + (o ? o.data.short : '-')]).slice(-6); }
         if (t._checkLost) {                     // the tick after losing the ball: the closest outfield player is now yours
           t._checkLost = false;
@@ -326,8 +326,8 @@
         });
         // Turkey's signature shots: 30 shots each with two defenders in the lane; their own rules must fire
         out.checks.signature = {};
-        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO'].forEach(function (id) {
-          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0 };
+        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE'].forEach(function (id) {
+          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0 };
           for (var k = 0; k < 30; k++) {
             var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
             var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
@@ -355,6 +355,8 @@
             if (s.orbited) r.orbited++;
             if (s.stalled) r.stalled++;
             if (s.committed) r.bit++;
+            if (s.cuts >= 2) r.cuts++;
+            if (s.hops >= 2) r.hops++;
           }
           out.checks.signature[id] = r;
         });

@@ -277,12 +277,13 @@
     }
   }
   // drawing in the shot's own frame: +x = the way it flies
-  function frame(ctx, sx, sy, d) {
+  function frame(ctx, sx, sy, d, k) {                   // k: optional size factor
+    k = k || 1;
     return {
-      r: function (lx, ly, w, h, c) { px(ctx, d > 0 ? sx + lx : sx - lx - w, sy + ly, w, h, c); },
-      d: function (lx, ly, r, c) { disc(ctx, sx + lx * d, sy + ly, r, c); },
-      e: function (lx, ly, rx, ry, c) { ell(ctx, sx + lx * d, sy + ly, rx, ry, c); },
-      l: function (x1, y1, x2, y2, c, w) { line(ctx, sx + x1 * d, sy + y1, sx + x2 * d, sy + y2, c, w); }
+      r: function (lx, ly, w, h, c) { lx *= k; ly *= k; w *= k; h *= k; px(ctx, d > 0 ? sx + lx : sx - lx - w, sy + ly, w, h, c); },
+      d: function (lx, ly, r, c) { disc(ctx, sx + lx * d * k, sy + ly * k, r * k, c); },
+      e: function (lx, ly, rx, ry, c) { ell(ctx, sx + lx * d * k, sy + ly * k, rx * k, ry * k, c); },
+      l: function (x1, y1, x2, y2, c, w) { line(ctx, sx + x1 * d * k, sy + y1 * k, sx + x2 * d * k, sy + y2 * k, c, w); }
     };
   }
   // the first ticks: the ball squeezes into a glowing core before it changes
@@ -717,6 +718,133 @@
       disc(ctx, sx, sy, 1.4, '#ff6080'); px(ctx, sx - 0.25, sy - 0.25, 0.5, 0.5, '#ffd0d8');
       line(ctx, sx - s.dir * 4, sy + 3, sx - s.dir * 7, sy + 5, '#308040', 0.5);   // a stem leaf
       disc(ctx, sx - s.dir * 6, sy + 4, 1, '#40a050');
+    }
+  };
+
+  // ===================================================== Brazil's signature shots
+  // ------------------------------------------------------------ GINGA JAGUAR: a crouched jaguar, rosettes, emerald eyes
+  function jaguarShape(f, fur, spots) {
+    f.l(-6, 1.5, -11, 3, fur, 1); f.l(-6, 2.5, -10, 4.5, fur, 1);   // hind legs kicked back
+    f.e(-1.5, 0.5, 6, 2.6, fur);                         // long low body
+    f.l(-7, -0.5, -12, -2.5, fur, 1);                    // tail
+    f.d(5, -0.6, 2.4, fur);                              // head
+    f.r(3.8, -3.4, 1, 1.2, fur); f.r(5.6, -3.4, 1, 1.2, fur);   // ears
+    f.l(3, 2, 7, 3.5, fur, 1);                           // front paws reaching
+    if (spots) {
+      var rs = [[-5, -0.6], [-3, 1.2], [-1, -1], [1, 1], [2.6, -0.8], [-6.5, 1], [0.2, 0.2]];
+      for (var i = 0; i < rs.length; i++) { f.r(rs[i][0], rs[i][1], 1.2, 0.5, spots); f.r(rs[i][0], rs[i][1] + 0.5, 0.5, 0.5, spots); f.r(rs[i][0] + 0.7, rs[i][1] + 0.5, 0.5, 0.5, spots); }
+    }
+  }
+  FX.JAGUAR = {
+    tint: '#ffe0a0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-1.5, 1.5), z: 0.3, vx: 0, vy: 0, vz: 0, life: 14, fade: true, size: 1, color: '#c08020' });   // paw prints
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special, tr = b.trail, n = tr.length; if (s.t < 5) return;
+      for (var i = 0; i < 2; i++) {                        // amber afterimages
+        var t0 = tr[Math.max(0, n - 3 - i * 3)]; if (!t0) continue;
+        var p = tp(t0, camX, ox, oy);
+        ctx.globalAlpha = 0.35 - i * 0.12; jaguarShape(frame(ctx, p[0], p[1], s.dir), '#ffb040', null);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e8a030', '#30e070'); return; }
+      var f = frame(ctx, sx, sy, s.dir);
+      jaguarShape(f, '#d8a030', '#3a2410');
+      f.e(-1.5, 2, 4.5, 0.8, '#f0d8a0');                   // pale belly
+      f.r(5.6, -1.2, 0.8, 0.6, '#30e070'); f.r(6.6, 0.1, 1.2, 0.8, '#5a3818');   // emerald eye, nose
+    }
+  };
+
+  // ------------------------------------------------------------ SAMBA TAMBORIM: a spinning carnival drum with feather plumes
+  FX.TAMBORIM = {
+    tint: '#e0ffe8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y, z: b.z + U.rand(-1, 3), vx: -s.dir * 0.4, vy: U.rand(-0.3, 0.3), vz: U.rand(-0.3, 0.3),
+        life: 12, float: true, fade: true, size: 1, color: ['#30d070', '#ffe040', '#3060ff'][s.t % 3] });
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      var s = b.special; if (s.t < 5) return;
+      var cols = ['#30d070', '#ffe040', '#3060ff'];
+      for (var r = 0; r < 3; r++) {                        // feather plumes streaming behind
+        for (var i = 1; i <= 7; i++) {
+          var x = sx - s.dir * (3 + i * 1.8), y = sy - 3 + r * 2.4 + Math.sin(m.tick * 0.6 + i * 0.7 + r) * (0.4 + i * 0.25);
+          ctx.globalAlpha = 1 - i / 9; px(ctx, x, y, 1.5, 1, cols[r]);
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#30d070', '#ffe040'); return; }
+      var sq = 0.35 + 0.65 * Math.abs(Math.cos(m.tick * 0.45));   // spinning: the drum turns edge-on and back
+      ell(ctx, sx, sy, 5.4 * sq + 0.6, 5.4, '#a0a0a8');      // metal rim
+      ell(ctx, sx, sy, 4.4 * sq + 0.3, 4.4, '#f4f0e8');      // drumhead
+      for (var i = 0; i < 6; i++) {                        // jingles round the rim
+        var a = i / 6 * Math.PI * 2 + m.tick * 0.2;
+        px(ctx, sx + Math.cos(a) * (5.4 * sq + 0.6) - 0.5, sy + Math.sin(a) * 5.4 - 0.5, 1, 1, '#ffd040');
+      }
+      if (sq > 0.6) { px(ctx, sx - 1.5, sy - 0.5, 3, 1, '#30a050'); px(ctx, sx - 0.5, sy - 1.5, 1, 3, '#30a050'); }   // painted star
+    }
+  };
+
+  // ------------------------------------------------------------ ARARA FLARE: a scarlet macaw at full wingspan
+  FX.ARARA = {
+    tint: '#ffd0d0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-1, 3), vx: -s.dir * 0.2, vy: 0, vz: -0.1,
+        life: 22, float: true, fade: true, size: 1, color: ['#ff3030', '#ff9020', '#ffe040', '#40d040', '#3060ff', '#a040ff'][(s.t >> 1) % 6] });   // rainbow feathers
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ff3030', '#3060ff'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.4), flap = Math.sin(m.tick * 0.35) * 1.5;   // full wingspan
+      var wing = [['#e02020', 0], ['#ffd020', 2], ['#2850e0', 4]];   // red coverts, yellow band, blue primaries
+      for (var w = 0; w < 3; w++) for (var i = 0; i < 3; i++) {
+        var o = wing[w][1] + i * 0.6;
+        f.l(0, -1, -3 - o * 0.6, -6 - o - flap, wing[w][0], 1);
+        f.l(0, 0.5, -2.5 - o * 0.5, 5 + o * 0.8 + flap, wing[w][0], 1);
+      }
+      f.l(-4, 0, -12, -1.5, '#e02020', 1); f.l(-4, 0.8, -11, 1.2, '#2850e0', 1);   // long tail
+      f.e(0, 0, 4, 2, '#e82828');                          // body
+      f.d(4, -0.6, 1.9, '#e82828');                        // head
+      f.r(4.2, -1.2, 1.4, 1.2, '#f8f8f0');                 // white face patch
+      f.r(4.8, -0.9, 0.5, 0.5, '#101010');                 // eye
+      f.r(5.8, -0.6, 1.3, 1.4, '#202020'); f.r(6.6, 0.6, 0.6, 0.6, '#202020');   // curved beak
+    }
+  };
+
+  // ------------------------------------------------------------ POROROCA WAVE: a tidal bore crest with foam
+  FX.WAVE = {
+    tint: '#c0fff0',
+    hidden: always,
+    update: function (m, b, s) {
+      for (var i = 0; i < 2; i++) particle(m, { x: b.x - s.dir * U.rand(2, 8), y: b.y + U.rand(-7, 7), z: 0.5, vx: -s.dir * U.rand(0.2, 0.8), vy: U.rand(-0.6, 0.6),
+        vz: U.rand(0.4, 1.2), life: 12, size: 1, color: U.chance(0.5) ? '#ffffff' : '#60d0e0' });   // wake droplets
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special; if (s.t < 5) return;
+      var gy = PT + b.y + oy;
+      ctx.globalAlpha = 0.35; ell(ctx, sx - s.dir * 8, gy, 15, 5, '#2a8aa0'); ctx.globalAlpha = 1;   // wet wake on the grass
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#30c0b0', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy + 3, s.dir, 1.5), ch = Math.sin(m.tick * 0.7) * 0.8, i;   // a wide wall of water
+      f.e(-3, 2, 8, 3.2, '#126a62');                       // body of water
+      f.e(0, 0, 6, 4.4, '#1a8a7a');
+      f.e(2.5, -2.5, 3.6, 3, '#24a090');                   // the rising lip
+      f.e(4.6, -4 + ch * 0.3, 2.4, 1.6, '#ffffff');        // foam curling over the front
+      for (i = 0; i < 6; i++) f.r(-6 + i * 2, -1.5 + Math.sin(m.tick * 0.8 + i) * 0.8, 1.2, 0.8, '#e8fffa');   // foam along the crest
+      var a = m.tick * 0.5;                                // the vortex inside the lip
+      for (i = 0; i < 6; i++) f.r(1.5 + Math.cos(a + i) * (0.4 + i * 0.25), -0.5 + Math.sin(a + i) * (0.4 + i * 0.25), 0.5, 0.5, '#b0f0e8');
+      f.r(-4, 1, 2, 0.6, '#4a3020'); f.r(1, 2.5, 1.5, 0.5, '#4a3020');   // driftwood flecks
     }
   };
 

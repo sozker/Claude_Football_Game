@@ -393,6 +393,134 @@ SKL.SPECIALS = {
     onParry: function () { return 'held'; }              // he waited it out: smothered, no power left in it
   };
 
+  // ---------------------------------------------------------------- Brazil's signature shots (one per forward)
+  // progress toward the keeper (lateral moves must be done by the time it reaches him)
+  function kKeeper(s, margin) {
+    return U.clamp(Math.abs((s.cx === undefined ? s.x0 : s.cx) - s.x0) / Math.max(1, Math.abs(goalLine(s) - s.x0) - (margin || 30)), 0, 1);
+  }
+
+  // 1. A jaguar: two sharp jukes mid-flight, then straight for the corner. A keeper who dives on the first juke is
+  //    caught leaning the wrong way; a patient one, or a defender closing the shooter down early, smothers it.
+  SKL.SPECIALS.JAGUAR = {
+    name: 'GINGA JAGUAR', speed: 7.4, power: 8, cost: 22, color: '#e8a030', trail: 'jaguar', blockText: ' CLOSES HIM DOWN!',
+    aim: function (s) {
+      s.juke = s.y0 < goalMid() ? 1 : -1;                // first cut toward the middle
+      s.targetY = goalMid() + s.juke * 14;               // the far side corner
+    },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 34), j = s.juke * 16;
+      function snap(f) { return f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f); }
+      var dy = k < 0.3 ? j * snap(k / 0.12) : k < 0.62 ? j - 2 * j * snap((k - 0.3) / 0.12) : -j + j * snap((k - 0.62) / 0.12);
+      return { dy: dy, z: 6 };
+    },
+    fly: function (ball, s, match) {
+      var k = kKeeper(s, 34), stage = k < 0.3 ? 0 : k < 0.62 ? 1 : 2;
+      if (s.stage === undefined) s.stage = 0;
+      if (stage !== s.stage) {                           // a cut: amber afterimage + paw sparks
+        s.stage = stage; s.cuts = (s.cuts || 0) + 1;
+        match.particles.push({ x: ball.x, y: ball.y, z: ball.z, ring: true, r: 2, dr: 1.2, flat: 1, life: 10, fade: true, color: '#ffb040' });
+        for (var i = 0; i < 5; i++) match.particles.push({ x: ball.x, y: ball.y + U.rand(-3, 3), z: 0.5, vx: U.rand(-0.6, 0.6), vy: U.rand(-0.4, 0.4), vz: U.rand(0.3, 1),
+          life: 12, star: true, color: '#ffd060' });
+        if (stage === 1) {                               // the first juke: does the keeper bite?
+          var gk = keeperOf(match, s);
+          if (U.chance(U.clamp(0.55 - (gk.st.tackle - 10) * 0.04, 0.2, 0.65))) { s.committed = true; gk.keeperDive(match, s.juke, 'side', 1); }
+        }
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },      // leaning the wrong way
+    keeperMod: function () { return 0.15; },             // held his centre line
+    hitDefender: function (match, p, ball, s) {
+      if (prog(s) < 0.25 && U.chance(0.4)) return 'block';                // closed down before the first cut
+      if (Math.abs(p.vx) + Math.abs(p.vy) < 0.3) { match.textPop(p, 'SKINNED!', '#ffd060'); return true; }   // a defender holding one line
+      return false;
+    }
+  };
+
+  // 2. A carnival tamborim: skips in a short hop - long skip - sharp pop rhythm, hard to time; slows on the third.
+  SKL.SPECIALS.TAMBORIM = {
+    name: 'SAMBA TAMBORIM', speed: 7.0, power: 8, cost: 20, color: '#30d070', trail: 'tamborim',
+    path: function (p) {
+      var segs = [[0, 0.18, 7], [0.18, 0.52, 17], [0.52, 0.72, 11]];
+      for (var i = 0; i < segs.length; i++) if (p < segs[i][1]) return { z: 1 + segs[i][2] * Math.sin(Math.PI * (p - segs[i][0]) / (segs[i][1] - segs[i][0])) };
+      return { z: 2 + Math.sin(p * 40) * 1.5 };
+    },
+    speedMul: function (s) { return prog(s) > 0.52 ? 0.8 : 1; },       // loses pace after the third bounce
+    fly: function (ball, s, match) {
+      var low = ball.z < 2.2;
+      if (low && !s.wasLow && s.t > 2) {                 // it kisses the turf: confetti and a beat
+        s.hops = (s.hops || 0) + 1;
+        match.particles.push({ x: ball.x, y: ball.y, z: 0, ring: true, r: 2, dr: 1.3, life: 12, fade: true, color: '#ffe040' });
+        for (var i = 0; i < 7; i++) match.particles.push({ x: ball.x, y: ball.y, z: 1, vx: U.rand(-1, 1), vy: U.rand(-0.6, 0.6), vz: U.rand(0.8, 2),
+          life: 16, size: 1, color: ['#30d070', '#ffe040', '#3060ff', '#ff4080'][i % 4] });
+        if (!match.silent) match.sfx('bounce');
+      }
+      s.wasLow = low;
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (prog(s) < 0.18 && U.chance(0.5)) return 'block';                // smothered on the first hop
+      if (p.state === 'slide' || ball.z > 8) { match.textPop(p, 'OVER!', '#80ff80'); return true; }   // it skips over the boot
+      return false;
+    },
+    keeperMod: function () { return -0.05; },            // its height is hard to read
+    onParry: function (match, gk, ball, D) {             // a bad hop off the wrists: a high, floaty rebound
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 1), U.rand(-1, 1), 5.2);
+      match.notice('IT POPS OFF HIS WRISTS!', '#80ff80', 70);
+    }
+  };
+
+  // 3. A macaw: launched wide toward the touchline, then whipped in to the far top corner (outside of the boot).
+  SKL.SPECIALS.ARARA = {
+    name: 'ARARA FLARE', speed: 7.0, power: 9, cost: 22, color: '#ff3030', trail: 'arara', blockText: ' CLEARS IT OFF THE LINE!',
+    aim: function (s) {
+      var top = s.y0 < goalMid();
+      s.out = top ? -1 : 1;                              // first out toward the near touchline
+      s.targetY = top ? SKL.GOAL_BOTTOM - 5 : SKL.GOAL_TOP + 5;   // then the far corner
+    },
+    path: function (p, t, side, s) { return { dy: Math.sin(kKeeper(s, 30) * Math.PI) * 30 * s.out, z: 10 + 13 * p }; },   // rises to the top corner
+    fly: function (ball, s, match) { if (s.gkY0 === undefined) s.gkY0 = keeperOf(match, s).y; },
+    hitDefender: function (match, p, ball, s) {
+      var d = boxDist(s, ball.x);
+      if (d < 30 && p.st.speed >= 14 && U.chance(0.35)) return 'block';   // a quick full-back back on the line
+      if (d < 70 && p.z > 3 && p.st.strength >= 13 && U.chance(0.35)) return 'block';   // a tall centre-back leaps
+      return true;                                       // over and round everything else
+    },
+    keeperMod: function (match, gk, s) {
+      var nearPost = s.out < 0 ? SKL.GOAL_TOP : SKL.GOAL_BOTTOM, y0 = s.gkY0 === undefined ? gk.y : s.gkY0;
+      return Math.abs(y0 - nearPost) < 10 ? -0.15 : 0;  // hugging the near post: stranded
+    },
+    onParry: function (match, gk, ball, D) {             // full stretch: often just tipped onto the bar
+      if (U.chance(0.5)) {
+        ball.kick(gk, -D.goalDir * U.rand(1.2, 2), U.rand(-1.5, 1.5), 3.4); ball.z = SKL.GOAL_HEIGHT - 3;
+        match.woodwork = { side: D.goalDir > 0 ? 1 : 0, post: 'bar', t: 16 };
+        match.sfx('ting'); match.notice('TIPPED ONTO THE BAR!', '#ff8080', 70);
+      }
+    }
+  };
+
+  // 4. A tidal bore: a wide, steady wall of water that sweeps defenders aside and shoves the keeper sideways.
+  SKL.SPECIALS.WAVE = {
+    name: 'POROROCA WAVE', speed: 6.4, power: 9, cost: 24, color: '#30c0b0', trail: 'wave', reach: 15,
+    path: function () { return { z: 4 }; },
+    hitDefender: function (match, p, ball, s) {          // swept off his lane with a slip
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.hurt(match, 16, s.dir * 0.8); p.vy = side * 2.6; p.flashT = 4;
+      for (var i = 0; i < 6; i++) match.particles.push({ x: p.x, y: p.y, z: 1, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.6, 1.6), life: 12, size: 1, color: i % 2 ? '#ffffff' : '#60d0e0' });
+      match.textPop(p, 'SWEPT!', '#80e0e0');
+      return true;
+    },
+    keeperMod: function (match, gk, s) {
+      gk.waveSquare = Math.abs(gk.y - match.ball.y) < 4;  // stepped into the middle of the crest
+      return gk.waveSquare ? 0.15 : 0;
+    },
+    onParry: function (match, gk, ball, D) {
+      if (gk.waveSquare) { gk.waveSquare = false; return 'held'; }   // absorbed it: no rebound
+      var side = U.pick([-1, 1]);
+      gk.y = U.clamp(gk.y + side * 7, SKL.GOAL_TOP - 6, SKL.GOAL_BOTTOM + 6);   // shoved a step sideways
+      ball.kick(gk, -D.goalDir * U.rand(0.8, 1.4), -side * U.rand(4, 5), 0.4);   // a slick rebound across the goal
+      match.notice('IT SKIMS ACROSS THE GOAL!', '#80e0e0', 70);
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

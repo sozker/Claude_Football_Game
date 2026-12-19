@@ -115,6 +115,20 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Tango Cortado** (Prestianni): a crimson rose with gold, sky-blue and white ribbons. Fired brisk, it stops dead for
     a beat, then cuts forward on a new line away from the keeper. Slide tackles and charges are sold; a keeper who
     dives on the first kick is left stuck in his dive, but a patient one smothers it (little power).
+- Brazil's forwards:
+  - **Ginga Jaguar** (Vinícius): a crouched jaguar with rosettes and emerald eyes, amber afterimages at each cut. Two
+    sharp jukes, then straight for the corner. A defender just holding his line gets skinned; one who closes the
+    shooter down early can block it. A keeper who dives on the first juke is left leaning the wrong way; a patient
+    one holds his centre and saves more.
+  - **Samba Tamborim** (Raphinha): a spinning carnival drum with jingles and green-gold-blue feather plumes. It skips
+    short hop, long skip, sharp pop (confetti each time it lands), skipping over slide tackles and boots, and slows
+    after the third bounce. A defender who rushes it on the first hop kills it. Parries pop up high off the wrists.
+  - **Arara Flare** (Rodrygo): a scarlet macaw at full wingspan shedding rainbow feathers. Launched wide toward the
+    touchline, then whipped in to the far top corner. Only a tall centre-back leaping in the box or a quick full-back
+    back on the line can stop it. A keeper hugging the near post is stranded; parries often go onto the bar.
+  - **Pororoca Wave** (João Pedro): a tidal-bore crest of teal water and foam, wider than a normal shot. Steady pace;
+    sweeps defenders off their lane. A parry shoves the keeper sideways and sends a fast rebound across the goal,
+    but a keeper who steps square into the middle of it absorbs it.
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

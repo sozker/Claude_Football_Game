@@ -112,10 +112,10 @@ TEAMS = {
    'Carlos Augusto': ('C.AUGUSTO', 16, L('short', '#141010', '#a87048', beard='stubble', expr='calm')),
    'Bruno Guimar\u00e3es': ('GUIMAR\u00c3ES', 5, L('short', '#1e1410', '#d8a878', beard='short', expr='fierce')),
    '\u00c9derson': ('\u00c9DERSON', 15, L('buzz', '#141010', '#7a4e34', beard='stubble', expr='calm')),
-   'Vin\u00edcius J\u00fanior': ('VIN\u00cdCIUS', 7, L('curlytop', '#141010', '#6a4430', side='#141010', expr='grin')),
-   'Raphinha': ('RAPHINHA', 11, L('wavy', '#2a1a12', '#c08a60', beard='stubble', expr='grin')),
-   'Rodrygo': ('RODRYGO', 10, L('quiff', '#141010', '#8a5a3c', expr='calm')),
-   'Jo\u00e3o Pedro': ('JO\u00c3O PEDRO', 9, L('buzz', '#141010', '#7a4e34', beard='stubble', expr='grin'))}},
+   'Vin\u00edcius J\u00fanior': ('VIN\u00cdCIUS', 7, L('curlytop', '#141010', '#6a4430', side='#141010', expr='grin'), 'JAGUAR'),
+   'Raphinha': ('RAPHINHA', 11, L('wavy', '#2a1a12', '#c08a60', beard='stubble', expr='grin'), 'TAMBORIM'),
+   'Rodrygo': ('RODRYGO', 10, L('quiff', '#141010', '#8a5a3c', expr='calm'), 'ARARA'),
+   'Jo\u00e3o Pedro': ('JO\u00c3O PEDRO', 9, L('buzz', '#141010', '#7a4e34', beard='stubble', expr='grin'), 'WAVE')}},
  'FRA': {'folder': 'France', 'captain': 'Kylian Mbapp\u00e9', 'header': """    id: 'FRA', name: 'FRANCE', shortName: 'FRA',
     kit: { shirt: '#183476', shirtDark: '#0f2049', shorts: '#122657', socks: '#c8202e',
            gkShirt: '#8a8a94', gkDark: '#5b5b62', number: '#f4f4f4', hud: '#808fb4',
@@ -193,7 +193,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO']   # Turkey's, France's and Argentina's own shots (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE']   # signature shots (TUR, FRA, ARG, BRA) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still
