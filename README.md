@@ -1,0 +1,121 @@
+# Street Kick League (v1.2)
+
+A 6-a-side arcade brawler football game that runs in any modern browser.
+You don't need to install anything or run a server.
+
+## How to start
+Double-click `index.html`, or drag it into Chrome, Edge or Firefox.
+Keep the folder together, because the game needs the `css` and `js` folders next to `index.html`.
+
+## Controls
+| Key | With the ball | Without the ball | A teammate has the ball |
+|---|---|---|---|
+| Arrows | Move / aim | Move | Move |
+| W (hold) | Run (uses stamina) | Run | Run |
+| A | Long pass (in the air) | Sliding tackle* | "Cross it to me!" |
+| S | Short pass | Shoulder charge / punch* | "Pass it to me!" |
+| D | Shoot (Up/Down aims high/low corner) | Header / volley | "Shoot now!" (he tries his special if he can) |
+| E | Jump | Jump | Jump |
+
+\* If you are far from the opponent with the ball (more than about 40 px), A / S instead send
+your nearest teammate to slide-tackle / charge him.
+| **E, then D in the air** | **Special shot** (needs stamina; "SP" flashes in the HUD when ready) | |
+| 1 / 2 / 3 / 4 | Orders: All Attack / All Defend / Press & Mark / Pass to me | |
+| Esc or P | Pause: substitutions, formation, controls, quit | |
+| F / M | Fullscreen / sound on-off | |
+
+You control only the captain, marked by the arrow above his head. Teammates follow orders
+depending on their **OBEY** trait and how tired they are. "OK!" means they will follow the order and "NO!" means they won't.
+Press the same order key again to go back to NORMAL. Direct orders (pass / cross / shoot / tackle)
+use the same rule: selfish players say yes to "shoot now!" more readily, aggressive ones to "tackle him!".
+
+## Adding teams (future versions)
+Open `js/data/teams.js`, copy one team block, change the `id`, kit colours and the 12 players,
+and the new team shows up in Team Select automatically. Special shots are defined in
+`js/data/specials.js`.
+The match engine takes `(home, away, options)` and returns a result object
+(`SKL.scenes.match.start(cfg, onFinish)`), so you can build a tournament mode on top of it.
+
+## Player data from Football Manager 2026 (the `fm-scout` agent)
+This project includes a Claude Code agent, `.claude/agents/fm-scout.md`. In Claude Code, ask for example:
+- "Use fm-scout to update all teams", to refresh every player's stats from FM26 attributes
+- "Use fm-scout to add Brazil", to fetch the current squad (12 players), convert their FM26 attributes,
+  pick kits and add the team to `js/data/teams.js`
+
+The agent saves the FM attributes it finds (with source links) to `data/fm/<TEAM>.json` and converts them
+with `tools/fm_to_game.py` (FM 1–20 to game 1–16), so the conversion is the same every time.
+
+## What to improve next (the `game-consult` agent)
+`.claude/agents/game-consult.md` compares the game's feel and mechanics with Goal 3. It writes a numbered,
+prioritized fix list to `docs/consult-report.md`. Ask "Use game-consult to review the game", then tell
+Claude "work on fix 3". The agent only gives advice and never changes the game code.
+
+## Tuning
+- Game speed and half length: `GAME_SPEED` (0.5 = half speed) and `HALF_SECONDS` (180 = 3 minutes) in `js/core/namespace.js`.
+- Pitch length: `FIELD_W` in the same file.
+- CPU behaviour: `SKL.AI.TUNE` at the top of `js/game/ai.js`. Keeper save chances (normal and special shots) are in `keeperCheck` in `js/game/match.js`.
+- Character art: the poses are in `js/data/sprites.js`. Special-shot animations are in `js/game/specialfx.js`.
+
+## Squads and player looks
+- **Title > SQUADS** shows every team as player cards (6 per page): a big, detailed figure of each player with
+  their name underneath. Left/Right changes the page, Up/Down changes the team.
+- Every player has their own look (haircut, hair colour, beard, expression, wristband) set in the `look` field of
+  `js/data/teams.js`, and kits have extras: Turkey's white chest band with the crescent and star, Japan's
+  roundel badge, striped shorts and socks. The same heads and kits are used in matches and in the special-shot
+  cut-in (drawn there at higher detail). See the comment at the top of `teams.js` for the options.
+- When two teams' shirts look alike, the away side wears its `away` kit (if the team has one).
+
+## Developer shortcuts (add to the URL)
+- `#scene=roster&team=TUR&page=1` opens the squad cards; `#scene=squad` shows every in-game sprite.
+- `index.html#watch`: jump straight into a CPU vs CPU match
+- `index.html#play`: jump straight into a 1P match (Japan vs Turkey)
+- `index.html#selftest&n=4`: simulate 4 full matches without graphics and print statistics
+- `index.html#scene=gallery`: sprite gallery showing every pose
+- `index.html#special=COMET`: fire one special shot to preview its animation (any id from `specials.js`)
+- F2 during play: debug overlay (player states, FPS)
+
+## v1.2 changes (from the game-consult list)
+- **Direct orders**: when a teammate has the ball, A / S / D tell him to cross, pass or shoot ("shoot now!" makes him try his special if he can).
+  When the opponent with the ball is far away, A / S send your nearest teammate to slide-tackle or charge him. Each order can be refused.
+- **Hit-stop and knockback**: hits freeze the action for a moment, the victim flashes white, and knocked-down players tumble
+  through the air before landing, with dizzy stars while they are down.
+- **Keeper vs super shot duel**: instead of a hidden dice roll, the keeper gets a hand to the shot and is pushed back towards
+  his line. Usually the shot wins and blows him into the net. Strong keepers sometimes stop it on the line and the ball pops loose.
+- **Specials are the main way to score**: the CPU uses them more often, and keepers save more ordinary shots
+  (self-test: about 5-6 goals per match, roughly 60% from specials).
+- **Chunkier big-head characters** (original designs) with bold outlines, bigger eyes, X-eyes when knocked out and a punchier run.
+- Developer page `#scene=squad` shows every player's sprite.
+
+### More from the second game-consult review
+- **Special-shot timing**: the special only comes off near the **top of the jump** (a "ting!" and sparkle tell you when).
+  Press D too early or too late and you get a scuffed "MISTIMED" volley.
+- **Running jump**: hold W and press E for a higher, longer jump that clears slide tackles.
+- **Shoulder jump**: press E again in the air while above a teammate to spring off his shoulders. You go
+  about twice as high, which is perfect for a special shot.
+- **Keepers punch** high balls and crosses clear, and sometimes uppercut an attacker standing too close.
+- **Penalty shootout** for draws: best of 5, then sudden death, with 7 seconds per kick. The kicker may dribble around the box.
+  When you defend, you control the keeper (arrows move, A / S / D dive).
+- **Torn net**: super goals rip a hole in the net and the ball flies out the back. Each team has its own goal
+  celebration (Japan: backflip, Turkey: knee slide); teammates run over and pile on.
+- **Difficulty** (title screen, LEVEL): EASY (the CPU never uses special shots), NORMAL, HARD.
+- **Play styles**: on the lineup screen (and at half time in the substitutions screen) press Left/Right on a player
+  to set FREE / PASS FIRST / SHOOT ON SIGHT.
+- **Match conditions** (after choosing teams):
+  - Pitch: GRASS / BEACH SAND (slow, the ball stops quickly) / STREET COURT (fast, lively bounce, hard falls).
+  - Weather: CLEAR / RAIN (puddles slow players and stop the ball) / WIND (high balls drift) /
+    STORM (rain + wind + lightning that knocks out anyone under it) / RANDOM.
+- Readability: notices have a dark backing, an arrow shows where your captain is when he's off-screen, and a buzz
+  tells you when an order is ignored because you pressed it too soon after the last one.
+
+### Two players (local)
+- **2P CO-OP (P2 IN GOAL)**: player 1 is the captain, player 2 keeps goal for the same team. The keeper moves around the box;
+  A / S / D dive in the arrow direction (S next to an attacker smothers the ball), E jumps. With the ball: S throws it short,
+  A or D kicks it long.
+- **1P VS 2P**: each player captains a team.
+- Player 2 keys: **numpad** 8/4/5/6 move, 1 = A (long pass / slide), 0 or . = S (short pass / charge), 3 = D (shoot),
+  7 = run, 9 = jump. A **gamepad** also works: the first pad is player 2 and a second pad is player 1
+  (A shoot, B jump, X short pass, Y long pass, RB run, Start pause).
+- In a shootout each human controls his own kicker and keeper (in co-op, player 2 keeps goal).
+
+Developer extras: `#coop`, `#versus`, `#watch&halfSeconds=5` (short halves, to force a shootout), `&weather=STORM&pitch=SAND`,
+`&boltTest` (early lightning), `#selftest&n=6&diff=HARD`, `#press=ArrowDown,ArrowRight` (simulated key taps).

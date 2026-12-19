@@ -1,0 +1,88 @@
+// Developer helpers: sprite gallery (#scene=gallery) and special-shot demo (#special=ID).
+(function () {
+  var R = SKL.render, I = SKL.input, VW = SKL.VIEW_W;
+
+  // #scene=squad : every player of both teams, to check faces and hair
+  SKL.scenes.squad = {
+    enter: function () {
+      var self = this; this.figs = [];
+      ['JPN', 'TUR'].forEach(function (id) {
+        var td = SKL.teamById(id), team = { data: td };
+        td.players.forEach(function (pd, i) {
+          var p = new SKL.Player(pd, team); p.isGK = pd.pos === 'GK'; p.isCaptain = !!pd.captain;
+          self.figs.push(p);
+        });
+      });
+    },
+    update: function () { if (I.pressed('back') || I.pressed('confirm')) SKL.loop.setScene(SKL.scenes.title); },
+    render: function (ctx) {
+      R.clear('#3a8a3a');
+      this.figs.forEach(function (p, i) {
+        var x = 16 + (i % 12) * 31, y = 70 + Math.floor(i / 12) * 100;
+        SKL.Draw.player(ctx, p, x, y, null, { pose: 'stand', frame: 0 });
+        SKL.Draw.player(ctx, p, x, y + 40, null, { pose: 'run', frame: 1 });
+        R.text(p.data.short.substr(0, 6), x, y + 44, '#ffffff', { align: 'center' });
+      });
+    }
+  };
+
+  SKL.scenes.gallery = {
+    enter: function () {
+      this.t = 0;
+      var self = this;
+      this.figs = [];
+      [['JPN', false], ['JPN', true], ['TUR', false], ['TUR', true]].forEach(function (c) {
+        var td = SKL.teamById(c[0]);
+        var team = { data: td };
+        var p = new SKL.Player(td.players[c[1] ? 0 : 3], team);
+        p.isGK = c[1]; p.isCaptain = !c[1];
+        self.figs.push(p);
+      });
+    },
+    update: function () {
+      this.t++;
+      this.show = this.show || 0;
+      if (I.pressed('left')) this.show = (this.show + 3) % 4;
+      if (I.pressed('right')) this.show = (this.show + 1) % 4;
+      if (I.pressed('back') || I.pressed('confirm')) SKL.loop.setScene(SKL.scenes.title);
+    },
+    render: function (ctx) {
+      R.clear('#3a8a3a');
+      var poses = [['stand', 0], ['stand', 1], ['walk', 0], ['walk', 2], ['run', 0], ['run', 1], ['run', 2], ['run', 3], ['run', 4], ['run', 5],
+        ['jump', 0], ['kick', 0], ['windup', 0], ['overhead', 0], ['slide', 0], ['down', 0], ['getup', 0], ['punch', 0], ['punch', 1],
+        ['charge', 0], ['hurt', 0], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['gkready', 0], ['gkdive', 0], ['gkhold', 0],
+        ['gkblock', 0], ['gkpunch', 0], ['tumble', 0], ['tumble', 1], ['kneeslide', 0], ['airplane', 0], ['flip', 1], ['flip', 2], ['boost', 0]];
+      var self = this, fig = this.figs[this.show || 0];
+      poses.forEach(function (ps, i) {
+        var col = i % 13, row = Math.floor(i / 13);
+        var x = 16 + col * 29, y0 = 48 + row * 56;
+        SKL.Draw.player(ctx, fig, x, y0, null, { pose: ps[0], frame: ps[1] });
+        R.text(ps[0].substr(0, 3) + (ps[1] || ''), x, y0 + 3, '#ffffff', { align: 'center' });
+      });
+      // animated run cycle, both teams, plus the ball
+      this.figs.forEach(function (p, k) {
+        p.facing = k % 2 ? -1 : 1;
+        SKL.Draw.player(ctx, p, 250 + k * 30, 214, null, { pose: 'run', frame: Math.floor(self.t / 4) });
+      });
+      SKL.Sprites.drawBall(ctx, 200, 206, self.t / 3);
+      SKL.Sprites.drawBall(ctx, 220, 206, self.t / 3, '#6a6a7c');
+      R.text('\u2190 \u2192: SWITCH FIGURE', 8, 202, '#c0ffc0');
+      R.text('SPRITE GALLERY', VW / 2, 2, '#ffff60', { align: 'center' });
+    }
+  };
+
+  // Set up the human captain in front of goal and fire a given special.
+  SKL.devSpecial = function (id) {
+    var sc = SKL.scenes.match, m = sc.match;
+    var team = m.teams[0], p = team.captain;
+    p.data = Object.create(p.data); p.data.special = id;
+    m.state = 'play'; m.banner = null;
+    p.x = team.oppGoalX() - team.attackDir * 130; p.y = SKL.FIELD_H / 2 + 10;
+    p.facing = team.attackDir;
+    m.ball.setOwner(p);
+    p.setState('jump'); p.z = 14; p.vz = 0.5;
+    m.camX = p.x - SKL.VIEW_W / 2 + team.attackDir * 60;
+    m.resolveBall();
+    p.specialShot(m, 0);
+  };
+})();

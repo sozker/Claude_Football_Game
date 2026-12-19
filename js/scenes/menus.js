@@ -1,0 +1,375 @@
+// Title, controls, mode select, team select and result screens + shared UI helpers.
+(function () {
+  var R = SKL.render, I = SKL.input, U = SKL.util, A = SKL.audio;
+  var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
+
+  // Current game setup, shared between screens.
+  SKL.session = {
+    mode: '1P',            // '1P' or 'CPU'
+    homeId: 'JPN', awayId: 'TUR',
+    humanTeam: 0,
+    homeOpts: null, awayOpts: null,
+    pitch: 'GRASS', weather: 'CLEAR',
+    difficulty: loadDifficulty()  // 'EASY' | 'NORMAL' | 'HARD' (Easy: the CPU never uses special shots)
+  };
+  function loadDifficulty() {
+    try { var d = localStorage.getItem('skl.difficulty'); if (d === 'EASY' || d === 'NORMAL' || d === 'HARD') return d; } catch (e) {}
+    return 'NORMAL';
+  }
+  SKL.cycleDifficulty = function (d) {
+    var L = ['EASY', 'NORMAL', 'HARD'], i = L.indexOf(SKL.session.difficulty);
+    SKL.session.difficulty = L[(i + d + 3) % 3];
+    try { localStorage.setItem('skl.difficulty', SKL.session.difficulty); } catch (e) {}
+  };
+
+  // ------------------------------------------------------------ UI helpers
+  var UI = SKL.UI = {};
+  var bgT = 0;
+  UI.background = function (ctx, tint) {
+    bgT++;
+    for (var s = -1; s < VW / 32 + 2; s++) {
+      var x = s * 32 - (bgT * 0.5) % 64;
+      R.rect(x, 0, 32, VH, (s + Math.floor(bgT * 0.5 / 32)) % 2 ? '#1f5f2a' : '#1a5224');
+    }
+    R.rect(0, 0, VW, VH, tint || 'rgba(0,0,20,0.45)');
+  };
+  UI.title = function (text, y, color) {
+    R.text(text, VW / 2, y || 8, color || '#ffff60', { align: 'center', scale: 2 });
+  };
+  UI.hint = function (text) {
+    R.rect(0, VH - 12, VW, 12, 'rgba(0,0,0,0.6)');
+    R.text(text, VW / 2, VH - 10, '#c0c0c0', { align: 'center' });
+  };
+  // Simple vertical menu. items: [{label, action, disabled}]
+  UI.Menu = function (items, opts) {
+    this.items = items; this.sel = 0; this.opts = opts || {};
+  };
+  UI.Menu.prototype.update = function () {
+    var n = this.items.length;
+    if (I.pressed('up')) { this.sel = (this.sel + n - 1) % n; A.play('menuMove'); }
+    if (I.pressed('down')) { this.sel = (this.sel + 1) % n; A.play('menuMove'); }
+    var it = this.items[this.sel];
+    if (it.left && I.pressed('left')) { it.left(); A.play('menuMove'); }
+    if (it.right && I.pressed('right')) { it.right(); A.play('menuMove'); }
+    if (I.pressed('confirm') && it.action) { A.play('menuOk'); it.action(); return true; }
+    return false;
+  };
+  UI.Menu.prototype.draw = function (x, y, spacing) {
+    spacing = spacing || 14;
+    var self = this;
+    this.items.forEach(function (it, i) {
+      var label = typeof it.label === 'function' ? it.label() : it.label;
+      var on = i === self.sel;
+      if (on) {
+        var w = R.textWidth(label) + 16;
+        R.rect(x - w / 2, y + i * spacing - 3, w, 13, 'rgba(255,255,255,0.15)');
+        if ((bgT >> 4) % 2 === 0 || true) R.text('\u25B6', x - w / 2 + 2, y + i * spacing, '#ffff40');
+      }
+      R.text(label, x, y + i * spacing, on ? '#ffff40' : '#ffffff', { align: 'center' });
+    });
+  };
+
+  // A preview figure using the real player sprite.
+  UI.figure = function (ctx, team, pData, x, y, isGK, facing, t) {
+    var fake = {
+      teamData: team, animDist: (t || 0) * 1.2, num: pData.num,
+      facing: facing || 1, state: 'normal', animT: t || 0, z: 0, vx: t ? 1 : 0, vy: 0,
+      ap: SKL.Sprites.appearance(pData, team),
+      kickPose: 0, isGK: !!isGK, isCaptain: !!pData.captain, running: false
+    };
+    R.rect(x - 7, y - 1, 14, 2, 'rgba(0,0,0,0.35)');
+    SKL.Draw.player(ctx, fake, x, y, team.kit);
+  };
+
+  UI.statBar = function (label, val, x, y, color) {
+    R.text(label, x, y, '#c0c0c0');
+    var bx = x + 54;
+    R.rect(bx - 1, y, 66, 7, '#000');
+    R.rect(bx, y + 1, Math.round(64 * val / 16), 5, color || '#40c0ff');
+    R.text(String(val), bx + 68, y, '#ffffff');
+  };
+
+  UI.teamColor = function (team) { return team.kit.hud || SKL.Draw.lighten(team.kit.shirt); };
+
+  // ------------------------------------------------------------------ title
+  var title = SKL.scenes.title = {
+    enter: function () {
+      A.playMusic('title');
+      this.t = 0;
+      this.menu = new UI.Menu([
+        { label: 'START GAME', action: function () { SKL.loop.setScene(SKL.scenes.mode); } },
+        { label: function () { return 'LEVEL: \u2190 ' + SKL.session.difficulty + ' \u2192'; },
+          left: function () { SKL.cycleDifficulty(-1); }, right: function () { SKL.cycleDifficulty(1); },
+          action: function () { SKL.cycleDifficulty(1); } },
+        { label: 'SQUADS', action: function () { SKL.loop.setScene(SKL.scenes.roster); } },
+        { label: 'CONTROLS', action: function () { SKL.loop.setScene(SKL.scenes.controls); } },
+        { label: 'FULLSCREEN', action: function () { R.toggleFullscreen(); } },
+        { label: function () { return 'SOUND: ' + (A.isMuted() ? 'OFF' : 'ON'); }, action: function () { A.toggleMute(); } }
+      ]);
+    },
+    update: function () { this.t++; this.menu.update(); },
+    render: function (ctx) {
+      UI.background(ctx, 'rgba(0,0,30,0.55)');
+      var t = this.t;
+      var bounce = Math.round(Math.sin(t * 0.06) * 2);
+      R.text('STREET KICK', VW / 2, 22 + bounce, '#ff4040', { align: 'center', scale: 4, shadow: '#400000' });
+      R.text('LEAGUE', VW / 2, 56 - bounce, '#ffe040', { align: 'center', scale: 4, shadow: '#403000' });
+      R.text('6-A-SIDE BRAWL FOOTBALL', VW / 2, 90, '#ffffff', { align: 'center' });
+      // two players passing a ball
+      var jp = SKL.teamById('JPN'), tr = SKL.teamById('TUR');
+      if (jp && tr) {
+        UI.figure(ctx, jp, jp.players[3], 70, 150, false, 1, t);
+        UI.figure(ctx, tr, tr.players[3], VW - 70, 150, false, -1, t);
+        var ph = (t % 120) / 120, bx = ph < 0.5 ? U.lerp(80, VW - 80, ph * 2) : U.lerp(VW - 80, 80, (ph - 0.5) * 2);
+        var bz = Math.sin((ph < 0.5 ? ph * 2 : (ph - 0.5) * 2) * Math.PI) * 30;
+        R.rect(bx - 3, 149, 6, 2, 'rgba(0,0,0,0.35)');
+        SKL.Draw.setCtx(ctx); SKL.Draw.ball(bx, 150 - bz, t * 0.3);
+      }
+      this.menu.draw(VW / 2, 112, 13);
+      UI.hint('ARROWS: MOVE   S / ENTER: OK   F: FULLSCREEN   M: SOUND');
+      R.text('V1.2', VW - 4, VH - 22, '#808080', { align: 'right', shadow: false });
+    }
+  };
+
+  // --------------------------------------------------------------- controls
+  SKL.scenes.controls = {
+    enter: function (back) { this.back = back || SKL.scenes.title; },
+    update: function () {
+      if (I.pressed('confirm') || I.pressed('back')) { A.play('menuBack'); SKL.loop.setScene(this.back, this.back === SKL.scenes.title ? undefined : { resume: true }); }
+    },
+    render: function (ctx) {
+      UI.background(ctx, 'rgba(0,0,30,0.75)');
+      UI.title('CONTROLS', 6);
+      var rows = [
+        ['ARROWS', 'MOVE YOUR CAPTAIN / AIM'],
+        ['W (HOLD)', 'RUN (USES STAMINA)'],
+        ['', 'WITH BALL', 'WITHOUT BALL', 'MATE HAS BALL'],
+        ['A', 'LONG PASS', 'SLIDE TACKLE', 'CROSS TO ME!'],
+        ['S', 'SHORT PASS', 'CHARGE/PUNCH', 'PASS TO ME!'],
+        ['D', 'SHOOT', 'HEADER/VOLLEY', 'SHOOT NOW!'],
+        ['E', 'JUMP', 'JUMP', 'JUMP'],
+        ['E THEN D', 'SPECIAL SHOT AT THE TOP OF THE JUMP!'],
+        ['FAR AWAY', 'A / S: SEND A TEAMMATE TO TACKLE'],
+        ['W + E', 'RUNNING JUMP   E IN AIR: SHOULDER JUMP'],
+        ['', 'TEAM ORDERS'],
+        ['1 / 2', 'ALL ATTACK / ALL DEFEND'],
+        ['3 / 4', 'PRESS & MARK / PASS TO ME!'],
+        ['ESC / P', 'PAUSE, SUBS, FORMATION']
+      ];
+      var X = [8, 62, 160, 268];
+      var y = 26;
+      rows.forEach(function (r) {
+        var head = r[0] === '';
+        for (var i = 0; i < r.length; i++) {
+          if (!r[i]) continue;
+          var col = head ? '#80ff80' : i === 0 ? '#ffff60' : i === 3 ? '#80e0ff' : '#ffffff';
+          R.text(r[i], X[i], y, col);
+        }
+        y += 12;
+      });
+      R.text('PLAYER 2: NUMPAD 8456 MOVE, 1 / 0 / 3 = A / S / D,', VW / 2, y + 1, '#80e0ff', { align: 'center' });
+      R.text('7 RUN, 9 JUMP  (OR A GAMEPAD)', VW / 2, y + 10, '#80e0ff', { align: 'center' });
+      UI.hint('S / ESC: BACK');
+    }
+  };
+
+  // ------------------------------------------------------------------- mode
+  SKL.scenes.mode = {
+    enter: function () {
+      this.menu = new UI.Menu([
+        { label: '1 PLAYER VS CPU', action: function () { SKL.session.mode = '1P'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: '2P CO-OP (P2 IN GOAL)', action: function () { SKL.session.mode = 'COOP'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: '1P VS 2P', action: function () { SKL.session.mode = 'VS'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: 'CPU VS CPU (WATCH)', action: function () { SKL.session.mode = 'CPU'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: 'BACK', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
+      ]);
+    },
+    update: function () {
+      if (I.pressed('back') && !I.pressed('confirm')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.title); return; }
+      this.menu.update();
+    },
+    render: function (ctx) {
+      UI.background(ctx);
+      UI.title('SELECT MODE', 22);
+      this.menu.draw(VW / 2, 74, 17);
+      R.text('TOURNAMENTS COMING IN A FUTURE VERSION', VW / 2, 184, '#808080', { align: 'center' });
+      UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK');
+    }
+  };
+
+  // ------------------------------------------------------------ team select
+  SKL.scenes.teamSelect = {
+    enter: function () {
+      this.step = 0;
+      this.idx = [0, Math.min(1, SKL.TEAMS.length - 1)];
+      this.t = 0;
+    },
+    update: function () {
+      this.t++;
+      var n = SKL.TEAMS.length;
+      if (I.pressed('left') || I.pressed('right')) {
+        var d = I.pressed('left') ? -1 : 1;
+        do { this.idx[this.step] = (this.idx[this.step] + d + n) % n; }
+        while (this.step === 1 && this.idx[1] === this.idx[0] && n > 1);
+        A.play('menuMove');
+      }
+      if (I.pressed('confirm')) {
+        A.play('menuOk');
+        if (this.step === 0) {
+          this.step = 1;
+          if (this.idx[1] === this.idx[0]) this.idx[1] = (this.idx[0] + 1) % n;
+        } else {
+          var s = SKL.session;
+          s.homeId = SKL.TEAMS[this.idx[0]].id;
+          s.awayId = SKL.TEAMS[this.idx[1]].id;
+          s.homeOpts = null; s.awayOpts = null;
+          s.humanTeam = s.mode === 'CPU' ? null : 0;
+          SKL.loop.setScene(SKL.scenes.conditions);
+        }
+      } else if (I.pressed('back')) {
+        A.play('menuBack');
+        if (this.step === 1) this.step = 0; else SKL.loop.setScene(SKL.scenes.mode);
+      }
+    },
+    render: function (ctx) {
+      UI.background(ctx);
+      var cpu = SKL.session.mode === 'CPU';
+      var heads = cpu ? ['HOME TEAM', 'AWAY TEAM'] : SKL.session.mode === 'VS' ? ['PLAYER 1', 'PLAYER 2'] : ['YOUR TEAM', 'OPPONENT'];
+      UI.title(this.step === 0 ? 'CHOOSE ' + heads[0] : 'CHOOSE ' + heads[1], 8);
+      for (var side = 0; side < 2; side++) {
+        var team = SKL.TEAMS[this.idx[side]];
+        if (side === 1) team = SKL.Match.awayKitFor(SKL.TEAMS[this.idx[0]], team);   // clash -> away kit
+        var cx = side === 0 ? 96 : VW - 96;  // panels 16..176 and 208..368
+        var active = this.step === side;
+        var shown = side === 0 || this.step === 1;
+        R.box(cx - 80, 32, 160, 160, active ? '#203070' : '#141c40', active ? '#ffff60' : '#606080');
+        R.text(heads[side], cx, 38, active ? '#ffff60' : '#a0a0a0', { align: 'center' });
+        if (!shown) { R.text('?', cx, 100, '#606080', { align: 'center', scale: 3 }); continue; }
+        R.text((active ? '\u2190 ' : '') + team.name + (active ? ' \u2192' : ''), cx, 52, UI.teamColor(team), { align: 'center', scale: 1 });
+        // flag-like kit swatch
+        R.rect(cx - 20, 64, 40, 6, team.kit.shirt);
+        R.rect(cx - 20, 70, 40, 3, team.kit.shorts);
+        if (team.kitTag) R.text('AWAY KIT', cx, 76, '#a0a0a0', { align: 'center' });
+        // players preview
+        UI.figure(ctx, team, team.players[0], cx - 40, 120, true, 1, 0);
+        var cap = team.players.filter(function (p) { return p.captain; })[0] || team.players[1];
+        UI.figure(ctx, team, cap, cx, 120, false, 1, active ? this.t : 0);
+        UI.figure(ctx, team, team.players[4], cx + 40, 120, false, -1, 0);
+        R.text('CAPTAIN: ' + cap.short, cx, 132, '#ffffff', { align: 'center' });
+        var avg = teamRating(team);
+        R.text('ATTACK  ' + stars(avg.att), cx - 64, 148, '#ffd040');
+        R.text('DEFENCE ' + stars(avg.def), cx - 64, 160, '#ffd040');
+        R.text('SPEED   ' + stars(avg.spd), cx - 64, 172, '#ffd040');
+      }
+      R.text('VS', VW / 2, 100, '#ff6060', { align: 'center', scale: 2 });
+      UI.hint('\u2190 \u2192: CHANGE TEAM   S: OK   A / ESC: BACK');
+    }
+  };
+
+  // ------------------------------------------------------ match conditions
+  SKL.scenes.conditions = {
+    enter: function () {
+      this.t = 0;
+      var s = SKL.session, self = this;
+      var PL = ['GRASS', 'SAND', 'STREET'], WL = ['CLEAR', 'RAIN', 'WIND', 'STORM', 'RANDOM'];
+      function cyc(list, key, d) { var i = list.indexOf(s[key]); s[key] = list[(i + d + list.length) % list.length]; }
+      this.menu = new UI.Menu([
+        { label: function () { return 'PITCH:   \u2190 ' + SKL.PITCHES[s.pitch].name + ' \u2192'; },
+          left: function () { cyc(PL, 'pitch', -1); }, right: function () { cyc(PL, 'pitch', 1); }, action: function () { cyc(PL, 'pitch', 1); } },
+        { label: function () { return 'WEATHER: \u2190 ' + s.weather + ' \u2192'; },
+          left: function () { cyc(WL, 'weather', -1); }, right: function () { cyc(WL, 'weather', 1); }, action: function () { cyc(WL, 'weather', 1); } },
+        { label: 'CONTINUE', action: function () { self.go(); } }
+      ]);
+      this.menu.sel = 2;
+    },
+    go: function () {
+      var s = SKL.session;
+      if (s.mode !== 'CPU') SKL.loop.setScene(SKL.scenes.lineup);
+      else SKL.scenes.match.start();
+    },
+    update: function () {
+      this.t++;
+      if (I.pressed('back') && !I.pressed('confirm')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.teamSelect); return; }
+      this.menu.update();
+    },
+    render: function (ctx) {
+      UI.background(ctx);
+      UI.title('MATCH CONDITIONS', 8);
+      var s = SKL.session, P = SKL.PITCHES[s.pitch];
+      // preview: a strip of the chosen surface with weather
+      var px = VW / 2 - 90, py = 34, pw = 180, ph = 60;
+      for (var i = 0; i < pw; i += 24) R.rect(px + i, py, Math.min(24, pw - i), ph, P.stripes[(i / 24) % 2]);
+      R.rect(px + pw / 2, py, 1, ph, P.line);
+      if (s.weather === 'RAIN' || s.weather === 'STORM') {
+        R.rect(px + 40, py + 30, 40, 10, 'rgba(40,70,110,0.55)');
+        for (var k = 0; k < 40; k++) {
+          var rx = px + ((k * 37 + this.t * 2) % pw), ry = py + ((k * 23 + this.t * 5) % (ph - 6));
+          R.rect(rx, ry, 1, 4, 'rgba(190,210,255,0.6)');
+        }
+      }
+      if (s.weather === 'STORM' && (this.t % 90) < 4) R.rect(px, py, pw, ph, 'rgba(255,255,255,0.6)');
+      if (s.weather === 'WIND' || s.weather === 'STORM') {
+        for (var w = 0; w < 5; w++) R.rect(px + ((w * 50 + this.t * 3) % pw), py + 8 + w * 11, 16, 1, 'rgba(255,255,255,0.7)');
+      }
+      R.rect(px - 1, py - 1, pw + 2, 1, '#ffffff'); R.rect(px - 1, py + ph, pw + 2, 1, '#ffffff');
+      R.rect(px - 1, py - 1, 1, ph + 2, '#ffffff'); R.rect(px + pw, py - 1, 1, ph + 2, '#ffffff');
+      this.menu.draw(VW / 2, 108, 15);
+      var fc = s.weather === 'RANDOM' ? 'FORECAST: ANYTHING CAN HAPPEN...' : SKL.WEATHERS[s.weather].forecast;
+      var pitchNote = { GRASS: 'NORMAL BOUNCE AND SPEED.', SAND: 'SLOW RUNNING, THE BALL STOPS QUICKLY.', STREET: 'FAST, LIVELY BOUNCE, HARD FALLS.' }[s.pitch];
+      R.text(pitchNote, VW / 2, 162, '#c0c0c0', { align: 'center' });
+      R.text(fc, VW / 2, 176, '#c0e0ff', { align: 'center' });
+      UI.hint('\u2191\u2193: CHOOSE   \u2190\u2192: CHANGE   S: OK   A: BACK');
+    }
+  };
+
+  function teamRating(team) {
+    var att = 0, def = 0, spd = 0, n = 0;
+    team.players.forEach(function (p) {
+      if (p.pos === 'GK') return;
+      att += (p.stats.shoot + p.stats.pass) / 2; def += (p.stats.tackle + p.stats.strength) / 2; spd += p.stats.speed; n++;
+    });
+    return { att: att / n, def: def / n, spd: spd / n };
+  }
+  function stars(v) {
+    var n = U.clamp(Math.round((v - 6) / 2), 1, 5), s = '';
+    for (var i = 0; i < 5; i++) s += i < n ? '*' : '-';
+    return s;
+  }
+
+  // ----------------------------------------------------------------- result
+  SKL.scenes.result = {
+    enter: function (res) {
+      this.res = res;
+      this.t = 0;
+      A.playMusic('win');
+      var self = this;
+      this.menu = new UI.Menu([
+        { label: 'REMATCH', action: function () { SKL.scenes.match.start(); } },
+        { label: 'MAIN MENU', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
+      ]);
+    },
+    update: function () { this.t++; if (this.t > 30) this.menu.update(); },
+    render: function (ctx) {
+      UI.background(ctx, 'rgba(0,0,30,0.7)');
+      var r = this.res, h = SKL.teamById(r.home), a = SKL.teamById(r.away);
+      UI.title('FULL TIME', 8);
+      R.text(h.name, VW / 2 - 40, 40, UI.teamColor(h), { align: 'right' });
+      R.text(a.name, VW / 2 + 40, 40, UI.teamColor(a));
+      R.text(r.homeScore + ' - ' + r.awayScore, VW / 2, 34, '#ffffff', { align: 'center', scale: 2 });
+      var verdict = r.homeScore === r.awayScore ? 'DRAW!' : (r.homeScore > r.awayScore ? h.name : a.name) + ' WINS!';
+      if (r.pk) verdict = (r.pk[0] > r.pk[1] ? h.name : a.name) + ' WINS!';
+      R.text(verdict, VW / 2, 60, '#ffff60', { align: 'center', scale: 2 });
+      if (r.pk) R.text('(' + r.pk[0] + ' - ' + r.pk[1] + ' ON PENALTIES)', VW / 2, 76, '#ffffff', { align: 'center' });
+      // scorers
+      var yl = 86, yr = 86;
+      r.events.forEach(function (e) {
+        var txt = e.scorer + ' ' + e.minute + "'" + (e.own ? ' OG' : '');
+        if (e.team === 0) { R.text(txt, VW / 2 - 20, yl, '#ffffff', { align: 'right' }); yl += 10; }
+        else { R.text(txt, VW / 2 + 20, yr, '#ffffff'); yr += 10; }
+      });
+      R.text('SHOTS ' + r.shots[0] + ' - ' + r.shots[1], VW / 2, 150, '#c0c0c0', { align: 'center' });
+      this.menu.draw(VW / 2, 172, 14);
+      UI.hint('ARROWS: CHOOSE   S: OK');
+    }
+  };
+})();

@@ -1,0 +1,1027 @@
+// Match: rules, clock, possession, combat, goals, restarts and effects.
+// new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0|1|null,
+//                 homeOpts: {lineup, captain, formation}, awayOpts: {...} })
+// When finished, match.result() gives a summary (used by tournaments later).
+(function () {
+  var U = SKL.util;
+  var FW = SKL.FIELD_W, FH = SKL.FIELD_H;
+
+  // Kit clash: if the away shirt looks too much like the home shirt (or the home
+  // keeper's shirt), the away side wears its 'away' kit for this match.
+  function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function kitDist(a, b) {
+    var x = hexRgb(a), y = hexRgb(b);
+    return Math.sqrt((x[0] - y[0]) * (x[0] - y[0]) + (x[1] - y[1]) * (x[1] - y[1]) + (x[2] - y[2]) * (x[2] - y[2]));
+  }
+  function kitsClash(h, a) {
+    return kitDist(h.shirt, a.shirt) < 110 || kitDist(h.gkShirt, a.shirt) < 70 || kitDist(h.shirt, a.gkShirt) < 70;
+  }
+  Match.kitsClash = kitsClash;
+  Match.awayKitFor = function (hd, ad) {
+    if (!ad.away || !kitsClash(hd.kit, ad.kit) || kitsClash(hd.kit, ad.away)) return ad;
+    var alt = Object.create(ad);          // same team, other kit
+    alt.kit = ad.away; alt.kitTag = 'A';
+    return alt;
+  };
+
+  function Match(cfg) {
+    this.cfg = cfg;
+    var hd = SKL.teamById(cfg.home), ad = SKL.teamById(cfg.away);
+    ad = Match.awayKitFor(hd, ad);
+    var hOpts = cfg.homeOpts || {}, aOpts = cfg.awayOpts || {};
+    hOpts.human = cfg.humanTeam === 0; aOpts.human = cfg.humanTeam === 1;
+    this.teams = [new SKL.Team(hd, 0, hOpts), new SKL.Team(ad, 1, aOpts)];
+    this.watchMode = cfg.humanTeam === null || cfg.humanTeam === undefined;
+    this.ball = new SKL.Ball();
+    this.half = 1;
+    this.clock = cfg.halfSeconds || SKL.HALF_SECONDS;
+    this.halfSeconds = this.clock;
+    this.firstKickoff = 0;
+    this.events = [];
+    this.particles = [];
+    this.notices = [];
+    this.banner = null;
+    this.shakeT = 0; this.flashT = 0; this.freezeT = 0;
+    this.tick = 0;
+    this.camX = FW / 2 - SKL.VIEW_W / 2;
+    this.silent = !!cfg.silent;
+    // player 2: { team: 0|1, role: 'keeper' (co-op) | 'captain' (versus) }
+    this.p2 = cfg.p2 || null;
+    if (this.p2) {
+      var p2t = this.teams[this.p2.team];
+      p2t.p2role = this.p2.role;
+      if (this.p2.role === 'captain') p2t.human = true;
+      this.ctrl2 = SKL.input.ctrl(2);
+      this.watchMode = false;
+    }
+    this.ctrl1 = SKL.input.ctrl(1);
+    this.difficulty = cfg.difficulty || (SKL.session && SKL.session.difficulty) || 'NORMAL';
+    this.teams.forEach(function (t) { t.shots = 0; });
+    SKL.Env.init(this, cfg);
+    this.setupKickoff(0, true);
+  }
+
+  Match.prototype.sfx = function (n) { if (!this.silent) SKL.audio.play(n); };
+  Match.prototype.otherTeam = function (t) { return t === this.teams[0] ? this.teams[1] : this.teams[0]; };
+  Match.prototype.humanTeam = function () {
+    return this.teams[0].human ? this.teams[0] : (this.teams[1].human ? this.teams[1] : null);
+  };
+  Match.prototype.allPlayers = function () { return this.teams[0].onField.concat(this.teams[1].onField); };
+  Match.prototype.possessionTeam = function () {
+    var b = this.ball;
+    if (b.owner) return b.owner.team;
+    return b.lastTouch ? b.lastTouch.team : null;
+  };
+
+  // ------------------------------------------------------------------ setup
+  Match.prototype.placeTeam = function (team) {
+    team.onField.forEach(function (p) {
+      var pos = team.kickoffPos(p);
+      p.x = pos.x; p.y = pos.y; p.z = 0; p.vx = p.vy = p.vz = 0;
+      p.state = 'normal'; p.stateT = 0; p.facing = team.attackDir;
+      p.mustPass = false; p.kickCool = 0; p.input.mx = p.input.my = 0; p.input.run = false;
+      p.ai.plan = null; p.ai.dodgeY = 0;
+    });
+  };
+
+  Match.prototype.setupKickoff = function (teamIdx, first) {
+    this.duel = null;
+    this.netTear = null;
+    var kt = this.teams[teamIdx];
+    this.placeTeam(this.teams[0]);
+    this.placeTeam(this.teams[1]);
+    this.ball.reset(FW / 2, FH / 2);
+    var taker = kt.captain.isDown() ? kt.onField[kt.onField.length - 1] : kt.captain;
+    taker.x = FW / 2 - kt.attackDir * 7; taker.y = FH / 2;
+    taker.facing = kt.attackDir;
+    // a second player stands next to the taker
+    var mate = kt.onField[kt.onField.length - 1] === taker ? kt.onField[kt.onField.length - 2] : kt.onField[kt.onField.length - 1];
+    mate.x = FW / 2 - kt.attackDir * 16; mate.y = FH / 2 + 24;
+    this.ball.setOwner(taker);
+    this.ball.lastTouch = taker;
+    this.state = 'kickoff';
+    this.stateT = first ? 80 : 60;
+    this.kickoffTeam = teamIdx;
+    this.showBanner(this.half === 2 && first ? 'SECOND HALF' : 'KICK OFF', '#ffffff', this.stateT);
+  };
+
+  Match.prototype.setupRestart = function (type, team, x, y) {
+    var ball = this.ball;
+    ball.reset(x, y);
+    var taker;
+    if (type === 'goalkick') {
+      taker = team.gk();
+      x = team.ownGoalX() + team.attackDir * 20; y = FH / 2;
+    } else {
+      var cands = team.onField.filter(function (p) { return p.slot > 0 && !p.isDown(); });
+      if (!cands.length) cands = team.onField.slice(1);
+      cands.sort(function (a, b) { return U.dist(a.x, a.y, x, y) - U.dist(b.x, b.y, x, y); });
+      taker = cands[0];
+      if (team.human && !team.captain.isDown() && U.dist(team.captain.x, team.captain.y, x, y) < 120) taker = team.captain;
+    }
+    if (taker.isDown()) { taker.setState('normal'); }
+    taker.x = x; taker.y = y; taker.z = 0; taker.vx = taker.vy = 0;
+    taker.state = 'normal'; taker.stateT = 0;
+    taker.facing = x < FW / 2 ? 1 : -1;
+    if (type === 'goalkick') taker.facing = team.attackDir;
+    ball.x = x; ball.y = y;
+    ball.setOwner(taker);
+    taker.mustPass = true;
+    taker.holdT = 0;
+    // opponents back off
+    this.otherTeam(team).onField.forEach(function (q) {
+      var d = U.dist(q.x, q.y, x, y);
+      if (d < 36) {
+        var a = Math.atan2(q.y - y, q.x - x);
+        if (d < 1) a = Math.random() * Math.PI * 2;
+        q.x = x + Math.cos(a) * 36; q.y = U.clamp(y + Math.sin(a) * 36, 4, FH - 4);
+      }
+    });
+    this.state = 'restart';
+    this.stateT = 30;
+    var label = type === 'throw' ? 'THROW-IN' : type === 'corner' ? 'CORNER KICK' : 'GOAL KICK';
+    this.notice(label + ' - ' + team.data.shortName, '#ffffff', 70);
+    this.sfx('whistle');
+  };
+
+  // Remember positions before a simulation tick (for smooth drawing).
+  Match.prototype.savePrev = function () {
+    this.allPlayers().forEach(function (p) { p.px = p.x; p.py = p.y; p.pz = p.z; });
+    var b = this.ball; b.px = b.x; b.py = b.y; b.pz = b.z;
+    this.prevCamX = this.camX;
+  };
+
+  // ----------------------------------------------------------------- update
+  Match.prototype.update = function () {
+    this.updateEffects();
+    this.frozenTick = this.freezeT > 0;
+    if (this.freezeT > 0) {
+      this.freezeT--;
+      this.allPlayers().forEach(function (q) { if (q.flashT > 0) q.flashT--; });
+      if (this.cutin) { this.cutin.t++; if (this.freezeT <= 0) { this.cutin = null; this.flashT = 10; this.shake(5); } }
+      return;
+    }
+    this.tick++;
+    var self = this;
+
+    switch (this.state) {
+      case 'kickoff':
+        if (--this.stateT <= 0) { this.state = 'play'; this.sfx('whistle'); }
+        break;
+      case 'play':
+        this.clock -= 1 / (60 * SKL.GAME_SPEED);   // sim runs slower than real time
+        if (this.clock <= 0) { this.clock = 0; this.endHalf(); return; }
+        break;
+      case 'restart':
+        if (--this.stateT <= 0) this.state = 'play';
+        break;
+      case 'goal':
+        if (--this.stateT <= 0) this.setupKickoff(this.nextKickoff);
+        break;
+      case 'pk':
+        this.pkUpdate();
+        break;
+      case 'fulltime':                    // winners keep celebrating
+        this.allPlayers().forEach(function (p) { if (p.state === 'celebrate') p.update(self); });
+        return;
+      case 'halftime':
+        return;
+    }
+
+    var active = this.state === 'play' || this.state === 'restart';
+    if (active || this.state === 'kickoff') {
+      var ht = this.humanTeam();
+      if (ht && active) this.humanControl(ht.captain, this.ctrl1);
+      else if (ht && this.state === 'kickoff') this.humanOrderKeys(ht);
+      if (this.p2 && active) {
+        var p2t2 = this.teams[this.p2.team], pp = p2t2.p2Player();
+        if (this.p2.role === 'captain' && p2t2 !== ht) this.humanControl(pp, this.ctrl2);
+        else if (this.p2.role === 'keeper') this.humanKeeper(pp, this.ctrl2);
+      }
+      SKL.AI.updateTeam(this, this.teams[0]);
+      SKL.AI.updateTeam(this, this.teams[1]);
+      if (this.state === 'kickoff') this.allPlayers().forEach(function (p) {
+        if (!p.team.isAIControlled(p)) { p.input.mx = p.input.my = 0; }
+        if (self.ball.owner !== p) { p.input.mx = p.input.my = 0; }
+      });
+    }
+
+    this.allPlayers().forEach(function (p) {
+      // the taker of a restart can't wander off with the ball
+      if (p.mustPass) { p.input.mx = 0; p.input.my = 0; }
+      if (self.state === 'kickoff' && self.ball.owner !== p) { p.input.mx = 0; p.input.my = 0; }
+      if (self.state === 'kickoff' && self.ball.owner === p) { p.input.mx = 0; p.input.my = 0; }
+      p.update(self);
+    });
+    this.separate();
+    if (this.p2 && this.p2.role === 'keeper' && this.state !== 'pk') this.clampKeeper(this.teams[this.p2.team].onField[0]);
+    SKL.Env.tick(this);
+    if (this.duel) this.duelTick();
+    else {
+      this.ball.update(this);
+      this.resolveBall();
+    }
+    if (this.state === 'play') this.checkBoundaries();
+    else if (this.state === 'pk') { this.pkConstrain(); this.pkCheckBall(); }
+    else if (this.state === 'goal') this.ballInNet();
+    this.updateCamera();
+  };
+
+  Match.prototype.humanOrderKeys = function (team) {
+    var I = SKL.input;
+    if (I.pressed('order1')) team.setOrder('ATTACK', this);
+    else if (I.pressed('order2')) team.setOrder('DEFEND', this);
+    else if (I.pressed('order3')) team.setOrder('PRESS', this);
+    else if (I.pressed('order4')) team.setOrder('PASSME', this);
+  };
+
+  Match.prototype.humanControl = function (p, ctrl) {
+    var I = ctrl || this.ctrl1 || SKL.input.ctrl(1), d = I.dir();
+    if (I.n !== 2) this.humanOrderKeys(p.team);
+    p.input.mx = d.x; p.input.my = d.y; p.input.run = I.held('run');
+    var hasBall = this.ball.owner === p;
+    if (this.state === 'restart') {
+      p.input.mx = 0; p.input.my = 0;
+      var rOwner = this.ball.owner;                    // a teammate takes the restart: ask for it
+      if (rOwner && rOwner !== p && rOwner.team === p.team && !hasBall) {
+        if (I.pressed('shortPass')) this.teamCommand(p.team, rOwner, 'pass');
+        else if (I.pressed('longPass')) this.teamCommand(p.team, rOwner, 'cross');
+      }
+      return;
+    }
+    if (hasBall) this.specialCue(p); else if (p.state !== 'jump') p.windowCue = false;
+    if (hasBall) {
+      if (I.pressed('shortPass')) p.shortPass(this, d.x, d.y);
+      else if (I.pressed('longPass')) p.longPass(this, d.x, d.y);
+      else if (!p.mustPass && I.pressed('shoot')) p.shoot(this, d.y);
+      else if (!p.mustPass && I.pressed('jump')) this.tryJump(p);
+    } else {
+      var owner = this.ball.owner;
+      if (owner && owner.team === p.team) {             // a teammate has the ball: tell him what to do
+        if (I.pressed('shortPass')) this.teamCommand(p.team, owner, 'pass');
+        else if (I.pressed('longPass')) this.teamCommand(p.team, owner, 'cross');
+        else if (I.pressed('shoot')) this.teamCommand(p.team, owner, 'shoot');
+        else if (I.pressed('jump')) this.tryJump(p);
+        return;
+      }
+      if (owner && U.dist(p.x, p.y, owner.x, owner.y) > 40 && (I.pressed('longPass') || I.pressed('shortPass'))) {
+        var mate = this.nearestMate(p.team, owner, p);   // too far away: send a teammate in
+        if (mate) { this.teamCommand(p.team, mate, I.pressed('longPass') ? 'slide' : 'charge'); return; }
+      }
+      if (I.pressed('longPass')) p.slideTackle(this, d.x, d.y);
+      else if (I.pressed('shortPass')) p.attack(this, d.x, d.y);
+      else if (I.pressed('shoot')) p.strikeLooseBall(this);
+      else if (I.pressed('jump')) this.tryJump(p);
+    }
+  };
+
+  // "ting!" + sparkle the moment a special can be struck (top of the jump).
+  Match.prototype.specialCue = function (p) {
+    if (p.inSpecialWindow()) {
+      if (p.windowCue) return;
+      p.windowCue = true;
+      this.sfx('ting');
+      var def = SKL.SPECIALS[p.data.special], col = def && p.stamina >= def.cost ? def.color : '#a0a0a0';
+      for (var k = 0; k < 6; k++) this.particles.push({ star: true, float: true, x: this.ball.x, y: this.ball.y, z: this.ball.z + 4,
+        vx: Math.cos(k) * 1.2, vy: Math.sin(k) * 0.5, vz: Math.sin(k * 2.1) * 1.2, life: 12, color: col });
+    } else if (p.state !== 'jump') p.windowCue = false;
+  };
+
+  // Player 2 as the goalkeeper (co-op): move in the box, A/S/D dive (or smother a close attacker),
+  // E jump; with the ball: S short pass, A / D long kick.
+  Match.prototype.humanKeeper = function (gk, I) {
+    var d = I.dir(), ball = this.ball, team = gk.team;
+    if (!gk.free()) return;
+    gk.input.mx = d.x; gk.input.my = d.y; gk.input.run = I.held('run');
+    if (this.state === 'restart') { gk.input.mx = gk.input.my = 0; return; }
+    if (ball.owner === gk) {
+      gk.facing = team.attackDir;
+      if (I.pressed('shortPass')) gk.shortPass(this, d.x || team.attackDir, d.y);
+      else if (I.pressed('longPass') || I.pressed('shoot') || gk.holdT > 240) gk.longPass(this, d.x || team.attackDir, d.y);
+      gk.mustPass = false;
+      return;
+    }
+    var o = ball.owner;
+    if (I.pressed('shortPass') && o && o.team !== team && U.dist(gk.x, gk.y, o.x, o.y) < 16) { this.keeperGrab(gk, o); return; }
+    if (I.pressed('shoot') || I.pressed('shortPass') || I.pressed('longPass')) {
+      gk.setState('dive', 16); gk.dive = 16;
+      gk.vy = (d.y || 0) * 3.4; gk.vx = (d.x || 0) * 1.4;
+      this.sfx('jump');
+    } else if (I.pressed('jump')) gk.jump(this);
+  };
+
+  // Keep a human keeper inside his penalty box.
+  Match.prototype.clampKeeper = function (gk) {
+    var team = gk.team, ownX = team.ownGoalX(), dir = team.attackDir;
+    if ((gk.x - ownX) * dir > 74) gk.x = ownX + dir * 74;
+    if ((gk.x - ownX) * dir < 2) gk.x = ownX + dir * 2;
+    gk.y = U.clamp(gk.y, SKL.GOAL_TOP - 40, SKL.GOAL_BOTTOM + 40);
+  };
+
+  // E: jump, or in the air: spring off a teammate's shoulders.
+  Match.prototype.tryJump = function (p) {
+    if (p.state === 'jump') return p.shoulderJump(this);
+    return p.jump(this);
+  };
+
+  // Nearest outfield teammate (not the captain) to an opponent.
+  Match.prototype.nearestMate = function (team, target, captain) {
+    var best = null, bd = 1e9;
+    team.onField.forEach(function (q) {
+      if (q === captain || q.slot <= 0 || q.isDown()) return;
+      var d = U.dist(q.x, q.y, target.x, target.y);
+      if (d < bd) { bd = d; best = q; }
+    });
+    return best;
+  };
+
+  // The captain gives a direct order to one teammate. He may refuse (traits, tiredness).
+  Match.prototype.teamCommand = function (team, mate, kind) {
+    if (!mate || mate === team.captain) return false;
+    if (team.cmdCool > 0) { this.sfx('refuse'); return false; }     // still waiting on the last order
+    var chance = team.obeyChance(mate);
+    if (kind === 'shoot') chance = Math.max(chance, 0.35 + mate.tr.selfish * 0.04);    // selfish players love to shoot
+    if (kind === 'pass' || kind === 'cross') chance = U.clamp(chance - mate.tr.selfish * 0.01, 0.05, 0.98);
+    if (kind === 'slide' || kind === 'charge') chance = U.clamp(chance + (mate.tr.aggro - 8) * 0.02, 0.05, 0.98);
+    var ok = U.chance(chance);
+    var words = { pass: 'OK!', cross: 'OK!', shoot: 'YEAH!', slide: 'GO!', charge: 'GO!' };
+    mate.say(ok ? words[kind] : 'NO!', ok ? '#80ff80' : '#ff6060');
+    this.sfx('order');
+    team.cmdCool = ok ? 12 : 45;
+    mate.ai.cmd = ok ? { kind: kind, t: (kind === 'slide' || kind === 'charge') ? 100 : 40 } : null;
+    this.cmdStats = this.cmdStats || { given: 0, obeyed: 0 };
+    this.cmdStats.given++; if (ok) this.cmdStats.obeyed++;
+    return ok;
+  };
+
+  // Short freeze on impact so hits feel heavy.
+  Match.prototype.hitStop = function (n) {
+    if (!this.cutin && !SKL.devNoHitStop) this.freezeT = Math.max(this.freezeT || 0, n);
+  };
+
+  // Push overlapping players apart so they don't stack.
+  Match.prototype.separate = function () {
+    var ps = this.allPlayers();
+    for (var i = 0; i < ps.length; i++) {
+      for (var j = i + 1; j < ps.length; j++) {
+        var a = ps[i], b = ps[j];
+        if (a.isDown() || b.isDown()) continue;
+        var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 9 && d > 0.01) {
+          var push = (9 - d) * 0.25;
+          a.x -= dx / d * push; a.y -= dy / d * push;
+          b.x += dx / d * push; b.y += dy / d * push;
+        }
+      }
+    }
+  };
+
+  // ------------------------------------------------------------ ball control
+  Match.prototype.resolveBall = function () {
+    var ball = this.ball, self = this;
+    if (ball.owner) {
+      var o = ball.owner;
+      if (this.state === 'play') {
+        o.x = U.clamp(o.x, 3, FW - 3);
+        o.y = U.clamp(o.y, 2, FH - 2);
+      }
+      var wob = (o.vx || o.vy) ? Math.sin(o.animT * 0.4) * 1.5 : 0;
+      ball.x = U.clamp(o.x + o.facing * (8 + wob), 1, FW - 1);   // never behind the goal line
+      ball.y = o.y + 1;
+      ball.z = o.z + (o.z > 0.5 ? 5 : 0);
+      if (o.isGK && this.inBox(o.team, o.x, o.y)) { ball.x = o.x + o.facing * 6; ball.z = o.z + 9; }      // in the gloves
+      else if (o.mustPass && (o.y <= 2 || o.y >= FH - 2)) { ball.x = o.x; ball.z = o.z + 23; }          // throw-in, overhead
+      ball.vx = o.vx; ball.vy = o.vy; ball.vz = 0;
+      if (o.vx || o.vy) ball.spin += 0.3;
+      return;
+    }
+    if (this.state === 'goal' || this.state === 'halftime' || this.state === 'fulltime') return;
+
+    this.keeperCheck();
+    if (ball.owner) return;
+    if (ball.special) { this.specialCollisions(); return; }
+
+    var best = null, bestD = 1e9;
+    var ps = this.allPlayers();
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if (!p.canTouchBall() || ball.ignore[p.id]) continue;
+      var inOwnBox = p.isGK && this.inBox(p.team, ball.x, ball.y);
+      var reachZ = inOwnBox ? 30 : 15;
+      var rel = ball.z - p.z;
+      if (rel < -6 || rel > reachZ) continue;
+      var d = U.dist(p.x, p.y, ball.x, ball.y);
+      var reach = inOwnBox ? 13 : 10;
+      if (d > reach) continue;
+      if (ball.shot && ball.shot.team !== p.team) {
+        if (p.isGK && inOwnBox) continue;               // keeperCheck handles saves
+        if (ball.speed() > 4.5) {
+          // fast shot flying past: a block, or it whizzes by
+          if (U.chance(0.25 + p.st.tackle * 0.015)) {
+            ball.vx *= -0.3; ball.vy = U.rand(-2, 2); ball.vz = 2.2;
+            ball.shot = null; ball.lastTouch = p; ball.ignore[p.id] = 12;
+            this.sfx('hit'); this.burst(ball.x, ball.y, ball.z, '#ffffff', 6);
+            return;
+          }
+          ball.ignore[p.id] = 25;
+          continue;
+        }
+      }
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    if (best) this.gainBall(best);
+  };
+
+  Match.prototype.gainBall = function (p) {
+    var ball = this.ball;
+    var wasHigh = ball.z > 8;
+    ball.setOwner(p);
+    p.holdT = 0;
+    p.ai.thinkT = U.randInt(4, 10);
+    if (p.isGK && this.inBox(p.team, p.x, p.y)) this.sfx('catch');
+    else if (wasHigh) this.sfx('catch');
+    // the PASS-ME order is fulfilled when the captain gets the ball
+    if (p.team.order === 'PASSME' && p === p.team.captain) p.team.order = p.team.prevOrder || 'NORMAL';
+  };
+
+  Match.prototype.looseBall = function (from, vx, vy, vz) {
+    this.ball.kick(from, vx, vy, vz);
+  };
+
+  Match.prototype.inBox = function (team, x, y) {
+    var ownX = team.ownGoalX();
+    return Math.abs(x - ownX) < 76 && y > SKL.GOAL_TOP - 40 && y < SKL.GOAL_BOTTOM + 40;
+  };
+
+  // Goalkeepers try to save shots aimed at their goal.
+  Match.prototype.keeperCheck = function () {
+    var ball = this.ball;
+    if (!ball.shot) return;
+    for (var i = 0; i < 2; i++) {
+      var team = this.teams[i], gk = team.gk();
+      if (ball.shot.team === team || ball.shot.checked === gk) continue;
+      if (gk.isDown() || gk.state === 'hurt') continue;
+      if (!this.inBox(team, ball.x, ball.y)) continue;
+      var dx = Math.abs(ball.x - gk.x), dy = Math.abs(ball.y - gk.y);
+      var rel = ball.z - gk.z;
+      var pkKick = this.state === 'pk';
+      var reachY = pkKick ? (gk.dive > 0 ? 20 : 7) : 16;          // penalties: guess the side and dive!
+      if (dx > 7 + Math.abs(ball.vx) * 0.6 || dy > reachY || rel > 32 || rel < -4) continue;
+      ball.shot.checked = gk;
+      this.saveStats = this.saveStats || { checks: 0, saves: 0 };
+      this.saveStats.checks++;
+      var st = gk.st, chanceSave;
+      var fromDist = Math.abs(ball.shot.fromX - team.ownGoalX());
+      var skill = (st.tackle + st.strength - 24) * 0.015;   // keeper quality
+      if (ball.special) {
+        // super shots: the keeper gets a hand to it and a push-back duel starts
+        var by = ball.special.by;
+        chanceSave = 0.08 + Math.max(0, st.tackle + st.strength - 22) * 0.011 + Math.max(0, fromDist - 110) / 600;
+        chanceSave -= Math.max(0, by.st.shoot - 10) * 0.008;
+        if (gk.staminaPct() < 0.25) chanceSave -= 0.05;
+        if (pkKick) chanceSave += 0.15;                      // the keeper is set and waiting
+        chanceSave = U.clamp(chanceSave, 0.03, 0.5);
+        this.startDuel(gk, team, U.chance(chanceSave));
+        return;
+      } else if (pkKick) {
+        chanceSave = 0.55 + skill - (dy / reachY) * 0.2;
+        chanceSave = U.clamp(chanceSave, 0.2, 0.85);
+      } else {
+        chanceSave = 1.12 + skill;
+        chanceSave -= Math.max(0, ball.speed() - 5) * 0.07;   // power
+        chanceSave -= (dy / 16) * 0.25;                       // placement / full-stretch dive
+        if (fromDist < 50) chanceSave -= 0.12;                // point blank
+        if (fromDist > 100) chanceSave += (fromDist - 100) / 200;
+        chanceSave = U.clamp(chanceSave, 0.08, 0.97);
+      }
+      if (gk.staminaPct() < 0.25) chanceSave -= 0.15;
+      chanceSave += SKL.AI.tuneFor(this, team).keeperBonus;
+      var dirOut = team.attackDir;
+      if (U.chance(chanceSave)) {
+        this.saveStats.saves++;
+        this.sfx('save');
+        if (rel > 17) { this.keeperPunch(gk); return; }    // high ball: fist it away
+        if (ball.speed() < 6.6 && U.chance(0.7)) {
+          this.gainBall(gk);
+          gk.mustPass = false;
+          this.notice('SAVED BY ' + gk.data.short, '#80ffff', 70);
+        } else if (ball.speed() > 6 && U.chance(0.3)) {
+          // fingertips: pushed wide of the post, behind for a corner
+          var cy = (SKL.GOAL_TOP + SKL.GOAL_BOTTOM) / 2, sd = ball.y === cy ? U.pick([-1, 1]) : U.sign(ball.y - cy);
+          ball.kick(gk, -dirOut * 0.6, sd * U.rand(3.2, 3.8), 2.4);
+          ball.lastTouch = gk;
+          this.notice('TIPPED WIDE!', '#80ffff', 60);
+        } else {
+          ball.kick(gk, dirOut * U.rand(1.5, 3), U.rand(-2.5, 2.5), 2.5);
+          ball.lastTouch = gk;
+          this.notice('PARRIED!', '#80ffff', 60);
+        }
+        gk.dive = 16;
+        return;
+      } else {
+        gk.dive = 16;
+        ball.ignore[gk.id] = 40;
+      }
+    }
+  };
+
+  // Keeper punches a high ball clear (and may uppercut an attacker who is too close).
+  Match.prototype.keeperPunch = function (gk) {
+    var team = gk.team, dir = team.attackDir, b = this.ball, self = this;
+    this.saveStats = this.saveStats || { checks: 0, saves: 0 };
+    var side = b.y < SKL.FIELD_H / 2 ? -1 : 1;
+    b.kick(gk, dir * U.rand(2.2, 3.4), side * U.rand(1.0, 2.2), U.rand(3, 4));
+    b.lastTouch = gk;
+    gk.punchPose = 10; gk.facing = dir; gk.dive = 0;
+    this.sfx('hit');
+    this.particles.push({ impact: true, float: true, x: b.x, y: b.y + 0.5, z: b.z, life: 9, color: '#ffffff', size: 7 });
+    this.notice('PUNCHED CLEAR! ' + gk.data.short, '#80ffff', 60);
+    this.otherTeam(team).onField.forEach(function (q) {
+      if (q.isDown() || q.invuln > 0 || U.dist(q.x, q.y, gk.x, gk.y) > 22) return;
+      if (!q.airborne() && !U.chance(0.5)) return;              // an attacker jumping for the same ball always gets it
+      self.hit(gk, q, 'punch');
+      self.textPop(q, 'UPPERCUT!', '#ffd040');
+      self.saveStats.uppercuts = (self.saveStats.uppercuts || 0) + 1;
+    });
+    this.saveStats.punches = (this.saveStats.punches || 0) + 1;
+  };
+
+  // ---------------------------------------------------- keeper vs super shot
+  Match.prototype.startDuel = function (gk, team, saved) {
+    var ball = this.ball;
+    var goalDir = -team.attackDir;                           // towards the keeper's own net
+    var lineX = team.ownGoalX();
+    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: 26, goalDir: goalDir,
+      startX: gk.x, endX: saved ? gk.x + goalDir * Math.max(4, Math.abs(lineX - gk.x) * 0.55) : lineX + goalDir * 3,
+      z: U.clamp(ball.z, 4, 20), y: U.clamp(U.clamp(ball.y, gk.y - 8, gk.y + 8), SKL.GOAL_TOP + 5, SKL.GOAL_BOTTOM - 5) };
+    gk.setState('wait');
+    gk.facing = team.attackDir;
+    gk.blockPose = 1;
+    gk.y = this.duel.y - 1;
+    ball.vx = ball.vy = ball.vz = 0;
+    this.saveStats.duels = (this.saveStats.duels || 0) + 1;
+    this.hitStop(4);
+    this.shake(5);
+    this.sfx('save');
+    this.particles.push({ ring: true, x: gk.x - goalDir * 6, y: gk.y, z: this.duel.z, r: 3, dr: 1.6, life: 14, color: ball.special.def.color });
+  };
+
+  Match.prototype.duelTick = function () {
+    var D = this.duel, gk = D.gk, ball = this.ball, def = ball.special ? ball.special.def : null;
+    D.t++;
+    var f = D.t / D.T;
+    // the keeper slides back; if he wins he digs in and stops
+    var ease = D.saved ? Math.sin(Math.min(1, f * 1.25) * Math.PI / 2) : f * f * 0.4 + f * 0.6;
+    gk.x = U.lerp(D.startX, D.endX, ease);
+    gk.vx = 0; gk.vy = 0; gk.z = 0;
+    gk.blockPose = 1;
+    gk.blockShake = (D.t & 1) ? 1 : -1;
+    ball.x = gk.x - D.goalDir * 7 + gk.blockShake * 0.5;
+    ball.y = gk.y + 1; ball.z = D.z;
+    ball.spin += 1.2;
+    var col = def ? def.color : '#ffffff';
+    if (D.t % 2 === 0) {
+      this.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: -D.goalDir * U.rand(0.5, 2.2), vy: U.rand(-1.2, 1.2), vz: U.rand(0.5, 2.5), life: 16, color: col, size: 2 });
+      this.particles.push({ x: gk.x + D.goalDir * 4, y: gk.y + U.rand(-3, 3), z: 0, vx: -D.goalDir * U.rand(0.2, 1), vy: U.rand(-0.4, 0.4), vz: U.rand(0.4, 1.2), life: 18, color: '#a08860', size: 2 });
+    }
+    this.shake(2);
+    if (D.t % 6 === 0) this.sfx('bounce');
+    if (D.t < D.T) return;
+
+    // result
+    this.duel = null;
+    gk.blockPose = 0; gk.blockShake = 0;
+    gk.setState('normal');
+    if (D.saved) {
+      this.saveStats.saves++;
+      this.saveStats.duelSaves = (this.saveStats.duelSaves || 0) + 1;
+      ball.special = null;
+      ball.kick(gk, -D.goalDir * U.rand(0.6, 1.4), U.rand(-1.5, 1.5), 4.2);
+      ball.lastTouch = gk;
+      gk.takeDamage(def ? def.power * 2 : 10);
+      gk.hurt(this, 30, D.goalDir * 0.8);
+      gk.dive = 0;
+      this.notice('GREAT SAVE! ' + gk.data.short, '#80ffff', 100);
+      this.burst(ball.x, ball.y, ball.z, '#ffffff', 16);
+      this.hitStop(6);
+      this.shake(6);
+      this.sfx('knock');
+    } else {
+      ball.special = null;
+      if (ball.shot) ball.shot.duelGoal = true;
+      ball.vx = D.goalDir * 6; ball.vy = 0; ball.vz = 0.4;
+      var self = this;
+      this.allPlayers().forEach(function (q) { ball.ignore[q.id] = 30; });   // nothing stops it now
+      ball.vy = (U.lerp(SKL.GOAL_TOP, SKL.GOAL_BOTTOM, 0.5) - ball.y) * 0.02;
+      gk.takeDamage(def ? def.power * 2 : 10);
+      gk.knockDown(this, 90, D.goalDir * 4);     // blown into the net
+      gk.vz = 2.6;
+      this.hitStop(5);
+    }
+  };
+
+  // A special shot knocks over opponents in its path.
+  Match.prototype.specialCollisions = function () {
+    var ball = this.ball, s = ball.special, self = this;
+    var shooterTeam = s.by.team;
+    this.otherTeam(shooterTeam).onField.forEach(function (p) {
+      if (!ball.special || p.isGK || p.isDown() || ball.ignore[p.id]) return;
+      if (U.dist(p.x, p.y, ball.x, ball.y) > 10) return;
+      if (Math.abs(ball.z - (p.z + 10)) > 15) return;
+      ball.ignore[p.id] = 60;
+      var blocked = !s.def.pierce && p.st.strength >= 13 && U.chance(0.1);
+      p.takeDamage(s.def.power * 2);
+      p.knockDown(self, 70, s.dir * 3);
+      p.flashT = 4;
+      self.hitStop(3);
+      self.burst(p.x, p.y, 10, s.def.color, 10);
+      if (blocked) {
+        ball.special = null;
+        ball.kick(p, -s.dir * 2, U.rand(-1.5, 1.5), 3);
+        self.notice(p.data.short + ' BLOCKS IT!', '#ffffff', 70);
+      }
+    });
+  };
+
+  // Keeper grabs the ball from an attacker's feet.
+  Match.prototype.keeperGrab = function (gk, from) {
+    if (from.airborne()) return;
+    this.gainBall(gk);
+    from.hurt(this, 20, -gk.team.attackDir * -1.5);
+    this.notice(gk.data.short + ' SMOTHERS IT', '#80ffff', 60);
+  };
+
+  // ---------------------------------------------------------------- combat
+  Match.prototype.findPunchTarget = function (p) {
+    var best = null, bd = 1e9;
+    this.otherTeam(p.team).onField.forEach(function (q) {
+      if (q.isDown()) return;
+      var dx = q.x - p.x, dy = q.y - p.y;
+      if (Math.abs(dy) > 10 || Math.abs(dx) > 20) return;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 20) return;
+      if (dx * p.facing < -4 && d > 10) return;   // behind us
+      if (d < bd) { bd = d; best = q; }
+    });
+    return best;
+  };
+
+  Match.prototype.resolvePunch = function (p) {
+    var q = p.punchTarget;
+    if (!q || q.isDown()) return;
+    var dx = q.x - p.x, dy = q.y - p.y;
+    if (Math.abs(dx) > 22 || Math.abs(dy) > 11) return;
+    this.hit(p, q, 'punch');
+  };
+
+  Match.prototype.resolveCharge = function (p) {
+    var self = this;
+    var opps = this.otherTeam(p.team).onField;
+    for (var i = 0; i < opps.length; i++) {
+      var q = opps[i];
+      if (q.isDown() || q.invuln > 0) continue;
+      if (U.dist(p.x, p.y, q.x, q.y) < 11 && Math.abs(q.z - p.z) < 12) {
+        self.hit(p, q, 'charge');
+        p.stateT = Math.min(p.stateT, 6);
+        p.vx *= 0.3; p.vy *= 0.3;
+        return;
+      }
+    }
+    // a charge can also bump a loose ball along
+    var b = this.ball;
+    if (!b.owner && !b.special && b.z < 10 && !b.ignore[p.id] && U.dist(p.x, p.y, b.x, b.y) < 9) {
+      this.gainBall(p);
+    }
+  };
+
+  Match.prototype.hit = function (p, q, kind) {
+    if (q.isDown() || q.invuln > 0) return;
+    if (this.duel && this.duel.gk === q) return;
+    var ball = this.ball;
+    var push = p.facing * (1.8 + p.st.strength * 0.1);
+    if (q.isGK && ball.owner === q) {           // keepers holding the ball are protected
+      q.hurt(this, 10, push * 0.3);
+      return;
+    }
+    var dmg = (6 + p.st.strength * 0.9 + U.rand(0, 4)) * (kind === 'charge' ? 1.1 : 1);
+    dmg *= U.clamp(1.15 - q.st.strength * 0.02, 0.8, 1.2) * SKL.Env.damageMul(this);
+    var out = q.takeDamage(dmg);
+    this.burst(q.x, q.y, 14, '#ffffff', 6);
+    this.impactStar(q, kind);
+    this.shake(2);
+    q.flashT = 4;
+    if (out) { q.knockDown(this, 140, push * 1.3 * 1.5); this.hitStop(5); }
+    else if (dmg > 18 || U.chance(0.22)) { q.knockDown(this, 60, push * 1.5); this.hitStop(4); }
+    else {
+      this.hitStop(2);
+      q.hurt(this, 22, push * 0.7);
+      if (ball.owner === q && U.chance(0.55 + (p.st.strength - q.st.strength) * 0.04)) {
+        this.looseBall(q, push * 0.5, U.rand(-1, 1), 1);
+      }
+    }
+  };
+
+  Match.prototype.resolveSlide = function (p) {
+    if (p.hitDone) return;
+    var ball = this.ball;
+    var opps = this.otherTeam(p.team).onField;
+    var dirX = U.sign(p.vx) || p.facing;
+    for (var i = 0; i < opps.length; i++) {
+      var q = opps[i];
+      if (q.isDown() || q.invuln > 0) continue;
+      if (U.dist(p.x, p.y, q.x, q.y) > 11) continue;
+      if (q.z > 6) continue;                          // jumped over it!
+      p.hitDone = true;
+      if (ball.owner === q) {
+        if (q.isGK && this.inBox(q.team, q.x, q.y)) { q.hurt(this, 8, 0); return; }
+        var atk = p.st.tackle + p.st.strength * 0.5 + U.rand(0, 7);
+        var def = q.st.strength * 0.6 + q.st.speed * 0.4 + U.rand(0, 7);
+        if (atk >= def) {
+          var power = p.st.tackle + p.st.strength, resist = q.st.strength * 2;
+          var out = q.takeDamage(6);
+          this.burst(q.x, q.y, 4, '#d0ffa0', 8);
+          q.flashT = 4;
+          this.impactStar(q, 'slide');
+          if (power - resist >= 6 || out) { q.knockDown(this, out ? 120 : 70, dirX * 3); this.hitStop(4); }
+          else {
+            this.hitStop(2);
+            this.looseBall(q, p.vx * 0.6 + dirX, p.vy * 0.6, 1);
+            q.hurt(this, 22, dirX * 1.2);
+          }
+          this.ball.ignore[p.id] = 0;
+          delete this.ball.ignore[p.id];
+        } else {
+          p.setState('down', 36);                     // missed – tackler tumbles
+          this.sfx('hit');
+        }
+      } else {
+        q.takeDamage(5);
+        q.flashT = 4;
+        this.impactStar(q, 'slide');
+        if (U.chance(0.5)) { q.knockDown(this, 50, dirX * 2.25); this.hitStop(4); } else { q.hurt(this, 18, dirX); this.hitStop(2); }
+      }
+      return;
+    }
+    // poke away a loose ball
+    if (!ball.owner && !ball.special && ball.z < 6 && !ball.ignore[p.id] && U.dist(p.x, p.y, ball.x, ball.y) < 11) {
+      ball.kick(p, p.vx * 0.9, p.vy * 0.9, 0.6);
+      ball.ignore[p.id] = 8;
+      p.hitDone = true;
+    }
+  };
+
+  // ------------------------------------------------------------- passing
+  // kind: 'short', 'long' or 'auto'. dx/dy: requested direction (may be 0).
+  Match.prototype.findPassTarget = function (p, dx, dy, kind) {
+    var team = p.team, self = this;
+    var hasDir = !!(dx || dy);
+    var l = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ndx = hasDir ? dx / l : p.facing, ndy = hasDir ? dy / l : 0;
+    var best = null, bestScore = -1e9;
+    var opps = this.otherTeam(team).onField;
+    var humanPasser = team.human && p === team.captain;
+    team.onField.forEach(function (q) {
+      if (q === p || q.isDown() || q.isGK) return;
+      var vx = q.x - p.x, vy = q.y - p.y, d = Math.sqrt(vx * vx + vy * vy);
+      if (d < 18) return;
+      if (team.xToFx(q.x) < 0.09) return;                         // never pass across our own goal mouth
+      if (p.isGK && vx * team.attackDir < 10) return;             // keeper only passes forward
+      var cos = (vx * ndx + vy * ndy) / d;
+      var open = 80;
+      opps.forEach(function (o) { var od = U.dist(o.x, o.y, q.x, q.y); if (od < open) open = od; });
+      var lane = self.laneBlocked(p, q, opps);
+      var score;
+      if (kind === 'auto') {
+        score = open / 25 + (vx * team.attackDir) / 60 - d / 175 - (lane ? 1.5 : 0);
+        if (team.human && q === team.captain) score += SKL.AI.TUNE.passToCaptainBias;
+      } else {
+        if (humanPasser && cos < 0.25) return;
+        score = cos * 3 + open / 35 - (lane && kind === 'short' ? 1 : 0);
+        score -= kind === 'short' ? d / 120 : Math.abs(d - 150) / 110;
+      }
+      if (score > bestScore) { bestScore = score; best = q; }
+    });
+    return best;
+  };
+
+  Match.prototype.laneBlocked = function (a, b, opps) {
+    var vx = b.x - a.x, vy = b.y - a.y, len2 = vx * vx + vy * vy;
+    for (var i = 0; i < opps.length; i++) {
+      var o = opps[i];
+      var t = ((o.x - a.x) * vx + (o.y - a.y) * vy) / len2;
+      if (t < 0.1 || t > 0.9) continue;
+      var px = a.x + vx * t, py = a.y + vy * t;
+      if (U.dist(px, py, o.x, o.y) < 10) return true;
+    }
+    return false;
+  };
+
+  // ------------------------------------------------------------ boundaries
+  Match.prototype.checkBoundaries = function () {
+    var b = this.ball;
+    if (b.owner) return;
+    var t0 = this.teams[0], t1 = this.teams[1];
+    if (b.x < 0 || b.x > FW) {
+      var left = b.x < 0;
+      var defTeam = t0.ownGoalX() === (left ? 0 : FW) ? t0 : t1;
+      var attTeam = this.otherTeam(defTeam);
+      if (b.y > SKL.GOAL_TOP && b.y < SKL.GOAL_BOTTOM && b.z < SKL.GOAL_HEIGHT) {
+        this.scoreGoal(attTeam, b.lastTouch);
+        return;
+      }
+      if (b.special) b.special = null;
+      if (b.lastTouch && b.lastTouch.team === defTeam) {
+        var cy = b.y < FH / 2 ? 1 : FH - 1;
+        this.setupRestart('corner', attTeam, left ? 2 : FW - 2, cy);
+      } else {
+        this.setupRestart('goalkick', defTeam, 0, 0);
+      }
+      return;
+    }
+    if (b.y < -1 || b.y > FH + 1) {
+      var lt = b.lastTouch ? b.lastTouch.team : t1;
+      var throwTeam = this.otherTeam(lt);
+      this.setupRestart('throw', throwTeam, U.clamp(b.x, 10, FW - 10), b.y < 0 ? 0 : FH);
+    }
+  };
+
+  Match.prototype.scoreGoal = function (team, scorer) {
+    team.score++;
+    var own = scorer && scorer.team !== team;
+    if (scorer && !own) scorer.goals++;
+    var minute = Math.floor((this.halfSeconds - this.clock) / 60) + (this.half === 2 ? Math.round(this.halfSeconds / 60) : 0) + 1;
+    this.events.push({ team: team.index, scorer: scorer ? scorer.data.short : '?', own: own, half: this.half, minute: minute });
+    this.state = 'goal';
+    this.stateT = 130;
+    this.nextKickoff = this.otherTeam(team).index;
+    this.ball.inNet = true;
+    var superGoal = !!this.ball.special || !!(this.ball.shot && this.ball.shot.duelGoal);
+    this.ball.special = null;
+    this.ball.shot = null;
+    this.netBulge = { side: this.ball.x < FW / 2 ? 0 : 1, t: superGoal ? 40 : 20 };
+    this.showBanner(superGoal ? 'SUPER GOAL!!' : 'GOAL!!', superGoal ? '#ff8040' : '#ffff40', 160,
+      (scorer ? scorer.data.short : '') + (own ? ' (OWN GOAL)' : ''));
+    if (superGoal) { this.flashT = 12; this.burst(this.ball.x, this.ball.y, this.ball.z, '#ffffff', 30); }
+    this.sfx('goal');
+    this.shake(6);
+    this.burst(this.ball.x, this.ball.y, this.ball.z, '#ffff60', 20);
+    // celebrations: the scorer does his team's routine, teammates pile on
+    var style = team.data.celebration || ['backflip', 'kneeslide', 'airplane'][U.hash(team.data.id) % 3];
+    team.onField.forEach(function (p) {
+      if (p.isDown()) return;
+      p.setState('celebrate');
+      if (own || !scorer) p.celeb = null;
+      else if (p === scorer) { p.celeb = { style: style, t: 0 }; p.facing = p.x < FW / 2 ? 1 : -1; if (style === 'backflip') p.animT = 29; }
+      else if (!p.isGK) p.celeb = { style: 'join', target: scorer, t: 0 };
+    });
+    if (superGoal) this.netTear = { side: this.netBulge.side, y: this.ball.y, z: U.clamp(this.ball.z, 6, SKL.GOAL_HEIGHT - 6) };
+  };
+
+  // Keep the ball inside the net after a goal.
+  Match.prototype.ballInNet = function () {
+    var b = this.ball;
+    if (!b.inNet) return;
+    var left = b.x < FW / 2;
+    var backX = this.netTear ? 46 : 14;               // a torn net lets the ball fly out the back
+    if (left) {
+      if (b.x < -backX) { b.x = -backX; b.vx = -b.vx * 0.05; }
+      if (b.x > -2) { b.x = -2; b.vx = 0; }           // never roll back out onto the pitch
+    } else {
+      if (b.x > FW + backX) { b.x = FW + backX; b.vx = -b.vx * 0.05; }
+      if (b.x < FW + 2) { b.x = FW + 2; b.vx = 0; }
+    }
+    if (!this.netTear || Math.abs(b.x - (left ? 0 : FW)) < 14) b.y = U.clamp(b.y, SKL.GOAL_TOP + 2, SKL.GOAL_BOTTOM - 2);
+    b.vy *= 0.8;
+    if (b.z > SKL.GOAL_HEIGHT - 2) { b.z = SKL.GOAL_HEIGHT - 2; b.vz = 0; }
+  };
+
+  Match.prototype.endHalf = function () {
+    this.duel = null;
+    this.sfx('longWhistle');
+    this.ball.special = null;
+    if (this.half === 1) {
+      this.state = 'halftime';
+      this.showBanner('HALF TIME', '#ffffff', 120);
+    } else if (this.teams[0].score === this.teams[1].score && !this.cfg.noShootout) {
+      this.startShootout();
+    } else {
+      this.state = 'fulltime';
+      this.showBanner('FULL TIME', '#ffffff', 120);
+    }
+  };
+
+  Match.prototype.startSecondHalf = function () {
+    this.half = 2;
+    this.clock = this.halfSeconds;
+    this.teams.forEach(function (t) {
+      t.attackDir = -t.attackDir;
+      t.roster.forEach(function (p) { p.stamina = Math.min(p.maxStamina, p.stamina + p.maxStamina * 0.3); });
+      if (!t.human) autoSubs(t);
+    });
+    this.setupKickoff(1 - this.firstKickoff, true);
+  };
+
+  // CPU swaps its two most tired outfield players at half time.
+  function autoSubs(team) {
+    for (var n = 0; n < 2; n++) {
+      var tired = null;
+      team.onField.forEach(function (p, i) {
+        if (i === 0) return;
+        if (!tired || p.staminaPct() < tired.p.staminaPct()) tired = { p: p, i: i };
+      });
+      if (!tired || tired.p.staminaPct() > 0.6) return;
+      var fresh = team.bench().filter(function (b) { return b.data.pos !== 'GK'; })
+        .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
+      if (fresh && fresh.staminaPct() > tired.p.staminaPct() + 0.2) team.substitute(tired.i, fresh, null);
+    }
+  }
+
+  Match.prototype.result = function () {
+    return {
+      home: this.teams[0].data.id, away: this.teams[1].data.id,
+      homeScore: this.teams[0].score, awayScore: this.teams[1].score,
+      events: this.events.slice(),
+      pk: this.pkScore ? this.pkScore.slice() : null,
+      shots: [this.teams[0].shots, this.teams[1].shots]
+    };
+  };
+
+  // ------------------------------------------------------------ hooks & fx
+  Match.prototype.onBallKicked = function (p, kind) {
+    if (kind === 'shoot') p.team.shots++;
+  };
+
+  Match.prototype.onSpecial = function (p, def) {
+    p.team.shots++;
+    this.cutin = { p: p, def: def, t: 0, dur: 34 };
+    this.freezeT = 34;                    // about 1.1 real seconds of cut-in
+    this.sfx('special');
+  };
+
+  Match.prototype.showBanner = function (text, color, t, sub) {
+    this.banner = { text: text, color: color, t: t, max: t, sub: sub || '' };
+  };
+
+  Match.prototype.notice = function (text, color, t) {
+    this.notices.push({ text: text, color: color || '#fff', t: t || 80 });
+    if (this.notices.length > 3) this.notices.shift();
+  };
+
+  // Small floating word above a player.
+  Match.prototype.textPop = function (p, text, color) {
+    this.particles.push({ text: text, float: true, x: p.x, y: p.y, z: p.z + 34, vz: 0.5, life: 34, color: color || '#ffffff' });
+  };
+
+  // A comic "impact" flash where a hit lands.
+  Match.prototype.impactStar = function (q, kind) {
+    this.particles.push({ impact: true, float: true, x: q.x, y: q.y + 0.5, z: q.z + 14, life: 9, color: kind === 'slide' ? '#d0ffa0' : '#ffffff', size: 7 });
+  };
+
+  Match.prototype.shake = function (n) { this.shakeT = Math.max(this.shakeT, n * 3); };
+
+  Match.prototype.burst = function (x, y, z, color, n) {
+    for (var i = 0; i < n; i++) {
+      this.particles.push({
+        x: x, y: y, z: z, vx: U.rand(-1.6, 1.6), vy: U.rand(-0.8, 0.8), vz: U.rand(0.5, 2.6),
+        life: U.randInt(16, 30), color: color, size: U.chance(0.3) ? 2 : 1
+      });
+    }
+  };
+
+  Match.prototype.updateEffects = function () {
+    if (this.shakeT > 0) this.shakeT--;
+    if (this.flashT > 0) this.flashT--;
+    if (this.banner && --this.banner.t <= 0) this.banner = null;
+    if (this.notices.length && --this.notices[0].t <= 0) this.notices.shift();
+    var ps = this.particles;
+    for (var i = ps.length - 1; i >= 0; i--) {
+      var q = ps[i];
+      if (q.max === undefined) q.max = q.life;
+      if (q.ring) { q.r += q.dr; }
+      else {
+        q.x += q.vx || 0; q.y += q.vy || 0; q.z += q.vz || 0;
+        if (q.float) { q.vz *= 0.92; q.vx = (q.vx || 0) * 0.94; q.vy = (q.vy || 0) * 0.94; }
+        else q.vz -= 0.12;
+        if (q.z < 0) { q.z = 0; q.vz = 0; q.vx *= 0.7; q.vy *= 0.7; }
+      }
+      if (--q.life <= 0) ps.splice(i, 1);
+    }
+    if (this.netBulge && --this.netBulge.t <= 0) this.netBulge = null;
+    // special shot effects (particles, shake...) – see js/game/specialfx.js
+    var b = this.ball;
+    if (b.special && !this.cutin && SKL.SpecialFX && SKL.SpecialFX[b.special.id]) {
+      var fx = SKL.SpecialFX[b.special.id];
+      if (fx.update) fx.update(this, b, b.special);
+    }
+  };
+
+  Match.prototype.updateCamera = function () {
+    var b = this.ball;
+    var lookAhead = b.owner ? b.owner.facing * 30 : b.vx * 8;
+    var target = b.x + lookAhead - SKL.VIEW_W / 2;
+    target = U.clamp(target, -56, FW + 56 - SKL.VIEW_W);
+    this.camX += (target - this.camX) * 0.09;
+  };
+
+  SKL.Match = Match;
+})();

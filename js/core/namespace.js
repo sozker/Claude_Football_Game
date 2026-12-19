@@ -1,0 +1,37 @@
+// Global namespace for the whole game. Every file adds itself to window.SKL.
+window.SKL = {
+  VIEW_W: 384,          // internal (low-res) screen width
+  VIEW_H: 224,          // internal (low-res) screen height
+  FIELD_W: 640,         // pitch length in world pixels
+  FIELD_H: 146,         // pitch depth in world pixels
+  PITCH_TOP: 62,        // screen y where the far touchline is drawn
+  GOAL_TOP: 52,         // goal mouth (world y) – near post / far post
+  GOAL_BOTTOM: 94,
+  GOAL_HEIGHT: 28,      // crossbar height (world z)
+  HALF_SECONDS: 180,    // 3 minutes per half (real time)
+  GAME_SPEED: 0.5,      // simulation speed: 0.5 = half speed (sim runs at 30 Hz)
+  SPECIAL_WINDOW_VZ: 0.9,   // |vertical speed| below this = top of the jump: special shots allowed
+  debug: false,
+  util: {}
+};
+
+(function (U) {
+  U.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  U.lerp = function (a, b, t) { return a + (b - a) * t; };
+  U.dist = function (ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); };
+  U.rand = function (a, b) { return a + Math.random() * (b - a); };
+  U.randInt = function (a, b) { return Math.floor(a + Math.random() * (b - a + 1)); };
+  U.pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+  U.chance = function (p) { return Math.random() < p; };
+  U.sign = function (v) { return v < 0 ? -1 : (v > 0 ? 1 : 0); };
+  U.hash = function (s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  };
+  U.fmtClock = function (sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+})(SKL.util);

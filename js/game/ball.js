@@ -1,0 +1,155 @@
+// Ball with height: x (length), y (depth), z (height above grass).
+(function () {
+  var U = SKL.util;
+  SKL.PHYS = {
+    GRAV: 0.2,
+    GROUND_FRICTION: 0.968,
+    AIR_DRAG: 0.996
+  };
+  var P = SKL.PHYS;
+
+  function Ball() {
+    this.reset(SKL.FIELD_W / 2, SKL.FIELD_H / 2);
+  }
+
+  Ball.prototype.reset = function (x, y) {
+    this.x = x; this.y = y; this.z = 0;
+    this.vx = 0; this.vy = 0; this.vz = 0;
+    this.owner = null;
+    this.lastTouch = null;      // player
+    this.shot = null;           // { by, team, power, special, fromX, saved }
+    this.special = null;        // active special trajectory
+    this.passTo = null;         // intended receiver
+    this.passT = 0;
+    this.ignore = {};           // playerId -> ticks the ball can't be touched by them
+    this.inNet = false;
+    this.spin = 0;
+    this.trail = [];
+  };
+
+  Ball.prototype.speed = function () {
+    return Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+  };
+
+  Ball.prototype.setOwner = function (p) {
+    this.owner = p;
+    this.lastTouch = p;
+    this.shot = null;
+    this.special = null;
+    this.passTo = null;
+    this.vx = this.vy = this.vz = 0;
+  };
+
+  // Release the ball with a velocity.
+  Ball.prototype.kick = function (by, vx, vy, vz) {
+    this.owner = null;
+    this.lastTouch = by;
+    this.vx = vx; this.vy = vy; this.vz = vz;
+    this.special = null;
+    this.shot = null;
+    this.passTo = null;
+    if (by) this.ignore[by.id] = 14;
+  };
+
+  Ball.prototype.startSpecial = function (by, def, targetX, targetY) {
+    this.owner = null;
+    this.lastTouch = by;
+    this.passTo = null;
+    var dist = Math.abs(targetX - this.x);
+    this.special = {
+      def: def, id: def.id, by: by, t: 0,
+      dir: U.sign(targetX - this.x) || 1,
+      x0: this.x, y0: this.y, z0: this.z,
+      targetX: targetX, targetY: targetY,
+      travel: Math.max(1, dist / def.speed),
+      side: this.y < targetY ? 1 : -1
+    };
+    this.shot = { by: by, team: by.team, power: def.power, special: def, fromX: this.x };
+    this.vx = this.special.dir * def.speed;
+    this.vy = 0; this.vz = 0;
+    this.ignore[by.id] = 40;
+  };
+
+  // End a special and turn the ball back into a normal, physical ball.
+  Ball.prototype.endSpecial = function () {
+    if (!this.special) return;
+    var s = this.special;
+    this.vx = s.dir * s.def.speed * 0.8;
+    this.special = null;
+  };
+
+  Ball.prototype.update = function (match) {
+    for (var k in this.ignore) { if (--this.ignore[k] <= 0) delete this.ignore[k]; }
+    if (this.passTo) { if (--this.passT <= 0) this.passTo = null; }
+
+    // trail for effects
+    if (this.special || (this.shot && this.speed() > 5)) {
+      this.trail.push({ x: this.x, y: this.y, z: this.z });
+      if (this.trail.length > 10) this.trail.shift();
+    } else if (this.trail.length) this.trail.shift();
+
+    if (this.owner) return;   // carried – positioned by the owner
+
+    if (this.special) {
+      var s = this.special;
+      s.t++;
+      var prog = Math.min(1, s.t / s.travel);
+      var off = s.def.path(prog, s.t, s.side) || {};
+      var prevX = this.x, prevY = this.y;
+      this.x = s.x0 + s.dir * s.def.speed * s.t;
+      var baseY = U.lerp(s.y0, s.targetY, prog);
+      var baseZ = U.lerp(s.z0, 10, prog);
+      var ramp = Math.min(1, s.t / 6);                // ease the curve in: no sideways jump on the first frames
+      var ny = baseY + (off.dy || 0) * ramp;
+      this.y = prevY + U.clamp(ny - prevY, -6, 6);
+      var nz = off.z !== undefined ? U.lerp(baseZ, off.z, ramp) : baseZ + (off.dz || 0) * ramp;
+      this.z = Math.max(0, nz);
+      this.vx = this.x - prevX; this.vy = this.y - prevY; this.vz = 0;
+      this.spin += 0.6;
+      if (s.t > s.travel + 60) this.endSpecial();
+      return;
+    }
+
+    if (match) SKL.Env.windOn(match, this);
+    if (this.charged > 0) {                        // struck by lightning: crackles
+      this.charged--;
+      if (match && this.charged % 3 === 0) match.particles.push({ star: true, x: this.x + U.rand(-5, 5), y: this.y, z: this.z + U.rand(2, 10), life: 6, color: '#ffff60' });
+    }
+    this.vz -= P.GRAV;
+    this.x += this.vx; this.y += this.vy; this.z += this.vz;
+    if (this.z <= 0) {
+      this.z = 0;
+      if (this.vz < -1.3) {
+        this.vz = -this.vz * (match ? SKL.Env.ballBounce(match) : 0.45);
+        if (match) match.sfx('bounce');
+      } else this.vz = 0;
+    }
+    var f = this.z > 0.5 ? P.AIR_DRAG : (match ? SKL.Env.ballFriction(match, this) : P.GROUND_FRICTION);
+    this.vx *= f; this.vy *= f;
+    if (Math.abs(this.vx) < 0.02) this.vx = 0;
+    if (Math.abs(this.vy) < 0.02) this.vy = 0;
+    this.spin += this.speed() * 0.15;
+
+    if (this.shot && this.speed() < 2.2 && this.z < 2) this.shot = null;
+  };
+
+  // Where the ball will be after n ticks (ignores players; rough).
+  Ball.prototype.predict = function (n) {
+    if (this.owner) return { x: this.owner.x, y: this.owner.y };
+    if (this.special) return { x: this.x + this.vx * n, y: this.y + this.vy * n };
+    var f = this.z > 0.5 ? P.AIR_DRAG : P.GROUND_FRICTION;
+    var k = (1 - Math.pow(f, n)) / (1 - f);
+    return { x: this.x + this.vx * k, y: this.y + this.vy * k };
+  };
+
+  // Ticks until a lofted ball drops below height h.
+  Ball.prototype.timeToHeight = function (h) {
+    if (this.z <= h && this.vz <= 0) return 0;
+    var a = -P.GRAV / 2, b = this.vz, c = this.z - h;
+    var disc = b * b - 4 * a * c;
+    if (disc < 0) return 0;
+    return Math.max(0, (-b - Math.sqrt(disc)) / (2 * a));
+  };
+
+  SKL.Ball = Ball;
+})();

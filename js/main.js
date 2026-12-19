@@ -1,0 +1,201 @@
+// Boot the game.
+(function () {
+  var canvas = document.getElementById('screen');
+  canvas.focus();
+  window.addEventListener('click', function () { canvas.focus(); });
+
+  // Developer self-test: open index.html#selftest to simulate CPU matches
+  // and print statistics instead of starting the game normally.
+  if (location.hash.indexOf('selftest') >= 0) { runSelfTest(); return; }
+
+  // Developer shortcuts: #watch = CPU vs CPU match, #play = 1P match,
+  // #scene=name opens a screen, #ticks=N fast-forwards N updates.
+  var h = location.hash;
+  var sceneArg = (h.match(/scene=(\w+)/) || [])[1];
+  if (h.indexOf('watch') >= 0 || h.indexOf('play') >= 0 || h.indexOf('coop') >= 0 || h.indexOf('versus') >= 0) {
+    SKL.session.mode = h.indexOf('watch') >= 0 ? 'CPU' : h.indexOf('coop') >= 0 ? 'COOP' : h.indexOf('versus') >= 0 ? 'VS' : '1P';
+    SKL.session.humanTeam = SKL.session.mode === 'CPU' ? null : 0;
+    SKL.scenes.match.start();
+  } else if (sceneArg && SKL.scenes[sceneArg]) {
+    SKL.loop.setScene(SKL.scenes[sceneArg]);
+  } else {
+    SKL.loop.setScene(SKL.scenes.title);
+  }
+  var spId = (h.match(/special=(\w+)/) || [])[1];
+  if (spId && SKL.SPECIALS[spId]) {
+    SKL.session.mode = '1P'; SKL.session.humanTeam = 0;
+    SKL.scenes.match.start();
+    SKL.devSpecial(spId);
+  }
+  var ticks = parseInt((h.match(/ticks=(\d+)/) || [])[1] || '0', 10);
+  if (ticks) SKL.loop.simulate(ticks);
+  if (h.indexOf('freeze') >= 0) SKL.devFreeze = true;
+  // #press=ArrowDown,ArrowRight,... : simulated key taps, one every 3 frames (for screenshots/tests)
+  var press = (h.match(/press=([\w,]+)/) || [])[1];
+  if (press) press.split(',').forEach(function (code) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: code }));
+    SKL.loop.simulate(2);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: code }));
+    SKL.loop.simulate(1);
+  });
+  SKL.loop.start();
+
+  function runSelfTest() {
+    var errors = [];
+    window.onerror = function (msg, src, line) { errors.push(msg + ' @' + line); };
+    var out = { matches: [], errors: errors };
+    var nMatches = parseInt((location.hash.match(/n=(\d+)/) || [])[1] || '4', 10);
+    try {
+      // render every screen once
+      ['title', 'controls', 'mode', 'teamSelect', 'lineup'].forEach(function (name) {
+        SKL.session.mode = '1P'; SKL.session.humanTeam = 0;
+        SKL.loop.setScene(SKL.scenes[name]);
+        SKL.loop.simulate(5);
+        SKL.scenes[name].render(SKL.render.ctx);
+      });
+      for (var k = 0; k < nMatches; k++) {
+        var human = k % 2 === 0 ? null : 0;
+        // &teams=all rotates through every pairing; default stays JPN vs TUR
+        var ids = /teams=all/.test(location.hash) ? SKL.TEAMS.map(function (t) { return t.id; }) : ['JPN', 'TUR'];
+        var hId = ids[k % ids.length], aId = ids[(k + 1 + Math.floor(k / ids.length)) % ids.length];
+        if (aId === hId) aId = ids[(k + 1) % ids.length];
+        if (ids.length === 2) { hId = k % 3 === 2 ? 'TUR' : 'JPN'; aId = k % 3 === 2 ? 'JPN' : 'TUR'; }
+        var m = new SKL.Match({ home: hId, away: aId, humanTeam: human, silent: true,
+          difficulty: (location.hash.match(/diff=(\w+)/) || [])[1] || 'NORMAL',
+          weather: (location.hash.match(/weather=(\w+)/) || [])[1] || 'CLEAR', pitch: (location.hash.match(/pitch=(\w+)/) || [])[1] || 'GRASS' });
+        var stats = { specials: 0, restarts: 0, maxStill: 0, states: {}, knockdowns: 0, subsOk: true };
+        var origSpecial = m.onSpecial, origRestart = m.setupRestart, origGoal = m.scoreGoal;
+        stats.goalInfo = [];
+        m.scoreGoal = function (team, scorer) {
+          var b = this.ball, gk = this.otherTeam(team).gk();
+          stats.goalInfo.push((b.special || (b.shot && b.shot.duelGoal) ? 'SP' : b.shot ? 'SHOT' : 'LOOSE') +
+            ' from=' + (b.shot ? Math.round(Math.abs(b.shot.fromX - this.otherTeam(team).ownGoalX())) : '-') +
+            ' chk=' + (b.shot && b.shot.checked ? 1 : 0) + ' gk=' + gk.state + ' dy=' + Math.round(Math.abs(gk.y - b.y)) +
+            ' spd=' + b.speed().toFixed(1) + ' z=' + Math.round(b.z));
+          return origGoal.apply(this, arguments);
+        };
+        m.onSpecial = function (p, d) { stats.specials++; return origSpecial.call(this, p, d); };
+        m.setupRestart = function () { stats.restarts++; return origRestart.apply(this, arguments); };
+        var still = 0, lastX = 0, lastY = 0;
+        for (var t = 0; t < 60 * 60 * 14; t++) {
+          if (m.state === 'halftime') {
+            if (k === 1) { var tm = m.teams[0]; tm.substitute(2, tm.bench()[1], m); tm.formation = '1-2-2'; }
+            m.startSecondHalf();
+          }
+          if (m.state === 'fulltime') break;
+          m.savePrev(); m.update();
+          if (human === 0 && t % 7 === 0) {
+            // crude random "player": give the captain random inputs
+            var c = m.teams[0].captain;
+            c.input.mx = [-1, 0, 1][(t / 50 | 0) % 3]; c.input.my = [-1, 0, 1][(t / 70 | 0) % 3];
+            if (t % 140 === 0) m.teams[0].setOrder(['ATTACK', 'DEFEND', 'PRESS', 'PASSME'][(t / 140 | 0) % 4], m);
+            if (m.ball.owner === c && t % 91 === 0) c.shoot(m, 0);
+            if (m.ball.owner !== c && t % 63 === 0) c.slideTackle(m, 1, 0);
+            if (m.ball.owner !== c && t % 77 === 0) c.attack(m, 1, 0);
+            // direct orders to teammates (pass / cross / shoot / slide / charge)
+            var bo = m.ball.owner;
+            if (bo && bo !== c && bo.team === c.team && t % 35 === 0) m.teamCommand(c.team, bo, ['pass', 'cross', 'shoot'][(t / 35 | 0) % 3]);
+            if (bo && bo.team !== c.team && t % 49 === 0) { var mt = m.nearestMate(c.team, bo, c); if (mt) m.teamCommand(c.team, mt, t % 98 ? 'slide' : 'charge'); }
+          }
+          stats.states[m.state] = (stats.states[m.state] || 0) + 1;
+          m.allPlayers().forEach(function (p) { if (p.state === 'down' && p.stateT === 1) stats.knockdowns++; });
+          if (m.state === 'play') {
+            var b = m.ball;
+            if (Math.abs(b.x - lastX) + Math.abs(b.y - lastY) < 0.05) still++; else still = 0;
+            stats.maxStill = Math.max(stats.maxStill, still);
+            lastX = b.x; lastY = b.y;
+            if (isNaN(b.x) || isNaN(b.y) || isNaN(b.z)) { errors.push('NaN ball at tick ' + t); break; }
+          }
+          if (t % 600 === 0) SKL.Draw.match(SKL.render.ctx, m, 0.5);
+        }
+        var r = m.result();
+        out.matches.push({ score: r.home + ' ' + r.homeScore + '-' + r.awayScore + ' ' + r.away, shots: r.shots,
+          events: r.events.map(function (e) { return e.scorer + (e.own ? '(og)' : '') + ' ' + e.minute; }),
+          saves: m.saveStats, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
+          maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half });
+      }
+      // penalty shootouts (CPU vs CPU and with a human team that gives no input)
+      out.shootouts = [];
+      [null, 0].forEach(function (hum) {
+        var nPk = parseInt((location.hash.match(/pkN=(\d+)/) || [])[1] || '3', 10);
+        for (var r = 0; r < nPk; r++) {
+          var pm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: hum, silent: true });
+          pm.half = 2; pm.state = 'play';
+          pm.endHalf();
+          var n = 0;
+          while (pm.state !== 'fulltime' && n < 40000) {
+            pm.savePrev(); pm.update(); n++;
+            if (n % 500 === 0) SKL.Draw.match(SKL.render.ctx, pm, 0.5);
+          }
+          pm.pkStats = pm.pkStats || null;
+          var kk = pm.pk.kicks.map(function (a) { return a.map(function (x) { return x ? 'o' : 'x'; }).join(''); });
+          out.shootouts.push({ human: hum, ticks: n, state: pm.state, score: pm.pkScore, kicks: kk, result: pm.result().pk });
+        }
+      });
+      // 2-player modes (no keys pressed): must run to full time without errors
+      out.twoPlayer = [];
+      [{ team: 0, role: 'keeper' }, { team: 1, role: 'captain' }].forEach(function (p2) {
+        var tm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true, halfSeconds: 40, p2: p2 });
+        var n = 0;
+        while (tm.state !== 'fulltime' && n < 30000) {
+          if (tm.state === 'halftime') tm.startSecondHalf();
+          tm.savePrev(); tm.update(); n++;
+          if (n % 400 === 0) SKL.Draw.match(SKL.render.ctx, tm, 0.5);
+        }
+        var r2 = tm.result();
+        out.twoPlayer.push({ role: p2.role, ticks: n, state: tm.state, score: r2.homeScore + '-' + r2.awayScore, pk: r2.pk });
+      });
+      (function () {      // a held P2 key moves P2's captain
+        var vm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true, p2: { team: 1, role: 'captain' } });
+        vm.state = 'play';
+        var c2 = vm.teams[1].captain, x0 = c2.x;
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Numpad4' }));
+        for (var i = 0; i < 30; i++) { vm.savePrev(); vm.update(); }
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Numpad4' }));
+        SKL.input.clear();
+        out.p2Moves = Math.round(x0 - c2.x);
+      })();
+      out.pkLog = SKL.pkLog;
+      // mechanics checks
+      out.checks = {};
+      (function () {
+        var cm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true });
+        cm.state = 'play';
+        var c = cm.teams[0].captain, mate = cm.teams[0].onField.filter(function (q) { return q !== c && q.slot > 0; })[0];
+        c.x = mate.x; c.y = mate.y; c.vx = c.vy = 0;
+        c.jump(cm);
+        for (var i = 0; i < 4; i++) c.update(cm);
+        var ok = c.shoulderJump(cm);
+        out.checks.shoulderJump = ok && c.vz === 4.6 && mate.boostPose > 0;
+        var peak = 0; for (var j = 0; j < 80 && c.state === 'jump'; j++) { c.update(cm); peak = Math.max(peak, c.z); }
+        out.checks.shoulderPeak = Math.round(peak);
+        // special only near the top of the jump
+        var p2 = cm.teams[0].onField[2]; cm.ball.setOwner(p2); p2.jump(cm); p2.update(cm);
+        out.checks.earlyPressIsVolley = !p2.inSpecialWindow();
+        // special paths: biggest per-tick sideways step
+        out.checks.specialMaxStep = {};
+        Object.keys(SKL.SPECIALS).forEach(function (id) {
+          var b = new SKL.Ball(); var sh = cm.teams[0].onField[3];
+          b.x = 400; b.y = 40; b.z = 14;
+          b.startSpecial(sh, SKL.SPECIALS[id], SKL.FIELD_W + 12, 80);
+          var mx = 0, py = b.y;
+          for (var t = 0; t < 40; t++) { b.update(null); mx = Math.max(mx, Math.abs(b.y - py)); py = b.y; }
+          out.checks.specialMaxStep[id] = Math.round(mx * 10) / 10;
+        });
+      })();
+      // pause + result screens
+      SKL.loop.setScene(SKL.scenes.pause, { match: m, back: SKL.scenes.match });
+      SKL.scenes.pause.render(SKL.render.ctx);
+      SKL.scenes.pause.view = 'subs'; SKL.scenes.pause.render(SKL.render.ctx);
+      SKL.loop.setScene(SKL.scenes.result, m.result());
+      SKL.scenes.result.render(SKL.render.ctx);
+    } catch (e) {
+      errors.push(String(e && e.stack || e));
+    }
+    var pre = document.createElement('pre');
+    pre.id = 'result';
+    pre.textContent = JSON.stringify(out, null, 1);
+    document.body.appendChild(pre);
+    document.title = 'SELFTEST DONE';
+  }
+})();

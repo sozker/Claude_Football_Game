@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Street Kick League</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="screen" tabindex="0"></canvas>
+<noscript><p class="nojs">Street Kick League needs JavaScript enabled.</p></noscript>
+
+<!-- Core engine (classic scripts so the game works when opened straight from disk) -->
+<script src="js/core/namespace.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/core/render.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/loop.js"></script>
+
+<!-- Data: add new teams / specials here -->
+<script src="js/data/specials.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/data/sprites.js"></script>
+
+<!-- Game logic -->
+<script src="js/game/ball.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/team.js"></script>
+<script src="js/game/ai.js"></script>
+<script src="js/game/weather.js"></script>
+  <script src="js/game/match.js"></script>
+  <script src="js/game/shootout.js"></script>
+<script src="js/game/draw.js"></script>
+<script src="js/game/specialfx.js"></script>
+
+<!-- Screens -->
+<script src="js/scenes/menus.js"></script>
+<script src="js/scenes/roster.js"></script>
+<script src="js/scenes/lineup.js"></script>
+<script src="js/scenes/matchscene.js"></script>
+<script src="js/scenes/pause.js"></script>
+<script src="js/scenes/dev.js"></script>
+
+<script src="js/main.js"></script>
+</body>
+</html>

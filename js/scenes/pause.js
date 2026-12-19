@@ -1,0 +1,163 @@
+// Pause menu with substitutions (any time, unlimited) and formation changes.
+(function () {
+  var R = SKL.render, I = SKL.input, A = SKL.audio, UI = SKL.UI, U = SKL.util;
+  var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
+
+  SKL.scenes.pause = {
+    enter: function (arg) {
+      if (arg && arg.resume) { return; }        // back from the controls screen
+      this.match = arg.match;
+      this.back = arg.back;
+      this.halftime = !!arg.halftime;
+      this.team = this.match.humanTeam();
+      this.view = this.halftime && this.team ? 'subs' : 'menu';
+      this.subSel = 0; this.subPicked = -1; this.subCol = 0;
+      var self = this, m = this.match;
+      var items = [
+        { label: this.halftime ? 'BACK' : 'RESUME', action: function () { self.close(); } }
+      ];
+      if (this.team) {
+        items.push({ label: 'SUBSTITUTIONS', action: function () { self.view = 'subs'; self.subSel = 0; self.subPicked = -1; } });
+        items.push({
+          label: function () { return 'FORMATION  \u2190 ' + self.team.formation + ' \u2192'; },
+          left: function () { self.cycleFormation(-1); }, right: function () { self.cycleFormation(1); },
+          action: function () { self.cycleFormation(1); }
+        });
+      }
+      items.push({ label: 'CONTROLS', action: function () { SKL.loop.setScene(SKL.scenes.controls, SKL.scenes.pause); } });
+      items.push({ label: function () { return 'SOUND: ' + (A.isMuted() ? 'OFF' : 'ON'); }, action: function () { A.toggleMute(); } });
+      items.push({ label: 'QUIT TO TITLE', action: function () { self.view = 'quit'; self.quitSel = 1; } });
+      this.menu = new UI.Menu(items);
+    },
+    cycleFormation: function (d) {
+      var names = SKL.FORMATION_NAMES, k = names.indexOf(this.team.formation);
+      this.team.formation = names[(k + d + names.length) % names.length];
+    },
+    close: function () {
+      A.play('menuBack');
+      SKL.loop.setScene(this.back, { resume: true });
+    },
+    update: function () {
+      if (this.view === 'menu') {
+        if (I.pressed('pause') && !I.pressed('confirm')) { this.close(); return; }
+        this.menu.update();
+      } else if (this.view === 'quit') {
+        if (I.pressed('left') || I.pressed('right') || I.pressed('up') || I.pressed('down')) { this.quitSel = 1 - this.quitSel; A.play('menuMove'); }
+        if (I.pressed('confirm')) {
+          if (this.quitSel === 0) { A.stopMusic(); SKL.loop.setScene(SKL.scenes.title); }
+          else { this.view = 'menu'; A.play('menuBack'); }
+        } else if (I.pressed('back')) { this.view = 'menu'; A.play('menuBack'); }
+      } else if (this.view === 'subs') {
+        if (this.team) this.updateSubs(); else this.view = 'menu';
+      }
+    },
+    // two columns: on-field (0) and bench (1); index 6 in column 0 = formation, 7 = done
+    updateSubs: function () {
+      var t = this.team;
+      var bench = t.bench();
+      var rows = this.subCol === 0 ? 8 : bench.length;
+      if (I.pressed('up')) { this.subSel = (this.subSel + rows - 1) % rows; A.play('menuMove'); }
+      if (I.pressed('down')) { this.subSel = (this.subSel + 1) % rows; A.play('menuMove'); }
+      if (this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5 && (I.pressed('left') || I.pressed('right'))) {
+        var sp0 = t.onField[this.subSel];                     // play style
+        sp0.style = SKL.nextStyle(sp0.style, I.pressed('left') ? -1 : 1); A.play('menuMove'); return;
+      }
+      if (this.subCol === 0 && this.subSel === 6 && (I.pressed('left') || I.pressed('right'))) {
+        this.cycleFormation(I.pressed('left') ? -1 : 1); A.play('menuMove'); return;
+      }
+      if (I.pressed('confirm')) {
+        if (this.subCol === 0) {
+          if (this.subSel === 7) { this.doneSubs(); return; }
+          if (this.subSel === 6) { this.cycleFormation(1); A.play('menuMove'); return; }
+          this.subPicked = this.subSel; this.subCol = 1; this.subSel = 0; A.play('menuOk');
+        } else {
+          var incoming = bench[this.subSel];
+          if (incoming) {
+            t.substitute(this.subPicked, incoming, this.match);
+            A.play('menuOk');
+          }
+          this.subCol = 0; this.subSel = this.subPicked; this.subPicked = -1;
+        }
+      } else if (I.pressed('shoot') && this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5) {
+        // D: make this on-field player the captain
+        t.captain = t.onField[this.subSel];
+        t.applyLineup();
+        A.play('menuOk');
+      } else if (I.pressed('back')) {
+        A.play('menuBack');
+        if (this.subCol === 1) { this.subCol = 0; this.subSel = this.subPicked; this.subPicked = -1; }
+        else this.doneSubs();
+      }
+    },
+    doneSubs: function () {
+      if (this.halftime) { this.close(); return; }
+      this.view = 'menu';
+    },
+    render: function (ctx) {
+      SKL.Draw.match(ctx, this.match);
+      R.rect(0, 0, VW, VH, 'rgba(0,0,20,0.65)');
+      if (this.view === 'menu') {
+        R.box(VW / 2 - 100, 40, 200, 130, '#102050', '#ffffff');
+        R.text('PAUSED', VW / 2, 48, '#ffff60', { align: 'center', scale: 2 });
+        this.menu.draw(VW / 2, 74, 15);
+        UI.hint('ARROWS: CHOOSE   S: OK   ESC: RESUME');
+      } else if (this.view === 'quit') {
+        R.box(VW / 2 - 100, 70, 200, 70, '#102050', '#ffffff');
+        R.text('QUIT THIS MATCH?', VW / 2, 84, '#ffffff', { align: 'center' });
+        R.text('YES', VW / 2 - 30, 110, this.quitSel === 0 ? '#ffff40' : '#808080', { align: 'center' });
+        R.text('NO', VW / 2 + 30, 110, this.quitSel === 1 ? '#ffff40' : '#808080', { align: 'center' });
+      } else if (this.team) this.renderSubs(ctx);
+      else this.view = 'menu';
+    },
+    renderSubs: function (ctx) {
+      var t = this.team, td = t.data, self = this;
+      var bench = t.bench();
+      R.rect(0, 0, VW, VH, 'rgba(0,0,30,0.6)');
+      R.text('SUBSTITUTIONS  (' + t.subsMade + ' MADE)', 6, 4, '#ffff60');
+      function row(p, x, y, label, sel, picked) {
+        R.rect(x, y - 2, 176, 11, picked ? 'rgba(80,200,255,0.35)' : sel ? 'rgba(255,255,0,0.22)' : 'rgba(0,0,0,0.35)');
+        R.text(label, x + 3, y, label === 'GK' ? '#ffd040' : '#80c0ff');
+        R.text(p.data.short, x + 24, y, sel ? '#ffff60' : '#ffffff');
+        if (p === t.captain) R.text('C', x + 86, y, '#ffd800');
+        if (p.style && p.style !== 'FREE' && label !== 'SUB') R.text(p.style.charAt(0), x + 93, y, SKL.STYLE_COLOR[p.style]);
+        var pct = p.staminaPct();
+        R.rect(x + 100, y, 52, 7, '#000');
+        R.rect(x + 101, y + 1, Math.round(50 * pct), 5, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
+        R.text(p.data.pos, x + 156, y, '#a0a0a0');
+      }
+      R.text('ON THE PITCH', 6, 18, '#c0c0c0');
+      t.onField.forEach(function (p, i) {
+        var role = i === 0 ? 'GK' : t.role(p);
+        row(p, 4, 30 + i * 12, role, self.subCol === 0 && self.subSel === i, self.subPicked === i);
+      });
+      var onForm = this.subCol === 0 && this.subSel === 6;
+      R.rect(4, 104, 176, 11, onForm ? 'rgba(255,255,0,0.22)' : 'rgba(0,0,0,0.35)');
+      R.text('FORMATION \u2190 ' + t.formation + ' \u2192', 8, 106, onForm ? '#ffff60' : '#ffffff');
+      var onDone = this.subCol === 0 && this.subSel === 7;
+      R.rect(4, 118, 176, 11, onDone ? 'rgba(255,255,0,0.3)' : 'rgba(0,0,0,0.35)');
+      R.text(this.halftime ? '\u25B6 DONE - START 2ND HALF MENU' : '\u25B6 DONE', 8, 120, onDone ? '#ffff60' : '#80ff80');
+
+      R.text('BENCH', 200, 18, '#c0c0c0');
+      bench.forEach(function (p, i) {
+        row(p, 200, 30 + i * 12, 'SUB', self.subCol === 1 && self.subSel === i, false);
+      });
+      // details of the highlighted player
+      var cur = null;
+      if (this.subCol === 0 && this.subSel < 6) cur = t.onField[this.subSel];
+      else if (this.subCol === 1) cur = bench[this.subSel];
+      if (cur) {
+        var pd = cur.data;
+        R.box(4, 136, 376, 72, '#141c40', '#606080');
+        R.text('#' + pd.num + ' ' + pd.name + '  (' + pd.pos + ')', 10, 142, '#ffff60');
+        var st = pd.stats;
+        R.text('SPD ' + st.speed + '  SHT ' + st.shoot + '  TCK ' + st.tackle + '  PAS ' + st.pass + '  STR ' + st.strength + '  STA ' + st.stamina, 10, 156, '#ffffff');
+        R.text('OBEY ' + pd.traits.obey + '  AGGRO ' + pd.traits.aggro + '  SELFISH ' + pd.traits.selfish, 10, 168, '#c0c0c0');
+        var sp = SKL.SPECIALS[pd.special];
+        R.text('SPECIAL: ' + (sp ? sp.name : '-'), 10, 180, sp ? sp.color : '#fff');
+        R.text('ENERGY ' + Math.round(cur.staminaPct() * 100) + '%', 10, 192, '#80ff80');
+      }
+      UI.hint(this.subCol === 1 ? 'CHOOSE WHO COMES ON   A: CANCEL'
+        : 'S: TAKE OFF  \u2190\u2192: STYLE  D: CAPTAIN  A: DONE');
+    }
+  };
+})();
