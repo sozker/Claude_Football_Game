@@ -118,8 +118,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - v1.7b: `SKL.STAMINA_DRAIN` 0.67 scales run/jump/slide/charge stamina costs (not special costs or damage). Special
   cut-in 64 ticks (`onSpecial`), super-save intro `INTRO` 56: both about 1 s longer than before.
 - Super shots: no two players in a team share one (`unique_specials` in build_squads.py; keepers get '-').
-  Turkey's 4 FW have signature shots WOLF/DRUM/EYE/FERRY, France's ROOSTER/TGV/GARGOYLE/GOLD (js/data/specials.js, with hooks aim/speedMul/fly/
-  hitDefender/reach/skipKeeper/keeperMod/onKeeper/onParry/heavy used by ball.js and match.js; drawings in specialfx.js).
+  Turkey's 4 FW have signature shots WOLF/DRUM/EYE/FERRY, France's ROOSTER/TGV/GARGOYLE/GOLD, Argentina's
+  SUN/CONDOR/TANGO (the user's 4th, Glaciar Moreno, is unused: ARG has 3 FW) (js/data/specials.js, with hooks aim/speedMul/fly/
+  hitDefender/reach/skipKeeper/keeperMod/onKeeper/onParry/recoverT/heavy used by ball.js and match.js; drawings in specialfx.js).
   Self-test `checks.signature`: each fired 30 times, all must show their own rule (pierced/shoved/snapped/popped/spiked/orbited); goal rates should stay similar (~11-20 of 30).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

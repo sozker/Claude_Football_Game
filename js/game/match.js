@@ -748,7 +748,7 @@
         return;
       }
       gk.takeDamage(def ? def.power * 2 : 10);
-      gk.hurt(this, 30, D.goalDir * 0.8);
+      gk.hurt(this, (def && def.recoverT) || 30, D.goalDir * 0.8);   // some shots (glare) keep him down longer
       gk.dive = 0;
       this.notice('GREAT SAVE! ' + gk.data.short, '#80ffff', 100);
       this.burst(ball.x, ball.y, ball.z, '#ffffff', 16);

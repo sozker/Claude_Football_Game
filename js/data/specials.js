@@ -311,6 +311,88 @@ SKL.SPECIALS = {
     }
   };
 
+  // ---------------------------------------------------------------- Argentina's signature shots (one per forward)
+  // 1. The Sun of May: dead straight, no drop. Its glare makes defenders in the lane flinch and keeps a keeper who
+  //    parried it down for longer, leaving the rebound for a trailing striker.
+  SKL.SPECIALS.SUN = {
+    name: 'SOL DE MAYO', speed: 8.0, power: 10, cost: 24, color: '#ffc820', trail: 'sun', reach: 16, recoverT: 56,
+    path: function () { return { z: 7 }; },
+    hitDefender: function (match, p, ball, s) {
+      if (U.dist(p.x, p.y, ball.x, ball.y) > 10) {      // the glare ring: a flinch that spoils a late tackle
+        p.hurt(match, 6, 0); p.flashT = 6; match.textPop(p, 'GLARE!', '#ffe060');
+        return true;
+      }
+      if (!p.isDown() && p.z < 1 && p.st.strength >= 13 && U.chance(0.2)) return 'block';   // planted square in front of it
+      return false;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) < 4 ? 0.15 : 0; },   // square on: takes it in the chest
+    onParry: function (match, gk, ball, D) {             // blinded: the rebound drops into the box
+      ball.kick(gk, -D.goalDir * U.rand(1.4, 2.2), U.rand(-2, 2), 2);
+      match.notice('BLINDED BY THE SUN!', '#ffe060', 70);
+    }
+  };
+
+  // 2. An Andean condor: climbs high over everything, drifts across on a thermal, then swoops down to the far post.
+  SKL.SPECIALS.CONDOR = {
+    name: 'CONDOR ANDINO', speed: 6.0, power: 9, cost: 24, color: '#e8e8f0', trail: 'condor', blockText: ' INTERCEPTS THE SWOOP!',
+    aim: function (s) {
+      var top = s.y0 < goalMid();
+      s.targetY = top ? SKL.GOAL_BOTTOM - 5 : SKL.GOAL_TOP + 5;   // the far post
+      s.drift = top ? -1 : 1;                            // first drifts toward the near side
+    },
+    path: function (p, t, side, s) {
+      var L = Math.max(1, Math.abs(goalLine(s) - s.x0)), done = Math.abs(s.cx - s.x0);
+      var k = U.clamp(done / L, 0, 1), kd = U.clamp(done / Math.max(1, L - 30), 0, 1);
+      var z = k < 0.55 ? 4 + 34 * Math.sin(k / 0.55 * Math.PI / 2) : 38 - 30 * ((k - 0.55) / 0.45);   // climb, then swoop
+      return { dy: Math.sin(kd * Math.PI) * 26 * s.drift, z: z };
+    },
+    fly: function (ball, s, match) { if (s.gkY0 === undefined) s.gkY0 = keeperOf(match, s).y; },
+    hitDefender: function (match, p, ball, s) {
+      var near = boxDist(s, ball.x) < 50;
+      if (near && p.z > 4 && U.chance(0.5)) return 'block';                       // a timed leap at the swoop
+      if (near && p.st.speed >= 14 && U.chance(0.3)) return 'block';              // a quick full-back tracking back
+      return true;                                       // everything else is under it
+    },
+    keeperMod: function (match, gk, s) {
+      var nearPost = s.drift < 0 ? SKL.GOAL_TOP : SKL.GOAL_BOTTOM, y0 = s.gkY0 === undefined ? gk.y : s.gkY0;
+      if (Math.abs(y0 - nearPost) < 10) return -0.15;    // camped on the near post: scrambles across too late
+      return Math.abs(y0 - goalMid()) < 6 ? 0.12 : 0;    // held the centre: cuts the angle
+    }
+  };
+
+  // 3. A tango rose: fired brisk, stops dead for a beat, then cuts forward on a new line. Early tackles and keepers
+  //    who go early are left behind; a patient keeper smothers it.
+  SKL.SPECIALS.TANGO = {
+    name: 'TANGO CORTADO', speed: 7.6, power: 7, cost: 20, color: '#e02848', trail: 'tango',
+    path: function () { return { z: 8 }; },
+    speedMul: function (s) { return s.stallT > 0 ? 0 : 1; },
+    fly: function (ball, s, match) {
+      if (s.stallT > 0) {
+        if (--s.stallT === 0) {                          // the cut: a shifted lane, away from the keeper
+          var gk = keeperOf(match, s), pr = prog(s), nt = U.clamp(s.targetY + (gk.y < s.targetY ? 14 : -14), SKL.GOAL_TOP + 4, SKL.GOAL_BOTTOM - 4);
+          s.targetY = nt; s.y0 = pr < 1 ? (ball.y - pr * nt) / (1 - pr) : ball.y;   // carry on smoothly from here
+          match.sfx('kick');
+          match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: 'CORTE!', life: 20, fade: true, color: '#ff8098' });
+        }
+        return;
+      }
+      if (s.stalled || prog(s) < 0.45) return;
+      s.stalled = true; s.stallT = 6;                    // the hesitation: about 0.2 s
+      var gk = keeperOf(match, s);
+      if (U.chance(U.clamp(0.6 - (gk.st.tackle - 10) * 0.04, 0.25, 0.7))) {   // he bites on the first kick
+        s.committed = true;
+        gk.keeperDive(match, U.sign(s.targetY - gk.y) || U.pick([-1, 1]), 'side', 1);
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },          // stuck in his dive
+    keeperMod: function () { return 0.2; },              // a patient keeper is set for it
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide' || p.state === 'charge') { match.textPop(p, 'SOLD!', '#ff8098'); return true; }   // committed early
+      return false;
+    },
+    onParry: function () { return 'held'; }              // he waited it out: smothered, no power left in it
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

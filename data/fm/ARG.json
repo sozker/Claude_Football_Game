@@ -229,8 +229,8 @@
    "long_throws": 4,
    "penalty_taking": 15
   },
-  "default": true,
-  "special": "VANISH"
+  "special": "CONDOR",
+  "default": true
  },
  {
   "name": "Lionel Messi",
@@ -276,9 +276,9 @@
    "long_throws": 4,
    "penalty_taking": 17
   },
+  "special": "SUN",
   "default": true,
-  "captain": true,
-  "special": "COMET"
+  "captain": true
  },
  {
   "name": "Juan Musso",
@@ -365,7 +365,7 @@
    "long_throws": 8,
    "penalty_taking": 8
   },
-  "special": "ZIGZAG"
+  "special": "COMET"
  },
  {
   "name": "Nicolás Tagliafico",
@@ -411,7 +411,7 @@
    "long_throws": 13,
    "penalty_taking": 6
   },
-  "special": "PHOENIX"
+  "special": "ZIGZAG"
  },
  {
   "name": "Nico Paz",
@@ -503,7 +503,7 @@
    "long_throws": 4,
    "penalty_taking": 14
   },
-  "special": "CANNON"
+  "special": "PHOENIX"
  },
  {
   "name": "Gianluca Prestianni",
@@ -549,6 +549,6 @@
    "long_throws": 5,
    "penalty_taking": 10
   },
-  "special": "SPLIT"
+  "special": "TANGO"
  }
 ]

@@ -90,9 +90,9 @@ TEAMS = {
    'Alexis Mac Allister': ('MAC ALLISTER', 20, L('curly', '#b0703a', '#f2cdb0', beard='stubble', expr='calm')),
    'Enzo Fern\u00e1ndez': ('ENZO', 24, L('quiff', '#2a1a12', beard='stubble', expr='grit')),
    'Nico Paz': ('PAZ', 18, L('swept', '#2a1a12', expr='calm')),
-   'Lionel Messi': ('MESSI', 10, L('swept', '#3a2418', beard='full', expr='calm')),
-   'Lautaro Mart\u00ednez': ('LAUTARO', 22, L('short', '#1e1410', beard='short', expr='grit')),
-   'Gianluca Prestianni': ('PRESTIANNI', 7, L('curly', '#1e1410', expr='grin'))}},
+   'Lionel Messi': ('MESSI', 10, L('swept', '#3a2418', beard='full', expr='calm'), 'SUN'),
+   'Lautaro Mart\u00ednez': ('LAUTARO', 22, L('short', '#1e1410', beard='short', expr='grit'), 'CONDOR'),
+   'Gianluca Prestianni': ('PRESTIANNI', 7, L('curly', '#1e1410', expr='grin'), 'TANGO')}},
  'BRA': {'folder': 'Brazil', 'captain': 'Marquinhos', 'header': """    id: 'BRA', name: 'BRAZIL', shortName: 'BRA',
     kit: { shirt: '#107642', shirtDark: '#0a4929', shorts: '#1e48b0', socks: '#107642',
            gkShirt: '#96d430', gkDark: '#638c20', number: '#f6d63a', hud: '#7cb497',
@@ -193,7 +193,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD']   # Turkey's and France's own shots (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO']   # Turkey's, France's and Argentina's own shots (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

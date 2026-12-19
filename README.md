@@ -102,6 +102,17 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Tourbillon d'Or** (Thuram): a spinning gilded vortex bent round to the far post. If the keeper is covering it,
     it hangs and orbits in the goalmouth, then swings to the other side. Its slipstream tugs defenders in and tangles
     slide tackles; a parry spins back to an attacker, but a composed keeper can smother it.
+- Argentina's forwards (Glaciar Moreno is not used yet: the squad has only three forwards):
+  - **Sol de Mayo** (Messi): the Sun of May, 32 straight and wavy rays spinning like a sawblade in a sky-blue halo.
+    Dead straight with no drop. Its glare makes defenders near the lane flinch (spoiling a late tackle); one planted
+    square in front can still block it. A keeper square to it takes it in the chest, but one who only parries it is
+    blinded for longer and the rebound drops into the box.
+  - **Condor Andino** (Lautaro): a broad-winged condor with its shadow right below it. Climbs over everything, drifts
+    toward the near side on a thermal, then swoops down to the far post. Only a timed leap or a fast full-back near
+    goal can stop the swoop. Beats a keeper camped on the near post; one holding the centre cuts the angle.
+  - **Tango Cortado** (Prestianni): a crimson rose with gold, sky-blue and white ribbons. Fired brisk, it stops dead for
+    a beat, then cuts forward on a new line away from the keeper. Slide tackles and charges are sold; a keeper who
+    dives on the first kick is left stuck in his dive, but a patient one smothers it (little power).
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

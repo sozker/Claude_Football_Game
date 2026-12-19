@@ -606,6 +606,120 @@
     }
   };
 
+  // ===================================================== Argentina's signature shots
+  // ------------------------------------------------------------ SOL DE MAYO: the sun disc with 32 rays, sawblade-spinning
+  FX.SUN = {
+    tint: '#fff0a0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 4 === 0) particle(m, { x: b.x, y: b.y, z: b.z, ring: true, r: 4, dr: 1.5, flat: 1, life: 9, fade: true, color: '#fff0a0' });   // glare ring
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.5, vy: 0, vz: U.rand(-0.2, 0.3),
+        life: 10, float: true, star: true, color: U.chance(0.5) ? '#ffffff' : '#ffd040' });
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {
+        var p = tp(tr[i], camX, ox, oy); ctx.globalAlpha = (i + 1) / tr.length * 0.45;
+        disc(ctx, p[0], p[1], 1.5 + (i + 1) / tr.length * 3, i % 2 ? '#ffb020' : '#fff0a0');
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ffc820', '#ffffff'); return; }
+      ctx.globalAlpha = 0.3; disc(ctx, sx, sy, 11, '#74acdf'); ctx.globalAlpha = 1;   // celeste halo
+      var spin = m.tick * 0.35, pulse = 1 + 0.15 * Math.sin(m.tick * 0.9);
+      for (var i = 0; i < 32; i++) {                       // 32 rays, straight and wavy in turn
+        var a = spin + i / 32 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), r0 = 4.2, r1 = (i % 2 ? 8.6 : 7.4) * pulse;
+        if (i % 2) line(ctx, sx + c * r0, sy + sn * r0, sx + c * r1, sy + sn * r1, '#ffd030', 0.5);
+        else {
+          var px0 = sx + c * r0, py0 = sy + sn * r0, w = 0.7;
+          for (var q = 1; q <= 3; q++) {
+            var rr = r0 + (r1 - r0) * q / 3, off = (q % 2 ? w : -w);
+            var px1 = sx + c * rr - sn * off, py1 = sy + sn * rr + c * off;
+            line(ctx, px0, py0, px1, py1, '#fff0a0', 0.5); px0 = px1; py0 = py1;
+          }
+        }
+      }
+      disc(ctx, sx, sy, 4.4, '#e8a010');                   // the disc
+      disc(ctx, sx, sy, 3.6, '#ffc820');
+      disc(ctx, sx - 0.8, sy - 0.8, 1.6, '#fff0a0');
+      px(ctx, sx - 1.5, sy - 0.5, 0.5, 0.5, '#a06000'); px(ctx, sx + 1, sy - 0.5, 0.5, 0.5, '#a06000');   // the sun's face
+      px(ctx, sx - 0.5, sy + 1.2, 1, 0.5, '#a06000');
+    }
+  };
+
+  // ------------------------------------------------------------ CONDOR ANDINO: a broad-winged condor with its shadow below
+  FX.CONDOR = {
+    tint: '#e0e0e8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) for (var k = -1; k <= 1; k += 2) particle(m, { x: b.x - s.dir * 3, y: b.y + k * 1, z: b.z + 2 + k * 6, vx: -s.dir * 0.9, vy: 0, vz: 0,
+        life: 9, float: true, fade: true, size: 0.5, color: '#f0f8ff' });   // wind streaks off the wingtips
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special; if (s.t < 5) return;
+      var gx = sx, gy = PT + b.y + oy;
+      ctx.globalAlpha = 0.35; ell(ctx, gx, gy, 9, 1.6, '#101018'); ctx.globalAlpha = 1;   // its shadow, right below it
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#74acdf', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy, s.dir), bank = Math.sin(m.tick * 0.12) * 2, flap = Math.sin(m.tick * 0.3);
+      for (var i = 0; i < 6; i++) {                        // broad wings, fingered tips
+        f.l(-1, -1, -5 - i * 0.4, -9 - bank + i * 1.4 - flap, '#1a1a20', 1);
+        f.l(-1, 0, -4 - i * 0.4, 7 - bank - i * 1.2 + flap, '#1a1a20', 1);
+      }
+      f.l(-5, -9 - bank - flap, -7, -10 - bank - flap, '#2a2a32', 0.5); f.l(-4, 7 - bank + flap, -6, 8 - bank + flap, '#2a2a32', 0.5);
+      f.l(-2, -1, -4, -6 - bank - flap, '#f0f0f0', 0.5); f.l(-2, 0, -3.5, 4.5 - bank + flap, '#f0f0f0', 0.5);   // white wing bars
+      f.e(-1, 0, 5, 2.2, '#24242c');                       // body
+      f.r(-7, -1, 3, 2, '#24242c');                        // tail
+      f.e(3.6, -0.2, 1.6, 1.4, '#f4f4f4');                 // white collar ruff
+      f.d(5.3, -0.4, 1.3, '#8a5a50');                      // bare head
+      f.r(6.3, -0.6, 1.4, 0.8, '#e8d8a0'); f.r(7.4, -0.1, 0.6, 0.8, '#e8d8a0');   // hooked beak, pointing down the line
+      f.r(5.4, -1, 0.5, 0.5, '#101010');
+    }
+  };
+
+  // ------------------------------------------------------------ TANGO CORTADO: a crimson rose in filigree ribbons
+  FX.TANGO = {
+    tint: '#ffd0d8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 4 === 0 || s.stallT > 0) particle(m, { x: b.x, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-2, 2), vx: -s.dir * U.rand(0.3, 0.9) + U.rand(-0.3, 0.3),
+        vy: U.rand(-0.3, 0.3), vz: U.rand(-0.4, 0.2), life: 16, float: true, fade: true, size: 1.5, color: U.chance(0.6) ? '#e02848' : '#ff90a8' });   // petals
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      var s = b.special; if (s.t < 5) return;
+      var cols = ['#e8b830', '#74acdf', '#ffffff'];
+      for (var r = 0; r < 3; r++) {                        // filigree ribbons curling back like whip-tails
+        var x0 = sx, y0 = sy;
+        for (var i = 1; i <= 8; i++) {
+          var x1 = sx - s.dir * i * 2.2, y1 = sy + (r - 1) * 2.5 + Math.sin(m.tick * 0.5 + i * 0.8 + r * 2) * (1 + i * 0.35);
+          ctx.globalAlpha = 1 - i / 10; line(ctx, x0, y0, x1, y1, cols[r], 0.5); x0 = x1; y0 = y1;
+        }
+        px(ctx, x0 - 0.5, y0 - 0.5, 1, 1, cols[r]);        // the curl at the end
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e02848', '#ffd0d8'); return; }
+      var step = s.stallT > 0 ? ((m.tick >> 1) % 2 ? 1 : -1) : ((m.tick >> 2) % 2 ? 0.5 : 0);   // a two-frame step-over flicker
+      sx += step;
+      disc(ctx, sx, sy, 5, '#8a0820');                     // the rose
+      disc(ctx, sx, sy, 4, '#c81838');
+      var spin = m.tick * 0.3;
+      for (var i = 0; i < 5; i++) {                        // petals spiralling in
+        var a = spin + i * 1.256;
+        disc(ctx, sx + Math.cos(a) * 2.4, sy + Math.sin(a) * 2.4, 1.6, i % 2 ? '#e83050' : '#d02040');
+      }
+      disc(ctx, sx, sy, 1.4, '#ff6080'); px(ctx, sx - 0.25, sy - 0.25, 0.5, 0.5, '#ffd0d8');
+      line(ctx, sx - s.dir * 4, sy + 3, sx - s.dir * 7, sy + 5, '#308040', 0.5);   // a stem leaf
+      disc(ctx, sx - s.dir * 6, sy + 4, 1, '#40a050');
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;
