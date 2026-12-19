@@ -115,11 +115,11 @@ SKL.TEAMS = [
         look: { style: 'buzz', hair: '#141010', skin: '#6a4430', expr: 'calm' } },
       { name: 'Levi Colwill', short: 'COLWILL', num: 5, pos: 'DF', stats: { speed: 12, shoot: 4, tackle: 12, pass: 12, strength: 12, stamina: 11 }, traits: { obey: 9, aggro: 9, selfish: 7 }, special: 'DRILL', default: true,
         look: { style: 'quiff', hair: '#3a2418', skin: '#d8a882', expr: 'calm' } },
-      { name: 'Declan Rice', short: 'RICE', num: 4, pos: 'MF', stats: { speed: 11, shoot: 10, tackle: 13, pass: 12, strength: 12, stamina: 15 }, traits: { obey: 15, aggro: 11, selfish: 4 }, special: 'PHOENIX', default: true,
+      { name: 'Declan Rice', short: 'RICE', num: 4, pos: 'MF', stats: { speed: 11, shoot: 10, tackle: 13, pass: 12, strength: 12, stamina: 15 }, traits: { obey: 15, aggro: 11, selfish: 4 }, special: 'FOG', default: true,
         look: { style: 'short', hair: '#5a3a22', skin: '#f0c8a8', expr: 'fierce' } },
-      { name: 'Harry Kane', short: 'KANE', num: 9, pos: 'FW', stats: { speed: 10, shoot: 15, tackle: 6, pass: 15, strength: 13, stamina: 13 }, traits: { obey: 13, aggro: 11, selfish: 6 }, special: 'COMET', default: true, captain: true,
+      { name: 'Harry Kane', short: 'KANE', num: 9, pos: 'FW', stats: { speed: 10, shoot: 15, tackle: 6, pass: 15, strength: 13, stamina: 13 }, traits: { obey: 13, aggro: 11, selfish: 6 }, special: 'LION', default: true, captain: true,
         look: { style: 'short', hair: '#8a6a44', skin: '#f2cdb0', expr: 'calm' } },
-      { name: 'Bukayo Saka', short: 'SAKA', num: 7, pos: 'FW', stats: { speed: 13, shoot: 13, tackle: 7, pass: 12, strength: 11, stamina: 14 }, traits: { obey: 14, aggro: 10, selfish: 8 }, special: 'ZIGZAG', default: true,
+      { name: 'Bukayo Saka', short: 'SAKA', num: 7, pos: 'FW', stats: { speed: 13, shoot: 13, tackle: 7, pass: 12, strength: 11, stamina: 14 }, traits: { obey: 14, aggro: 10, selfish: 8 }, special: 'BIGBEN', default: true,
         look: { style: 'buzz', hair: '#141010', skin: '#5a3a26', expr: 'grin' } },
       { name: 'Dean Henderson', short: 'HENDERSON', num: 13, pos: 'GK', stats: { speed: 10, shoot: 9, tackle: 12, pass: 10, strength: 10, stamina: 10 }, traits: { obey: 11, aggro: 12, selfish: 8 }, special: '-',
         look: { style: 'short', hair: '#6a4a2c', skin: '#f0c8a8', beard: 'stubble', expr: 'fierce' } },
@@ -131,7 +131,7 @@ SKL.TEAMS = [
         look: { style: 'buzz', hair: '#141010', skin: '#8a5a3c', beard: 'stubble', expr: 'grit', wrist: true } },
       { name: 'Cole Palmer', short: 'PALMER', num: 20, pos: 'MF', stats: { speed: 12, shoot: 14, tackle: 5, pass: 13, strength: 7, stamina: 13 }, traits: { obey: 9, aggro: 6, selfish: 10 }, special: 'SPLIT',
         look: { style: 'short', hair: '#3a2a1e', skin: '#f0c8a8', expr: 'calm' } },
-      { name: 'Phil Foden', short: 'FODEN', num: 11, pos: 'FW', stats: { speed: 13, shoot: 12, tackle: 6, pass: 14, strength: 8, stamina: 11 }, traits: { obey: 12, aggro: 6, selfish: 8 }, special: 'TORNADO',
+      { name: 'Phil Foden', short: 'FODEN', num: 11, pos: 'FW', stats: { speed: 13, shoot: 12, tackle: 6, pass: 14, strength: 8, stamina: 11 }, traits: { obey: 12, aggro: 6, selfish: 8 }, special: 'SWORD',
         look: { style: 'short', hair: '#b08850', skin: '#f2cdb0', expr: 'grin' } }
     ]
   },

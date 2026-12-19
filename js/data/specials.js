@@ -521,6 +521,113 @@ SKL.SPECIALS = {
     }
   };
 
+  // ---------------------------------------------------------------- England's signature shots
+  function snap01(f) { return f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f); }
+
+  // 1. A heraldic lion: a blistering low volley. Its roar breaks the poise of defenders stepping into the lane;
+  //    weak keepers fumble it back into the six-yard box.
+  SKL.SPECIALS.LION = {
+    name: 'LIONHEART VOLLEY', speed: 8.2, power: 10, cost: 24, color: '#ffc030', trail: 'lion', reach: 18,
+    path: function () { return { z: 6 }; },
+    hitDefender: function (match, p, ball, s) {
+      if (U.dist(p.x, p.y, ball.x, ball.y) > 10) {      // the roar cone: a poise break, his block is gone
+        p.hurt(match, 6, 0); p.flashT = 5; match.textPop(p, 'ROAR!', '#ffc030');
+        return true;
+      }
+      if (prog(s) < 0.4 && p.z < 1 && p.st.strength >= 14 && U.chance(0.3)) return 'block';   // held his ground early
+      return false;
+    },
+    keeperMod: function (match, gk) {
+      return (Math.abs(gk.y - match.ball.y) < 4 ? 0.12 : 0) - (gk.st.tackle + gk.st.strength < 24 ? 0.08 : 0);
+    },
+    onParry: function (match, gk, ball, D) {
+      if (gk.st.tackle + gk.st.strength < 26) {         // glove break: knocked straight back into the six-yard box
+        ball.kick(gk, -D.goalDir * U.rand(1, 1.6), U.rand(-1.5, 1.5), 1.5);
+        match.notice('GLOVE BREAK!', '#ffc030', 70);
+      }
+    }
+  };
+
+  // 2. A bronze bell: launched slow, hangs high over the midfield, then drops hard as the clock strikes twelve.
+  SKL.SPECIALS.BIGBEN = {
+    name: 'BIG BEN CHIME', speed: 6.0, power: 9, cost: 24, color: '#e0a040', trail: 'bigben', blockText: ' READS THE DROP!', recoverT: 54,
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 0);
+      if (k < 0.6) return { z: 4 + 32 * Math.sin(k / 0.6 * Math.PI / 2) };
+      return { z: Math.max(4, 36 - 30 * Math.pow((k - 0.6) / 0.4, 1.5)) };
+    },
+    speedMul: function (s) { return s.struck ? 1.4 : 1; },             // the chime: it accelerates down
+    fly: function (ball, s, match) {
+      if (s.t % 6 === 0) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, ring: true, r: 3, dr: 1.2, life: 12, fade: true, color: '#ffc060' });
+      if (!s.struck && kKeeper(s, 0) >= 0.6) {
+        s.struck = true; match.shake(3); if (!match.silent) match.sfx('ting');
+        match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: 'BONG!', life: 22, fade: true, color: '#ffd080' });
+      }
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.struck && boxDist(s, ball.x) < 70 && p.st.speed >= 14 && U.chance(0.35)) return 'block';   // tracked back and read it
+      if (p.z > 3) { match.textPop(p, 'TOO EARLY!', '#ffd080'); return true; }   // jumped too soon: it falls past him
+      p.hurt(match, 14, s.dir * 0.6); p.flashT = 4;                            // the bass vibration knocks him off balance
+      return true;
+    },
+    onKeeper: function (match, gk) {                     // a radial chime shockwave on the gloves
+      for (var i = 0; i < 3; i++) match.particles.push({ x: gk.x, y: gk.y, z: 10, ring: true, r: 2 + i * 3, dr: 1.8, life: 14, fade: true, color: i % 2 ? '#ffffff' : '#ffc060' });
+      match.shake(5);
+    },
+    onParry: function (match, gk, ball, D) { ball.kick(gk, -D.goalDir * U.rand(1.2, 2), U.rand(-2, 2), 2.2); }   // a live rebound
+  };
+
+  // 3. A legendary sword: razor flat to the side netting. Slices through one defender; a second one in the box can
+  //    deflect it. If the shooter is spent (or just off), it sails wide.
+  SKL.SPECIALS.SWORD = {
+    name: 'EXCALIBUR STRIKE', speed: 8.6, power: 9, cost: 22, color: '#a0e0ff', trail: 'sword',
+    aim: function (s, by) {
+      var top = s.y0 < goalMid();
+      s.targetY = top ? SKL.GOAL_BOTTOM - 4 : SKL.GOAL_TOP + 4;   // the far side netting
+      if (by.staminaPct() < 0.3 || U.chance(0.08)) s.targetY += top ? 9 : -9;   // a fraction off: wide of the post
+    },
+    path: function () { return { z: 5 }; },
+    hitDefender: function (match, p, ball, s) {
+      s.cuts = (s.cuts || 0) + 1;
+      if (s.cuts >= 2 && boxDist(s, ball.x) < 76) {      // a second man in the box deflects the blade
+        s.targetY += U.pick([-1, 1]) * U.rand(5, 10); match.textPop(p, 'DEFLECTED!', '#a0e0ff');
+        return true;
+      }
+      p.takeDamage(s.def.power * 2); p.knockDown(match, 60, s.dir * 2); p.flashT = 4;
+      match.textPop(p, 'SLICED!', '#e0f8ff');
+      return true;                                       // and it carries on, on line
+    },
+    keeperMod: function (match, gk) { return gk.state === 'dive' ? -0.15 : 0; }   // slips past half-committed fingertips
+  };
+
+  // 4. A pocket of London fog: goes misty through the middle third, then reveals itself with a sharp late bend.
+  //    Keepers who dive at the reveal often go the wrong way; a patient one catches it.
+  SKL.SPECIALS.FOG = {
+    name: 'THAMES FOGGER', speed: 7.0, power: 7, cost: 20, color: '#b0c0d8', trail: 'fog',
+    aim: function (s) { s.targetY = goalMid() + (s.y0 < goalMid() ? -4 : 4); },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 30);
+      return { dy: s.snapDir ? s.snapDir * 16 * snap01((k - 0.66) / 0.14) : 0, dz: 0 };
+    },
+    fly: function (ball, s, match) {
+      var k = kKeeper(s, 30);
+      s.fogged = k > 0.33 && k < 0.66;
+      if (!s.snapDir && k >= 0.66) {                     // the reveal: bends away from where the keeper stands
+        var gk = keeperOf(match, s);
+        s.snapDir = gk.y < goalMid() ? 1 : -1;
+        match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: 'REVEAL!', life: 20, fade: true, color: '#ffd080' });
+        if (U.chance(U.clamp(0.55 - (gk.st.tackle - 10) * 0.04, 0.2, 0.65))) { s.committed = true; gk.keeperDive(match, -s.snapDir, 'side', 1); }   // the wrong way
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function () { return 0.15; },             // stayed planted on his line
+    hitDefender: function (match, p, ball, s) {
+      if (s.fogged) { match.textPop(p, 'LOST IT!', '#b0c0d8'); return true; }   // can't see it in the fog
+      return false;
+    },
+    onParry: function () { return 'held'; }              // both hands, cleanly
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

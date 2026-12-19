@@ -129,6 +129,19 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Pororoca Wave** (João Pedro): a tidal-bore crest of teal water and foam, wider than a normal shot. Steady pace;
     sweeps defenders off their lane. A parry shoves the keeper sideways and sends a fast rebound across the goal,
     but a keeper who steps square into the middle of it absorbs it.
+- England's (3 forwards, so Rice plays the fourth):
+  - **Lionheart Volley** (Kane): a charging heraldic lion in gold with a St George's cross glint. A low, blistering
+    volley; its roar breaks the poise of defenders in the lane. A strong centre-back holding his ground early can
+    block it; a keeper square on takes it, but weaker keepers spill it back into the six-yard box ("GLOVE BREAK!").
+  - **Big Ben Chime** (Saka): a bronze bell with a clock face whose hands race to twelve. Launched slow, it hangs high
+    over the midfield, then at "BONG!" drops hard and fast. Defenders who jump early miss it, late ones are knocked
+    off balance; a quick one who reads the drop clears it. The chime shockwave keeps a parrying keeper down longer.
+  - **Excalibur Strike** (Foden): a silver broadsword, razor flat at the far side netting. Slices through one
+    defender; a second one in the box deflects it off line. Beats a keeper already diving; if the shooter is tired
+    (or just slightly off) it sails wide.
+  - **Thames Fogger** (Rice): a pocket of fog lit by an amber gas-lamp eye. Goes misty through the middle third
+    (defenders lose it), then reveals itself with a sharp bend away from the keeper. A keeper who dives at the reveal
+    often goes the wrong way; a patient one catches it cleanly.
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

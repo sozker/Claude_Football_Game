@@ -848,6 +848,116 @@
     }
   };
 
+  // ===================================================== England's signature shots
+  // ------------------------------------------------------------ LIONHEART VOLLEY: a charging heraldic lion
+  FX.LION = {
+    tint: '#fff0c0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x, y: b.y, z: b.z, ring: true, r: 3, dr: 1.4, flat: 1, life: 8, fade: true, color: '#ffd060' });   // roar pulses
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special, tr = b.trail; if (s.t < 5 || tr.length < 4) return;
+      var p = tp(tr[tr.length - 4], camX, ox, oy);         // St George's cross glint trailing the flank
+      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(m.tick * 0.8);
+      px(ctx, p[0] - 2.5, p[1] - 2.5, 5, 5, '#ffffff'); px(ctx, p[0] - 2.5, p[1] - 0.5, 5, 1, '#e02030'); px(ctx, p[0] - 0.5, p[1] - 2.5, 1, 5, '#e02030');
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e02030', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.2), run = (m.tick >> 2) % 2;
+      f.l(-6, 0, -11, -3 + run, '#c88a18', 0.5); f.d(-11, -3 + run, 0.8, '#8a5a10');   // tail with tuft
+      f.l(-4, 2, -7 - run, 4.5, '#e8b020', 1); f.l(-2, 2, -4 + run, 4.5, '#e8b020', 1);   // hind legs
+      f.e(-1.5, 0.5, 5, 2.6, '#e8b020');                   // body
+      f.e(3.4, -0.6, 3.4, 3.4, '#b06a10');                 // swept-back mane
+      f.l(1, -3.5, -2.5, -4.5, '#b06a10', 1); f.l(1, 2, -2, 3.4, '#b06a10', 1);
+      f.d(4.8, -0.6, 2.1, '#f0c030');                      // face
+      f.r(6.2, -0.4, 2, 0.8, '#f0c030'); f.r(6.2, 0.8, 1.8, 0.8, '#f0c030');   // roaring jaws
+      f.r(6.4, 0.4, 1.6, 0.5, '#a01020');                  // open mouth
+      f.r(5.2, -1.6, 0.6, 0.6, '#101010');                 // eye
+      f.l(2.5, 2, 6.5, 2.5, '#e8b020', 1); f.r(6.5, 2.2, 0.8, 0.5, '#ffffff');   // claws forward
+    }
+  };
+
+  // ------------------------------------------------------------ BIG BEN CHIME: a bronze bell with a racing clock face
+  FX.BIGBEN = {
+    tint: '#ffe0b0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 4 === 0) particle(m, { x: b.x, y: b.y + U.rand(-2, 2), z: b.z - 4, vx: U.rand(-0.4, 0.4), vy: 0, vz: -0.3, life: 12, float: true, fade: true, size: 1, color: '#b0a890' });   // stone dust
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e0a040', '#fff0c0'); return; }
+      var sw = Math.sin(m.tick * 0.25) * 0.8;               // the bell swings slightly
+      ell(ctx, sx + sw, sy - 3, 3.6, 2.8, '#b87a2a');        // crown
+      px(ctx, sx - 5 + sw, sy - 3, 10, 5, '#c88a3a');         // waist
+      ell(ctx, sx + sw, sy + 2.5, 6.2, 2.2, '#a86a20');      // flared lip
+      px(ctx, sx - 5 + sw, sy - 2.5, 1, 4, '#e8b060');        // highlight
+      px(ctx, sx - 1 + sw, sy - 7, 2, 1.5, '#8a5a18');        // hanger
+      var cx = sx + sw, cy = sy - 0.5;
+      disc(ctx, cx, cy, 3, '#f4ecd0');                       // clock face
+      for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; px(ctx, cx + Math.sin(a) * 2.5 - 0.25, cy - Math.cos(a) * 2.5 - 0.25, 0.5, 0.5, '#403020'); }   // numerals
+      var k = Math.min(1, s.t / (s.travel * 0.6)), ah = s.struck ? 0 : (1 - k) * Math.PI * 6;   // hands race toward twelve
+      line(ctx, cx, cy, cx + Math.sin(ah) * 2.2, cy - Math.cos(ah) * 2.2, '#201810', 0.5);
+      line(ctx, cx, cy, cx + Math.sin(ah / 12) * 1.4, cy - Math.cos(ah / 12) * 1.4, '#201810', 0.5);
+    }
+  };
+
+  // ------------------------------------------------------------ EXCALIBUR STRIKE: a silver broadsword down the lane
+  FX.SWORD = {
+    tint: '#e0f4ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y, z: b.z + U.rand(-1, 1), vx: U.rand(-1, 1), vy: U.rand(-0.5, 0.5), vz: U.rand(-0.5, 0.8),
+        life: 8, float: true, star: true, color: U.chance(0.5) ? '#ffffff' : '#a0e0ff' });   // metal sparks
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) { var p = tp(tr[i], camX, ox, oy); ctx.globalAlpha = (i + 1) / tr.length * 0.35; px(ctx, p[0] - 3, p[1] - 0.25, 6, 0.5, '#c0f0ff'); }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#a0e0ff', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy, s.dir);
+      ctx.globalAlpha = 0.35; f.e(-7, 0, 3.5, 2.2, '#40e080'); ctx.globalAlpha = 1;   // emerald-and-gold hilt aura
+      f.r(-3, -1, 12, 2, '#d8e4ee');                       // blade
+      f.r(-3, -1, 12, 0.5, '#ffffff'); f.r(-3, 0.5, 12, 0.5, '#80c8f0');   // edge shine, ice-blue edge
+      f.r(9, -0.5, 1.5, 1, '#e8f4fc');                     // point
+      f.r(-1, -0.25, 9, 0.5, '#a0b0c0');                   // fuller
+      f.r(-4, -3.5, 1, 7, '#e0b030');                      // crossguard
+      f.r(-8, -0.6, 4, 1.2, '#3a7a40');                    // grip
+      f.d(-8.6, 0, 1.1, '#f0c040');                        // pommel
+      if (m.tick % 6 < 2) f.r(4, -1.5, 1, 1, '#ffffff');   // a glint running down the blade
+    }
+  };
+
+  // ------------------------------------------------------------ THAMES FOGGER: fog lit by one amber gas-lamp eye
+  FX.FOG = {
+    tint: '#e0e8f0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 3, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 3), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.2, 0.2), vz: U.rand(-0.1, 0.2),
+        life: 16, float: true, fade: true, size: 2, color: U.chance(0.5) ? '#8a96a8' : '#b8c8dc' });   // wisps
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#b0c0d8', '#ffd080'); return; }
+      var a0 = s.fogged ? 0.3 : 1, t = m.tick;
+      var puffs = [[-3, -1, 4, '#6a7688'], [3, 1, 3.6, '#7a8698'], [0, -3, 3.4, '#9aa8bc'], [-1, 2, 3.8, '#8a98ac'], [2, -1.5, 3, '#b8c8dc']];
+      for (var i = 0; i < puffs.length; i++) {
+        var q = puffs[i];
+        ctx.globalAlpha = a0 * 0.85; disc(ctx, sx + q[0] + Math.sin(t * 0.2 + i) * 0.8, sy + q[1] + Math.cos(t * 0.17 + i) * 0.6, q[2], q[3]);
+      }
+      var fl = 0.7 + 0.3 * Math.sin(t * 1.3) * Math.sin(t * 0.7);   // the flickering lamp eye
+      ctx.globalAlpha = a0 * 0.4 * fl; disc(ctx, sx, sy, 3, '#ffb040');
+      ctx.globalAlpha = a0 * fl; disc(ctx, sx, sy, 1.3, '#ffd080'); px(ctx, sx - 0.25, sy - 0.25, 0.5, 0.5, '#ffffff');
+      ctx.globalAlpha = 1;
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;
