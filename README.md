@@ -155,6 +155,20 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Gondola Slice** (Zaccagni): a black gondola with a silver prow and a tilted oar, riding a ribbon of canal water.
     A low S-curve that slips through gaps and past lunges, tucking in at the far post. A keeper who dives to match
     the first bend is wrong-footed; a patient one gathers it.
+- Spain's forwards (and Olmo):
+  - **El Toro Charge** (Yamal): a charging black bull with ivory horns and ember-red eyes, steam from its nostrils,
+    turf clods and a crimson dust trail. A dead-straight, ground-hugging drive: anyone standing in its lane is tossed
+    sideways ("GORED!"); a quick defender already stepping out of the lane avoids it. From inside the D a weak parry
+    is bulldozed; a strong keeper square on braces and stops it.
+  - **Matador Cape** (Oyarzábal): a rippling crimson muleta with gold embroidery and tassels. It flies straight at
+    the keeper's chest, then whips round him late ("OLE!") to the side he isn't covering. Lunging defenders whiff; a
+    patient one can clip the cape mid-whip. Keepers often dive the wrong way.
+  - **Flamenco Heel** (N.Williams): spinning mahogany castanets with gold sparks and crimson ribbons. It stops dead
+    mid-flight and spins in place ("CLACK! CLACK!"), then fires faster on the last beat. Early jumps and slides miss
+    the beat; a fast centre-back who reaches the stalled ball can clear it. Parries twist off the gloves to the far post.
+  - **Sagrada Spire** (Olmo, MF): a stained-glass spire on a golden sunbeam, shedding prism motes. A pinpoint drive
+    into the far top corner. It glints past defenders it only brushes, but a man squarely in its narrow path shatters
+    it. Strongest from outside the box; parries are often tipped onto the underside of the bar and in.
 
 ## Kits
 - Every team has a dark home kit and a light away kit. The home side always plays in its home kit and the away side

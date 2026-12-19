@@ -1060,6 +1060,120 @@
     }
   };
 
+  // ------------------------------------------------------------ EL TORO CHARGE: a charging black bull
+  FX.TORO = {
+    tint: '#ffc0b0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: 0.5, vx: -s.dir * U.rand(0.3, 1), vy: U.rand(-0.4, 0.4), vz: U.rand(0.6, 1.6),
+        life: 14, size: 1.5, color: U.chance(0.5) ? '#6a4628' : '#8a6038' });   // turf clods off the hooves
+      particle(m, { x: b.x - s.dir * 8, y: b.y + U.rand(-2, 2), z: U.rand(0, 3), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.2, 0.2), vz: U.rand(0, 0.3),
+        life: 12, float: true, fade: true, size: 2, color: '#a02018' });   // the crimson dust trail
+      if (s.t % 6 === 0) particle(m, { x: b.x + s.dir * 9, y: b.y, z: b.z + 5, vx: s.dir * 0.4, vy: U.rand(-0.3, 0.3), vz: 0.3,
+        life: 10, float: true, fade: true, size: 1.5, color: '#f0f0f0' });   // steam from the nostrils
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#d02018', '#202020'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.3), g = Math.sin(m.tick * 1.1) * 1.4, BK = '#141014';
+      f.l(-4, 1.5, -5 + g, 5.5, BK, 1.2); f.l(-2, 1.5, -1 - g, 5.5, BK, 1.2);   // galloping legs
+      f.l(3, 1.5, 4 + g, 5.5, BK, 1.2); f.l(4.5, 1.5, 3.5 - g, 5.5, BK, 1.2);
+      f.l(-8, -1, -10, 1.5 + g * 0.3, BK, 0.6);            // tail
+      f.e(-1.5, 0, 6.5, 3.2, BK);                          // body
+      f.e(2, -1.6, 4, 3, '#1e181a');                       // massive shoulders
+      f.r(-3, -2.4, 5, 0.6, '#3a3036');                    // a sheen along the back
+      f.e(6.5, 0.6, 2.6, 2, BK);                           // lowered head
+      f.l(6, -1.2, 10, -2.6, '#f0e8d0', 1); f.l(10, -2.6, 11, -1.6, '#f0e8d0', 0.8);   // horns pointed ahead
+      f.l(5.4, -0.8, 9, -1.6, '#c8c0a8', 0.8);
+      var glow = 0.6 + 0.4 * Math.sin(m.tick * 0.8);
+      ctx.globalAlpha = 0.5 * glow; f.d(7, -0.2, 1.2, '#ff4020'); ctx.globalAlpha = 1;
+      f.r(6.6, -0.6, 0.9, 0.8, '#ff3010');                 // ember eye
+    }
+  };
+
+  // ------------------------------------------------------------ MATADOR CAPE: a rippling crimson muleta
+  FX.CAPE = {
+    tint: '#ffd0d0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 7, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-3, 3), vx: -s.dir * 0.5, vy: U.rand(-0.4, 0.4), vz: U.rand(-0.2, 0.3),
+        life: 12, float: true, fade: true, size: 1.5, color: s.t % 2 ? '#e01830' : '#a01020' });   // scarlet swirls
+      if (s.whipped && s.t - s.whipT < 6) particle(m, { x: b.x, y: b.y, z: b.z, vx: U.rand(-1, 1), vy: U.rand(-1, 1), vz: U.rand(0, 1), life: 8, star: true, float: true, color: '#ffd060' });
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e01830', '#f0c040'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.45), fast = s.whipped ? 1.6 : 1;
+      ctx.globalAlpha = 0.35; f.d(1, 0, 1.6, '#ffffff'); ctx.globalAlpha = 1;   // the ball, half-hidden in the folds
+      for (var i = 0; i < 9; i++) {                        // the cloth: a wave travelling back from the stick
+        var lx = 6 - i * 1.6, off = Math.sin(m.tick * 0.5 * fast + i * 0.8) * (0.4 + i * 0.22), h = 8 - i * 0.25;
+        f.r(lx - 1.6, -h / 2 + off, 1.6, h, i % 2 ? '#b01020' : '#e01830');
+        f.r(lx - 1.6, -h / 2 + off - 0.6, 1.6, 0.6, '#f0c040');   // gold embroidery
+        f.r(lx - 1.6, h / 2 + off, 1.6, 0.6, '#f0c040');
+        if (i % 2 === 0) f.r(lx - 1.1, h / 2 + off + 0.6, 0.5, 1.2, '#e0b030');   // silk tassels
+      }
+      f.l(6.4, -5, 6.4, 5, '#8a5a30', 0.8);                // the muleta stick
+    }
+  };
+
+  // ------------------------------------------------------------ FLAMENCO HEEL: spinning castanets and ribbons
+  FX.FLAMENCO = {
+    tint: '#ffd8c0',
+    hidden: always,
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail;
+      for (var i = 0; i < tr.length; i++) {               // ruffled crimson skirt ribbons
+        var p = tp(tr[i], camX, ox, oy), k = (i + 1) / tr.length, w = Math.sin(i * 1.3 + m.tick * 0.5) * 2;
+        ctx.globalAlpha = 0.6 * k; px(ctx, p[0] - 1, p[1] - 3 + w, 2, 1, '#d01828'); px(ctx, p[0] - 1, p[1] + 2 - w, 2, 1, '#f04050');
+      }
+      ctx.globalAlpha = 1;
+    },
+    update: function (m, b, s) {
+      if (s.stallT > 0 && s.stallT % 4 === 0) particle(m, { x: b.x, y: b.y, z: b.z, ring: true, r: 3, dr: 1.6, life: 10, fade: true, color: '#ffffff' });   // the clack
+      if (s.t % 2 === 0) particle(m, { x: b.x + U.rand(-4, 4), y: b.y + U.rand(-3, 3), z: b.z + U.rand(-4, 4), vx: 0, vy: 0, vz: 0.2, life: 6, star: true, float: true, color: '#ffd040' });
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e04020', '#6a2a14'); return; }
+      var a = m.tick * (s.stallT > 0 ? 1.4 : 0.6), cx = Math.cos(a) * 4, cy = Math.sin(a) * 2.2;
+      line(ctx, sx - cx, sy - cy, sx + cx, sy + cy, '#e02030', 0.6);   // the cord
+      [1, -1].forEach(function (k) {                        // a pair of lacquered mahogany shells
+        var x = sx + cx * k, y = sy + cy * k;
+        disc(ctx, x, y, 3.4, '#4a1a0c'); disc(ctx, x, y, 2.8, '#7a3218'); disc(ctx, x - 0.8, y - 0.9, 1.1, '#c0683a'); px(ctx, x - 0.3, y + 1.4, 0.6, 0.6, '#ffd060');
+      });
+    }
+  };
+
+  // ------------------------------------------------------------ SAGRADA SPIRE: a stained-glass spire on a sunbeam
+  FX.SPIRE = {
+    tint: '#fff0c0',
+    hidden: always,
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail; if (!tr.length) return;
+      var p = tp(tr[0], camX, ox, oy);
+      ctx.globalAlpha = 0.35; line(ctx, p[0], p[1], sx, sy, '#ffe080', 2); ctx.globalAlpha = 0.7; line(ctx, p[0], p[1], sx, sy, '#fff4c0', 0.5);   // the sunbeam
+      ctx.globalAlpha = 1;
+    },
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x + U.rand(-3, 3), y: b.y + U.rand(-2, 2), z: b.z + U.rand(-3, 3), vx: U.rand(-0.5, 0.5), vy: U.rand(-0.3, 0.3), vz: U.rand(-0.2, 0.4),
+        life: 10, float: true, fade: true, size: 1, color: U.pick(['#ff4040', '#ffa020', '#ffe040', '#40e060', '#4080ff', '#c060ff']) });   // prism motes
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ffc040', '#4080ff'); return; }
+      var f = frame(ctx, sx, sy, s.dir, 1.1), ph = m.tick >> 2;
+      f.e(-1, 0, 6, 2.6, '#c8b898');                       // carved stone body
+      f.l(4, -2, 10, 0, '#e8dcc0', 1); f.l(4, 2, 10, 0, '#e8dcc0', 1); f.r(4, -1.6, 4, 3.2, '#d8ccb0');   // the tapering tip
+      var panes = ['#ffa020', '#3070ff', '#e02040'];
+      for (var i = 0; i < 3; i++) {
+        f.r(-5 + i * 3, -1.4, 2, 2.8, panes[(i + ph) % 3]);   // glowing glass panes, turning as it rotates
+        f.r(-5 + i * 3, -1.4, 2, 0.6, '#ffffff');
+      }
+      f.l(-6.5, 0, 9, 0, '#8a7a60', 0.4);                  // stone ribbing
+      ctx.globalAlpha = 0.5 + 0.5 * Math.sin(m.tick * 0.9); f.d(10, 0, 1, '#ffffff'); ctx.globalAlpha = 1;   // glint at the tip
+    }
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;

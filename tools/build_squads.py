@@ -180,11 +180,11 @@ TEAMS = {
    'Marc Cucurella': ('CUCURELLA', 24, L('curly', '#2a1a12', beard='short', expr='grin', wrist=True)),
    'Marcos Llorente': ('LLORENTE', 14, L('swept', '#5a3a22', beard='stubble', expr='fierce')),
    'Pedri': ('PEDRI', 20, L('fringe', '#2a1a12', expr='calm')),
-   'Dani Olmo': ('OLMO', 10, L('quiff', '#2a1a12', beard='stubble', expr='grin')),
+   'Dani Olmo': ('OLMO', 10, L('quiff', '#2a1a12', beard='stubble', expr='grin'), 'SPIRE'),
    'Ferm\u00edn': ('FERM\u00cdN', 16, L('curly', '#2a1a12', expr='grin')),
-   'Lamine Yamal': ('YAMAL', 19, L('curlytop', '#141010', '#a87048', side='#141010', expr='grin')),
-   'Nico Williams': ('N.WILLIAMS', 17, L('quiff', '#141010', '#5e3c28', expr='grin')),
-   'Mikel Oyarz\u00e1bal': ('OYARZ\u00c1BAL', 21, L('short', '#3a2418', beard='stubble', expr='fierce'))}},
+   'Lamine Yamal': ('YAMAL', 19, L('curlytop', '#141010', '#a87048', side='#141010', expr='grin'), 'TORO'),
+   'Nico Williams': ('N.WILLIAMS', 17, L('quiff', '#141010', '#5e3c28', expr='grin'), 'FLAMENCO'),
+   'Mikel Oyarz\u00e1bal': ('OYARZ\u00c1BAL', 21, L('short', '#3a2418', beard='stubble', expr='fierce'), 'CAPE')}},
 }
 
 def js(v):
@@ -193,7 +193,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA']   # signature shots (TUR, FRA, ARG, BRA, ITA) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

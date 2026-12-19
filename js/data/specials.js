@@ -739,6 +739,114 @@ SKL.SPECIALS = {
     onParry: function () { return 'held'; }              // gathered into the gloves
   };
 
+
+  // ---------------------------------------------------------------- Spain's signature shots
+  function textAt(match, ball, text, color) {
+    match.particles.push({ x: ball.x, y: ball.y, z: ball.z + 8, vx: 0, vy: 0, vz: 0.4, float: true, text: text, life: 20, fade: true, color: color });
+  }
+
+  // 1. A fighting bull: a dead-straight, ground-hugging charge. Anyone standing in its lane is tossed sideways in a
+  //    cloud of dust (a short stun); a nimble man already stepping out of the lane avoids it. Heavy on the keeper:
+  //    from inside the D a weak parry is bulldozed, but a strong keeper square on braces and stops it.
+  SKL.SPECIALS.TORO = {
+    name: 'EL TORO CHARGE', speed: 7.6, power: 10, cost: 24, color: '#d02018', trail: 'toro', heavy: true,
+    path: function () { return { z: 3 }; },
+    hitDefender: function (match, p, ball, s) {
+      if (p.st.speed >= 14 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 3) {   // stepped out of the lane in time
+        match.textPop(p, 'SIDESTEP!', '#ffd0a0'); return true;
+      }
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.6); p.vy = side * 2.4; p.flashT = 4;   // tossed aside, ~0.35 s
+      s.gored = (s.gored || 0) + 1;
+      match.textPop(p, 'GORED!', '#ff8060'); match.shake(3);
+      for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: 1, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.3, 1.4),
+        life: 16, float: true, fade: true, size: 2, color: i % 2 ? '#a07850' : '#c09868' });   // dust cloud
+      return true;
+    },
+    keeperMod: function (match, gk, s) {
+      if (Math.abs(gk.y - match.ball.y) < 4 && gk.st.strength >= 13) return 0.12;   // takes it dead centre, high brace
+      return boxDist(s, s.x0) < 100 ? -0.12 : 0.1;       // from inside the D a one-handed parry is bulldozed; from range it is dead straight, so readable
+    }
+  };
+
+  // 2. A matador's cape: flies straight at the keeper's chest (the bait), then whips round him late to the other side.
+  //    Lunging defenders whiff; a patient one can clip the cape mid-whip. Keepers often dive the wrong way.
+  SKL.SPECIALS.CAPE = {
+    name: 'MATADOR CAPE', speed: 6.8, power: 6, cost: 20, color: '#e01830', trail: 'cape', blockText: ' CLIPS THE CAPE!',
+    path: function () { return { z: 5 }; },
+    speedMul: function (s) { return s.whipped ? 1.3 : 1; },
+    fly: function (ball, s, match) {
+      var gk = keeperOf(match, s);
+      if (!s.baited) { s.baited = true; reline(s, ball, U.clamp(gk.y, SKL.GOAL_TOP + 6, SKL.GOAL_BOTTOM - 6)); }   // the bait
+      if (s.whipped || kKeeper(s, 30) < 0.62) return;
+      s.whipped = true; s.whipT = s.t;
+      var dir = gk.y < goalMid() ? 1 : -1;               // round him, to the side he isn't covering
+      reline(s, ball, dir > 0 ? SKL.GOAL_BOTTOM - 4 : SKL.GOAL_TOP + 4);
+      textAt(match, ball, 'OLE!', '#ffd060');
+      if (U.chance(U.clamp(0.4 - (gk.st.tackle - 10) * 0.04, 0.14, 0.5))) { s.committed = true; gk.keeperDive(match, -dir, 'side', 1); }   // went for the cape
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function () { return 0.1; },              // a keeper who waited reads the whip
+    hitDefender: function (match, p, ball, s) {
+      var calm = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.6;
+      if (s.whipped && s.t - s.whipT < 8 && calm && U.chance(0.45)) return 'block';   // held his ground: clips it mid-whip
+      if (!calm) { p.hurt(match, 14, 0); match.textPop(p, 'WHIFF!', '#ff8090'); return true; }   // lunged at the bait
+      p.hurt(match, 8, s.dir * 0.4); match.textPop(p, 'OLE!', '#ffd060'); return true;   // low knockback: brushed aside
+    }
+  };
+
+  // 3. Castanets: a brisk volley that stops dead mid-flight, spins in place clacking out a heel rhythm, then fires on
+  //    the last beat, faster. Early blocks and jumps miss the beat; a defender who reaches the stalled ball clears it.
+  SKL.SPECIALS.FLAMENCO = {
+    name: 'FLAMENCO HEEL', speed: 7.2, power: 8, cost: 22, color: '#e04020', trail: 'flamenco', blockText: ' CLEARS IT BEFORE THE BEAT!',
+    path: function (p, t, side, s) { return { z: s.stallT > 0 ? 7 + Math.sin(s.stallT * 0.9) * 1.5 : 5 }; },
+    speedMul: function (s) { return s.stallT > 0 ? 0 : s.stalled ? 1.5 : 1; },
+    fly: function (ball, s, match) {
+      if (s.stallT > 0) {
+        s.stallT--;
+        if (s.stallT % 4 === 0) { textAt(match, ball, s.stallT ? 'CLACK!' : 'OLE!', s.stallT ? '#ffffff' : '#ffd060'); if (!match.silent) match.sfx(s.stallT ? 'menuMove' : 'special'); }
+        return;
+      }
+      if (!s.stalled && kKeeper(s, 30) >= 0.42) { s.stalled = true; s.stallT = 12; }   // the pause: spins in place
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (s.stallT > 0) {                                // reaching the stalled ball before the final clack
+        if (p.st.speed >= 13 && U.chance(0.5)) return 'block';   // a fast-closing centre-back clears it
+        match.textPop(p, 'TOO LATE!', '#ffb080'); p.hurt(match, 10, 0); return true;   // it spins out of his reach
+      }
+      if (!s.stalled && (p.z > 1 || p.state === 'slide')) { match.textPop(p, 'MISSED THE BEAT!', '#ffb080'); return true; }
+      return false;
+    },
+    onParry: function (match, gk, ball, D) {             // the twist: it skids wildly off the gloves toward the far post
+      var far = ball.y < goalMid() ? 1 : -1;
+      ball.kick(gk, -D.goalDir * U.rand(0.8, 1.4), far * U.rand(2.2, 3), 1.8);
+      match.notice('TWISTS OFF THE GLOVES!', '#ffb060', 70);
+    }
+  };
+
+  // 4. A stained-glass spire: a pinpoint drive into the far top corner. It glints past defenders it only brushes, but a
+  //    man squarely in its narrow path shatters it. Often tipped onto the underside of the bar and in.
+  SKL.SPECIALS.SPIRE = {
+    name: 'SAGRADA SPIRE', speed: 7.8, power: 8, cost: 22, color: '#ffc040', trail: 'spire', reach: 7, blockText: ' SHATTERS IT!',
+    aim: function (s) { s.targetY = s.y0 < goalMid() ? SKL.GOAL_BOTTOM - 4 : SKL.GOAL_TOP + 4; },
+    path: function (p) { return { z: 6 + p * (SKL.GOAL_HEIGHT - 10) }; },   // rises to just under the bar
+    hitDefender: function (match, p, ball, s) {
+      if (U.dist(p.x, p.y, ball.x, ball.y) > 4) {        // only brushed: the prism sparkles, the line holds
+        s.glints = (s.glints || 0) + 1; match.textPop(p, 'GLINT!', '#ffe0a0'); return true;
+      }
+      return p.z < 1 && p.state !== 'slide' ? 'block' : false;   // squarely in its path: no armour at all
+    },
+    keeperMod: function (match, gk, s) { return boxDist(s, s.x0) > 76 ? -0.1 : 0; },   // a clean look from outside the box
+    onParry: function (match, gk, ball, D) {
+      if (!U.chance(0.45)) return;
+      ball.z = SKL.GOAL_HEIGHT - 4; ball.vx = D.goalDir * 3; ball.vy = 0; ball.vz = -1.2;   // tipped onto the underside of the bar
+      match.woodwork = { side: D.goalDir > 0 ? 1 : 0, post: 'bar', t: 16 };
+      match.sfx('ting'); match.notice('OFF THE BAR... AND IN!', '#ffe080', 80);
+      match.spireIn = (match.spireIn || 0) + 1;
+      return 'in';
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;

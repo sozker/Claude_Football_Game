@@ -228,8 +228,8 @@
    "long_throws": 7,
    "penalty_taking": 15
   },
-  "default": true,
-  "special": "PHOENIX"
+  "special": "TORO",
+  "default": true
  },
  {
   "name": "Mikel Oyarzábal",
@@ -275,9 +275,9 @@
    "long_throws": 10,
    "penalty_taking": 18
   },
+  "special": "CAPE",
   "default": true,
-  "captain": true,
-  "special": "TORNADO"
+  "captain": true
  },
  {
   "name": "Unai Simón",
@@ -363,7 +363,7 @@
    "long_throws": 12,
    "penalty_taking": 7
   },
-  "special": "CANNON"
+  "special": "PHOENIX"
  },
  {
   "name": "Marcos Llorente",
@@ -409,7 +409,7 @@
    "long_throws": 7,
    "penalty_taking": 11
   },
-  "special": "SPLIT"
+  "special": "CANNON"
  },
  {
   "name": "Fermín",
@@ -501,7 +501,7 @@
    "long_throws": 6,
    "penalty_taking": 15
   },
-  "special": "DRILL"
+  "special": "SPIRE"
  },
  {
   "name": "Nico Williams",
@@ -547,6 +547,6 @@
    "long_throws": 8,
    "penalty_taking": 14
   },
-  "special": "VANISH"
+  "special": "FLAMENCO"
  }
 ]

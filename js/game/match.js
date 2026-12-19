@@ -691,7 +691,7 @@
     var goalDir = -team.attackDir;                           // towards the keeper's own net
     var lineX = team.ownGoalX(), heavy = ball.special && ball.special.def.heavy;
     if (heavy && saved && gk.staminaPct() < 0.35) { saved = false; this.notice('CARRIED OVER THE LINE!', '#ff6070', 90); }   // a tired keeper is driven back into the net
-    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy,
+    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy, by: ball.special && ball.special.by,
       startX: gk.x, endX: saved ? gk.x + goalDir * Math.max(4, Math.abs(lineX - gk.x) * (heavy ? 0.85 : 0.55)) : lineX + goalDir * 3,
       z: U.clamp(ball.z, 4, 20), y: U.clamp(U.clamp(ball.y, gk.y - 8, gk.y + 8), SKL.GOAL_TOP + 5, SKL.GOAL_BOTTOM - 5) };
     gk.setState('wait');
@@ -737,8 +737,15 @@
       this.saveStats.duelSaves = (this.saveStats.duelSaves || 0) + 1;
       ball.special = null;
       ball.kick(gk, -D.goalDir * U.rand(0.6, 1.4), U.rand(-1.5, 1.5), 4.2);
-      var held = def && def.onParry && def.onParry(this, gk, ball, D) === 'held';   // some shots decide where the parry goes
+      var pr = def && def.onParry && def.onParry(this, gk, ball, D), held = pr === 'held';   // some shots decide where the parry goes
       ball.lastTouch = gk;
+      if (pr === 'in' && D.by) {                               // off the woodwork and in: still the shooter's goal
+        ball.lastTouch = D.by;
+        this.allPlayers().forEach(function (q) { ball.ignore[q.id] = 30; });
+        gk.hurt(this, (def && def.recoverT) || 30, D.goalDir * 0.8); gk.dive = 0;
+        this.hitStop(5); this.shake(5);
+        return;
+      }
       if (held || (D.heavy && gk.st.strength >= 14)) {       // a big keeper braces / smothers it and keeps it
         gk.takeDamage(def ? def.power : 5);
         this.gainBall(gk); gk.mustPass = false; gk.dive = 0;
