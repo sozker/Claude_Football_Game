@@ -70,6 +70,17 @@
         return orig.apply(this, arguments);
       };
     });
+    // nobody may take more than SKL.MAX_SUPERS_PER_HALF super shots in a half
+    out.supersPerHalf = { max: 0, overLimit: 0 };
+    var origSS = SKL.Player.prototype.specialShot;
+    SKL.Player.prototype.specialShot = function (match) {
+      var r = origSS.apply(this, arguments);
+      if (match && match.state !== 'pk' && match.ball.special && match.ball.special.by === this) {
+        out.supersPerHalf.max = Math.max(out.supersPerHalf.max, this.supersHalf || 0);
+        if ((this.supersHalf || 0) > SKL.MAX_SUPERS_PER_HALF) out.supersPerHalf.overLimit++;
+      }
+      return r;
+    };
     var origSub = SKL.Team.prototype.substitute;
     SKL.Team.prototype.substitute = function (i, inP, m) {
       var outP = this.onField[i], ok = origSub.apply(this, arguments);

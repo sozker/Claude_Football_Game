@@ -117,6 +117,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   With these, Normal CPU matches average about 8 goals, about 80% from specials (was about 5).
 - v1.7b: `SKL.STAMINA_DRAIN` 0.67 scales run/jump/slide/charge stamina costs (not special costs or damage). Special
   cut-in 64 ticks (`onSpecial`), super-save intro `INTRO` 56: both about 1 s longer than before.
+- Super shots: `SKL.MAX_SUPERS_PER_HALF` 2 per player per half (`p.supersHalf`, reset in startSecondHalf; use
+  `p.superDef(match)` instead of SKL.SPECIALS[...] to ask if he may; self-test `supersPerHalf.overLimit` must be 0).
+  Rare one-off `stuck` reports (2 of ~9 runs, never on rerun) are unexplained; the log now says where the ball was.
 - Super shots: no two players in a team share one (`unique_specials` in build_squads.py; keepers get '-').
   Turkey's 4 FW have signature shots WOLF/DRUM/EYE/FERRY, France's ROOSTER/TGV/GARGOYLE/GOLD, Argentina's
   SUN/CONDOR/TANGO (the user's 4th, Glaciar Moreno, is unused: ARG has 3 FW) (js/data/specials.js, with hooks aim/speedMul/fly/

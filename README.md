@@ -73,6 +73,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   S / Enter skips it. Dev: `#watch&subTest`.
 
 ## Super shots
+- Each player may take at most **2 super shots per half** (`SKL.MAX_SUPERS_PER_HALF`); after that a jumping shot is a hard
+  volley ("NO SUPERS LEFT") until half time, and the SP marker on the HUD goes out. Penalty shootouts don't count.
 - 10 shared super shots (Comet Blast, Lightning Zigzag, Rising Phoenix, Iron Cannon, Mirage Split, Dive Drill, Banana Bend,
   Ghost Shot, Rabbit Hop, Tornado Spiral). Within a team no two players have the same one; keepers have none (they have
   their own super saves instead).

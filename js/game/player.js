@@ -370,15 +370,25 @@
     this.afterKick(match, 'shoot');
   };
 
+  // His super shot, if he may still use it: at most SKL.MAX_SUPERS_PER_HALF a half (not counted in shootouts).
+  Player.prototype.superDef = function (match) {
+    var def = SKL.SPECIALS[this.data.special];
+    if (!def) return null;
+    if (match && match.state !== 'pk' && (this.supersHalf || 0) >= SKL.MAX_SUPERS_PER_HALF) return null;
+    return def;
+  };
+
   Player.prototype.specialShot = function (match, aimY) {
     var ball = match.ball;
-    var def = SKL.SPECIALS[this.data.special];
+    var def = this.superDef(match);
+    if (!def && SKL.SPECIALS[this.data.special]) match.textPop(this, 'NO SUPERS LEFT', '#a0a0a0');
     if (!def || this.stamina < def.cost) {
       // not enough energy: a hard jumping volley instead
       this.normalShot(match, aimY, 1.1);
       return true;
     }
     this.useStamina(def.cost);
+    if (match.state !== 'pk') this.supersHalf = (this.supersHalf || 0) + 1;
     var gx = this.team.oppGoalX() + this.team.attackDir * 12;
     var gy = this.goalTargetY(match, aimY);
     ball.x = this.x + this.facing * 8; ball.z = this.z + 8;

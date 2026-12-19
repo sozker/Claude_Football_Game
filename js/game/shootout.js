@@ -119,7 +119,7 @@
     }
     if (!k.free() || this.ball.owner !== k) { SKL.AI.idle(k); return; }
     if (!P.cpu) {
-      var def = SKL.SPECIALS[k.data.special];
+      var def = k.superDef(this);
       P.cpu = { t: U.randInt(15, 110), ty: FH / 2 + U.rand(-28, 28), dist: U.rand(28, 50),
         special: !!def && k.stamina >= def.cost && SKL.AI.tuneFor(this, k.team).specialChance > 0 && U.chance(0.4 + k.tr.selfish * 0.02), aim: U.pick([-1, 0, 1]) };
     }

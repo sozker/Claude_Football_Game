@@ -314,7 +314,7 @@
     // last man: no team-mate is nearer the goal, so no passing back - he shoots, and with nobody marking him
     // it is a super shot (from a jump, struck at its peak)
     if (lastManInRange(match, p, team)) {
-      var sdef = SKL.SPECIALS[p.data.special];
+      var sdef = p.superDef(match);
       var marker = nearestOpponent(match, p, function (q) { return !q.isGK; });
       match.lastManStats = match.lastManStats || { shots: 0, supers: 0 };
       if (sdef && marker.d > 32 && TUNE.specialChance > 0 && p.stamina > sdef.cost + 2 && dx > 40 && p.jump(match)) {
@@ -330,7 +330,7 @@
       // close range – shoot!
       if (dx < TUNE.shootRange + Math.min(0, styleRange) && Math.abs(p.y - gy) < 48) { p.shoot(match, 0); return; }
       // special shot attempt
-      var def = SKL.SPECIALS[p.data.special];
+      var def = p.superDef(match);
       if (def && p.stamina > def.cost + 15 && dx > 55 && dx < 180 && match.tick - (ai.lastSpecial || -9999) > TUNE.specialCooldown &&
           U.chance((TUNE.specialChance + p.tr.selfish * 0.004) * (p.style === 'SHOOT' ? 1.5 : p.style === 'PASS' ? 0.5 : 1))) {
         if (p.jump(match)) { ai.plan = 'special'; ai.lastSpecial = match.tick; return; }
@@ -389,7 +389,7 @@
       if (match.state !== 'play' || p.mustPass) return false;
       p.ai.cmd = null;
       var dx = Math.abs(team.oppGoalX() - p.x);
-      var def = SKL.SPECIALS[p.data.special];
+      var def = p.superDef(match);
       if (def && p.stamina >= def.cost && dx > 40 && dx < 210 && tuneFor(match, team).specialChance > 0 && p.jump(match)) {
         p.ai.plan = 'special'; p.ai.lastSpecial = match.tick;
         return true;

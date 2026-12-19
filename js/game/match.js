@@ -400,7 +400,7 @@
       if (p.windowCue) return;
       p.windowCue = true;
       this.sfx('ting');
-      var def = SKL.SPECIALS[p.data.special], col = def && p.stamina >= def.cost ? def.color : '#a0a0a0';
+      var def = p.superDef(this), col = def && p.stamina >= def.cost ? def.color : '#a0a0a0';
       for (var k = 0; k < 6; k++) this.particles.push({ star: true, float: true, x: this.ball.x, y: this.ball.y, z: this.ball.z + 4,
         vx: Math.cos(k) * 1.2, vy: Math.sin(k) * 0.5, vz: Math.sin(k * 2.1) * 1.2, life: 12, color: col });
     } else if (p.state !== 'jump') p.windowCue = false;
@@ -1118,7 +1118,7 @@
     this.clock = this.halfSeconds;
     this.teams.forEach(function (t) {
       t.attackDir = -t.attackDir;
-      t.roster.forEach(function (p) { p.stamina = Math.min(p.maxStamina, p.stamina + p.maxStamina * 0.3); });
+      t.roster.forEach(function (p) { p.stamina = Math.min(p.maxStamina, p.stamina + p.maxStamina * 0.3); p.supersHalf = 0; });   // fresh super shots
       if (!t.human) autoSubs(t, self);
     });
     this.setupKickoff(1 - this.firstKickoff, true);

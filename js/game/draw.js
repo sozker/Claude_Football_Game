@@ -518,7 +518,7 @@
       rect(bx - 1, 14, bw + 2, 5, '#000');
       var pct = c.staminaPct();
       rect(bx, 15, Math.round(bw * pct), 3, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
-      var def = SKL.SPECIALS[c.data.special];
+      var def = c.superDef(m);
       if (def && c.stamina >= def.cost && (m.tick >> 4) % 2) R.text('SP', bx + bw + 3, 13, def.color, { shadow: '#000' });
     } else {
       R.text('CPU VS CPU', VW - 4, 2, '#c0c0c0', { align: 'right' });
