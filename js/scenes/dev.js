@@ -49,13 +49,14 @@
     render: function (ctx) {
       R.clear('#3a8a3a');
       var poses = [['stand', 0], ['stand', 1], ['walk', 0], ['walk', 2], ['run', 0], ['run', 1], ['run', 2], ['run', 3], ['run', 4], ['run', 5],
-        ['jump', 0], ['kick', 0], ['kick', 1], ['kick', 2], ['pass', 0], ['pass', 1], ['windup', 0], ['overhead', 0], ['slide', 0], ['slide', 1], ['down', 0], ['getup', 0], ['punch', 0], ['punch', 1], ['punch', 2],
-        ['charge', 0], ['hurt', 0], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['gkready', 0], ['gkdiveup', 0], ['gkdiveup', 1], ['gkdivedown', 0], ['gkdivedown', 1], ['gkjump', 0], ['gkland', 0], ['gkhold', 0],
+        ['jump', 0], ['jump', 1], ['land', 0], ['skid', 0], ['kick', 0], ['kick', 1], ['kick', 2], ['pass', 0], ['pass', 1], ['header', 0], ['header', 1], ['windup', 0], ['overhead', 0], ['slide', 0], ['slide', 1],
+        ['down', 0], ['getup', 0], ['getup', 1], ['getup', 2], ['punch', 0], ['punch', 1], ['punch', 2],
+        ['charge', 0], ['hurt', 0], ['hurt', 1], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['throw', 1], ['gkready', 0], ['gkdiveup', 0], ['gkdiveup', 1], ['gkdivedown', 0], ['gkdivedown', 1], ['gkjump', 0], ['gkland', 0], ['gkhold', 0], ['gkhold', 1],
         ['gkblock', 0], ['gkpunch', 0], ['tumble', 0], ['tumble', 1], ['kneeslide', 0], ['airplane', 0], ['flip', 1], ['flip', 2], ['boost', 0]];
       var self = this, fig = this.figs[this.show || 0];
       poses.forEach(function (ps, i) {
-        var col = i % 13, row = Math.floor(i / 13);
-        var x = 16 + col * 29, y0 = 48 + row * 56;
+        var col = i % 16, row = Math.floor(i / 16);
+        var x = 13 + col * 23.8, y0 = 40 + row * 44;
         SKL.Draw.player(ctx, fig, x, y0, null, { pose: ps[0], frame: ps[1] });
         R.text(ps[0].substr(0, 3) + (ps[1] || ''), x, y0 + 3, '#ffffff', { align: 'center' });
       });

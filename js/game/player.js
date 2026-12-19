@@ -73,6 +73,8 @@
     if (this.kickPose > 0) this.kickPose--;
     if (this.dive > 0) this.dive--;
     if (this.switchFlash > 0) this.switchFlash--;
+    if (this.skidT > 0) this.skidT--;
+    if (this.catchT > 0) this.catchT--;
     if (this.flashT > 0) this.flashT--;
     if (this.punchPose > 0) this.punchPose--;
     if (this.boostPose > 0) this.boostPose--;
@@ -93,7 +95,18 @@
         if (len > 0) {
           this.vx = mx / len * spd;
           this.vy = my / len * spd * 0.85;
-          if (mx !== 0) this.facing = mx > 0 ? 1 : -1;
+          var pvx = this.vx;
+          this.vx = mx / len * spd;
+          this.vy = my / len * spd * 0.85;
+          if (mx !== 0) {
+            var nf = mx > 0 ? 1 : -1;
+            // turning hard at speed: a quick skid with a spray of turf
+            if (nf !== this.facing && pvx * nf < -1.3 && !hasBall && !(this.skidT > 0)) {
+              this.skidT = 6;
+              if (!match.silent) match.burst(this.x - nf * 2, this.y, 1, '#d8d0a0', 5);
+            }
+            this.facing = nf;
+          }
         } else { this.vx *= 0.6; this.vy *= 0.6; }
         this.running = running;
         break;
@@ -102,7 +115,10 @@
         this.vz -= P.GRAV;
         this.z += this.vz;
         if (this.input.mx) this.vx += this.input.mx * 0.04;
-        if (this.z <= 0) { this.z = 0; this.vz = 0; this.shoulderUsed = false; this.setState('land', 5); this.vx *= 0.4; this.vy *= 0.4; }
+        if (this.z <= 0) {
+          this.z = 0; this.vz = 0; this.shoulderUsed = false; this.setState('land', 5); this.vx *= 0.4; this.vy *= 0.4;
+          if (!match.silent) match.burst(this.x, this.y, 0.5, '#d8d0a0', 4);           // a puff of dust on landing
+        }
         break;
       case 'land': case 'kick': case 'punch':
         this.vx *= 0.7; this.vy *= 0.7;
@@ -362,9 +378,10 @@
 
   Player.prototype.afterKick = function (match, kind) {
     this.kickCool = 14;
+    var throwIn = this.mustPass && !this.isGK && (this.y <= 2 || this.y >= SKL.FIELD_H - 2);
     this.mustPass = false;
     this.kickPose = 12;
-    this.kickKind = kind;
+    this.kickKind = throwIn ? 'throw' : kind;
     if (this.state === 'normal') this.setState('kick', 8);
     match.sfx(kind === 'shoot' ? 'shoot' : 'pass');
     var b = match.ball, f = this.facing || 1;
@@ -392,7 +409,7 @@
       ball.shot = { by: this, team: this.team, power: power, special: null, fromX: ball.x };
       this.kickCool = 14;
       this.kickPose = 12;
-      this.kickKind = 'shoot';
+      this.kickKind = rel > 14 ? 'header' : 'shoot';
       if (this.state === 'normal') this.setState('kick', 8);
       match.sfx('shoot');
       match.particles.push({ impact: true, float: true, x: ball.x, y: ball.y + 0.5, z: ball.z + 4, life: 8, color: '#ffffff', size: 6 });
@@ -447,6 +464,7 @@
 
   Player.prototype.hurt = function (match, ticks, pushX) {
     this.setState('hurt', ticks);
+    this.hurtT0 = ticks;
     this.vx = pushX; this.vy = 0;
     match.sfx('hit');
   };

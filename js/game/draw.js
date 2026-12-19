@@ -146,11 +146,12 @@
     var st = p.state, moving = Math.abs(p.vx) + Math.abs(p.vy) > 0.25;
     switch (st) {
       case 'down': return p.z > 2 ? ['tumble', (p.animT >> 2) & 1] : ['down', 0];
-      case 'getup': return ['getup', 0];
+      case 'getup': return ['getup', p.stateT > 10 ? 0 : p.stateT > 4 ? 1 : 2];      // sit up, kneel, rise
+      case 'land': if (!p.kickPose) return ['land', 0]; break;
       case 'slide': return ['slide', p.stateT > 25 ? 0 : 1];
       case 'punch': return ['punch', p.stateT > 12 ? 0 : p.stateT > 5 ? 1 : 2];      // wind-up, jab (hits at 11), recoil
       case 'charge': return ['charge', 0];
-      case 'hurt': return ['hurt', 0];
+      case 'hurt': return ['hurt', (p.hurtT0 || 0) - p.stateT < 5 ? 0 : 1];          // snap back, then double over
       case 'celebrate': {
         var cb = p.celeb;
         if (cb && cb.style === 'kneeslide' && cb.t < 46) return ['kneeslide', 0];
@@ -166,6 +167,8 @@
     if (p.specialPose > 0) return ['overhead', 0];
     if (p.kickPose > 0) {
       if (p.kickKind === 'pass') return ['pass', p.kickPose > 7 ? 0 : 1];
+      if (p.kickKind === 'throw') return ['throw', 1];
+      if (p.kickKind === 'header') return ['header', p.kickPose > 9 ? 0 : 1];
       return ['kick', p.kickPose > 9 ? 0 : p.kickPose > 3 ? 1 : 2];                // strike, follow-through, recover
     }
     if (p.isGK && p.state === 'dive') {
@@ -177,12 +180,13 @@
       return [p.diveDir < 0 ? 'gkdiveup' : 'gkdivedown', stretch];
     }
     if (p.isGK && p.dive > 0) return ['gkdive', 0];
-    if (st === 'jump' || p.z > 1) return ['jump', 0];
+    if (st === 'jump' || p.z > 1) return ['jump', p.vz > 0.2 ? 0 : 1];               // going up, coming down
     if (p.isGK) {
-      if (p.hasBallFlag) return ['gkhold', 0];
+      if (p.hasBallFlag) return ['gkhold', p.catchT > 0 ? 0 : 1];                  // the catch, then held
       if (!moving) return ['gkready', 0];
     }
     if (p.mustPass && p.hasBallFlag && !p.isGK && (p.y <= 1 || p.y >= SKL.FIELD_H - 1)) return ['throw', 0];
+    if (p.skidT > 0) return ['skid', 0];
     if (moving) return [p.running ? 'run' : 'walk', Math.floor((p.animDist || 0) / (p.running ? 6 : 4.5))];
     return ['stand', (p.animT >> 5) & 1];
   }
@@ -206,7 +210,12 @@
       line(sx - f * 7, sx - f * 15, sy - 14); line(sx - f * 8, sx - f * 18, sy - 10); line(sx - f * 7, sx - f * 14, sy - 6);
     } else if (st === 'slide' && p.stateT > 8) {                   // slide: streaks along the ground
       line(sx - f * 10, sx - f * 20, sy - 2); line(sx - f * 9, sx - f * 16, sy - 5);
-    } else if (p.kickPose > 3 && p.kickKind !== 'pass' && p.state !== 'jump' && p.z < 1) {   // shot: the swing of the leg
+    } else if (p.kickPose > 6 && p.kickKind === 'header') {           // header: a snap arc in front of the head
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      if (f > 0) ctx.arc(sx + 2, sy - 22, 9, -1.4, -0.2); else ctx.arc(sx - 2, sy - 22, 9, Math.PI + 0.2, Math.PI + 1.4);
+      ctx.stroke();
+    } else if (p.kickPose > 3 && p.kickKind !== 'pass' && p.kickKind !== 'throw' && p.kickKind !== 'header' && p.state !== 'jump' && p.z < 1) {   // shot: the swing of the leg
       ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.75;
       ctx.beginPath();
       if (f > 0) ctx.arc(sx, sy - 7, 9, -1.2, 0.4); else ctx.arc(sx, sy - 7, 9, Math.PI - 0.4, Math.PI + 1.2);
@@ -236,6 +245,12 @@
   function drawBall(m) {
     var b = m.ball, camX = m.camX;
     var sx = b.x - camX + ox, gy = PT + b.y + oy;
+    var o = b.owner;
+    if (o && !o.isGK && o.state === 'normal' && b.z < 2 && (o.vx || o.vy)) {
+      // dribbling: the ball is knocked ahead on the front foot's stride and reeled back in (drawing only)
+      var ph = ((o.animDist || 0) % 36) / 36, q = (ph + 0.85) % 1;
+      sx += o.facing * (Math.sin(q * Math.PI) * (o.running ? 5 : 2.5) - 1.5);
+    }
     var fx = b.special && SKL.SpecialFX ? SKL.SpecialFX[b.special.id] : null;
     shadow(sx, gy, Math.max(5, 10 - Math.round(b.z / 8)));
     var sy = gy - b.z - 5;              // ball centre

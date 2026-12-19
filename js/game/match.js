@@ -508,6 +508,7 @@
     var wasHigh = ball.z > 8;
     ball.setOwner(p);
     p.holdT = 0;
+    if (p.isGK) p.catchT = 8;
     p.ai.thinkT = U.randInt(4, 10);
     if (p.isGK && this.inBox(p.team, p.x, p.y)) this.sfx('catch');
     else if (wasHigh) this.sfx('catch');

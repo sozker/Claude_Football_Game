@@ -41,7 +41,18 @@
     stand: { frames: 2, get: function (f) { return stance({ lean: 0.02, legF: [0.1, f ? 0.22 : 0.05], legB: [-0.1, f ? 0.22 : 0.05] }); } },
     walk: { frames: 6, get: function (f) { return cycle(f, 6, 0.5, 0.08, 0.5); } },
     run: { frames: 6, get: function (f) { return cycle(f, 6, 1.0, 0.24, 1.25); } },
-    jump: { frames: 1, get: function () { return { lean: 0.1, legF: [0.7, 1.4], legB: [0.15, 1.1], armF: [2.3, 0.4], armB: [1.8, 0.4] }; } },
+    // jump: 0 = going up (knees tucked, arms thrown up), 1 = coming down (legs reaching for the ground, arms out)
+    jump: { frames: 2, get: function (f) { return f === 0
+      ? { lean: 0.1, legF: [0.7, 1.4], legB: [0.15, 1.1], armF: [2.3, 0.4], armB: [1.8, 0.4] }
+      : { lean: 0.04, legF: [0.35, 0.45], legB: [-0.15, 0.35], armF: [1.7, 0.3], armB: [-1.2, 0.4] }; } },
+    // header: 0 = neck cocked back, 1 = forehead driven through the ball, arms swung back
+    header: { frames: 2, get: function (f) { return f === 0
+      ? { rot: -0.25, lean: -0.15, legF: [0.5, 0.9], legB: [-0.2, 0.6], armF: [1.4, 0.5], armB: [1.2, 0.5], face: 'fierce' }
+      : { rot: 0.42, lean: 0.3, legF: [0.2, 0.5], legB: [-0.45, 0.7], armF: [-0.9, 0.3], armB: [-1.1, 0.3], face: 'shout' }; } },
+    // landing: knees give, arms out for balance
+    land: { frames: 1, get: function () { return { lean: 0.28, legF: [0.75, 1.45], legB: [-0.35, 1.3], armF: [1.0, 0.6], armB: [-0.8, 0.5] }; } },
+    // a sharp turn at full speed: plants the front foot and leans back against it
+    skid: { frames: 1, get: function () { return { lean: -0.32, legF: [0.85, 0.05], legB: [-0.4, 0.7], armF: [1.7, 0.3], armB: [-1.1, 0.4], face: 'grit' }; } },
     // shot / long ball: 0 = strike (boot through the ball), 1 = big follow-through (leg high), 2 = recover
     kick: { frames: 3, get: function (f) { return [
       { lean: -0.12, legF: [1.25, 0.35], legB: [-0.2, 0.3], armF: [-0.8, 0.4], armB: [1.5, 0.3], face: 'shout' },
@@ -60,7 +71,11 @@
     down: { frames: 1, get: function () { return { rot: -1.57, lean: 0, legF: [0.2, 0.3], legB: [-0.1, 0.45], armF: [2.2, 0.6], armB: [2.8, 0.3], face: 'ko' }; } },
     tumble: { frames: 2, get: function (f) { return { rot: f ? -1.2 : -0.7, lean: 0, legF: [1.2, 0.8], legB: [-0.4, 1.3], armF: [2.8, 0.9], armB: [-2.0, 0.6], face: 'hurt' }; } },
     gkblock: { frames: 2, get: function (f) { return { lean: -0.32 - f * 0.05, legF: [0.75, 0.3], legB: [-0.55, 0.25], armF: [1.75, 0.15], armB: [1.6, 0.25], face: 'shout' }; } },
-    getup: { frames: 1, get: function () { return { lean: 0.6, legF: [1.6, 2.4], legB: [0.9, 2.2], armF: [0.8, 0.6], armB: [0.6, 0.5], face: 'hurt' }; } },
+    // getting up: 0 = sits up, propped on the hands; 1 = on one knee, pushing; 2 = rising
+    getup: { frames: 3, get: function (f) { return [
+      { rot: -1.0, lean: 0, legF: [0.55, 0.5], legB: [0.45, 0.9], armF: [-1.6, 0.2], armB: [-1.8, 0.2], face: 'hurt' },
+      { lean: 0.6, legF: [1.6, 2.4], legB: [0.9, 2.2], armF: [0.8, 0.6], armB: [0.6, 0.5], face: 'hurt' },
+      { lean: 0.3, legF: [0.55, 1.0], legB: [-0.2, 0.8], armF: [0.6, 0.7], armB: [0.3, 0.6], face: 'grit' }][f]; } },
     // punch: 0 = fist cocked back, 1 = full-reach jab below the head (long arm, big fist), 2 = recoil
     punch: { frames: 3, get: function (f) { return [
       { lean: -0.12, legF: [0.35, 0.15], legB: [-0.4, 0.2], armF: [-0.9, 2.0], armB: [1.0, 1.9], face: 'fierce' },
@@ -68,12 +83,18 @@
       { lean: 0.25, legF: [0.55, 0.1], legB: [-0.55, 0.15], armF: [1.25, 0.25], armB: [-0.5, 1.4], reachF: 1.3, fistF: 3.3, face: 'shout' }][f]; } },
     // shoulder charge: body low and leaning hard into it, arm tucked, shoulder first
     charge: { frames: 1, get: function () { return { lean: 0.62, legF: [0.7, 0.7], legB: [-0.85, 0.3], armF: [0.5, 2.1], armB: [-1.0, 0.6], face: 'shout' }; } },
-    hurt: { frames: 1, get: function () { return { lean: -0.4, legF: [0.3, 0.1], legB: [-0.2, 0.2], armF: [2.6, 0.4], armB: [-0.8, 0.3], face: 'hurt' }; } },
+    // hit: 0 = head snaps back, arms flung; 1 = doubled over, clutching
+    hurt: { frames: 2, get: function (f) { return f === 0
+      ? { rot: -0.15, lean: -0.5, legF: [0.4, 0.1], legB: [-0.3, 0.2], armF: [2.5, 0.5], armB: [-1.2, 0.3], face: 'hurt' }
+      : { lean: 0.38, legF: [0.3, 0.45], legB: [-0.25, 0.55], armF: [0.7, 1.9], armB: [0.5, 1.7], face: 'hurt' }; } },
     celebrate: { frames: 2, get: function (f) {
       return f === 0 ? stance({ lean: -0.05, armF: [2.9, 0.2], armB: [3.0, 0.2], face: 'shout' })
                      : stance({ lean: -0.1, armF: [2.5, 0.7], armB: [3.1, 0.1], legF: [0.6, 1.5], face: 'shout' });
     } },
-    throw: { frames: 1, get: function () { return stance({ lean: -0.12, armF: [3.0, 0.9], armB: [2.9, 0.9] }); } },
+    // throw-in: 0 = ball held back behind the head, 1 = release, arms snapping forward
+    throw: { frames: 2, get: function (f) { return f === 0
+      ? stance({ lean: -0.28, armF: [3.45, 0.3], armB: [3.35, 0.35], reachF: 2.0, reachB: 2.0, legF: [0.35, 0.1], legB: [-0.3, 0.3] })
+      : { lean: 0.28, legF: [0.45, 0.15], legB: [-0.45, 0.35], armF: [1.95, 0.1], armB: [1.8, 0.15], reachF: 1.5, reachB: 1.5, face: 'shout' }; } },
     gkready: { frames: 1, get: function () { return { lean: 0.3, legF: [0.4, 0.7], legB: [-0.3, 0.7], armF: [1.0, 0.5], armB: [0.8, 0.5] }; } },
     // keeper dives. frame 0 = take-off, 1 = full stretch. 'gkdiveup' = toward the top of the screen (far post),
     // 'gkdivedown' = toward the bottom (near post), 'gkjump' = straight up for a high ball, 'gkland' = on the turf after.
@@ -94,7 +115,10 @@
     hips: { frames: 1, get: function () { return stance({ lean: -0.04, legF: [0.28, 0.05], legB: [-0.28, 0.05], armF: [0.6, -1.9], armB: [-0.55, 1.9] }); } },
     fists: { frames: 1, get: function () { return stance({ lean: 0.1, legF: [0.4, 0.15], legB: [-0.4, 0.2], armF: [1.0, 1.9], armB: [0.6, 2.2] }); } },
     dribble: { frames: 1, get: function () { return { lean: 0.18, legF: [0.75, 0.35], legB: [-0.5, 0.9], armF: [-0.6, 1.2], armB: [0.9, 1.1] }; } },
-    gkhold: { frames: 1, get: function () { return stance({ armF: [1.2, 1.5], armB: [1.0, 1.6] }); } }
+    // keeper with the ball: 0 = the catch (arms out to meet it), 1 = held to the chest
+    gkhold: { frames: 2, get: function (f) { return f === 0
+      ? stance({ lean: 0.15, armF: [1.55, 0.2], armB: [1.4, 0.25], reachF: 1.35, reachB: 1.35, face: 'grit' })
+      : stance({ armF: [1.2, 1.5], armB: [1.0, 1.6] }); } }
   };
 
   // ------------------------------------------------------------- rasterizer
