@@ -186,8 +186,7 @@
         }
         y += 12;
       });
-      R.text('PLAYER 2: NUMPAD 8456 MOVE, 1 / 0 / 3 = A / S / D,', VW / 2, y + 1, '#80e0ff', { align: 'center' });
-      R.text('7 RUN, 9 JUMP, + SWITCH  (OR A GAMEPAD, LB = SWITCH)', VW / 2, y + 10, '#80e0ff', { align: 'center' });
+      R.text('GAMEPAD: A SHOOT, B JUMP, X PASS, Y LONG PASS, RB RUN, LB SWITCH', VW / 2, y + 4, '#80e0ff', { align: 'center' });
       UI.hint('S / ESC: BACK');
     },
     // the same page for the on-screen controls (stick on the right, buttons on the left)
@@ -217,7 +216,6 @@
         }
         y += 12;
       });
-      R.text('2-PLAYER MODES NEED A KEYBOARD OR GAMEPADS', VW / 2, y + 4, '#80e0ff', { align: 'center' });
       UI.hint('S / ESC: BACK');
     }
   };
@@ -227,13 +225,9 @@
     enter: function () {
       this.menu = new UI.Menu([
         { label: '1 PLAYER VS CPU', action: function () { SKL.session.mode = '1P'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
-        { label: '2P CO-OP (P2 IN GOAL)', action: function () { SKL.session.mode = 'COOP'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
-        { label: '1P VS 2P', action: function () { SKL.session.mode = 'VS'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
         { label: 'CPU VS CPU (WATCH)', action: function () { SKL.session.mode = 'CPU'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
         { label: 'BACK', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
       ]);
-      // one phone screen can't take two players' thumbs: the 2-player modes need a keyboard or gamepads
-      if (SKL.touch && SKL.touch.active) this.menu.items = this.menu.items.filter(function (it) { return !/CO-OP|VS 2P/.test(it.label); });
     },
     update: function () {
       if (I.pressed('back') && !I.pressed('confirm')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.title); return; }
@@ -291,7 +285,7 @@
     render: function (ctx) {
       UI.background(ctx);
       var cpu = SKL.session.mode === 'CPU';
-      var heads = cpu ? ['HOME TEAM', 'AWAY TEAM'] : SKL.session.mode === 'VS' ? ['PLAYER 1', 'PLAYER 2'] : ['YOUR TEAM', 'OPPONENT'];
+      var heads = cpu ? ['HOME TEAM', 'AWAY TEAM'] : ['YOUR TEAM', 'OPPONENT'];
       UI.title(this.step === 0 ? 'CHOOSE ' + heads[0] : 'CHOOSE ' + heads[1], 8);
       for (var side = 0; side < 2; side++) {
         var team = SKL.TEAMS[this.idx[side]];

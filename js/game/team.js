@@ -79,13 +79,7 @@
   Team.prototype.xToFx = function (x) { return (x - this.ownGoalX()) * this.attackDir / SKL.FIELD_W; };
   // A human side controls one player at a time (team.user): whoever has the ball, or the one picked to defend.
   Team.prototype.isAIControlled = function (p) {
-    if (this.user && p === this.user) return false;
-    if (this.p2role === 'keeper' && p === this.onField[0]) return false;
-    return true;
-  };
-  // The player that player 2 controls on this team (or null).
-  Team.prototype.p2Player = function () {
-    return this.p2role === 'captain' ? (this.user || this.captain) : this.p2role === 'keeper' ? this.onField[0] : null;
+    return !(this.user && p === this.user);
   };
   Team.prototype.activeOrder = function () { return SKL.ORDERS[this.order]; };
 

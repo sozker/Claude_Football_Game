@@ -137,10 +137,7 @@
 
   // Which controller (if any) takes this role for this team in the shootout.
   M.pkCtrlFor = function (team, role) {
-    if (this.p2 && this.p2.team === team.index && (this.p2.role === 'captain' || role === 'keeper')) return this.ctrl2;
-    var ht = this.humanTeam();
-    if (ht === team && !(this.p2 && this.p2.team === team.index && this.p2.role === 'captain')) return this.ctrl1;
-    return null;
+    return this.humanTeam() === team ? this.ctrl1 : null;
   };
 
   M.pkHumanKicker = function (k, I) {

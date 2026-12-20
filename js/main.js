@@ -12,8 +12,8 @@
   // #scene=name opens a screen, #ticks=N fast-forwards N updates.
   var h = location.hash;
   var sceneArg = (h.match(/scene=(\w+)/) || [])[1];
-  if (h.indexOf('watch') >= 0 || h.indexOf('play') >= 0 || h.indexOf('coop') >= 0 || h.indexOf('versus') >= 0) {
-    SKL.session.mode = h.indexOf('watch') >= 0 ? 'CPU' : h.indexOf('coop') >= 0 ? 'COOP' : h.indexOf('versus') >= 0 ? 'VS' : '1P';
+  if (h.indexOf('watch') >= 0 || h.indexOf('play') >= 0) {
+    SKL.session.mode = h.indexOf('watch') >= 0 ? 'CPU' : '1P';
     SKL.session.humanTeam = SKL.session.mode === 'CPU' ? null : 0;
     var hh = (h.match(/home=(\w+)/) || [])[1], aa = (h.match(/away=(\w+)/) || [])[1];   // e.g. &home=ENG&away=TUR
     if (hh && SKL.teamById(hh)) SKL.session.homeId = hh;
@@ -119,7 +119,7 @@
         if (!t.user) return;
         var o = m.ball.owner;
         if (t.onField.indexOf(t.user) < 0) c.offPitch++;
-        if ((m.state === 'play' || m.state === 'restart') && o && o.team === t && !(t.p2role === 'keeper' && o.isGK)) {
+        if ((m.state === 'play' || m.state === 'restart') && o && o.team === t) {
           c.onBall++; if (t.user !== o) c.onBallBad++;
         }
         if (t.user.isGK && o !== t.user && m.state === 'play' && !(m.freezeT > 0) && !m.superSave && !m.duel) {   // frozen frames and after the whistle don't count
@@ -240,31 +240,6 @@
           out.shootouts.push({ human: hum, ticks: n, state: pm.state, score: pm.pkScore, kicks: kk, result: pm.result().pk });
         }
       });
-      // 2-player modes (no keys pressed): must run to full time without errors
-      out.twoPlayer = [];
-      [{ team: 0, role: 'keeper' }, { team: 1, role: 'captain' }].forEach(function (p2) {
-        var tm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true, halfSeconds: 40, p2: p2 });
-        var n = 0;
-        while (tm.state !== 'fulltime' && n < 30000) {
-          if (tm.state === 'halftime') tm.startSecondHalf();
-          tm.savePrev(); tm.update(); n++;
-          trackControl(tm, out.control);
-          tm.teams.forEach(function (tt) { if (tt.user) autoUser(tm, tt, n); });
-          if (n % 400 === 0) SKL.Draw.match(SKL.render.ctx, tm, 0.5);
-        }
-        var r2 = tm.result();
-        out.twoPlayer.push({ role: p2.role, ticks: n, state: tm.state, score: r2.homeScore + '-' + r2.awayScore, pk: r2.pk });
-      });
-      (function () {      // a held P2 key moves P2's player
-        var vm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true, p2: { team: 1, role: 'captain' } });
-        vm.state = 'play';
-        var c2 = vm.teams[1].user, x0 = c2.x;
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Numpad4' }));
-        for (var i = 0; i < 30; i++) { vm.savePrev(); vm.update(); }
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Numpad4' }));
-        SKL.input.clear();
-        out.p2Moves = Math.round(x0 - c2.x);
-      })();
       (function () {      // your throw-in taker loses the ball: he must walk back, not stay frozen on the line
         var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: 0, silent: true });
         sm.state = 'play';

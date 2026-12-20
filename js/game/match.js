@@ -46,15 +46,6 @@
     this.tick = 0;
     this.camX = FW / 2 - SKL.VIEW_W / 2;
     this.silent = !!cfg.silent;
-    // player 2: { team: 0|1, role: 'keeper' (co-op) | 'captain' (versus) }
-    this.p2 = cfg.p2 || null;
-    if (this.p2) {
-      var p2t = this.teams[this.p2.team];
-      p2t.p2role = this.p2.role;
-      if (this.p2.role === 'captain') p2t.human = true;
-      this.ctrl2 = SKL.input.ctrl(2);
-      this.watchMode = false;
-    }
     this.ctrl1 = SKL.input.ctrl(1);
     this.teams.forEach(function (t) { t.user = t.human ? t.captain : null; });   // controlled player starts as the captain
     var selfM = this;
@@ -235,11 +226,6 @@
       this.updateControl();
       if (ht && active) this.humanControl(ht.user, this.ctrl1);
       else if (ht && this.state === 'kickoff') this.humanOrderKeys(ht);
-      if (this.p2 && active) {
-        var p2t2 = this.teams[this.p2.team], pp = p2t2.p2Player();
-        if (this.p2.role === 'captain' && p2t2 !== ht) this.humanControl(pp, this.ctrl2);
-        else if (this.p2.role === 'keeper') this.humanKeeper(pp, this.ctrl2);
-      }
       SKL.AI.updateTeam(this, this.teams[0]);
       SKL.AI.updateTeam(this, this.teams[1]);
       if (this.state === 'kickoff') this.allPlayers().forEach(function (p) {
@@ -282,7 +268,6 @@
       p.update(self);
     });
     this.separate();
-    if (this.p2 && this.p2.role === 'keeper' && this.state !== 'pk') this.clampKeeper(this.teams[this.p2.team].onField[0]);
     this.teams.forEach(function (t) { if (t.user && t.user.isGK && self.state !== 'pk') self.clampKeeper(t.user); });
     SKL.Env.tick(this);
     if (this.duel) this.duelTick();
@@ -306,7 +291,7 @@
 
   // ---------------------------------------------------------------- who the human controls
   // Each human side controls one player (team.user): the one on the ball; when the other team wins it,
-  // the outfield player closest to the ball; Q (P2: Numpad +) switches to the closest other teammate.
+  // the outfield player closest to the ball; Q (gamepad LB) switches to the closest other teammate.
   Match.prototype.closestOutfield = function (team, exclude) {
     var b = this.ball, best = null, bd = 1e9;
     team.onField.forEach(function (q) {
@@ -329,7 +314,7 @@
     var o = this.ball.owner, self = this;
     if (o && o !== this.lastOwner) {
       var ot = o.team;
-      if (ot.user && !(ot.p2role === 'keeper' && o.isGK)) this.setUser(ot, o);          // you play whoever has the ball
+      if (ot.user) this.setUser(ot, o);          // you play whoever has the ball
       if (this.possTeam && this.possTeam !== ot) {                                       // the ball changed sides
         var lt = this.otherTeam(ot);
         if (lt.user) this.setUser(lt, this.closestOutfield(lt));
@@ -346,7 +331,7 @@
   Match.prototype.humanControl = function (p, ctrl) {
     var I = ctrl || this.ctrl1 || SKL.input.ctrl(1), d = I.dir();
     if (!p) return;
-    if (I.n !== 2) this.humanOrderKeys(p.team);
+    this.humanOrderKeys(p.team);
     var hasBall = this.ball.owner === p;
     if (!hasBall && I.pressed('switchPlayer')) {
       var nxt = this.closestOutfield(p.team, p);
@@ -406,29 +391,6 @@
       for (var k = 0; k < 6; k++) this.particles.push({ star: true, float: true, x: this.ball.x, y: this.ball.y, z: this.ball.z + 4,
         vx: Math.cos(k) * 1.2, vy: Math.sin(k) * 0.5, vz: Math.sin(k * 2.1) * 1.2, life: 12, color: col });
     } else if (p.state !== 'jump') p.windowCue = false;
-  };
-
-  // Player 2 as the goalkeeper (co-op): move in the box, A/S/D dive (or smother a close attacker),
-  // E jump; with the ball: S short pass, A / D long kick.
-  Match.prototype.humanKeeper = function (gk, I) {
-    var d = I.dir(), ball = this.ball, team = gk.team;
-    if (!gk.free()) return;
-    gk.input.mx = d.x; gk.input.my = d.y; gk.input.run = I.held('run');
-    if (this.state === 'restart') { gk.input.mx = gk.input.my = 0; return; }
-    if (ball.owner === gk) {
-      gk.facing = team.attackDir;
-      if (I.pressed('shortPass')) gk.shortPass(this, d.x || team.attackDir, d.y);
-      else if (I.pressed('longPass') || I.pressed('shoot') || gk.holdT > 240) gk.longPass(this, d.x || team.attackDir, d.y);
-      gk.mustPass = false;
-      return;
-    }
-    var o = ball.owner;
-    if (I.pressed('shortPass') && o && o.team !== team && U.dist(gk.x, gk.y, o.x, o.y) < 16) { this.keeperGrab(gk, o); return; }
-    if (I.pressed('shoot') || I.pressed('shortPass') || I.pressed('longPass')) {
-      gk.keeperDive(this, d.y ? U.sign(d.y) : 0, d.y ? 'side' : 'jump');
-      gk.vx = (d.x || 0) * 1.4;
-      this.sfx('jump');
-    } else if (I.pressed('jump')) gk.jump(this);
   };
 
   // Keep a human keeper inside his penalty box.

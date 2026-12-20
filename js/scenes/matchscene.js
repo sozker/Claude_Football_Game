@@ -12,8 +12,7 @@
         home: s.homeId, away: s.awayId, humanTeam: s.humanTeam,
         homeOpts: s.homeOpts ? clone(s.homeOpts) : null,
         awayOpts: s.awayOpts ? clone(s.awayOpts) : null,
-        pitch: s.pitch, weather: s.weather, difficulty: s.difficulty,
-        p2: s.mode === 'COOP' ? { team: 0, role: 'keeper' } : s.mode === 'VS' ? { team: 1, role: 'captain' } : null
+        pitch: s.pitch, weather: s.weather, difficulty: s.difficulty
       };
       var hw = (location.hash.match(/weather=(\w+)/) || [])[1], hp = (location.hash.match(/pitch=(\w+)/) || [])[1];
       if (hw) cfg.weather = hw;                                        // developer overrides

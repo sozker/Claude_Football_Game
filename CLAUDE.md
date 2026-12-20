@@ -16,7 +16,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
 - A scene's `update()` returns `'keepInput'` on frames with no simulation tick, so key presses aren't lost.
 - `js/core/` (script order: namespace, input, render, audio, loop, touch)
   - `namespace.js`: constants and `U` utilities.
-  - `input.js`: keyboard and gamepad. `ctrl(n)` gives P1/P2 controls; P2 is on the numpad or gamepad 0.
+  - `input.js`: keyboard and gamepad (either pad plays). `ctrl()` gives the player's controls.
   - `loop.js`, `render.js`: the main loop and screen scaling.
   - `audio.js`: chiptune sound through Web Audio.
   - `touch.js`: phone/tablet controls on an overlay canvas `#touchpad` (stick RIGHT, buttons LEFT, user's choice).
@@ -34,7 +34,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
   - `specials.js`: the 10 special shots.
 - `js/game/`
-  - `match.js`: the core. State machine: kickoff, play, restart, goal, halftime, fulltime, pk. It holds the keeper/special duel, hit-stop, team commands and P2 control.
+  - `match.js`: the core. State machine: kickoff, play, restart, goal, halftime, fulltime, pk. It holds the keeper/special duel, hit-stop and team commands.
   - `subshow.js`: the substitution scene (`match.subShow`, freezes play; skipped in silent self-test matches).
   - `shootout.js`: penalty shootouts. Kicks are timed by a clock and the keeper guesses a side.
   - `weather.js` (`SKL.Env`): pitch types (GRASS, SAND, STREET) and weather (CLEAR, RAIN, WIND, STORM, with puddles, wind and lightning).
@@ -50,12 +50,12 @@ Run headless Chrome from bash (find the path with `where chrome` or try `C:/Prog
 ```
 chrome --headless=new --disable-gpu --virtual-time-budget=900000 --dump-dom "file:///C:/Users/sozke/Desktop/Claude_Football_Game/index.html#selftest&n=8"
 ```
-- The page DOM then holds JSON with: matches (score, goalInfo, specials, saves, cmds, env), shootouts, twoPlayer, p2Moves, checks, pkLog.
+- The page DOM then holds JSON with: matches (score, goalInfo, specials, saves, cmds, env), shootouts, checks, pkLog.
 - Options: `&diff=EASY|HARD`, `&weather=STORM`, `&pitch=SAND`, `&pkN=4`.
 - Last good baseline (Normal, 2026-12-18): 0 errors, all matches at full time, about 5–6 goals per match, about 55–65% of goals from specials. Easy has 0 specials; Hard has about 7 goals per match.
 
 To take screenshots, use `--screenshot=out.png --window-size=768,448` with these dev hashes:
-- Modes: `#watch`, `#play`, `#coop`, `#versus`.
+- Modes: `#watch`, `#play`.
 - Screens: `#scene=gallery|squad|conditions|controls|mode|lineup|title`.
 - Specials and frames: `#special=COMET`, `#ticks=N`, `#freeze`, keeper dives `#watch&gkTest=up|down|high|mid`.
 - Short halves: `#halfSeconds=N`.
@@ -65,7 +65,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 ## Status (end of 2026-12-18 session)
 - Done:
   - All of game-consult's 1st and 2nd lists that the user picked: orders to the teammate on the ball, hit-stop and knockback, the keeper duel, specials as the main way to score, chunky chibi sprites.
-  - The 3rd list: items 9, 13b, 18, 19, 20, 21 (local 2-player co-op and versus), 22, 23, 24.
+  - The 3rd list: items 9, 13b, 18, 19, 20, 21 (local 2-player modes; removed again 2026-12-20 at the user's request), 22, 23, 24.
 - Open:
   - **Fix 14, league/cup mode.** Needs 4+ teams first, so ask fm-scout to add teams. Build it on `SKL.scenes.match.start(cfg, onFinish)`.
   - 11 players have no FM26 data yet. The user may paste their attribute tables.
@@ -90,13 +90,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   Keeper dives: `Player.keeperDive(match, dirY, 'side'|'jump'|'block')`, poses gkdiveup/gkdivedown/gkjump/gkland, chosen in
   `poseOf`; dive direction comes from where the ball is heading (`ball.vy`). Dive length is tuned: longer dives raised goals
   to ~7/match. Self-test `subs.overLimit` must be 0, `maxTeam` ≤ 5. Easy: CPU never gets the 40% jump super shot.
-  Known: a 2P versus test with no keys pressed can sit in endless sudden death (every kick times out); pre-existing.
 - Kits (user's colour scheme): every team has a dark home `kit` and a light `away` kit, and the away side ALWAYS wears
   the away kit (`Match.awayKitFor`; also on team select and the lineup screen). Home shorts are dark too, away shorts light,
   so the side-view figure reads dark vs light. Keeper colours were picked to stand out from all 16 outfield kits.
   Kit blocks for ARG/BRA/FRA/ITA/ESP also live in `tools/build_squads.py` headers (keep both in step).
 - Control (user request, after v1.3 push): the human plays `team.user`, not only the captain. `Match.updateControl` (run at the
-  start and end of each tick) gives you the ball carrier; when the ball changes sides you get `closestOutfield`; Q / Numpad+ /
+  start and end of each tick) gives you the ball carrier; when the ball changes sides you get `closestOutfield`; Q /
   LB (`switchPlayer`) switches; the keeper is yours only while he holds it (1P). PASS-ME order removed (keys 1-3 only).
   Self-test `control`: onBallBad and offPitch must be 0, lostBallOk ~95%+, qOk ~all. The self-test's fake human (`autoUser`)
   passes/shoots, so goal counts in human matches are not a balance measure; use CPU-vs-CPU numbers.
@@ -146,4 +145,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   sets `p.dejected = 'cry'` (pose `cry` in sprites.js: fist rubbing the eye, faces `cry`/`cry2` with tears; keeper
   keeps `gkslump`); in the `goal` state everyone not celebrating gets zero input (they used to keep their last input
   and run off the screen).
+- 2026-12-20: the 2-player modes (2P CO-OP, 1P VS 2P) were removed at the user's request, with all P2 code
+  (match.p2/ctrl2, humanKeeper, team.p2role/p2Player, numpad keys, the self-test's twoPlayer/p2Moves). Both gamepads
+  now drive the one player (LB switch also works now: it was missing from the polled buttons).
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

@@ -47,7 +47,7 @@ Turn the phone sideways (landscape). On-screen controls appear by themselves on 
   Holding the stick scrolls.
 - The first tap goes full screen on Android. On iPhone, use Share, then Add to Home Screen, for a full-screen game.
 - The phone gives a short buzz only for super shots and super saves (the buttons themselves don't buzz).
-- Turning the phone upright or leaving the browser pauses the match. The 2-player modes are hidden on touch screens.
+- Turning the phone upright or leaving the browser pauses the match.
 - A key press on a real keyboard hides the touch controls again. Test on a computer with `#touch` in the URL
   (the mouse then works as a finger).
 
@@ -300,15 +300,9 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Readability: notices have a dark backing, an arrow shows where your player is when he's off-screen, and a buzz
   tells you when an order is ignored because you pressed it too soon after the last one.
 
-### Two players (local)
-- **2P CO-OP (P2 IN GOAL)**: player 1 plays the outfield (whoever has the ball, Q to switch), player 2 keeps goal for the same team. The keeper moves around the box;
-  A / S / D dive in the arrow direction (S next to an attacker smothers the ball), E jumps. With the ball: S throws it short,
-  A or D kicks it long.
-- **1P VS 2P**: each player controls a team the same way (player 2 switches with numpad +, or LB on a gamepad).
-- Player 2 keys: **numpad** 8/4/5/6 move, 1 = A (long pass / slide), 0 or . = S (short pass / charge), 3 = D (shoot),
-  7 = run, 9 = jump. A **gamepad** also works: the first pad is player 2 and a second pad is player 1
-  (A shoot, B jump, X short pass, Y long pass, RB run, Start pause).
-- In a shootout each human controls his own kicker and keeper (in co-op, player 2 keeps goal).
+### Gamepad
+- A gamepad works too (either pad): A shoot, B jump, X short pass, Y long pass, RB run, LB switch player, Start pause.
+- In a shootout you control your own kicker and keeper.
 
-Developer extras: `#coop`, `#versus`, `#watch&halfSeconds=5` (short halves, to force a shootout), `&weather=STORM&pitch=SAND`,
+Developer extras: `#watch&halfSeconds=5` (short halves, to force a shootout), `&weather=STORM&pitch=SAND`,
 `&boltTest` (early lightning), `#selftest&n=6&diff=HARD`, `#press=ArrowDown,ArrowRight` (simulated key taps).
