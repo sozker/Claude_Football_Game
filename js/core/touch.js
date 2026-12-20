@@ -12,6 +12,9 @@
   // ---- overlay canvas (drawn in CSS pixels, above the game, never takes the events itself)
   var cv = document.createElement('canvas');
   cv.id = 'touchpad';
+  // positioned here too, not only in style.css: a phone that still has an old cached style.css would
+  // otherwise lay this canvas out beside the game screen and push the game off the left edge
+  cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:2';
   document.body.appendChild(cv);
   var cx = cv.getContext('2d');
   var vw = 0, vh = 0, dpr = 1, safe = { l: 0, r: 0, t: 0, b: 0 };
@@ -26,7 +29,7 @@
   function resize() {
     vw = window.innerWidth; vh = window.innerHeight; dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
-    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';  // (cssText above keeps position:fixed)
     var st = getComputedStyle(probe);
     safe = { l: parseFloat(st.paddingLeft) || 0, r: parseFloat(st.paddingRight) || 0,
              t: parseFloat(st.paddingTop) || 0, b: parseFloat(st.paddingBottom) || 0 };

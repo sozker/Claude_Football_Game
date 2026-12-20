@@ -136,4 +136,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-20: mobile touch controls (`js/core/touch.js`, README "Playing on a phone"). Checked with Playwright phone
   emulation (Pixel 7, iPhone SE/15 Pro Max, iPad Mini): stick, buttons, menu taps, pause, portrait overlay. Not yet
   played by a human on a real phone; ask the user how it feels (button size and spacing, stick dead zone 0.28R, run at 0.95R).
+- Cache busting: every css/js URL in index.html has `?v=YYYYMMDD`. Change it on every push, or phones on GitHub Pages
+  mix cached old files with new ones (seen 2026-12-20: old style.css + new touch.js pushed the game off-screen).
+  touch.js also positions `#touchpad` inline so it can't be laid out beside the game again.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
