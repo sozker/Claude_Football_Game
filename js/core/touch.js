@@ -43,7 +43,7 @@
   function layout() {
     var m = Math.max(8, Math.min(vw, vh) * 0.022);
     // big, see-through buttons: sized from the screen height, they may lie over the edge of the pitch
-    var r = Math.max(30, Math.min(70, vh * 0.115));
+    var r = Math.max(26, Math.min(56, vh * 0.09));
     var R = Math.max(50, Math.min(130, vh * 0.2));
     var left = m + safe.l, right = vw - m - safe.r, bottom = vh - m - safe.b, top = m + safe.t;
     // left thumb: two columns, SHOOT (the big one) bottom right, nearest the thumb's natural arc
@@ -69,7 +69,7 @@
       full:   { x: right - o, y: top + o, r: o, fullscreen: true }
     };
     // right thumb: the stick rests here (in a match it follows the thumb anywhere on the right)
-    L.stickHome = { x: right - R * 1.05, y: bottom - R * 1.05 };
+    L.stickHome = { x: right - R * 1.75, y: bottom - R * 1.05 };   // in from the edge: easier for the right thumb
   }
 
   // ---- which controls are showing
@@ -143,10 +143,9 @@
   var runBtn = false;
   function applyRun() { I.setKey('KeyW', running || runBtn); }
   function press(id) {
-    if (id === 'run') { runBtn = true; applyRun(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} return; }
+    if (id === 'run') { runBtn = true; applyRun(); return; }
     var b = L.btn[id];
     if (b.code) I.setKey(b.code, true);
-    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
   }
   function release(id) {
     if (id === 'run') { runBtn = false; applyRun(); return; }
@@ -283,6 +282,10 @@
       if (t.x >= x && t.x < x + w && t.y >= y && t.y < y + h) { T.taps.splice(i, 1); return t; }
     }
     return null;
+  };
+  // A short buzz on a phone, only for big moments (super shots, super saves); buttons don't buzz.
+  T.buzz = function (ms) {
+    if (T.active && navigator.vibrate) try { navigator.vibrate(ms || 40); } catch (e) {}
   };
   var endTick = I.endTick;
   I.endTick = function () { endTick(); T.taps.length = 0; };

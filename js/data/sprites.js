@@ -112,6 +112,9 @@
       : { lean: 0.35, legF: [0.85, 0.8], legB: [-0.6, 0.4], armF: [1.45, 0.05], armB: [-0.6, 0.5], reachF: 1.3 }; } },
     // conceded: hands on the head (2 frames, a slow sway), or down on the knees
     headhands: { frames: 2, get: function (f) { return stance({ lean: f ? -0.12 : -0.05, armF: [2.75, 1.75], armB: [2.6, 1.8], reachF: 1.15, reachB: 1.15, face: 'hurt' }); } },
+    // conceded: stands where he is, fists rubbing his eyes, shoulders heaving (2 frames; tears in the face)
+    cry: { frames: 2, get: function (f) { return stance({ lean: f ? 0.16 : 0.08, armF: [f ? 2.05 : 1.95, 1.15], armB: [0.25, 0.5], reachF: 1.3,
+      legF: [0.05, f ? 0.2 : 0.08], legB: [-0.05, f ? 0.2 : 0.08], face: f ? 'cry2' : 'cry' }); } },
     kneel: { frames: 1, get: function () { return { lean: 0.32, legF: [0.05, 1.62], legB: [-0.05, 1.62], armF: [0.15, 0.25], armB: [-0.1, 0.25], face: 'closed' }; } },
     // first touch: the foot comes up to cushion a hard pass
     trap: { frames: 1, get: function () { return { lean: -0.1, legF: [1.15, 0.75], legB: [-0.05, 0.15], armF: [1.3, 0.3], armB: [-1.0, 0.35] }; } },
@@ -566,6 +569,13 @@
         R.dot(e[0], e[1], 1, 1, OUTLINE, 5);
         R.dot(e[0] - 1, e[1] + 1, 1, 1, OUTLINE, 5); R.dot(e[0] + 1, e[1] + 1, 1, 1, OUTLINE, 5);
       });
+    } else if (expr === 'cry' || expr === 'cry2') {      // squeezed-shut eyes, streams of tears
+      var TEAR = [120, 200, 255], drop = expr === 'cry2' ? 1 : 0;
+      [e1, e2].forEach(function (e) {
+        R.dot(e[0] - 1, e[1] - 1, 1, 1, OUTLINE, 5); R.dot(e[0], e[1], 1, 1, OUTLINE, 5); R.dot(e[0] + 1, e[1] - 1, 1, 1, OUTLINE, 5);
+        R.dot(e[0], e[1] + 1, 1, 2 + drop, TEAR, 5);
+        R.dot(e[0] + (drop ? -1 : 1), e[1] + 4 + drop, 1, 1, TEAR, 5);
+      });
     } else if (expr === 'hurt' || expr === 'closed') {
       R.dot(e1[0] - 1, e1[1], 3, 1, OUTLINE, 5); R.dot(e2[0] - 1, e2[1], 3, 1, OUTLINE, 5);
       if (expr === 'hurt') { R.dot(e1[0], e1[1] - 1, 1, 1, OUTLINE, 5); R.dot(e2[0], e2[1] - 1, 1, 1, OUTLINE, 5); }
@@ -586,6 +596,7 @@
     else if (expr === 'grit') { R.dot(m[0] - 2, m[1] - 1, 4, 2, white, 5); R.dot(m[0] - 1, m[1] - 1, 1, 2, [150, 140, 140], 5); }
     else if (expr === 'grin') { R.dot(m[0] - 1, m[1] - 1, 3, 2, MOUTH, 5); R.dot(m[0] - 1, m[1] - 1, 3, 1, white, 5); }
     else if (expr === 'ko' || expr === 'hurt') R.dot(m[0] - 1, m[1], 3, 2, [110, 20, 20], 5);
+    else if (expr === 'cry' || expr === 'cry2') R.dot(m[0] - 1, m[1] - (expr === 'cry2' ? 1 : 0), 3, 2 + (expr === 'cry2' ? 1 : 0), [110, 20, 20], 5);   // wailing
     else R.dot(m[0] - 1, m[1], 2, 1, look.mouthC, 5);
   }
 
@@ -595,6 +606,13 @@
     if (expr === 'ko') {
       [5.4, 1.0].forEach(function (x) {
         blob(x - 1.1, -0.5, x + 1.1, 1.7, 0.4, flat(DARK)); blob(x - 1.1, 1.7, x + 1.1, -0.5, 0.4, flat(DARK));
+      });
+    } else if (expr === 'cry' || expr === 'cry2') {
+      var tear = flat([120, 200, 255]), dl = expr === 'cry2' ? 0.8 : 0;
+      [5.4, 1.0].forEach(function (x) {
+        blob(x - 1.2, 0.3, x, 1.0, 0.4, flat(DARK)); blob(x, 1.0, x + 1.2, 0.3, 0.4, flat(DARK));
+        blob(x, 1.6, x - 0.2, 3.6 + dl, 0.45, tear);
+        blob(x - 0.3, 5.0 + dl, x - 0.3, 5.0 + dl, 0.5, tear);
       });
     } else if (expr === 'hurt' || expr === 'closed') {
       [5.4, 1.0].forEach(function (x, i) {

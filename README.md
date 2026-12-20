@@ -46,6 +46,7 @@ Turn the phone sideways (landscape). On-screen controls appear by themselves on 
 - **Menus:** tap an item, or use the stick and the OK / BACK buttons (CAPT appears on the lineup screen).
   Holding the stick scrolls.
 - The first tap goes full screen on Android. On iPhone, use Share, then Add to Home Screen, for a full-screen game.
+- The phone gives a short buzz only for super shots and super saves (the buttons themselves don't buzz).
 - Turning the phone upright or leaving the browser pauses the match. The 2-player modes are hidden on touch screens.
 - A key press on a real keyboard hides the touch controls again. Test on a computer with `#touch` in the URL
   (the mouse then works as a finger).

@@ -39,6 +39,7 @@
   };
 
   M.prototype.startSuperSave = function (gk, team) {
+    if (!this.silent && SKL.touch) SKL.touch.buzz(40);   // phones: a short buzz for a super save
     var b = this.ball, def = SKL.devSuperSave ? SKL.SUPER_SAVES[SKL.devSuperSave] : SKL.superSaveFor(gk.data);
     var goalDir = -team.attackDir, gx = team.ownGoalX();
     var cx = b.x + (gx - b.x) * 0.3;                                   // meet it a little nearer the goal

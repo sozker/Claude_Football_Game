@@ -139,4 +139,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - Cache busting: every css/js URL in index.html has `?v=YYYYMMDD`. Change it on every push, or phones on GitHub Pages
   mix cached old files with new ones (seen 2026-12-20: old style.css + new touch.js pushed the game off-screen).
   touch.js also positions `#touchpad` inline so it can't be laid out beside the game again.
+- 2026-12-20 later (user's phone feedback): 5th left button = RUN (hold) with the ball, SWITCH without (`situation()` in
+  touch.js mirrors `Match.humanControl`; labels change: KICK/CHARGE/SLIDE when defending, THROW for the keeper, ORDER
+  for a team-mate's ball). Buttons see-through, r = 0.09*vh; stick R = 0.2*vh, resting 1.75R in from the right edge.
+  `SKL.touch.buzz()` only from `onSpecial` and `startSuperSave`. Conceding team: `dejectTeam` stops them dead and
+  sets `p.dejected = 'cry'` (pose `cry` in sprites.js: fist rubbing the eye, faces `cry`/`cry2` with tears; keeper
+  keeps `gkslump`); in the `goal` state everyone not celebrating gets zero input (they used to keep their last input
+  and run off the screen).
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

@@ -249,6 +249,8 @@
     }
 
     this.allPlayers().forEach(function (p) {
+      // after a goal nobody takes orders: without this the last key/AI input kept them running off the screen
+      if (self.state === 'goal' && p.state !== 'celebrate') { p.input.mx = 0; p.input.my = 0; p.input.run = false; }
       // the taker of a restart can't wander off with the ball (once he has lost it, he is free again)
       if (p.mustPass && self.ball.owner !== p) p.mustPass = false;
       if (p.mustPass) { p.input.mx = 0; p.input.my = 0; }
@@ -1056,11 +1058,13 @@
     if (superGoal) this.netTear = { side: this.netBulge.side, y: this.ball.y, z: U.clamp(this.ball.z, 6, SKL.GOAL_HEIGHT - 6) };
   };
 
-  // The side that conceded (or lost): hands on heads, a few on their knees, the keeper slumped on the turf.
+  // The side that conceded (or lost) stops dead where it stands and cries; the keeper slumps on the turf.
   Match.prototype.dejectTeam = function (team) {
-    team.onField.forEach(function (p, i) {
+    team.onField.forEach(function (p) {
       if (p.isDown()) return;
-      p.dejected = p.isGK ? 'gkslump' : (U.hash(p.data.name) + i) % 3 === 0 ? 'kneel' : 'headhands';
+      p.dejected = p.isGK ? 'gkslump' : 'cry';
+      if (p.state === 'normal') { p.vx = 0; p.vy = 0; p.running = false; }
+      p.input.mx = 0; p.input.my = 0; p.input.run = false;
     });
   };
 
@@ -1188,6 +1192,7 @@
     this.cutin = { p: p, def: def, t: 0, dur: 64 };
     this.freezeT = 64;                    // about 2.1 real seconds of cut-in
     this.sfx('special');
+    if (!this.silent && SKL.touch) SKL.touch.buzz(40);   // phones: a short buzz for a super shot
   };
 
   Match.prototype.showBanner = function (text, color, t, sub) {
