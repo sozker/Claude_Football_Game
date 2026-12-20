@@ -5,6 +5,22 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: #000;
+  /* phones: no scrolling, zooming, text selection or long-press menus */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* on-screen touch controls (js/core/touch.js), drawn above the game */
+#touchpad {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 2;
 }
 
 body {

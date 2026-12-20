@@ -32,6 +32,20 @@ saves are automatic. The captain wears the armband and takes kickoffs.
 Teammates follow team orders depending on their **OBEY** trait and how tired they are. "OK!" means they will follow
 the order and "NO!" means they won't. Press the same order key again to go back to NORMAL.
 
+## Playing on a phone or tablet
+Turn the phone sideways (landscape). On-screen controls appear by themselves on touch screens:
+- **Right thumb: the stick.** In a match, put your thumb anywhere on the right half and slide it. Push it to the
+  edge of the ring to **run**.
+- **Left thumb: the buttons.** SHOOT (big, red), PASS, LOB, JUMP and SWITCH. Without the ball, PASS becomes CHARGE
+  and LOB becomes SLIDE (the labels change). JUMP, then SHOOT at the top of the jump = special shot.
+- **Top left:** team orders ATK / DEF / PRS (tap again to cancel). **Top right:** II = pause, subs, formation.
+- **Menus:** tap an item, or use the stick and the OK / BACK buttons (CAPT appears on the lineup screen).
+  Holding the stick scrolls.
+- The first tap goes full screen on Android. On iPhone, use Share, then Add to Home Screen, for a full-screen game.
+- Turning the phone upright or leaving the browser pauses the match. The 2-player modes are hidden on touch screens.
+- A key press on a real keyboard hides the touch controls again. Test on a computer with `#touch` in the URL
+  (the mouse then works as a finger).
+
 ## Adding teams (future versions)
 Open `js/data/teams.js`, copy one team block, change the `id`, kit colours and the 12 players,
 and the new team shows up in Team Select automatically. Special shots are defined in

@@ -37,6 +37,7 @@
     R.text(text, VW / 2, y || 8, color || '#ffff60', { align: 'center', scale: 2 });
   };
   UI.hint = function (text) {
+    if (SKL.touch) text = SKL.touch.hint(text);     // touch screens: name the on-screen buttons
     R.rect(0, VH - 12, VW, 12, 'rgba(0,0,0,0.6)');
     R.text(text, VW / 2, VH - 10, '#c0c0c0', { align: 'center' });
   };
@@ -52,14 +53,32 @@
     if (it.left && I.pressed('left')) { it.left(); A.play('menuMove'); }
     if (it.right && I.pressed('right')) { it.right(); A.play('menuMove'); }
     if (I.pressed('confirm') && it.action) { A.play('menuOk'); it.action(); return true; }
+    // touch: tapping an item picks it; on a "← value →" item the ends change the value
+    var T = SKL.touch, rc = this.rects;
+    if (T && T.active && T.taps.length && rc) {
+      for (var i = 0; i < n && i < rc.length; i++) {
+        var r = rc[i], tap = T.tapIn(r.x, r.y, r.w, r.h);
+        if (!tap || this.items[i].disabled) continue;
+        this.sel = i;
+        var ti = this.items[i], third = (tap.x - r.x) / r.w;
+        if (ti.left && third < 0.3) { ti.left(); A.play('menuMove'); return false; }
+        if (ti.right && third > 0.7) { ti.right(); A.play('menuMove'); return false; }
+        if (ti.action) { A.play('menuOk'); ti.action(); return true; }
+        A.play('menuMove');
+        return false;
+      }
+    }
     return false;
   };
   UI.Menu.prototype.draw = function (x, y, spacing) {
     spacing = spacing || 14;
     var self = this;
+    this.rects = [];
     this.items.forEach(function (it, i) {
       var label = typeof it.label === 'function' ? it.label() : it.label;
       var on = i === self.sel;
+      var tw = Math.max(110, R.textWidth(label) + 24);      // tap area (touch screens)
+      self.rects.push({ x: x - tw / 2, y: y + i * spacing - (spacing - 7) / 2 - 1, w: tw, h: spacing });
       if (on) {
         var w = R.textWidth(label) + 16;
         R.rect(x - w / 2, y + i * spacing - 3, w, 13, 'rgba(255,255,255,0.15)');
@@ -140,6 +159,7 @@
     render: function (ctx) {
       UI.background(ctx, 'rgba(0,0,30,0.75)');
       UI.title('CONTROLS', 6);
+      if (SKL.touch && SKL.touch.active) return this.renderTouch();
       var rows = [
         ['ARROWS', 'MOVE / AIM (YOU PLAY WHOEVER HAS THE BALL)'],
         ['W (HOLD)', 'RUN (USES STAMINA)'],
@@ -169,6 +189,36 @@
       R.text('PLAYER 2: NUMPAD 8456 MOVE, 1 / 0 / 3 = A / S / D,', VW / 2, y + 1, '#80e0ff', { align: 'center' });
       R.text('7 RUN, 9 JUMP, + SWITCH  (OR A GAMEPAD, LB = SWITCH)', VW / 2, y + 10, '#80e0ff', { align: 'center' });
       UI.hint('S / ESC: BACK');
+    },
+    // the same page for the on-screen controls (stick on the right, buttons on the left)
+    renderTouch: function () {
+      var rows = [
+        ['STICK (RIGHT)', 'MOVE / AIM. PUSH TO THE EDGE: RUN'],
+        ['SWITCH', 'TAKE THE PLAYER CLOSEST TO THE BALL'],
+        ['', 'WITH BALL', 'WITHOUT BALL'],
+        ['LOB / SLIDE', 'LONG PASS', 'SLIDE TACKLE'],
+        ['PASS / CHARGE', 'SHORT PASS', 'CHARGE/PUNCH'],
+        ['SHOOT', 'SHOOT', 'HEADER/VOLLEY'],
+        ['JUMP, SHOOT', 'SPECIAL SHOT AT THE TOP OF THE JUMP!'],
+        ['FAR AWAY', 'LOB / PASS: SEND A TEAMMATE TO TACKLE'],
+        ['JUMP', 'JUMP (RUN + JUMP: RUNNING JUMP)'],
+        ['', 'TEAM ORDERS (TOP LEFT)'],
+        ['ATK DEF PRS', 'ALL ATTACK / ALL DEFEND / PRESS (AGAIN: OFF)'],
+        ['II', 'PAUSE, SUBS, FORMATION'],
+        ['MENUS', 'STICK OR TAP TO CHOOSE, OK / BACK BUTTONS']
+      ];
+      var X = [8, 92, 188, 290], y = 26;
+      rows.forEach(function (r) {
+        var head = r[0] === '';
+        for (var i = 0; i < r.length; i++) {
+          if (!r[i]) continue;
+          var col = head ? '#80ff80' : i === 0 ? '#ffff60' : i === 3 ? '#80e0ff' : '#ffffff';
+          R.text(r[i], X[i], y, col);
+        }
+        y += 12;
+      });
+      R.text('2-PLAYER MODES NEED A KEYBOARD OR GAMEPADS', VW / 2, y + 4, '#80e0ff', { align: 'center' });
+      UI.hint('S / ESC: BACK');
     }
   };
 
@@ -182,6 +232,8 @@
         { label: 'CPU VS CPU (WATCH)', action: function () { SKL.session.mode = 'CPU'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
         { label: 'BACK', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
       ]);
+      // one phone screen can't take two players' thumbs: the 2-player modes need a keyboard or gamepads
+      if (SKL.touch && SKL.touch.active) this.menu.items = this.menu.items.filter(function (it) { return !/CO-OP|VS 2P/.test(it.label); });
     },
     update: function () {
       if (I.pressed('back') && !I.pressed('confirm')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.title); return; }
@@ -206,8 +258,14 @@
     update: function () {
       this.t++;
       var n = SKL.TEAMS.length;
-      if (I.pressed('left') || I.pressed('right')) {
-        var d = I.pressed('left') ? -1 : 1;
+      // touch: tap the left / right part of the chosen panel to flip through the teams
+      var T = SKL.touch, pcx = this.step === 0 ? 96 : VW - 96, tapD = 0;
+      if (T && T.active) {
+        if (T.tapIn(pcx - 80, 32, 60, 160)) tapD = -1;
+        else if (T.tapIn(pcx + 20, 32, 60, 160)) tapD = 1;
+      }
+      if (I.pressed('left') || I.pressed('right') || tapD) {
+        var d = tapD || (I.pressed('left') ? -1 : 1);
         do { this.idx[this.step] = (this.idx[this.step] + d + n) % n; }
         while (this.step === 1 && this.idx[1] === this.idx[0] && n > 1);
         A.play('menuMove');

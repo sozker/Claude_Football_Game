@@ -13,7 +13,7 @@
   ctx.setTransform(RES, 0, 0, RES, 0, 0);
   ctx.imageSmoothingEnabled = false;
 
-  var view = { cssW: W, cssH: H, scale: 1 };
+  var view = { cssW: W, cssH: H, scale: 1, sideReserve: 0 };
 
   // ---- Fit to any screen size -------------------------------------------
   function fit() {
@@ -22,7 +22,9 @@
     var dpr0 = window.devicePixelRatio || 1;
     // scale relative to the logical 384x224 screen; snap to whole multiples of the
     // 2x buffer (in device pixels) when there is room, so pixels stay crisp
-    var scale = Math.min(ww / W, wh / H);
+    // touch mode: keep a strip free at each side for the on-screen controls (touch.js sets view.sideReserve)
+    var side = Math.floor(ww * (view.sideReserve || 0));
+    var scale = Math.min((ww - 2 * side) / W, wh / H);
     if (scale >= 2) scale = Math.floor(scale);   // whole logical-pixel multiples stay crisp
     if (scale <= 0) scale = 1;
     var cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);

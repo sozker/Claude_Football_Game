@@ -61,6 +61,7 @@
   window.addEventListener('keyup', function (e) { held[e.code] = false; });
   window.addEventListener('blur', function () { held = {}; });
   window.addEventListener('mousedown', function () { SKL.audio && SKL.audio.unlock(); });
+  window.addEventListener('touchend', function () { SKL.audio && SKL.audio.unlock(); });
 
   function anyOf(map, action) {
     var codes = KEYMAP[action];
@@ -90,6 +91,13 @@
       return { x: x, y: y };
     },
     clear: function () { held = {}; pressed = {}; },
+    // Virtual keys (the on-screen touch controls in touch.js press the same key codes as the keyboard).
+    setKey: function (code, down) {
+      if (down) { if (!held[code]) pressed[code] = true; held[code] = true; }
+      else held[code] = false;
+    },
+    tapKey: function (code) { pressed[code] = true; },
+    isHeld: function (code) { return !!held[code]; },
     poll: pollPads,
     // A controller for player 1 or 2: same action names ("shoot", "jump"...) for both.
     ctrl: function (n) {

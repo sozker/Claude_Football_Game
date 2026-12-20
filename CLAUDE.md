@@ -14,11 +14,15 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
 - Logical screen 384×224, buffer at 2× (`RES`).
 - Fixed 60 Hz loop. The simulation runs at `GAME_SPEED 0.5` (30 Hz) through an accumulator, with interpolated drawing.
 - A scene's `update()` returns `'keepInput'` on frames with no simulation tick, so key presses aren't lost.
-- `js/core/`
+- `js/core/` (script order: namespace, input, render, audio, loop, touch)
   - `namespace.js`: constants and `U` utilities.
   - `input.js`: keyboard and gamepad. `ctrl(n)` gives P1/P2 controls; P2 is on the numpad or gamepad 0.
   - `loop.js`, `render.js`: the main loop and screen scaling.
   - `audio.js`: chiptune sound through Web Audio.
+  - `touch.js`: phone/tablet controls on an overlay canvas `#touchpad` (stick RIGHT, buttons LEFT, user's choice).
+    Each control presses the keyboard's key codes via `SKL.input.setKey/tapKey`, so game code is unchanged.
+    Layout per scene (`mode()`: game / watch / menu). Menus: `UI.Menu` taps (`SKL.touch.tapIn`), hint text translated
+    by `SKL.touch.hint`. In touch mode `render.view.sideReserve` (0.14) keeps a strip free at each side. `#touch` forces it.
 - `js/data/`
   - `sprites.js`: procedural chibi skeleton sprites, cached per look, pose, frame, facing and detail factor Z
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
@@ -129,4 +133,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   hitDefender/reach/skipKeeper/keeperMod/onKeeper/onParry/recoverT/heavy used by ball.js and match.js; drawings in specialfx.js).
   Self-test `checks.signature`: each fired 30 times, all must show their own rule (pierced/shoved/snapped/popped/spiked/orbited); goal rates should stay similar (~11-20 of 30).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
+- 2026-12-20: mobile touch controls (`js/core/touch.js`, README "Playing on a phone"). Checked with Playwright phone
+  emulation (Pixel 7, iPhone SE/15 Pro Max, iPad Mini): stick, buttons, menu taps, pause, portrait overlay. Not yet
+  played by a human on a real phone; ask the user how it feels (button size and spacing, stick dead zone 0.28R, run at 0.95R).
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
