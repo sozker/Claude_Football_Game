@@ -33,7 +33,7 @@
     var st = getComputedStyle(probe);
     safe = { l: parseFloat(st.paddingLeft) || 0, r: parseFloat(st.paddingRight) || 0,
              t: parseFloat(st.paddingTop) || 0, b: parseFloat(st.paddingBottom) || 0 };
-    SKL.render.view.sideReserve = T.active ? 0.14 : 0;
+    SKL.render.view.sideReserve = T.active ? 0.1 : 0;
     SKL.render.fit();
     layout();
   }
@@ -41,33 +41,35 @@
   // ---- control positions (CSS px). r = button radius, R = stick radius.
   var L = {};
   function layout() {
-    var m = Math.max(8, Math.min(vw, vh) * 0.025);
-    var bar = vw * 0.14 - safe.l;                       // the free strip beside the game screen
-    var r = Math.max(20, Math.min(40, (bar - m) / 4.3, vh / 14));
-    var R = Math.max(34, Math.min(70, bar * 0.45, vh * 0.15));
+    var m = Math.max(8, Math.min(vw, vh) * 0.022);
+    // big, see-through buttons: sized from the screen height, they may lie over the edge of the pitch
+    var r = Math.max(30, Math.min(70, vh * 0.115));
+    var R = Math.max(50, Math.min(130, vh * 0.2));
     var left = m + safe.l, right = vw - m - safe.r, bottom = vh - m - safe.b, top = m + safe.t;
     // left thumb: two columns, SHOOT (the big one) bottom right, nearest the thumb's natural arc
-    var c1 = left + r, c2 = left + r * 3.25;
+    var c1 = left + r, c2 = left + r * 3.3;
     L.r = r; L.R = R; L.m = m;
-    var o = r * 0.62;
+    var o = r * 0.55;
     L.btn = {
-      shoot:  { x: c2, y: bottom - r * 1.55, r: r * 1.12, code: 'KeyD' },
-      pass:   { x: c1, y: bottom - r,        r: r,        code: 'KeyS' },
-      lob:    { x: c1, y: bottom - r * 3.3,  r: r,        code: 'KeyA' },
-      jump:   { x: c2, y: bottom - r * 3.95, r: r,        code: 'KeyE' },
-      swap:   { x: c1 + r * 0.2, y: bottom - r * 5.6, r: r * 0.78, code: 'KeyQ' },
-      ord1:   { x: left + o, y: top + o,           r: o, code: 'Digit1', order: 'ATTACK' },
-      ord2:   { x: left + o, y: top + o * 3.35,    r: o, code: 'Digit2', order: 'DEFEND' },
-      ord3:   { x: left + o, y: top + o * 5.7,     r: o, code: 'Digit3', order: 'PRESS' },
-      pause:  { x: right - r * 0.7, y: top + r * 0.7, r: r * 0.7, code: 'Escape' },
+      shoot:  { x: c2, y: bottom - r * 1.5,  r: r * 1.2, code: 'KeyD' },
+      pass:   { x: c1, y: bottom - r,        r: r,       code: 'KeyS' },
+      lob:    { x: c1, y: bottom - r * 3.3,  r: r,       code: 'KeyA' },
+      jump:   { x: c2, y: bottom - r * 3.95, r: r,       code: 'KeyE' },
+      // the same spot: RUN (hold) while you have the ball, SWITCH player when you don't
+      run:    { x: c1 + r * 0.35, y: bottom - r * 5.6, r: r * 0.9, code: 'KeyW' },
+      swap:   { x: c1 + r * 0.35, y: bottom - r * 5.6, r: r * 0.9, code: 'KeyQ' },
+      ord1:   { x: left + o,       y: top + o, r: o, code: 'Digit1', order: 'ATTACK' },
+      ord2:   { x: left + o * 3.4, y: top + o, r: o, code: 'Digit2', order: 'DEFEND' },
+      ord3:   { x: left + o * 5.8, y: top + o, r: o, code: 'Digit3', order: 'PRESS' },
+      pause:  { x: right - o, y: top + o, r: o, code: 'Escape' },
       // menus
-      ok:     { x: c2, y: bottom - r * 1.55, r: r * 1.12, code: 'Enter' },
-      back:   { x: c1, y: bottom - r,        r: r,        code: 'Escape' },
-      capt:   { x: c2, y: bottom - r * 3.95, r: r,        code: 'KeyD' },
-      full:   { x: right - r * 0.7, y: top + r * 0.7, r: r * 0.7, fullscreen: true }
+      ok:     { x: c2, y: bottom - r * 1.5,  r: r * 1.2, code: 'Enter' },
+      back:   { x: c1, y: bottom - r,        r: r,       code: 'Escape' },
+      capt:   { x: c2, y: bottom - r * 3.95, r: r,       code: 'KeyD' },
+      full:   { x: right - o, y: top + o, r: o, fullscreen: true }
     };
     // right thumb: the stick rests here (in a match it follows the thumb anywhere on the right)
-    L.stickHome = { x: right - R * 1.05, y: bottom - R * 1.15 };
+    L.stickHome = { x: right - R * 1.05, y: bottom - R * 1.05 };
   }
 
   // ---- which controls are showing
@@ -80,23 +82,47 @@
     }
     return 'menu';
   }
+  // Who has the ball, seen from the human: 'me' (the player you control), 'gk' (your keeper holds it),
+  // 'mate' (a team-mate: the buttons give him orders), 'opp' (the other team) or 'loose'.
+  // Mirrors Match.humanControl.
+  function situation() {
+    var mt = SKL.scenes.match && SKL.scenes.match.match;
+    if (!mt || !mt.ball || !mt.humanTeam) return 'loose';
+    var ht = mt.humanTeam(), o = mt.ball.owner;
+    if (!ht || !o) return 'loose';
+    if (o.team !== ht) return 'opp';
+    if (o === ht.user) return o.isGK ? 'gk' : 'me';
+    return 'mate';
+  }
   function visibleButtons(md) {
     var S = SKL.scenes, sc = SKL.loop.current();
-    if (md === 'game') return ['shoot', 'pass', 'lob', 'jump', 'swap', 'ord1', 'ord2', 'ord3', 'pause'];
+    if (md === 'game') {
+      var st = situation(), own = st === 'me' || st === 'gk';
+      return ['shoot', 'pass', 'lob', 'jump', own ? 'run' : 'swap', 'ord1', 'ord2', 'ord3', 'pause'];
+    }
     if (md === 'watch') return ['pause'];
     var list = ['ok', 'back', 'full'];
     if (sc === S.lineup || (sc === S.pause && sc.view === 'subs')) list.push('capt');   // D = make captain
     return list;
   }
+  var LABELS = {
+    me:    { shoot: 'SHOOT', pass: 'PASS',   lob: 'LOB',   jump: 'JUMP' },
+    gk:    { shoot: 'KICK',  pass: 'THROW',  lob: 'KICK',  jump: 'JUMP' },
+    mate:  { shoot: 'SHOOT', pass: 'PASS',   lob: 'CROSS', jump: 'JUMP', sub: 'ORDER' },   // tells the team-mate on the ball
+    opp:   { shoot: 'KICK',  pass: 'CHARGE', lob: 'SLIDE', jump: 'JUMP' },
+    loose: { shoot: 'KICK',  pass: 'CHARGE', lob: 'SLIDE', jump: 'JUMP' }
+  };
   function labelOf(id) {
-    var mt = SKL.scenes.match && SKL.scenes.match.match;
-    var att = true;
-    if (mt && mt.ball) { var o = mt.ball.owner, ht = mt.humanTeam && mt.humanTeam(); att = !!(o && ht && o.team === ht); }
-    return {
-      shoot: 'SHOOT', pass: att ? 'PASS' : 'CHARGE', lob: att ? 'LOB' : 'SLIDE', jump: 'JUMP', swap: 'SWITCH',
-      ord1: 'ATK', ord2: 'DEF', ord3: 'PRS', pause: 'II', ok: 'OK', back: 'BACK', capt: 'CAPT', full: 'FULL'
-    }[id];
+    var l = LABELS[situation()];
+    if (l[id]) return l[id];
+    return { run: 'RUN', swap: 'SWITCH', ord1: 'ATK', ord2: 'DEF', ord3: 'PRS', pause: 'II',
+             ok: 'OK', back: 'BACK', capt: 'CAPT', full: 'FULL' }[id];
   }
+  function subLabelOf(id) {
+    var l = LABELS[situation()];
+    return l.sub && (id === 'shoot' || id === 'pass' || id === 'lob') ? l.sub : '';
+  }
+  T.situation = situation; T.visibleButtons = function () { return visibleButtons(mode()); }; T.labelOf = labelOf;   // for tests
 
   // ---- pointers
   var ptr = {};              // pointerId -> { kind: 'btn'|'stick'|'tap', id, ... }
@@ -114,12 +140,18 @@
   }
   function canvasRect() { return SKL.render.view && document.getElementById('screen').getBoundingClientRect(); }
 
+  var runBtn = false;
+  function applyRun() { I.setKey('KeyW', running || runBtn); }
   function press(id) {
+    if (id === 'run') { runBtn = true; applyRun(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} return; }
     var b = L.btn[id];
     if (b.code) I.setKey(b.code, true);
     if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
   }
-  function release(id) { var b = L.btn[id]; if (b.code) I.setKey(b.code, false); }
+  function release(id) {
+    if (id === 'run') { runBtn = false; applyRun(); return; }
+    var b = L.btn[id]; if (b.code) I.setKey(b.code, false);
+  }
 
   function setDir(x, y, run) {
     var md = mode();
@@ -130,7 +162,7 @@
       curDir = { x: x, y: y };
       repeatAt = performance.now() + 380;       // menus: hold the stick to scroll
     }
-    if (run !== running) { I.setKey('KeyW', run); running = run; }
+    if (run !== running) { running = run; applyRun(); }
   }
   function updateStick() {
     if (!stick) { setDir(0, 0, false); return; }
@@ -268,7 +300,7 @@
     cx.fillStyle = color; cx.fillText(txt, x, y);
   }
   var COL = {
-    shoot: '#ff4a3a', pass: '#3aa0ff', lob: '#40d060', jump: '#ffc030', swap: '#c070ff',
+    shoot: '#ff4a3a', pass: '#3aa0ff', lob: '#40d060', jump: '#ffc030', swap: '#c070ff', run: '#ffa040',
     ok: '#40d060', back: '#ff6a4a', capt: '#ffc030', pause: '#ffffff', full: '#ffffff',
     ord1: '#ff8040', ord2: '#40a0ff', ord3: '#ffe040'
   };
@@ -294,27 +326,38 @@
     }
     var md = mode(), ids = visibleButtons(md);
     var ht = md === 'game' && SKL.scenes.match.match && SKL.scenes.match.match.humanTeam && SKL.scenes.match.match.humanTeam();
+    // See-through: a faint tint, a coloured ring and the label; only a pressed button fills in.
     ids.forEach(function (id) {
       var b = L.btn[id], on = heldBtn(id), col = COL[id] || '#ffffff';
       var lit = on || (b.order && ht && ht.order === b.order);
-      circle(b.x, b.y, b.r, lit ? col : 'rgba(0,0,0,0.38)', on ? '#ffffff' : col, Math.max(2, b.r * 0.09));
-      if (lit && !on) circle(b.x, b.y, b.r * 0.82, 'rgba(0,0,0,0.35)');
-      var t = labelOf(id), size = b.r * (t.length > 4 ? 0.36 : t.length > 2 ? 0.44 : 0.62);
-      label(t, b.x, b.y + 1, size, on ? '#000000' : '#ffffff');
+      cx.globalAlpha = on ? 0.6 : lit ? 0.5 : 0.16;
+      circle(b.x, b.y, b.r, col);
+      cx.globalAlpha = on ? 0.95 : 0.6;
+      circle(b.x, b.y, b.r, null, on ? '#ffffff' : col, Math.max(2, b.r * 0.07));
+      cx.globalAlpha = on ? 1 : 0.8;
+      var t = labelOf(id), sub = md === 'game' ? subLabelOf(id) : '';
+      var size = b.r * (t.length > 5 ? 0.3 : t.length > 4 ? 0.34 : t.length > 2 ? 0.42 : 0.6);
+      label(t, b.x, b.y + 1 - (sub ? size * 0.35 : 0), size, '#ffffff');
+      if (sub) label(sub, b.x, b.y + size * 0.75, size * 0.55, '#ffff80');
+      cx.globalAlpha = 1;
     });
     if (md === 'watch') return;
-    // stick
+    // stick: a faint ring, the knob shows where the thumb is
     var R = L.R, o = stick ? { x: stick.ox, y: stick.oy } : L.stickHome;
-    circle(o.x, o.y, R, 'rgba(0,0,0,0.3)', running ? '#ffa040' : 'rgba(255,255,255,0.55)', Math.max(2, R * 0.05));
-    if (md === 'game') circle(o.x, o.y, R * 0.95, null, 'rgba(255,160,64,0.35)', 1);    // past this ring = run
+    cx.globalAlpha = stick ? 0.55 : 0.35;
+    circle(o.x, o.y, R, 'rgba(255,255,255,0.08)', running ? '#ffa040' : '#ffffff', Math.max(2, R * 0.035));
+    if (md === 'game') circle(o.x, o.y, R * 0.95, null, '#ffa040', 1);    // past this ring = run
     var kx = o.x, ky = o.y;
     if (stick) {
       var dx = stick.x - stick.ox, dy = stick.y - stick.oy, dd = Math.hypot(dx, dy), k = dd > R ? R / dd : 1;
       kx += dx * k; ky += dy * k;
     }
-    circle(kx, ky, R * 0.45, stick ? (running ? '#ffa040' : 'rgba(255,255,255,0.85)') : 'rgba(255,255,255,0.4)', '#ffffff', 2);
-    if (running) label('RUN', kx, ky + 1, R * 0.22, '#000000');
-    else if (!stick) label(md === 'game' ? 'MOVE' : '', kx, ky + 1, R * 0.2, '#000000');
+    cx.globalAlpha = stick ? 0.6 : 0.35;
+    circle(kx, ky, R * 0.42, running ? '#ffa040' : '#ffffff', '#ffffff', 2);
+    cx.globalAlpha = 0.9;
+    if (running) label('RUN', kx, ky + 1, R * 0.2, '#000000');
+    else if (!stick && md === 'game') label('MOVE', kx, ky + 1, R * 0.18, '#000000');
+    cx.globalAlpha = 1;
     // menus: holding the stick scrolls
     if (md !== 'game' && (curDir.x || curDir.y) && performance.now() >= repeatAt) {
       if (curDir.x) I.tapKey(curDir.x < 0 ? dirCodes.left : dirCodes.right);

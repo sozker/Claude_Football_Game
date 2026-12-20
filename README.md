@@ -36,8 +36,12 @@ the order and "NO!" means they won't. Press the same order key again to go back 
 Turn the phone sideways (landscape). On-screen controls appear by themselves on touch screens:
 - **Right thumb: the stick.** In a match, put your thumb anywhere on the right half and slide it. Push it to the
   edge of the ring to **run**.
-- **Left thumb: the buttons.** SHOOT (big, red), PASS, LOB, JUMP and SWITCH. Without the ball, PASS becomes CHARGE
-  and LOB becomes SLIDE (the labels change). JUMP, then SHOOT at the top of the jump = special shot.
+- **Left thumb: the buttons** (big and see-through, so the pitch shows through them). Their names follow the play:
+  - you have the ball: SHOOT, PASS, LOB, JUMP and **RUN** (hold);
+  - the other team has it, or it's loose: KICK (volley/header), CHARGE, SLIDE, JUMP and **SWITCH** player;
+  - your keeper holds it: THROW / KICK;
+  - a team-mate has it (e.g. at a restart): SHOOT / PASS / CROSS marked ORDER tell him what to do.
+  JUMP, then SHOOT at the top of the jump = special shot. Pushing the stick to the edge also runs.
 - **Top left:** team orders ATK / DEF / PRS (tap again to cancel). **Top right:** II = pause, subs, formation.
 - **Menus:** tap an item, or use the stick and the OK / BACK buttons (CAPT appears on the lineup screen).
   Holding the stick scrolls.
