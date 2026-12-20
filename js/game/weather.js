@@ -139,9 +139,16 @@
     env.puddles.forEach(function (q) {
       var cx = q.x - camX + ox, cy = PT + q.y + oy;
       if (cx + q.rx < 0 || cx - q.rx > SKL.VIEW_W) return;
-      for (var yy = -q.ry; yy <= q.ry; yy++) {
-        var w = q.rx * Math.sqrt(1 - (yy * yy) / (q.ry * q.ry));
-        rect(cx - w, cy + yy, w * 2, 1, 'rgba(40,70,110,0.55)');
+      // NES style: solid water with stepped 2-px edges and a light rim on the far side
+      cx = Math.round(cx); cy = Math.round(cy);
+      for (var yy = -Math.floor(q.ry); yy <= q.ry; yy++) {
+        var w = Math.round(q.rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (q.ry * q.ry))) / 2) * 2;
+        if (w <= 0) continue;
+        rect(cx - w, cy + yy, w * 2, 1, yy < -q.ry + 2 ? '#3cbcfc' : '#0058f8');
+        if (yy > -q.ry + 2 && (yy & 1) === 0 && w > 6) {             // sky reflection dashes
+          var dx = Math.round(((q.x * 7 + yy * 13) % (w * 2 - 6)));
+          rect(cx - w + 2 + dx, cy + yy, 4, 1, '#0078f8');
+        }
       }
       // ripples from the rain
       var k = (match.tick + q.x) % 40, rr = k / 40;
@@ -149,7 +156,7 @@
         var rx = 3 + rr * 7, ry = rx * 0.4, px = cx + Math.sin(q.x + Math.floor((match.tick + q.x) / 40)) * q.rx * 0.5;
         for (var a = 0; a < 12; a++) {
           var an = a / 12 * Math.PI * 2;
-          rect(px + Math.cos(an) * rx, cy + Math.sin(an) * ry, 1, 1, 'rgba(200,230,255,' + (0.6 - rr * 0.7).toFixed(2) + ')');
+          if (rr < 0.6 || (a & 1)) rect(px + Math.cos(an) * rx, cy + Math.sin(an) * ry, 1, 1, '#a4e4fc');
         }
       }
     });
@@ -162,12 +169,12 @@
     if (env.W.rain) {
       rect(0, 0, VW, VH, 'rgba(20,30,60,0.18)');
       var slant = env.W.wind ? env.wind.x * 120 : 1;
-      ctx.fillStyle = 'rgba(190,210,255,0.55)';
+      ctx.fillStyle = '#a4e4fc';                       // NES-style drops: short solid dashes
       for (var i = 0; i < 70; i++) {
         var seed = i * 97.3, sp = 5 + (i % 3);
         var x = ((seed * 13 + match.tick * slant * 0.6 - camX * 0.6) % (VW + 40) + VW + 40) % (VW + 40) - 20;
         var y = ((seed * 7 + match.tick * sp) % (VH + 20) + VH + 20) % (VH + 20) - 10;
-        for (var j = 0; j < 5; j++) ctx.fillRect(Math.round(x + slant * j * 0.2), Math.round(y + j), 0.5, 1);
+        for (var j = 0; j < 4; j++) ctx.fillRect(Math.round(x + slant * j * 0.25), Math.round(y + j), 1, 1);
       }
     }
     if (env.bolt) {
@@ -198,13 +205,15 @@
     var env = match.env;
     if (!env || (env.weather === 'CLEAR' && env.pitch === 'GRASS')) return;
     var label = env.weather === 'CLEAR' ? env.P.name : env.weather;
-    R.text(label, x, y, '#c0e0ff', { align: 'right' });
+    var tw = R.textWidth(label) + (env.W.wind ? Math.round(Math.abs(env.wind.x) * 400) + 8 : 0);
+    rect(x - tw - 4, y - 3, tw + 8, 12, '#fcfcfc'); rect(x - tw - 3, y - 2, tw + 6, 10, '#000000');   // NES panel
+    R.text(label, x, y, '#a4e4fc', { align: 'right', shadow: false });
     if (env.W.wind) {
       var len = Math.round(Math.abs(env.wind.x) * 400), dir = env.wind.x >= 0 ? 1 : -1;
-      var ax = x - R.textWidth(label) - 6 - (dir > 0 ? len : 0);
-      rect(ax, y + 3, len, 1, '#c0e0ff');
+      var ax = x - R.textWidth(label) - 6 - len;
+      rect(ax, y + 3, len, 1, '#a4e4fc');
       var tip = dir > 0 ? ax + len : ax;
-      rect(tip - dir, y + 2, 1, 3, '#c0e0ff'); rect(tip - dir * 2, y + 1, 1, 5, '#c0e0ff');
+      rect(tip - dir, y + 2, 1, 3, '#a4e4fc'); rect(tip - dir * 2, y + 1, 1, 5, '#a4e4fc');
     }
   }
 

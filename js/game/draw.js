@@ -10,141 +10,245 @@
   function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
 
   // ------------------------------------------------------------------ pitch
-  var crowdColors = ['#d04040', '#4060d0', '#e0e0e0', '#e0c040', '#40a040', '#a040a0', '#f08040'];
+  var crowdColors = ['#e40058', '#0058f8', '#fcfcfc', '#f8b800', '#00a800', '#940084', '#f83800', '#3cbcfc'];
+  var FAN_SKIN = ['#fcbca0', '#f0d0b0', '#e4a060', '#ac7c00', '#881400'];
+  var FAN_HAIR = ['#000000', '#503000', '#881400', '#ac7c00', '#000000', '#7c7c7c'];
+  var fanCache = {};
+  // One fan of the crowd, NES style: 8 x 11 px with a black outline. pose 0 = sitting, 1 = arms up, 2 = arms up + shouting.
+  var FAN_ROWS = [
+    '..hhhh..',
+    '.hhhhhh.',
+    '.hssssh.',
+    '.sessesh',
+    '.ssssss.',
+    '..smms..',
+    '.cccccc.',
+    'cccccccc',
+    'cccccccc',
+    'cccccccc',
+    'cccccccc'];
+  function fanSprite(skin, hair, shirt, pose) {
+    var key = skin + hair + shirt + pose;
+    if (fanCache[key]) return fanCache[key];
+    var W = 12, H = 13, px = [];
+    for (var i = 0; i < W * H; i++) px.push(null);
+    function put(x, y, c) { if (x >= 0 && y >= 0 && x < W && y < H) px[y * W + x] = c; }
+    FAN_ROWS.forEach(function (row, y) {
+      for (var x = 0; x < 8; x++) {
+        var ch = row.charAt(x), c = null;
+        if (ch === 'h') c = hair; else if (ch === 's') c = skin; else if (ch === 'c') c = shirt;
+        else if (ch === 'e') c = '#000000';
+        else if (ch === 'm') c = pose === 2 ? '#a80020' : (x === 3 ? '#000000' : skin);
+        if (c) put(x + 2, y + 2, c);
+      }
+    });
+    if (pose) {                                    // arms up: forearms and fists beside the head
+      [[1, 3], [1, 4], [1, 5], [10, 3], [10, 4], [10, 5]].forEach(function (q) { put(q[0], q[1], skin); });
+      [[0, 1], [1, 1], [0, 2], [1, 2], [10, 1], [11, 1], [10, 2], [11, 2]].forEach(function (q) { put(q[0], q[1], skin); });
+      [[1, 6], [1, 7], [10, 6], [10, 7]].forEach(function (q) { put(q[0], q[1], shirt); });
+    }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var c = px[y * W + x];
+      if (!c) {                                    // outline: any empty pixel next to a filled one
+        var n = (x > 0 && px[y * W + x - 1]) || (x < W - 1 && px[y * W + x + 1]) || (y > 0 && px[(y - 1) * W + x]) || (y < H - 1 && px[(y + 1) * W + x]);
+        if (!n) continue;
+        c = '#000000';
+      }
+      g.fillStyle = c; g.fillRect(x, y, 1, 1);
+    }
+    return (fanCache[key] = cv);
+  }
 
   function drawStands(camX, m) {
-    rect(0, 0, VW, PT - 12, '#1c1c2c');
-    // crowd (parallax). Fans of each side sit at their own end in their shirt colours; on a goal the
-    // whole stand jumps with arms up and confetti falls, and a cut-in or super save brings them to their feet.
+    rect(0, 0, VW, PT - 3, '#000000');
+    // crowd (parallax): rows of NES pixel fans. Fans of each side sit at their own end in their shirt colours; on a goal
+    // the whole stand jumps with arms up and confetti falls, and a cut-in or super save brings them to their feet.
     var par = camX * 0.6, fr = SKL._frame || 0;
     var excite = !m ? 0 : m.state === 'goal' ? 2 : (m.cutin || m.superSave) ? 1 : 0;
     var homeC = m ? m.teams[0].data.kit.shirt : null, awayC = m ? m.teams[1].data.kit.shirt : null;   // teams[1] already wears its away kit
+    if (homeC) { homeC = SKL.Sprites.nesColor(homeC); awayC = SKL.Sprites.nesColor(awayC); }
     var standMid = ((SKL.FIELD_W - VW) * 0.6 + VW) / 2;
-    for (var row = 0; row < 6; row++) {
-      var y = 14 + row * 6;
-      rect(0, y + 4, VW, 2, row % 2 ? '#262636' : '#2c2c40');
-      var start = Math.floor(par / 5) - 1;
-      for (var i = start; i < start + VW / 5 + 3; i++) {
+    for (var row = 0; row < 5; row++) {
+      var y = 4 + row * 9, sp = 10, sh = (row % 2) * 5;
+      var start = Math.floor((par - sh) / sp) - 1;
+      for (var i = start; i < start + VW / sp + 3; i++) {
         var h = U.hash('c' + i + '_' + row);
-        if (h % 7 === 0) continue;
-        var x = i * 5 - par + (row % 2) * 2;
-        var bob = (h % 3 === 0 && (fr >> 3) % 2) ? -1 : 0;
-        if (excite) bob = ((fr + h) >> (excite > 1 ? 2 : 3)) % 2 ? -excite : 0;
+        var x = i * sp - par + sh;
+        var bob = (h % 3 === 0 && (fr >> 3) % 2) ? -1 : 0, pose = 0;
+        if (excite) {
+          var up = ((fr + h) >> (excite > 1 ? 2 : 3)) % 2;
+          bob = up ? -excite : 0;
+          pose = excite > 1 ? (h % 3 ? 2 : 1) : (h % 2 ? 1 : 0);
+        } else if (h % 11 === 0) pose = 1;
         var col = crowdColors[h % crowdColors.length];
-        if (homeC && h % 10 < 3) col = i * 5 < standMid ? homeC : awayC;   // supporters in team colours
-        rect(x, y + bob, 3, 3, col);
-        rect(x + 1, y - 2 + bob, 1, 2, '#e8b888');
-        if (excite > 1 && h % 2) { rect(x - 1, y - 3 + bob, 1, 2, '#e8b888'); rect(x + 3, y - 3 + bob, 1, 2, '#e8b888'); }   // arms up
+        if (homeC && h % 10 < 3) col = i * sp < standMid ? homeC : awayC;   // supporters in team colours
+        var spr = fanSprite(FAN_SKIN[(h >> 3) % FAN_SKIN.length], FAN_HAIR[(h >> 5) % FAN_HAIR.length], col, pose);
+        ctx.drawImage(spr, Math.round(x - 2), Math.round(y - 2 + bob));
       }
     }
     if (excite > 1) {                                       // confetti over the stands
       for (var k = 0; k < 40; k++) {
         var hk = U.hash('cf' + k), cx = (hk % 400 + Math.sin((fr + hk) * 0.05) * 6) % VW, cy = ((hk >> 3) % 60 + fr * (0.4 + (hk % 5) * 0.1)) % (PT - 12);
-        rect(cx, cy, 1.5, 1, crowdColors[(hk >> 2) % crowdColors.length]);
+        rect(cx, cy, 2, 1, crowdColors[(hk >> 2) % crowdColors.length]);
       }
     }
-    // advertising boards (move with pitch)
+    // advertising boards (move with the pitch): solid NES colours, white letters, black joints
     var boardY = PT - 12;
-    rect(0, boardY, VW, 9, '#101018');
+    rect(0, boardY - 1, VW, 10, '#000000');
+    rect(0, boardY - 1, VW, 1, '#fcfcfc');
     var boards = ['STREET KICK', 'SKL CUP', 'GOAL!', 'FAIR PLAY?', 'KICK IT'];
-    var bc = ['#e03030', '#3050e0', '#30a050', '#e0a020', '#9030c0'];
+    var bc = ['#e40058', '#0058f8', '#00a800', '#f83800', '#6844fc'];
     for (var b = -1; b < 14; b++) {
       var bx = b * 96 - camX;
       if (bx < -100 || bx > VW + 4) continue;
       rect(bx + 1, boardY + 1, 94, 7, bc[(b + 20) % bc.length]);
-      R.text(boards[(b + 20) % boards.length], bx + 48, boardY + 1, '#fff', { align: 'center', shadow: false });
+      R.text(boards[(b + 20) % boards.length], bx + 48, boardY + 1, '#fcfcfc', { align: 'center', shadow: false });
     }
+  }
+
+  // NES-style ground, one texture per pitch type, built once (the PITCHES colours in weather.js stay for the menus).
+  //   base: ground, lit/dark: the speckle dashes, patch/patchDot: the worn irregular patches, line: chunky lines.
+  var NES_GROUND = {
+    GRASS: { base: '#00a800', band: '#00b800', lit: '#58d854', dark: '#008800', patch: '#58d854', patchDot: '#00b800', dither: true, line: '#fcfcfc', net: '#fcfcfc', post: '#fcfcfc', postShade: '#bcbcbc', cover: 0.68 },
+    SAND: { base: '#fca044', lit: '#fce0a8', dark: '#e45c10', patch: '#e45c10', patchDot: '#fca044', line: '#fce0a8', net: '#fce0a8', post: '#fce0a8', postShade: '#e45c10', cover: 0.6 },
+    STREET: { base: '#7c7c7c', lit: '#bcbcbc', dark: '#545454', patch: '#545454', patchDot: '#7c7c7c', line: '#f8d878', net: '#fcfcfc', post: '#fcfcfc', postShade: '#545454', cover: 0.66 }
+  };
+  var TEX_X0 = -136, TEX_Y0 = PT - 3, TEX_W = FW + 272, TEX_H = VH - TEX_Y0;
+  var pitchTex = {};
+  function h2(x, y, s) {
+    var n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 982451653)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16;
+    return (n >>> 0) / 4294967296;
+  }
+  function vnoise(x, y, cell, s) {
+    var gx = Math.floor(x / cell), gy = Math.floor(y / cell), fx = x / cell - gx, fy = y / cell - gy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    var a = h2(gx, gy, s), b = h2(gx + 1, gy, s), c = h2(gx, gy + 1, s), d = h2(gx + 1, gy + 1, s);
+    return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+  }
+  function hexRgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function hexToRgb(c) { var m = String(c).match(/\d+/g); return c.charAt(0) === '#' ? hexRgb(c) : [+m[0], +m[1], +m[2]]; }
+  function buildPitchTexture(id) {
+    var G = NES_GROUND[id] || NES_GROUND.GRASS, seed = id === 'SAND' ? 11 : id === 'STREET' ? 23 : 5;
+    var cv = document.createElement('canvas'); cv.width = TEX_W; cv.height = TEX_H;
+    var c = cv.getContext('2d'), img = c.createImageData(TEX_W, TEX_H), D = img.data;
+    var cols = { base: hexRgb(G.base), band: hexRgb(G.band || G.base), lit: hexRgb(G.lit), dark: hexRgb(G.dark), patch: hexRgb(G.patch), dot: hexRgb(G.patchDot) };
+    for (var y = 0; y < TEX_H; y++) for (var x = 0; x < TEX_W; x++) {
+      // worn patches: smooth noise sampled on a 4-px grid gives the stepped, blocky edges of the old cartridge art
+      var bx = (x >> 3) << 3, by = (y >> 2) << 2;
+      var f = vnoise(bx, by * 1.6, 56, seed) * 0.62 + vnoise(bx, by * 1.6, 20, seed + 1) * 0.38;
+      var r = h2(x >> 1, y, seed + 2), base = (Math.floor((x + TEX_X0) / 48) & 1) ? cols.band : cols.base, col = base;   // mown bands (grass)
+      if (f > G.cover + 0.035) col = r < 0.06 ? cols.dot : (G.dither && ((x + y) & 1) ? base : cols.patch);
+      else if (f > G.cover) col = ((x + y) & 1) ? (G.dither ? base : cols.patch) : (r < 0.3 ? cols.lit : base);   // dithered rim
+      else if (r < 0.085) col = cols.lit;   // speckle dashes
+      else if (r < 0.13) col = cols.dark;
+      if (id === 'STREET' && (x % 48 === 0 || y % 24 === 0) && col !== cols.lit) col = cols.dark;   // slab joints
+      var i = (y * TEX_W + x) * 4;
+      D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    // chunky 2-px lines (same places as before)
+    var L = G.line;
+    function r2(x, y, w, h) { c.fillStyle = L; c.fillRect(Math.round(x - TEX_X0), Math.round(y - TEX_Y0), w, h); }
+    var y0 = PT, y1 = PT + FH;
+    r2(0, y0, FW, 2); r2(0, y1 - 1, FW + 1, 2);
+    r2(0, y0, 2, FH); r2(FW - 1, y0, 2, FH);
+    var hx = FW / 2;
+    r2(hx - 1, y0, 2, FH);
+    for (var a = 0; a < 220; a++) {
+      var ang = a / 220 * Math.PI * 2;
+      r2(Math.floor(hx + Math.cos(ang) * 34 - 1), Math.floor(y0 + FH / 2 + Math.sin(ang) * 22 - 0.5), 2, 2);
+    }
+    r2(hx - 2, y0 + FH / 2 - 1, 4, 3);
+    [0, 1].forEach(function (side) {
+      var gx = side ? FW : 0, d = side ? -1 : 1;
+      var bx = side ? gx - 77 : gx;
+      r2(bx, y0 + GT - 40, 78, 2); r2(bx, y0 + GB + 39, 78, 2);
+      r2(gx + d * 76 - (side ? 1 : 0), y0 + GT - 40, 2, (GB - GT) + 81);
+      var sx = side ? gx - 27 : gx;
+      r2(sx, y0 + GT - 12, 28, 2); r2(sx, y0 + GB + 11, 28, 2);
+      r2(gx + d * 26 - (side ? 1 : 0), y0 + GT - 12, 2, (GB - GT) + 25);
+      r2(gx + d * 52 - 1, y0 + FH / 2 - 1, 3, 2);
+    });
+    return cv;
   }
 
   function drawPitch(camX, m) {
-    var PP = m && m.env ? m.env.P : null;
-    var top = PT - 3;
-    // grass stripes
-    for (var s = -2; s < FW / 48 + 3; s++) {
-      var x = s * 48 - camX + ox;
-      if (x > VW || x + 48 < 0) continue;
-      rect(x, top, 48, VH - top, PP ? PP.stripes[s % 2 ? 0 : 1] : (s % 2 ? '#3d9b3d' : '#358d35'));
-    }
-    var L = PP ? PP.line : '#f0f0f0';
-    var y0 = PT + oy, y1 = PT + FH + oy;
-    var gx0 = -camX + ox, gx1 = FW - camX + ox;
-    // touchlines & goal lines
-    rect(gx0, y0, FW, 1, L);
-    rect(gx0, y1, FW + 1, 1, L);
-    rect(gx0, y0, 1, FH, L);
-    rect(gx1, y0, 1, FH, L);
-    // halfway & centre circle
-    var hx = FW / 2 - camX + ox;
-    rect(hx, y0, 1, FH, L);
-    for (var a = 0; a < 64; a++) {
-      var ang = a / 64 * Math.PI * 2;
-      rect(hx + Math.cos(ang) * 34, y0 + FH / 2 + Math.sin(ang) * 22, 1, 1, L);
-    }
-    rect(hx - 1, y0 + FH / 2 - 1, 3, 2, L);
-    // penalty boxes
-    [0, 1].forEach(function (side) {
-      var gx = side ? gx1 : gx0, d = side ? -1 : 1;
-      var bx = side ? gx - 76 : gx;
-      rect(bx, y0 + GT - 40, 77, 1, L);
-      rect(bx, y0 + GB + 40, 77, 1, L);
-      rect(gx + d * 76, y0 + GT - 40, 1, (GB - GT) + 80, L);
-      var sx = side ? gx - 26 : gx;
-      rect(sx, y0 + GT - 12, 27, 1, L);
-      rect(sx, y0 + GB + 12, 27, 1, L);
-      rect(gx + d * 26, y0 + GT - 12, 1, (GB - GT) + 24, L);
-      rect(gx + d * 52, y0 + FH / 2, 2, 1, L);
-    });
+    var id = m && m.env ? m.env.pitch : 'GRASS';
+    var tex = pitchTex[id] || (pitchTex[id] = buildPitchTexture(id));
+    var G = NES_GROUND[id] || NES_GROUND.GRASS;
+    rect(0, TEX_Y0, VW, VH - TEX_Y0, G.base);
+    var sx = Math.round(camX - ox - TEX_X0);
+    ctx.drawImage(tex, sx, 0, VW, TEX_H, 0, TEX_Y0 + oy, VW, TEX_H);
   }
 
+  function groundOf(m) { return NES_GROUND[m && m.env ? m.env.pitch : 'GRASS'] || NES_GROUND.GRASS; }
+
+  // NES goal, seen edge-on: a dense 2-px mesh behind the line, chunky posts in front.
   function goalBack(camX, side, m) {
+    var G = groundOf(m);
     var gx = (side ? FW : 0) - camX + ox, d = side ? 1 : -1;
     var top = PT + GT - GH + oy, bot = PT + GB + oy;
     var bulge = m && m.netBulge && m.netBulge.side === side ? Math.round(m.netBulge.t / 4) : 0;
     var back = gx + d * (14 + bulge);
     var x0 = Math.min(gx, back);
-    // net
-    ctx.fillStyle = 'rgba(230,230,240,0.18)';
     var nw = 14 + bulge;
-    ctx.fillRect(Math.round(x0), Math.round(top), nw, Math.round(bot - top));
     var tear = m && m.netTear && m.netTear.side === side ? m.netTear : null;
     var hx = back - d * 3, hy = tear ? PT + tear.y + oy - tear.z : 0;
     function inHole(x, y) { if (!tear) return false; var ex = (x - hx) / 6, ey = (y - hy) / 7; return ex * ex + ey * ey < 1; }
-    for (var yy = top; yy < bot; yy += 3) for (var xx = 0; xx < nw; xx += 3) {
-      if (!inHole(x0 + xx, yy)) rect(x0 + xx, yy, 1, 1, 'rgba(255,255,255,0.45)');
+    x0 = Math.round(x0); top = Math.round(top); bot = Math.round(bot);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';                      // the net's shadow inside the goal
+    ctx.fillRect(x0, top + 4, nw, bot - top - 4);
+    ctx.fillStyle = G.net;
+    if (!tear) {
+      for (var yy = top + 4; yy < bot; yy += 2) ctx.fillRect(x0, yy, nw, 1);
+      for (var xx = 0; xx < nw; xx += 2) ctx.fillRect(x0 + xx, top + 4, 1, bot - top - 4);
+    } else {
+      for (var y2 = top + 4; y2 < bot; y2++) for (var x2 = 0; x2 < nw; x2++) {
+        if (((y2 - top) & 1) && (x2 & 1)) continue;
+        if (!inHole(x0 + x2, y2)) ctx.fillRect(x0 + x2, y2, 1, 1);
+      }
     }
     // back frame (broken where the net was torn)
     if (tear) {
-      rect(back, top + 4, 1, Math.max(0, hy - 7 - top - 4), '#c8c8c8');
-      rect(back, hy + 7, 1, Math.max(0, bot - hy - 7), '#c8c8c8');
+      rect(back, top + 4, 1, Math.max(0, hy - 7 - top - 4), G.postShade);
+      rect(back, hy + 7, 1, Math.max(0, bot - hy - 7), G.postShade);
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      for (var ty = -6; ty <= 6; ty++) { var tw = Math.round(5 * Math.sqrt(1 - ty * ty / 49)); ctx.fillRect(hx - tw, hy + ty, tw * 2, 1); }
+      for (var ty = -6; ty <= 6; ty++) { var tw = Math.round(5 * Math.sqrt(1 - ty * ty / 49)); ctx.fillRect(Math.round(hx - tw), Math.round(hy + ty), tw * 2, 1); }
       // loose strands flapping in the wind
       var tk = (m.tick || 0) * 0.25;
       for (var s = 0; s < 6; s++) {
         var a = s / 6 * Math.PI * 2 + 0.3, sx0 = hx + Math.cos(a) * 6, sy0 = hy + Math.sin(a) * 7;
         for (var q = 0; q < 5; q++) {
           var wob = Math.sin(tk + s * 1.7 + q * 0.8) * q * 0.5;
-          rect(Math.round(sx0 + Math.cos(a) * q * 1.4 * d * d + wob * 0.3 + d * q * 0.6), Math.round(sy0 + Math.sin(a) * q * 0.8 + q * 0.7 + wob), 1, 1, '#f0f0f0');
+          rect(Math.round(sx0 + Math.cos(a) * q * 1.4 * d * d + wob * 0.3 + d * q * 0.6), Math.round(sy0 + Math.sin(a) * q * 0.8 + q * 0.7 + wob), 1, 1, G.net);
         }
       }
-    } else rect(back, top + 4, 1, bot - top - 4, '#c8c8c8');
-    rect(x0, top + 4, nw, 1, '#c8c8c8');
+    } else rect(back, top + 4, 1, bot - top - 4, G.post);
+    rect(x0, top + 4, nw, 1, G.post);
   }
 
   function goalFront(camX, side, m) {
+    var G = groundOf(m);
     var gx = (side ? FW : 0) - camX + ox, d = side ? 1 : -1;
     var top = PT + GT - GH + oy;
     // far post, near post, crossbar (drawn edge-on). A hit part rings: it flashes yellow and shivers.
     var ww = m && m.woodwork && m.woodwork.side === side ? m.woodwork : null;
-    function part(name) { return ww && ww.post === name ? { c: (ww.t >> 1) & 1 ? '#ffff80' : '#ffffff', dx: ww.t > 4 ? ((ww.t & 1) ? 1 : -1) * (ww.t > 10 ? 1 : 0.5) : 0 } : { c: '#ffffff', dx: 0 }; }
+    function part(name) { return ww && ww.post === name ? { c: (ww.t >> 1) & 1 ? '#f8d878' : G.post, dx: ww.t > 4 ? ((ww.t & 1) ? 1 : -1) * (ww.t > 10 ? 1 : 0.5) : 0 } : { c: G.post, dx: 0 }; }
     var pf = part('far'), pn = part('near'), pb = part('bar');
-    rect(gx - 1 + pf.dx, top, 2, GH, pf.c);
-    rect(gx - 1 + pn.dx, PT + GB - GH + oy, 2, GH, pn.c);
-    rect(gx - 1 + pb.dx, top, 2, GB - GT, pb.c);
-    rect(gx + d * 14, top + 4, 1, 1, '#ffffff');
-    // roof line from crossbar back
-    for (var i = 0; i < 14; i++) rect(gx + d * i, top + Math.floor(i * 4 / 14), 1, 1, '#e0e0e0');
-    for (var j = 0; j < 14; j++) rect(gx + d * j, PT + GB - GH + oy + Math.floor(j * 4 / 14), 1, 1, '#e0e0e0');
+    function post(x, y, h, p) {                                // 2 px of paint, 1 px of shadow on the far side
+      rect(x - 1 + p.dx, y, 2, h, p.c);
+      rect(x + 1 + p.dx, y + 1, 1, h - 1, G.postShade);
+    }
+    post(gx, top, GH, pf);
+    post(gx, PT + GB - GH + oy, GH, pn);
+    post(gx, top, GB - GT, pb);
+    rect(gx + d * 14, top + 4, 1, 1, G.post);
+    // roof line from the crossbar back
+    for (var i = 0; i < 14; i++) rect(gx + d * i, top + Math.floor(i * 4 / 14), 1, 1, G.post);
+    for (var j = 0; j < 14; j++) rect(gx + d * j, PT + GB - GH + oy + Math.floor(j * 4 / 14), 1, 1, G.post);
   }
 
   // ---------------------------------------------------------------- players
@@ -375,7 +479,8 @@
   // --------------------------------------------------------------- the match
   function drawMatch(c, m, alpha) {
     var saved = interpolate(m, alpha);
-    try { drawMatchInner(c, m, alpha === undefined ? 1 : alpha); } finally { restore(m, saved); }
+    SKL.Sprites.nes = true;               // the match screen is drawn in the NES style; menus keep the detailed look
+    try { drawMatchInner(c, m, alpha === undefined ? 1 : alpha); } finally { restore(m, saved); SKL.Sprites.nes = false; }
   }
 
   function drawMatchInner(c, m, alpha) {
@@ -479,56 +584,78 @@
     R.text('Z' + Math.round(b.z) + ' S' + b.speed().toFixed(1), 4, VH - 20, '#0f0');
   }
 
+  // NES panel: black box with a white border (the HUD of the old cartridge games)
+  var NES_WHITE = '#fcfcfc';
+  function panel(x, y, w, h, border) {
+    rect(x, y, w, h, border || NES_WHITE);
+    rect(x + 1, y + 1, w - 2, h - 2, '#000000');
+  }
+  function staminaColor(pct) { return pct > 0.5 ? '#58d854' : pct > 0.25 ? '#f8b800' : '#f83800'; }
+  function staminaBar(x, y, w, pct) {                // black well, segmented NES bar
+    rect(x - 1, y - 1, w + 2, 5, '#7c7c7c');
+    rect(x, y, w, 3, '#000000');
+    var fw = Math.max(0, Math.round(w * pct));
+    rect(x, y, fw, 3, staminaColor(pct));
+    for (var i = 3; i < fw; i += 4) rect(x + i, y, 1, 3, '#000000');
+  }
+  // A player's head and shoulders in a small box (his own sprite, clipped)
+  function portrait(p, x, y, s, bg) {
+    rect(x, y, s, s, bg);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, s, s); ctx.clip();
+    SKL.Sprites.draw(ctx, lookOf(p), 'stand', 0, x < VW / 2 ? 1 : -1, x + s / 2, y + s + 8, 1);
+    ctx.restore();
+  }
+
   function drawHUD(m) {
     var t0 = m.teams[0], t1 = m.teams[1];
-    rect(0, 0, VW, 12, 'rgba(0,0,0,0.7)');
+    rect(0, 0, VW, 12, '#000000');
+    rect(0, 12, VW, 1, NES_WHITE);
     var score = t0.score + ' - ' + t1.score;
-    R.text(score, VW / 2, 2, '#ffffff', { align: 'center' });
+    R.text(score, VW / 2, 3, NES_WHITE, { align: 'center', shadow: false });
     var sw = R.textWidth(score);
-    R.text(t0.data.shortName, VW / 2 - sw / 2 - 8, 2, hudColor(t0.data), { align: 'right' });
-    R.text(t1.data.shortName, VW / 2 + sw / 2 + 8, 2, hudColor(t1.data));
-    if (m.pk) R.text('PENALTIES', 4, 2, '#ffff80');
-    else R.text((m.half === 1 ? '1ST ' : '2ND ') + U.fmtClock(m.clock), 4, 2, '#ffff80');
+    R.text(t0.data.shortName, VW / 2 - sw / 2 - 8, 3, hudColor(t0.data), { align: 'right', shadow: false });
+    R.text(t1.data.shortName, VW / 2 + sw / 2 + 8, 3, hudColor(t1.data), { shadow: false });
+    if (m.pk) R.text('PENALTIES', 4, 3, '#f8d878', { shadow: false });
+    else R.text((m.half === 1 ? '1ST ' : '2ND ') + U.fmtClock(m.clock), 4, 3, '#f8d878', { shadow: false });
     if (m.pk) {                                  // shootout markers: green = scored, red = missed, grey = to come
       [0, 1].forEach(function (ti) {
         var ks = m.pk.kicks[ti], n = Math.max(5, ks.length), from = Math.max(0, n - 5);
         for (var i = from; i < n; i++) {
           var j = i - from, x = ti === 0 ? VW / 2 - 14 - (4 - j) * 8 : VW / 2 + 8 + j * 8;
-          var col = i < ks.length ? (ks[i] ? '#40e040' : '#e04040') : '#505060';
-          rect(x, 14, 6, 6, '#000'); rect(x + 1, 15, 4, 4, col);
+          var col = i < ks.length ? (ks[i] ? '#58d854' : '#f83800') : '#545454';
+          rect(x - 1, 14, 8, 8, NES_WHITE); rect(x, 15, 6, 6, '#000'); rect(x + 1, 16, 4, 4, col);
         }
       });
       if (m.pk.phase === 'kick') {
         var secs = Math.ceil(m.pk.t / (60 * SKL.GAME_SPEED));
-        R.text(String(secs), VW / 2, 35, secs <= 2 ? '#ff6060' : '#ffffff', { align: 'center' });
+        R.text(String(secs), VW / 2, 35, secs <= 2 ? '#f83800' : NES_WHITE, { align: 'center' });
       }
     }
 
     var human = m.humanTeam();
     if (human) {
       var ord = human.activeOrder();
-      R.text(ord.label, VW - 4, 2, ord.color, { align: 'right' });
+      R.text(ord.label, VW - 4, 3, ord.color, { align: 'right', shadow: false });
       // the controlled player's stamina
       var c = human.user || human.captain;
-      rect(0, 12, 128, 9, 'rgba(0,0,0,0.55)');
-      R.nameText(SKL.displayName(c.data), 3, 13, '#ffff80');
+      panel(-1, 12, 142, 11);
+      R.nameText(SKL.displayName(c.data), 3, 14, '#f8d878');
       var bw = 50, bx = 74;
-      rect(bx - 1, 14, bw + 2, 5, '#000');
-      var pct = c.staminaPct();
-      rect(bx, 15, Math.round(bw * pct), 3, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
+      staminaBar(bx, 16, bw, c.staminaPct());
       var def = c.superDef(m);
-      if (def && c.stamina >= def.cost && (m.tick >> 4) % 2) R.text('SP', bx + bw + 3, 13, def.color, { shadow: '#000' });
+      if (def && c.stamina >= def.cost && (m.tick >> 4) % 2) R.text('SP', bx + bw + 3, 14, def.color, { shadow: '#000' });
     } else {
-      R.text('CPU VS CPU', VW - 4, 2, '#c0c0c0', { align: 'right' });
+      R.text('CPU VS CPU', VW - 4, 3, '#bcbcbc', { align: 'right', shadow: false });
     }
 
-    SKL.Env.drawHud(m, R, rect, VW - 4, human ? 13 : 13);
+    SKL.Env.drawHud(m, R, rect, VW - 4, 15);
 
     // notices
     if (m.notices.length) {
-      var n = m.notices[0], nw = R.textWidth(n.text) + 8;
-      rect(VW / 2 - nw / 2, 22, nw, 11, 'rgba(0,0,0,0.6)');           // readable over the crowd
-      R.text(n.text, VW / 2, 24, n.color, { align: 'center' });
+      var n = m.notices[0], nw = R.textWidth(n.text) + 10;
+      panel(Math.round(VW / 2 - nw / 2), 24, nw, 12);
+      R.text(n.text, VW / 2, 27, n.color, { align: 'center', shadow: false });
     }
 
     drawRadar(m);
@@ -550,30 +677,30 @@
   function drawStaminaCard(m, ti) {
     var team = m.teams[ti], p = staminaFocus(m, team);
     if (!p) return;
-    var w = 124, h = 14, x = ti === 0 ? 2 : VW - w - 2, y = VH - h - 1;
+    var w = 124, h = 16, x = ti === 0 ? 2 : VW - w - 2, y = VH - h - 1, L = ti === 0;
     var col = hudColor(team.data), hasBall = m.ball.owner === p;
     // above the card: the team's formation and its current order
     var ord = team.activeOrder ? team.activeOrder() : null, form = team.formation || '';
-    var ot = ord ? ord.label : '', fw = R.textWidth(form), tw = fw + (ot ? 6 + R.textWidth(ot) : 0) + 8;
-    var tx = ti === 0 ? x : x + w - tw, ty = y - 11;
-    rect(tx, ty, tw, 10, 'rgba(0,0,0,0.6)');
-    rect(ti === 0 ? tx : tx + tw - 2, ty, 2, 10, col);
-    R.text(form, tx + 5 - (ti === 0 ? 0 : 1), ty + 2, '#ffffff');
-    if (ot) R.text(ot, tx + 5 - (ti === 0 ? 0 : 1) + fw + 6, ty + 2, ord.color);
-    rect(x, y, w, h, 'rgba(0,0,0,0.65)');
-    rect(ti === 0 ? x : x + w - 2, y, 2, h, col);             // team colour edge
+    var ot = ord ? ord.label : '', fw = R.textWidth(form), tw = fw + (ot ? 6 + R.textWidth(ot) : 0) + 10;
+    var tx = L ? x : x + w - tw, ty = y - 12;
+    panel(tx, ty, tw, 11);
+    R.text(form, tx + 5, ty + 2, NES_WHITE, { shadow: false });
+    if (ot) R.text(ot, tx + 5 + fw + 6, ty + 2, ord.color, { shadow: false });
+    panel(x, y, w, h);
+    // portrait at the outer edge, on the team's colour
+    var px = L ? x + 1 : x + w - 15;
+    portrait(p, px, y + 1, 14, col);
+    rect(L ? px + 14 : px - 1, y + 1, 1, h - 2, NES_WHITE);
     var name = SKL.displayName(p.data);
-    var nx = ti === 0 ? x + 5 : x + w - 5;
-    R.nameText(name, nx, y + 2, hasBall ? '#ffff80' : '#ffffff', { align: ti === 0 ? 'left' : 'right' });
-    var pct = p.staminaPct(), bw = 46;
-    var bx = ti === 0 ? x + w - bw - 5 : x + 5;
-    rect(bx - 1, y + 4, bw + 2, 6, '#000');
-    rect(bx, y + 5, Math.max(0, Math.round(bw * pct)), 4, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
-    var label = String(Math.round(pct * 100));
-    R.text(label, ti === 0 ? bx - 3 : bx + bw + 3, y + 4, '#c0c0c0', { align: ti === 0 ? 'right' : 'left' });
+    var nx = L ? x + 17 : x + w - 17;
+    R.nameText(name, nx, y + 3, hasBall ? '#f8d878' : NES_WHITE, { align: L ? 'left' : 'right' });
+    var pct = p.staminaPct(), bw = 34;
+    var bx = L ? x + w - bw - 4 : x + 4;
+    staminaBar(bx, y + 7, bw, pct);
+    R.text(String(Math.round(pct * 100)), L ? bx - 3 : bx + bw + 3, y + 5, '#bcbcbc', { align: L ? 'right' : 'left', shadow: false });
     if (hasBall) {                                            // small ball marker next to the name
-      var mx = ti === 0 ? nx + Math.min(46, R.nameWidth(name)) + 3 : nx - Math.min(46, R.nameWidth(name)) - 7;
-      rect(mx, y + 5, 4, 4, '#ffffff'); rect(mx + 1, y + 6, 2, 2, '#303030');
+      var mx = L ? nx + Math.min(40, R.nameWidth(name)) + 3 : nx - Math.min(40, R.nameWidth(name)) - 7;
+      rect(mx, y + 6, 4, 4, NES_WHITE); rect(mx + 1, y + 7, 2, 2, '#000000');
     }
   }
 
@@ -585,25 +712,32 @@
     return 'rgb(' + r + ',' + g + ',' + b + ')';
   }
 
+  // Mini-map: a little copy of the pitch in its own ground colour, white lines, the camera's view and every player.
   function drawRadar(m) {
-    var w = 120, h = 12, x0 = Math.round(VW / 2 - w / 2), y0 = VH - h - 2;
-    rect(x0 - 1, y0 - 1, w + 2, h + 2, 'rgba(0,0,0,0.6)');
-    rect(x0, y0, w, h, 'rgba(40,120,40,0.7)');
-    rect(x0 + w / 2, y0, 1, h, 'rgba(255,255,255,0.4)');
-    var vx = x0 + (m.camX / FW) * w, vw = VW / FW * w;
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.strokeRect(Math.round(vx) + 0.5, y0 + 0.5, Math.round(vw), h - 1);
+    var G = groundOf(m);
+    var w = 120, h = 13, x0 = Math.round(VW / 2 - w / 2), y0 = VH - h - 3;
+    panel(x0 - 2, y0 - 2, w + 4, h + 4);
+    rect(x0, y0, w, h, G.base);
+    var L = G.line;
+    rect(x0 + w / 2, y0, 1, h, L);
+    rect(x0, y0, 1, h, L); rect(x0 + w - 1, y0, 1, h, L);
+    rect(x0, y0 + 3, 6, 1, L); rect(x0, y0 + h - 4, 6, 1, L); rect(x0 + 6, y0 + 3, 1, h - 6, L);
+    rect(x0 + w - 7, y0 + 3, 6, 1, L); rect(x0 + w - 7, y0 + h - 4, 6, 1, L); rect(x0 + w - 7, y0 + 3, 1, h - 6, L);
+    var vx = Math.round(x0 + (m.camX / FW) * w), vw = Math.round(VW / FW * w);
+    rect(vx, y0, vw, 1, '#000000'); rect(vx, y0 + h - 1, vw, 1, '#000000');
+    rect(vx, y0, 1, h, '#000000'); rect(vx + vw - 1, y0, 1, h, '#000000');
     var human = m.humanTeam();
     m.teams.forEach(function (t) {
       var col = hudColor(t.data);
       t.onField.forEach(function (p) {
-        var px = x0 + U.clamp(p.x / FW, 0, 1) * (w - 1), py = y0 + U.clamp(p.y / FH, 0, 1) * (h - 2);
-        var cc = (human && p === human.user && (m.tick >> 3) % 2) ? '#ffff00' : col;
+        var px = x0 + U.clamp(p.x / FW, 0, 1) * (w - 2), py = y0 + U.clamp(p.y / FH, 0, 1) * (h - 2);
+        var cc = (human && p === human.user && (m.tick >> 3) % 2) ? '#f8d878' : col;
         rect(px, py, 2, 2, cc);
       });
     });
     var b = m.ball;
-    rect(x0 + U.clamp(b.x / FW, 0, 1) * (w - 1), y0 + U.clamp(b.y / FH, 0, 1) * (h - 2), 1, 1, '#ffffff');
+    rect(x0 + U.clamp(b.x / FW, 0, 1) * (w - 2), y0 + U.clamp(b.y / FH, 0, 1) * (h - 2), 2, 2, '#000000');
+    rect(x0 + U.clamp(b.x / FW, 0, 1) * (w - 2), y0 + U.clamp(b.y / FH, 0, 1) * (h - 2), 1, 1, NES_WHITE);
   }
 
   function drawBanner(m) {
@@ -614,12 +748,39 @@
     var w = R.textWidth(b.text, s);
     var x = VW / 2;
     if (age < 10) x = VW + w / 2 - (VW / 2 + w / 2) * (age / 10);
-    var y = 80;
-    rect(0, y - 6, VW, 7 * s + 12 + (b.sub ? 10 : 0), 'rgba(0,0,0,0.5)');
+    var y = 80, bh = 7 * s + 12 + (b.sub ? 10 : 0);
+    rect(0, y - 6, VW, bh, '#000000');
+    rect(0, y - 7, VW, 1, NES_WHITE); rect(0, y - 6 + bh, VW, 1, NES_WHITE);
     R.text(b.text, x, y, b.color, { align: 'center', scale: s });
-    if (b.sub) R.nameText(b.sub, x, y + 7 * s + 4, '#ffffff', { align: 'center' });
+    if (b.sub) R.nameText(b.sub, x, y + 7 * s + 4, NES_WHITE, { align: 'center' });
   }
 
-  SKL.Draw = { match: drawMatch, player: drawPlayer, ball: ballSprite, lighten: lighten,
+  // NES-style darkening: a black checker dither over the screen (the NES had no see-through colours).
+  // level 1 = every 4th pixel, 2 = every other pixel.
+  var dimPat = {};
+  function nesDim(c, level) {
+    level = level > 1 ? 2 : 1;
+    if (!dimPat[level]) {
+      var cv = document.createElement('canvas'); cv.width = 2; cv.height = 2;
+      var g = cv.getContext('2d'); g.fillStyle = '#000000';
+      g.fillRect(0, 0, 1, 1); if (level > 1) g.fillRect(1, 1, 1, 1);
+      dimPat[level] = cv;
+    }
+    var pat = c.createPattern(dimPat[level], 'repeat');
+    c.fillStyle = pat; c.fillRect(0, 0, VW, VH);
+  }
+  // A cut-in band: solid dark blue, a 2-px border in the move's colour and a white line inside it.
+  function nesBand(c, y, h, color) {
+    y = Math.round(y); h = Math.round(h);
+    // dark NES blue (black outlines and hair still read on it); dark red when the move's own colour is a blue
+    var rgb = hexToRgb(SKL.Sprites.nesColor(color));
+    c.fillStyle = rgb[2] > rgb[0] + 40 && rgb[2] > rgb[1] ? '#881400' : '#0000bc';
+    c.fillRect(0, y, VW, h);
+    if (h < 6) return;
+    c.fillStyle = color; c.fillRect(0, y, VW, 2); c.fillRect(0, y + h - 2, VW, 2);
+    c.fillStyle = '#fcfcfc'; c.fillRect(0, y + 3, VW, 1); c.fillRect(0, y + h - 4, VW, 1);
+  }
+
+  SKL.Draw = { match: drawMatch, nesDim: nesDim, nesBand: nesBand, player: drawPlayer, ball: ballSprite, lighten: lighten,
     setCtx: function (c) { ctx = c; } };
 })();

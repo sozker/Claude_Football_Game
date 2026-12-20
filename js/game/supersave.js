@@ -410,17 +410,15 @@
       var S = m.superSave; if (!S || S.t > INTRO + 2) return;
       var d = S.def, gk = S.gk, t = S.t + (alpha === undefined ? 1 : alpha);
       var fadeIn = Math.min(1, t / 4);
-      ctx.globalAlpha = 0.55 * fadeIn; ctx.fillStyle = '#000010'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
+      SKL.Draw.nesDim(ctx, fadeIn < 0.6 ? 1 : 2);
       var bandH = 110 * Math.min(1, t / 5), by = 112 - bandH / 2;
-      ctx.globalAlpha = 0.9; ctx.fillStyle = '#0c1020'; ctx.fillRect(0, by, VW, bandH); ctx.globalAlpha = 1;
-      ctx.fillStyle = d.color; ctx.fillRect(0, by, VW, 1); ctx.fillRect(0, by + bandH - 1, VW, 1);
+      SKL.Draw.nesBand(ctx, by, bandH, d.color);
       for (var i = 0; i < 24; i++) {                    // speed lines running the other way to the shooter's cut-in
-        var seed = (i * 7919) % 97, ly = by + 4 + (seed / 97) * (bandH - 8);
+        var seed = (i * 7919) % 97, ly = Math.round(by + 6 + (seed / 97) * (bandH - 12));
         var lx = ((seed * 11 + t * 26) % 460 + 460) % 460 - 60;
-        ctx.globalAlpha = 0.3 + (i % 3) * 0.2; ctx.fillStyle = i % 2 ? d.color : d.color2;
-        ctx.fillRect(lx, ly, 18 + (i % 4) * 10, 0.5);
+        ctx.fillStyle = i % 2 ? d.color : d.color2;
+        if (bandH > 14) ctx.fillRect(Math.round(lx), ly, 18 + (i % 4) * 10, 1);
       }
-      ctx.globalAlpha = 1;
       if (bandH < 60) return;
       var e = Math.min(1, (t - 3) / 7); e = 1 - (1 - e) * (1 - e);
       var fx = VW + 60 - 118 * Math.max(0, e);

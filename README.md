@@ -222,6 +222,13 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   During the match it goes 1-2-2 when chasing a goal and 2-2-1 to protect a late lead ("TUR SWITCH TO 1-2-2").
 
 ## Match screen
+- The whole match screen is drawn in an 8-bit (NES) style: the players are half-resolution sprites in the NES palette
+  with a thick outline and dot eyes; the pitches have a speckled texture with worn, blocky patches (green grass with
+  mown bands, orange sand with dark patches, grey street slabs) and chunky 2-pixel lines; the goals have a dense mesh net;
+  the crowd is rows of little pixel fans; and the HUD uses black panels with white borders (score bar, stamina cards
+  with a head-and-shoulders portrait, a mini-map in the pitch's own colours). Cut-ins, super saves, the substitution
+  scene and shootouts use the same style. The menus (title, team select, roster cards, lineup, pause, results) keep the
+  detailed art. The NES look is switched on only inside `SKL.Draw.match` (`SKL.Sprites.nes`).
 - Bottom corners: each team's player nearest the ball (or on it) with his stamina; just above it, the team's current
   formation (e.g. 2-1-2, which the CPU changes during the match) and its order (NORMAL, ALL ATTACK, ALL DEFEND, PRESS & MARK).
 

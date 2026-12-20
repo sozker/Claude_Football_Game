@@ -1296,19 +1296,16 @@
     var t = c.t + (alpha === undefined ? 1 : alpha), dur = c.dur;
     var fadeIn = Math.min(1, t / 4);
     // dim the pitch
-    ctx.globalAlpha = 0.6 * fadeIn; px(ctx, 0, 0, VW, VH, '#000010'); ctx.globalAlpha = 1;
-    // coloured band with speed lines
+    SKL.Draw.nesDim(ctx, fadeIn < 0.6 ? 1 : 2);
+    // NES band (solid black, coloured border) with speed lines
     var bandH = 120 * Math.min(1, t / 5), by = 112 - bandH / 2;
-    ctx.globalAlpha = 0.85; px(ctx, 0, by, VW, bandH, '#101028'); ctx.globalAlpha = 1;
-    px(ctx, 0, by, VW, 1, def.color); px(ctx, 0, by + bandH - 1, VW, 1, def.color);
+    SKL.Draw.nesBand(ctx, by, bandH, def.color);
     for (var i = 0; i < 26; i++) {
       var seed = (i * 7919) % 101;
-      var ly = by + 4 + (seed / 101) * (bandH - 8);
+      var ly = Math.round(by + 6 + (seed / 101) * (bandH - 12));
       var lx = ((seed * 13 - t * 28) % 460 + 460) % 460 - 40;
-      ctx.globalAlpha = 0.35 + (i % 3) * 0.2;
-      px(ctx, lx, ly, 20 + (i % 4) * 12, 0.5, i % 2 ? def.color : '#ffffff');
+      if (bandH > 14) px(ctx, Math.round(lx), ly, 20 + (i % 4) * 12, 1, i % 3 ? def.color : '#fcfcfc');
     }
-    ctx.globalAlpha = 1;
     if (bandH < 60) return;
     // shooter at 3x size sliding in
     var e = Math.min(1, (t - 3) / 7); e = 1 - (1 - e) * (1 - e);

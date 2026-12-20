@@ -148,4 +148,14 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-20: the 2-player modes (2P CO-OP, 1P VS 2P) were removed at the user's request, with all P2 code
   (match.p2/ctrl2, humanKeeper, team.p2role/p2Player, numpad keys, the self-test's twoPlayer/p2Moves). Both gamepads
   now drive the one player (LB switch also works now: it was missing from the polled buttons).
+- 2026-12-20 (user request, after the onedio Goal 3 article): NES-style match screen, gameplay and menus untouched.
+  `SKL.Sprites.nes` is set only inside `SKL.Draw.match` (try/finally), so menus/roster/lineup/result keep the detailed
+  sprites (checked by pixel-comparing menu screenshots with the previous commit). Sprites in NES mode: raster Z=0.5 in play,
+  flat base + shade, colours snapped to the 2C02 palette (`NES_PAL`/`nesColor`), 1-ring outline, `nesFace`, `skinNes`,
+  `nesBall`. Pitch: `NES_GROUND` in draw.js (the PITCHES colours in weather.js still feed the conditions menu), one
+  texture canvas per pitch built once (`buildPitchTexture`: speckle dashes, noise patches on an 8x4 grid, dithered rims,
+  street slab joints, 2-px lines). Goals: 2-px mesh net (`G.net`), posts with a shade. Crowd: cached 12x13 fan sprites
+  (`fanSprite`, poses sit / arms up / shout). HUD: `panel()`, `staminaBar()`, `portrait()` (player's own sprite clipped).
+  Close-ups: `SKL.Draw.nesDim` (checker dither, no alpha) + `SKL.Draw.nesBand` (dark blue band, dark red when the move
+  colour is blue, so black hair/outlines still read). Puddles/rain are solid NES colours too.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

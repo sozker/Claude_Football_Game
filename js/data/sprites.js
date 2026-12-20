@@ -1,4 +1,7 @@
 // Character & ball sprites, generated as 2x-detail pixel art.
+// NES mode (SKL.Sprites.nes, switched on while a match is drawn): the same skeletons are rasterized at half
+// resolution with flat two-tone shading, a thick outline and colours snapped to the NES palette, so players look
+// like 8-bit sprites. Menus keep the detailed figures.
 // Each pose is a small skeleton (lean, arm/leg angles). The rasterizer paints shaded,
 // outlined body parts onto a pixel grid; results are cached per look/pose/frame.
 // Angles: 0 = limb pointing down, +PI/2 = pointing forward (the way the player faces).
@@ -19,6 +22,25 @@
   function tone(hex, shadeAmt, hiAmt) {
     var c = hexRgb(hex);
     return { base: c, shade: mix(c, [10, 8, 30], shadeAmt || 0.35), hi: mix(c, [255, 255, 255], hiAmt || 0.3) };
+  }
+
+  // The NES (2C02) palette, without its duplicate blacks: NES-mode sprites snap every colour to it.
+  var NES_PAL = ['7c7c7c', '0000fc', '0000bc', '4428bc', '940084', 'a80020', 'a81000', '881400', '503000', '007800', '006800',
+    '005800', '004058', '000000', 'bcbcbc', '0078f8', '0058f8', '6844fc', 'd800cc', 'e40058', 'f83800', 'e45c10', 'ac7c00',
+    '00b800', '00a800', '00a844', '008888', 'f8f8f8', '3cbcfc', '6888fc', '9878f8', 'f878f8', 'f85898', 'f87858', 'fca044',
+    'f8b800', 'b8f818', '58d854', '58f898', '00e8d8', '787878', 'fcfcfc', 'a4e4fc', 'b8b8f8', 'd8b8f8', 'f8b8f8', 'f8a4c0',
+    'f0d0b0', 'fce0a8', 'f8d878', 'd8f878', 'b8f8b8', 'b8f8d8', '00fcfc', 'f8d8f8'].map(function (h) { return hexRgb('#' + h); });
+  var nesMemo = {};
+  function nesColor(c) {
+    var k = c[0] + ',' + c[1] + ',' + c[2];
+    if (nesMemo[k]) return nesMemo[k];
+    var best = null, bd = 1e9;
+    for (var i = 0; i < NES_PAL.length; i++) {
+      var q = NES_PAL[i], dr = c[0] - q[0], dg = c[1] - q[1], db = c[2] - q[2];
+      var d = dr * dr * 3 + dg * dg * 4 + db * db * 2;           // rough perceptual weights
+      if (d < bd) { bd = d; best = q; }
+    }
+    return (nesMemo[k] = best);
   }
 
   // ---------------------------------------------------------------- poses
@@ -151,8 +173,9 @@
   // ------------------------------------------------------------- rasterizer
   // Z = detail factor: 1 for the pitch, 2-3 for close-ups (roster cards, cut-ins).
   // All geometry stays in base units; the raster maps it onto a Z-times finer grid.
-  function Raster(Z) {
+  function Raster(Z, nes) {
     this.Z = Z = Z || 1;
+    this.nes = !!nes;
     this.W = CW * Z; this.H = CH * Z; this.ox = OX * Z; this.oy = OY * Z;
     this.c = new Array(this.W * this.H);   // [r,g,b] or undefined
     this.part = new Int8Array(this.W * this.H).fill(-1);
@@ -179,7 +202,8 @@
         var d = Math.sqrt(d2) || 1;
         var l = (dx * LIGHT[0] + dy * LIGHT[1]) / r;
         var col = t.base;
-        if (Math.sqrt(d2) > r * 0.45 && l < -0.25) col = t.shade;
+        if (this.nes) { if (Math.sqrt(d2) > r * 0.5 && l < -0.3) col = t.shade; }     // NES: base + one shade, no highlight
+        else if (Math.sqrt(d2) > r * 0.45 && l < -0.25) col = t.shade;
         else if (r >= 2.5 && l > 0.55 && Math.sqrt(d2) > r * 0.35) col = t.hi;
         this.set(px, py, col, part);
       }
@@ -209,7 +233,7 @@
     }
     for (var n = 0; n < out.length; n++) c[out[n]] = OUTLINE;
     // outer rings: bold silhouette (one more ring on detailed close-ups)
-    for (var ring = 0; ring < (this.Z > 1 ? 2 : 1); ring++) {
+    for (var ring = 0; ring < (this.Z > 1 && !this.nes ? 2 : 1); ring++) {
       var out2 = [];
       for (var y2 = 0; y2 < CH; y2++) for (var x2 = 0; x2 < CW; x2++) {
         var i2 = y2 * CW + x2;
@@ -226,6 +250,7 @@
     for (var y = 0; y < CH; y++) for (var x = 0; x < CW; x++) {
       var col = this.c[y * CW + x];
       if (!col) continue;
+      if (this.nes) col = nesColor(col);
       var dx = flip ? CW - 1 - x : x;
       var o = (y * CW + dx) * 4;
       d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
@@ -237,8 +262,9 @@
   // ------------------------------------------------------------- the figure
   function rot2(x, y, a) { var c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
 
-  function buildFigure(look, pose, Z) {
-    var R = new Raster(Z);
+  function buildFigure(look, pose, Z, nes) {
+    var R = new Raster(Z, nes);
+    if (nes) { var nl = {}; for (var lk in look) nl[lk] = look[lk]; nl.skin = look.skinNes; look = nl; }
     var rot = pose.rot || 0, lean = pose.lean || 0;
     var td = [Math.sin(lean), -Math.cos(lean)];
     var hip = [0, 0];
@@ -541,9 +567,9 @@
       hair: look.hair, buzzT: look.buzzT, sideT: look.sideT || look.buzzT,
       blob: blob,
       base: function (r, cx, cy, clip, t) { blob(cx, cy, cx, cy, r, t || look.hair, clip); },
-      strand: function (x1, y1, x2, y2) { if (detail) blob(x1, y1, x2, y2, 0.32, flat(look.hair.shade)); },
+      strand: function (x1, y1, x2, y2) { if (detail && !R.nes) blob(x1, y1, x2, y2, 0.32, flat(look.hair.shade)); },
       curls: function (a0, a1, rad, br) {     // little dark crescents that read as curls
-        if (!detail) return;
+        if (!detail || R.nes) return;
         for (var a = a0; a <= a1; a += 19) {
           var r = a * Math.PI / 180, cx = -0.6 + Math.cos(r) * rad, cy = -1.4 + Math.sin(r) * rad;
           blob(cx - br * 0.45, cy + br * 0.2, cx + br * 0.1, cy + br * 0.55, 0.38, flat(look.hair.shade));
@@ -555,8 +581,26 @@
     // face
     var expr = face === 'normal' ? (look.expr || 'calm') : face;
     var brow = look.browT;
-    if (detail) detailFace(blob, look, expr, brow);
+    if (R.nes && Z < 1) nesFace(R, W, look, expr);
+    else if (detail && !R.nes) detailFace(blob, look, expr, brow);
     else pixelFace(R, W, look, expr, brow);
+  }
+
+  // NES-size face (half resolution): eyes are short dark dashes, a mouth only when it is open.
+  function nesFace(R, W, look, expr) {
+    var D = [0, 0, 0], TEAR = [60, 188, 252];
+    function px(p, dx, dy, col) {         // one raster pixel at base-unit point p, offset in raster pixels
+      R.set(Math.round(p[0] * R.Z) + R.ox + dx, Math.round(p[1] * R.Z) + R.oy + dy, col, 5);
+    }
+    var e1 = W(5.4, 0.2), e2 = W(1.2, 0.2), m = W(4.3, 5.2);
+    var shut = expr === 'hurt' || expr === 'closed' || expr === 'cry' || expr === 'cry2' || expr === 'ko';
+    [e1, e2].forEach(function (e) {
+      if (shut) { px(e, 0, 1, D); px(e, -1, 1, D); }
+      else { px(e, 0, 0, D); px(e, 0, 1, D); }
+      if (expr === 'cry' || expr === 'cry2') { px(e, 0, 2, TEAR); if (expr === 'cry2') px(e, 0, 3, TEAR); }
+    });
+    if (expr === 'shout' || expr === 'cry2' || expr === 'ko') { px(m, 0, 0, [168, 16, 0]); px(m, -1, 0, [168, 16, 0]); }
+    else if (expr === 'grit' || expr === 'grin') { px(m, 0, 0, [248, 248, 248]); px(m, -1, 0, [248, 248, 248]); }
   }
 
   // in-game size: a few hand-placed pixels
@@ -679,6 +723,8 @@
       sockBand: k.sockBand ? tone(isGK ? '#ffffff' : k.sockBand, 0.25) : null,
       cuff: !isGK && k.cuff ? tone(k.cuff, 0.25) : null,
       skin: skinT,
+      // NES mode: skin shades toward warm orange-brown (the palette has no warm greys), like 8-bit faces
+      skinNes: { base: skinC, shade: mix(skinC, [136, 20, 0], 0.4), hi: skinC },
       hair: hairT,
       buzzT: tone('#' + mix(hairC, skinC, 0.26).map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''), 0.35, 0.2),
       sideT: ap.hairSide ? tone(ap.hairSide, 0.35, 0.2) : null,
@@ -709,15 +755,15 @@
     };
   }
 
-  function get(look, pose, frame, facing, white, Z) {
+  function get(look, pose, frame, facing, white, Z, nes) {
     Z = Z || 1;
     var def = POSES[pose] || POSES.stand;
     frame = ((frame | 0) % def.frames + def.frames) % def.frames;
-    var key = look.key + '|' + pose + '|' + frame + '|' + (facing < 0 ? 'L' : 'R') + '|' + Z;
+    var key = look.key + '|' + pose + '|' + frame + '|' + (facing < 0 ? 'L' : 'R') + '|' + Z + (nes ? '|N' : '');
     if (white) {                       // hit flash: a white silhouette of the same frame
       var wk = key + '|W';
       if (!cache[wk]) {
-        var src = get(look, pose, frame, facing, false, Z), wc = document.createElement('canvas');
+        var src = get(look, pose, frame, facing, false, Z, nes), wc = document.createElement('canvas');
         wc.width = src.width; wc.height = src.height;
         var wg = wc.getContext('2d');
         wg.drawImage(src, 0, 0);
@@ -729,7 +775,7 @@
     }
     var c = cache[key];
     if (!c) {
-      var R = buildFigure(look, def.get(frame), Z);
+      var R = buildFigure(look, def.get(frame), Z, nes);
       c = cache[key] = R.toCanvas(facing < 0);
     }
     return c;
@@ -738,9 +784,12 @@
   // Draw a sprite so its feet are at logical (sx, sy). scale 1 = normal size.
   function draw(ctx, look, pose, frame, facing, sx, sy, scale, white) {
     scale = scale || 1;
+    var nes = SKL.Sprites.nes, Z;
+    // NES: half-resolution raster, so one sprite pixel is one logical pixel in play (1.5-2 in close-ups)
+    if (nes) Z = 0.5 * Math.max(1, Math.round(scale / 2));
     // close-ups get a finer raster instead of blown-up pixels
-    var Z = scale >= 1.5 ? Math.min(4, Math.round(scale * 2) / 2) : 1;
-    var c = get(look, pose, frame, facing, white, Z);
+    else Z = scale >= 1.5 ? Math.min(4, Math.round(scale * 2) / 2) : 1;
+    var c = get(look, pose, frame, facing, white, Z, nes);
     var w = CW / 2 * scale, h = CH / 2 * scale;
     var x = Math.round((sx - OX / 2 * scale) * 2) / 2, y = Math.round((sy - OY / 2 * scale) * 2) / 2;
     ctx.drawImage(c, x, y, w, h);
@@ -758,9 +807,10 @@
 
   // --------------------------------------------------------------- the ball
   var ballCache = {};
-  function ballCanvas(frame, tint) {
-    var key = frame + (tint || '');
+  function ballCanvas(frame, tint, nes) {
+    var key = frame + (tint || '') + (nes ? 'N' : '');
     if (ballCache[key]) return ballCache[key];
+    if (nes) return (ballCache[key] = nesBall(frame, tint));
     var N = 22, cv = document.createElement('canvas');
     cv.width = N; cv.height = N;
     var g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
@@ -793,14 +843,43 @@
     ballCache[key] = cv;
     return cv;
   }
+  // NES ball: 11x11 pixels, white with a few black patches that roll round, black outline
+  function nesBall(frame, tint) {
+    var N = 11, cv = document.createElement('canvas');
+    cv.width = N; cv.height = N;
+    var g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
+    var base = tint ? nesColor(hexRgb(tint)) : [248, 248, 248], panel = tint ? nesColor(mix(base, [0, 0, 0], 0.6)) : [0, 0, 0];
+    var shadeC = tint ? nesColor(mix(base, [0, 0, 60], 0.35)) : [188, 188, 188];
+    var r = 4.6, c0 = N / 2, spots = [];
+    for (var k = 0; k < 4; k++) {
+      var ang = frame * (Math.PI / 4) + k * (Math.PI / 2);
+      spots.push([Math.sin(ang) * 2.6, k % 2 ? -1.6 : 1.4, Math.cos(ang)]);
+    }
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var dx = x + 0.5 - c0, dy = y + 0.5 - c0, dd = Math.sqrt(dx * dx + dy * dy), col = null;
+      if (dd <= r - 0.2) {
+        col = (dx + dy > 2.6) ? shadeC : base;
+        for (var s = 0; s < spots.length; s++) {
+          var sp = spots[s];
+          if (sp[2] < 0) continue;
+          var ex = dx - sp[0], ey = dy - sp[1];
+          if (ex * ex + ey * ey < 1.3) { col = panel; break; }
+        }
+      } else if (dd <= r + 0.75) col = [0, 0, 0];
+      if (col) { var o = (y * N + x) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; }
+    }
+    g.putImageData(img, 0, 0);
+    return cv;
+  }
+
   // ball centre at logical (sx, sy); diameter about 10 logical pixels * scale
   function drawBall(ctx, sx, sy, spin, tint, scale) {
     scale = scale || 1;
     var frame = ((Math.floor(spin) % 8) + 8) % 8;
-    var c = ballCanvas(frame, tint);
+    var c = ballCanvas(frame, tint, SKL.Sprites.nes);
     var s = 11 * scale;
     ctx.drawImage(c, Math.round((sx - s / 2) * 2) / 2, Math.round((sy - s / 2) * 2) / 2, s, s);
   }
 
-  SKL.Sprites = { POSES: POSES, lookFor: lookFor, appearance: appearance, HAIR_STYLES: HAIR_LIST, get: get, draw: draw, drawCard: drawCard, drawBall: drawBall, W: CW / 2, H: CH / 2 };
+  SKL.Sprites = { nes: false, nesColor: function (hex) { var c = nesColor(hexRgb(hex)); return 'rgb(' + c.join(',') + ')'; }, POSES: POSES, lookFor: lookFor, appearance: appearance, HAIR_STYLES: HAIR_LIST, get: get, draw: draw, drawCard: drawCard, drawBall: drawBall, W: CW / 2, H: CH / 2 };
 })();
