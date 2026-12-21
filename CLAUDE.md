@@ -230,4 +230,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   freshness, never a player who came on (`p.subbedOn`)). If no like-for-like change is left (JPN ENG ARG ESP: 2 bench MF, 1 MF
   starter) a spare MF comes on for the most tired FW (user's choice; self-test `subs.mfForFw`, `wrongPos` must still be 0).
   Self-test `subs.firstHalfFresh` must be 0; per-match `subsUsed` should be 5 for CPU teams (`benchLeft` shows why if not).
+- 2026-12-21 tournament flags + scorers: `SKL.UI.flag(id, x, y, w, h)` in menus.js draws the 8 flags with canvas shapes
+  (logical units, so the 4x buffer gives detail; unknown teams get a kit swatch). Used in the bracket (boxes now 66 wide)
+  and the tournament rivals list. `SKL.Tournament.topScorers(n)` totals `res.events` of every played match (own goals out);
+  view 'scorers' in the tournament scene (menu TOP SCORERS, dev `&tview=scorers`). Self-test: the scorer total must equal
+  the cup's goals (counted in `tournament.bad`).
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

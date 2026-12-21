@@ -313,7 +313,9 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   slot. NEXT MATCH lets you play (1 PLAYER VS CPU, with the lineup screen) or watch (CPU VS CPU) your match; every other
   match is played out by the real match engine in the background ("RESULTS COMING IN..."). Draws go to penalties. Pitch and
   weather are random per match (grass and clear weather the most likely). Knocked out? CONTINUE plays the remaining rounds
-  until a champion is crowned. Dev: `#scene=tournament&tteam=JPN&tround=0..3` (rounds already played).
+  until a champion is crowned. The bracket shows each country's flag. TOP SCORERS lists the cup's 10 best scorers over
+  every match (yours and the simulated ones; own goals don't count). Dev: `#scene=tournament&tteam=JPN&tround=0..3`
+  (rounds already played), add `&tview=scorers` for the scorers page.
 - **Penalty shootout** for draws: best of 5, then sudden death. Every kick goes at the left goal. The ball starts in the
   middle of the left half and the kicker has 9 seconds to dribble in and shoot. A set keeper stops 30-40% of super shots
   here (20-30% in open play). Dev: `#watch&shootout` goes straight to a shootout.

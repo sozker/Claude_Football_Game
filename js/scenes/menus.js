@@ -108,6 +108,48 @@
     R.text(String(val), bx + 68, y, '#ffffff');
   };
 
+  // A country flag drawn with shapes (logical units: on the 4x buffer a 12x8 flag gets 48x32 real pixels).
+  // Unknown teams fall back to a kit swatch.
+  var FLAGS = {
+    JPN: function (c, x, y, w, h) { box(c, x, y, w, h, '#ffffff'); disc(c, x + w / 2, y + h / 2, h * 0.3, '#bc002d'); },
+    TUR: function (c, x, y, w, h) {
+      box(c, x, y, w, h, '#e30a17');
+      disc(c, x + w * 0.37, y + h / 2, h * 0.27, '#ffffff'); disc(c, x + w * 0.43, y + h / 2, h * 0.215, '#e30a17');
+      star(c, x + w * 0.62, y + h / 2, h * 0.14, '#ffffff');
+    },
+    ENG: function (c, x, y, w, h) { box(c, x, y, w, h, '#ffffff'); box(c, x + w / 2 - h * 0.11, y, h * 0.22, h, '#ce1124'); box(c, x, y + h * 0.39, w, h * 0.22, '#ce1124'); },
+    ARG: function (c, x, y, w, h) { box(c, x, y, w, h, '#74acdf'); box(c, x, y + h / 3, w, h / 3, '#ffffff'); disc(c, x + w / 2, y + h / 2, h * 0.12, '#f6b40e'); },
+    BRA: function (c, x, y, w, h) {
+      box(c, x, y, w, h, '#009c3b');
+      c.fillStyle = '#ffdf00'; c.beginPath();
+      c.moveTo(x + w * 0.08, y + h / 2); c.lineTo(x + w / 2, y + h * 0.1); c.lineTo(x + w * 0.92, y + h / 2); c.lineTo(x + w / 2, y + h * 0.9);
+      c.closePath(); c.fill();
+      disc(c, x + w / 2, y + h / 2, h * 0.22, '#002776');
+    },
+    FRA: function (c, x, y, w, h) { box(c, x, y, w / 3, h, '#0055a4'); box(c, x + w / 3, y, w / 3, h, '#ffffff'); box(c, x + w * 2 / 3, y, w / 3, h, '#ef4135'); },
+    ITA: function (c, x, y, w, h) { box(c, x, y, w / 3, h, '#009246'); box(c, x + w / 3, y, w / 3, h, '#ffffff'); box(c, x + w * 2 / 3, y, w / 3, h, '#ce2b37'); },
+    ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
+  };
+  function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+  function disc(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+  function star(c, x, y, r, col) {
+    c.fillStyle = col; c.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r;
+      if (i) c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    c.closePath(); c.fill();
+  }
+  UI.flag = function (id, x, y, w, h) {
+    var c = R.ctx, td = SKL.teamById(id);
+    w = w || 12; h = h || 8;
+    c.save();
+    box(c, x - 0.5, y - 0.5, w + 1, h + 1, '#101018');           // thin dark edge
+    if (FLAGS[id]) FLAGS[id](c, x, y, w, h);
+    else if (td) { box(c, x, y, w, h * 0.6, td.kit.shirt); box(c, x, y + h * 0.6, w, h * 0.4, td.kit.shorts); }
+    c.restore();
+  };
+
   UI.teamColor = function (team) { return team.kit.hud || SKL.Draw.lighten(team.kit.shirt); };
 
   // ------------------------------------------------------------------ title
@@ -328,7 +370,7 @@
         R.text('7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
         SKL.TEAMS.filter(function (tm) { return tm !== mine; }).forEach(function (tm, i) {
           var ry = 56 + i * 16;
-          R.rect(VW - 150, ry, 8, 4, tm.kit.shirt); R.rect(VW - 150, ry + 4, 8, 3, tm.kit.shorts);
+          UI.flag(tm.id, VW - 152, ry - 0.5, 12, 8);
           R.text(tm.name, VW - 136, ry, '#ffffff');
           R.text(String(SKL.teamRating(tm).ovr), VW - 24, ry, ratingColor(SKL.teamRating(tm).ovr), { align: 'right' });
         });

@@ -265,7 +265,12 @@
           TS.rounds[1].every(function (m, i) { return m.a === TS.rounds[0][i * 2].winner && m.b === TS.rounds[0][i * 2 + 1].winner; });
         if (!ok) out.tournament.bad++;
         all.forEach(function (m) { out.tournament.pitch[m.pitch] = (out.tournament.pitch[m.pitch] || 0) + 1; out.tournament.weather[m.weather] = (out.tournament.weather[m.weather] || 0) + 1; });
-        out.tournament.runs.push({ champion: TS.champion, eliminatedJPN: TS.eliminated,
+        // top scorers: every goal of the cup counted once (own goals left out), sorted, at most 10
+        var evN = all.reduce(function (n, m) { return n + m.res.events.filter(function (e) { return !e.own; }).length; }, 0);
+        var tsAll = SKL.Tournament.topScorers(999), tsN = tsAll.reduce(function (n, e) { return n + e.goals; }, 0);
+        var ts10 = SKL.Tournament.topScorers(10);
+        if (tsN !== evN || ts10.length > 10 || ts10.some(function (e, i) { return i && e.goals > ts10[i - 1].goals; })) out.tournament.bad++;
+        out.tournament.runs.push({ champion: TS.champion, eliminatedJPN: TS.eliminated, top: ts10.slice(0, 3).map(function (e) { return e.name + ' ' + e.team + ' ' + e.goals; }),
           games: all.map(function (m) { return m.a + ' ' + m.res.homeScore + '-' + m.res.awayScore + (m.res.pk ? ' p' + m.res.pk.join('-') : '') + ' ' + m.b; }) });
       }
       var cond = { pitch: {}, weather: {} };

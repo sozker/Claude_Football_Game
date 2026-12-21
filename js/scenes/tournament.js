@@ -129,6 +129,25 @@
       }
     },
 
+    // Top scorers over every match of the cup so far (yours and the simulated ones); own goals don't count.
+    topScorers: function (n) {
+      var S = T.state, by = {}, list = [];
+      if (!S) return list;
+      S.rounds.forEach(function (r) {
+        r.forEach(function (mt) {
+          if (!mt.res || !mt.res.events) return;
+          mt.res.events.forEach(function (e) {
+            if (e.own) return;
+            var team = e.team === 0 ? mt.res.home : mt.res.away, key = team + '|' + (e.name || e.scorer);
+            if (!by[key]) { by[key] = { name: e.name || e.scorer, team: team, goals: 0 }; list.push(by[key]); }
+            by[key].goals++;
+          });
+        });
+      });
+      list.sort(function (a, b) { return b.goals - a.goals || (a.name < b.name ? -1 : 1); });
+      return list.slice(0, n || 10);
+    },
+
     // The user's own match (played or watched).
     playUserMatch: function (watch) {
       var mt = T.userMatch(), s = SKL.session;
@@ -154,7 +173,7 @@
   };
 
   // ------------------------------------------------------------- bracket view
-  var BW = 62, BH = 23;
+  var BW = 66, BH = 23;
   // Each QF match is one box (two team rows). Left side: QF0 at y 30, QF1 at y 98 (gap for the SF joint);
   // right side mirrors it. SF boxes sit between, the final in the centre.
   var BOX = {
@@ -167,9 +186,9 @@
     var S = T.state, td = SKL.teamById(id);
     if (!td) { R.text('?', x + 12, y, '#606080', { shadow: false }); return; }
     var dim = state === 'lost';
-    R.rect(x + 3, y, 6, 4, td.kit.shirt);
-    R.rect(x + 3, y + 4, 6, 3, td.kit.shorts);
-    R.text(id, x + 12, y, dim ? '#707088' : isUser ? '#ffff80' : '#ffffff');   // the kit swatch shows the colours
+    UI.flag(id, x + 3, y - 0.5, 11, 7.5);
+    if (dim) R.rect(x + 2.5, y - 1, 12, 8.5, 'rgba(10,14,40,0.55)');        // knocked out: the flag fades
+    R.text(id, x + 17, y, dim ? '#707088' : isUser ? '#ffff80' : '#ffffff');
     if (score != null) R.text(score, x + BW - 4, y, dim ? '#707088' : state === 'won' ? '#ffff60' : '#ffffff', { align: 'right' });
   }
 
@@ -214,7 +233,34 @@
     if (((t >> 3) % 6) === 0) R.rect(cx - 6, top + 6, 2, 2, '#ffffff');   // glint
   }
 
+  function renderScorersPage(ctx) {
+    var S = T.state, list = T.topScorers(10);
+    UI.background(ctx, 'rgba(0,0,30,0.7)');
+    UI.title('TOP SCORERS', 6);
+    R.text('SKL CUP - ALL MATCHES', VW / 2, 24, '#a0a0c0', { align: 'center', shadow: false });
+    var x0 = 52, top = 40, step = 16;
+    R.text('#', x0, top - 4, '#808098', { align: 'right', shadow: false });
+    R.text('PLAYER', x0 + 30, top - 4, '#808098', { shadow: false });
+    R.text('TEAM', 236, top - 4, '#808098', { shadow: false });
+    R.text('GOALS', VW - 52, top - 4, '#808098', { align: 'right', shadow: false });
+    R.rect(x0 - 12, top + 5, VW - 2 * (x0 - 12), 1, '#404870');
+    if (!list.length) R.text('NO GOALS YET', VW / 2, top + 40, '#c0c0c0', { align: 'center' });
+    var rank = 0, prev = -1;
+    list.forEach(function (e, i) {
+      if (e.goals !== prev) { rank = i + 1; prev = e.goals; }            // tied scorers share a place
+      var y = top + 10 + i * step, mine = e.team === S.user, col = mine ? '#ffff80' : '#ffffff';
+      if (i % 2 === 0) R.rect(x0 - 12, y - 3, VW - 2 * (x0 - 12), step, 'rgba(255,255,255,0.05)');
+      R.text(String(rank), x0, y, rank === 1 ? '#ffd040' : '#c0c0c0', { align: 'right' });
+      UI.flag(e.team, x0 + 10, y - 0.5, 12, 8);
+      R.nameText(e.name, x0 + 30, y + 1, col);
+      R.text(SKL.teamById(e.team).name, 236, y, mine ? '#ffff80' : '#c0c0c0');
+      R.text(String(e.goals), VW - 52, y, rank === 1 ? '#ffd040' : col, { align: 'right' });
+    });
+    UI.hint('S / A / ESC: BACK TO THE BRACKET');
+  }
+
   var scene = SKL.scenes.tournament = {
+    renderScorers: renderScorersPage,
     enter: function () {
       this.t = 0;
       this.view = 'main';
@@ -223,6 +269,7 @@
         T.create((h.match(/tteam=(\w+)/) || [])[1] || 'JPN');
         var nr = parseInt((h.match(/tround=(\d+)/) || [])[1] || '0', 10);
         if (nr) T.simRoundsSync(nr);
+        if (/tview=scorers/.test(h)) this.view = 'scorers';
       }
       if (T.state.afterUser) { T.state.afterUser = false; T.queueRound(); }
       A.playMusic('title');
@@ -232,12 +279,15 @@
       var S = T.state, self = this, items = [];
       if (S.champion) {
         items.push({ label: 'NEW TOURNAMENT', action: function () { SKL.session.tournament = true; SKL.loop.setScene(SKL.scenes.teamSelect); } });
+        items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.leave(); } });
       } else if (T.userMatch()) {
         items.push({ label: 'NEXT MATCH', action: function () { self.view = 'choose'; self.choose.sel = 0; } });
+        items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.view = 'quit'; self.quit.sel = 0; } });
       } else {
         items.push({ label: 'CONTINUE', action: function () { T.queueRound(); self.buildMenu(); } });
+        items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.view = 'quit'; self.quit.sel = 0; } });
       }
       this.menu = new UI.Menu(items);
@@ -265,6 +315,11 @@
         if (!S.sim) { this.buildMenu(); if (!hadChamp && S.champion) A.play('goal'); }
         return;
       }
+      if (this.view === 'scorers') {
+        var T2 = SKL.touch;
+        if (I.pressed('back') || I.pressed('confirm') || (T2 && T2.active && T2.taps.length)) { A.play('menuBack'); this.view = 'main'; }
+        return;
+      }
       if (this.view === 'choose') {
         if (I.pressed('back') && !I.pressed('confirm')) { A.play('menuBack'); this.view = 'main'; return; }
         this.choose.update(); return;
@@ -278,6 +333,7 @@
     },
     render: function (ctx) {
       var S = T.state, t = this.t;
+      if (this.view === 'scorers') { this.renderScorers(ctx); return; }
       UI.background(ctx, 'rgba(0,0,30,0.6)');
       UI.title('SKL CUP', 6);
       R.text('QUARTER-FINALS', 4, 24, '#a0a0c0', { shadow: false });
@@ -315,7 +371,7 @@
         var bob = Math.abs(Math.sin(t * 0.1)) * 6;
         R.rect(48 - 12, 206, 24, 3, 'rgba(0,0,0,0.35)');
         SKL.Draw.player(ctx, this.capFig.p, 48, 206 - bob, null, { pose: 'celebrate', frame: (t >> 4) & 1, scale: 2 });
-        this.menu.draw(ctx2, py + 34, 12);
+        this.menu.draw(ctx2, py + 31, 11);
       } else if (S.sim) {
         var cur = S.sim.cur && S.sim.cur.mt;
         R.text('RESULTS COMING IN' + '...'.slice(0, (t >> 4) % 4), VW / 2, py + 10, '#ffff60', { align: 'center' });
@@ -333,7 +389,7 @@
           R.text(S.eliminated ? SKL.teamById(S.user).name + ' ARE OUT' : rn + 'S', VW / 2, py + 4, S.eliminated ? '#ff8080' : '#ffffff', { align: 'center' });
           R.text('CONTINUE TO PLAY THE ' + rn + (S.round < 2 ? 'S' : ''), VW / 2, py + 14, '#c0c0c0', { align: 'center' });
         }
-        this.menu.draw(VW / 2, py + 30, 12);
+        this.menu.draw(VW / 2, py + 28, 11);
       }
       UI.hint(S.sim ? 'PLEASE WAIT' : 'ARROWS: CHOOSE   S: OK   A / ESC: BACK');
     }
