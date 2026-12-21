@@ -251,4 +251,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   (`UI.buttonFrame`, `TB` row 27 / height 18 / gap 10), `opts.cols` (default 2 when > 4 items; result 2, tournament 3/2),
   value items get \u25C0 \u25B6 end caps (labels lose the \u2190 \u2192). Touch-only layout shifts: title figures at y 204,
   conditions notes at 180, pause box 320 wide. Keyboard layouts are unchanged.
+- 2026-12-21 (user): halves are 2:30 (`HALF_SECONDS` 150); tournament button START MATCH (was NEXT MATCH). Fullscreen
+  button on every screen = HTML `#fsbtn` made in render.js (label Fullscreen / Exit Fullscreen, pointerup because touch.js
+  cancels touchstart; hidden without the Fullscreen API), placed by touch.js `layout()` via `SKL.render.placeFsButton`
+  (top-right; in a touch match under the pause button). While fullscreen, render.js holds a Screen Wake Lock (re-asked on
+  visibilitychange) so phones don't dim/lock. Title FULLSCREEN item reads EXIT FULLSCREEN when full.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

@@ -23,6 +23,25 @@ html, body {
   z-index: 2;
 }
 
+/* Fullscreen / Exit Fullscreen button (js/core/render.js), on every screen */
+#fsbtn {
+  position: fixed;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  margin: 0;
+  padding: 3px 8px;
+  font: bold 11px/1.2 monospace;
+  color: #fff;
+  background: rgba(20, 28, 48, 0.72);
+  border: 1px solid #8fb0ff;
+  border-radius: 4px;
+  opacity: 0.8;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#fsbtn:hover { opacity: 1; }
+
 body {
   display: flex;
   align-items: center;

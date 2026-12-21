@@ -223,7 +223,7 @@
           action: function () { SKL.cycleDifficulty(1); } },
         { label: 'SQUADS', action: function () { SKL.loop.setScene(SKL.scenes.roster); } },
         { label: 'CONTROLS', action: function () { SKL.loop.setScene(SKL.scenes.controls); } },
-        { label: 'FULLSCREEN', action: function () { R.toggleFullscreen(); } },
+        { label: function () { return document.fullscreenElement || document.webkitFullscreenElement ? 'EXIT FULLSCREEN' : 'FULLSCREEN'; }, action: function () { R.toggleFullscreen(); } },
         { label: function () { return 'SOUND: ' + (A.isMuted() ? 'OFF' : 'ON'); }, action: function () { A.toggleMute(); } }
       ]);
     },

@@ -33,7 +33,11 @@ Teammates follow team orders depending on their **OBEY** trait and how tired the
 the order and "NO!" means they won't. Press the same order key again to go back to NORMAL.
 
 ## Playing on a phone or tablet
-Turn the phone sideways (landscape). On-screen controls appear by themselves on touch screens:
+Turn the phone sideways (landscape). A small **Fullscreen** button sits in the top-right corner of every screen
+(it reads **Exit Fullscreen** while full screen; in a match it is under the pause button). While the game is full
+screen the phone's screen stays on, so it doesn't dim and lock while you watch a CPU vs CPU match (Screen Wake Lock;
+iPhones have no fullscreen in Safari, use "Add to Home Screen" there).
+On-screen controls appear by themselves on touch screens:
 - **Right thumb: the stick.** In a match, put your thumb anywhere on the right half and slide it. Push it to the
   edge of the ring to **run**.
 - **Left thumb: the buttons** (big and see-through, so the pitch shows through them). Their names follow the play:
@@ -79,7 +83,7 @@ prioritized fix list to `docs/consult-report.md`. Ask "Use game-consult to revie
 Claude "work on fix 3". The agent only gives advice and never changes the game code.
 
 ## Tuning
-- Game speed and half length: `GAME_SPEED` (0.5 = half speed) and `HALF_SECONDS` (180 = 3 minutes) in `js/core/namespace.js`.
+- Game speed and half length: `GAME_SPEED` (0.5 = half speed) and `HALF_SECONDS` (150 = 2 min 30 s) in `js/core/namespace.js`.
 - Pitch length: `FIELD_W` in the same file.
 - CPU behaviour: `SKL.AI.TUNE` at the top of `js/game/ai.js`. Keeper save chances (normal and special shots) are in `keeperCheck` in `js/game/match.js`.
 - Character art: the poses are in `js/data/sprites.js`. Special-shot animations are in `js/game/specialfx.js`.
@@ -320,7 +324,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **Keepers punch** high balls and crosses clear, and sometimes uppercut an attacker standing too close.
 - **Tournament (SKL CUP)**: START GAME asks TOURNAMENT or SINGLE MATCH. In a tournament you pick only your team;
   the other 7 are drawn at random into a knockout bracket (quarter-finals, semi-finals, final), your team in the top-left
-  slot. NEXT MATCH lets you play (1 PLAYER VS CPU, with the lineup screen) or watch (CPU VS CPU) your match; every other
+  slot. START MATCH lets you play (1 PLAYER VS CPU, with the lineup screen) or watch (CPU VS CPU) your match; every other
   match is played out by the real match engine in the background ("RESULTS COMING IN..."). Draws go to penalties. Pitch and
   weather are random per match (grass and clear weather the most likely). Knocked out? CONTINUE plays the remaining rounds
   until a champion is crowned. The bracket shows each country's flag. TOP SCORERS lists the cup's 10 best scorers over

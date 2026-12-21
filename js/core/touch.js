@@ -72,6 +72,9 @@
     };
     // right thumb: the stick rests here (in a match it follows the thumb anywhere on the right)
     L.stickHome = { x: right - R * 1.75, y: bottom - R * 1.05 };   // in from the edge: easier for the right thumb
+    // the Fullscreen button (render.js): top-right corner; in a match under the pause button, in the side strip
+    var inMatch = T.active && shownMode !== 'menu';
+    SKL.render.placeFsButton(inMatch ? vw - right : 6 + safe.r, inMatch ? top + o * 2 + 8 : 6 + safe.t);
   }
 
   // ---- which controls are showing
@@ -181,6 +184,7 @@
   }
 
   function onDown(e) {
+    if (e.target && e.target.id === 'fsbtn') return;   // the Fullscreen button handles its own touches
     if (e.pointerType === 'mouse' && !forced) return;
     if (!T.active) { T.active = true; resize(); }
     e.preventDefault();

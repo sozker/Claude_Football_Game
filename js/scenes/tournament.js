@@ -1,6 +1,6 @@
 // Tournament mode: an 8-team knockout cup (quarter-finals, semi-finals, final).
 // SKL.Tournament holds the draw and plays the CPU matches with the real match engine (silently, a slice per frame);
-// SKL.scenes.tournament is the two-sided bracket view with the NEXT MATCH / CONTINUE buttons.
+// SKL.scenes.tournament is the two-sided bracket view with the START MATCH / CONTINUE buttons.
 (function () {
   var R = SKL.render, I = SKL.input, U = SKL.util, A = SKL.audio, UI = SKL.UI;
   var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
@@ -282,7 +282,7 @@
         items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.leave(); } });
       } else if (T.userMatch()) {
-        items.push({ label: 'NEXT MATCH', action: function () { self.view = 'choose'; self.choose.sel = 0; } });
+        items.push({ label: 'START MATCH', action: function () { self.view = 'choose'; self.choose.sel = 0; } });
         items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.view = 'quit'; self.quit.sel = 0; } });
       } else {

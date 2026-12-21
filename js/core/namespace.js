@@ -8,7 +8,7 @@ window.SKL = {
   GOAL_TOP: 52,         // goal mouth (world y) – near post / far post
   GOAL_BOTTOM: 94,
   GOAL_HEIGHT: 28,      // crossbar height (world z)
-  HALF_SECONDS: 180,    // 3 minutes per half (real time)
+  HALF_SECONDS: 150,    // 2 min 30 s per half (real time)
   GAME_SPEED: 0.5,      // simulation speed: 0.5 = half speed (sim runs at 30 Hz)
   SPECIAL_WINDOW_VZ: 0.9,   // |vertical speed| below this = top of the jump: a super shot for sure
   JUMP_SUPER_CHANCE: 0.4,  // any other jumping shot becomes a super shot this often

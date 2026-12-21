@@ -73,6 +73,63 @@
     setTimeout(fit, 150);
   }
 
+  // ---- Fullscreen button (every screen) + keep the screen awake while fullscreen ----
+  // A small HTML button in the top-right corner: "Fullscreen" / "Exit Fullscreen". Hidden where the browser
+  // has no fullscreen (iPhone Safari: there "Add to Home Screen" gives a full-screen game).
+  function isFull() { var d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+  var fsBtn = null;
+  function makeFsButton() {
+    var d = document;
+    if (!(d.fullscreenEnabled || d.webkitFullscreenEnabled) || !d.body) return;
+    fsBtn = d.createElement('button');
+    fsBtn.id = 'fsbtn';
+    fsBtn.type = 'button';
+    fsBtn.tabIndex = -1;                               // keys stay with the game
+    fsBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+    // pointerup, not click: touch.js cancels touchstart, which stops phones from sending clicks
+    fsBtn.addEventListener('pointerup', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      toggleFullscreen();
+      var c = d.getElementById('screen'); if (c && c.focus) c.focus();
+    });
+    d.body.appendChild(fsBtn);
+    fsLabel();
+  }
+  function fsLabel() { if (fsBtn) fsBtn.textContent = isFull() ? 'Exit Fullscreen' : 'Fullscreen'; }
+  // touch.js moves it left of the pause button during a match (right/top in CSS px)
+  function placeFsButton(right, top) {
+    if (!fsBtn) return;
+    fsBtn.style.right = Math.round(right) + 'px';
+    fsBtn.style.top = Math.round(top) + 'px';
+  }
+
+  // Screen Wake Lock: phones dim and lock the screen when nobody touches it (e.g. watching CPU vs CPU).
+  // While the game is fullscreen we hold a wake lock; the browser drops it when the tab is hidden,
+  // so it is asked for again when the page comes back.
+  var wakeLock = null;
+  function wantWake() { return isFull() && document.visibilityState === 'visible'; }
+  function syncWake() {
+    var nav = navigator;
+    if (wantWake()) {
+      if (wakeLock || !(nav.wakeLock && nav.wakeLock.request)) return;
+      wakeLock = 'pending';
+      nav.wakeLock.request('screen').then(function (lock) {
+        if (!wantWake()) { lock.release().catch(function () {}); wakeLock = null; return; }
+        wakeLock = lock;
+        lock.addEventListener('release', function () { if (wakeLock === lock) wakeLock = null; });
+      }).catch(function () { wakeLock = null; });
+    } else if (wakeLock && wakeLock !== 'pending') {
+      var l = wakeLock; wakeLock = null;
+      l.release().catch(function () {});
+    }
+  }
+  function onFullChange() { fsLabel(); syncWake(); }
+  document.addEventListener('fullscreenchange', onFullChange);
+  document.addEventListener('webkitfullscreenchange', onFullChange);
+  document.addEventListener('visibilitychange', syncWake);
+  if (document.body) makeFsButton();                  // scripts run at the end of <body>
+  else document.addEventListener('DOMContentLoaded', makeFsButton);
+
   // ---- 5x7 bitmap font ---------------------------------------------------
   var G = {
     'A': [14,17,17,31,17,17,17], 'B': [30,17,17,30,17,17,30], 'C': [14,17,16,16,16,17,14],
@@ -242,7 +299,7 @@
     view: view,
     fit: fit,
     present: present,
-    toggleFullscreen: toggleFullscreen,
+    toggleFullscreen: toggleFullscreen, placeFsButton: placeFsButton,
     setRes: setRes,
     text: text,
     textWidth: textWidth,
