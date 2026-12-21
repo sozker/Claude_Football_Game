@@ -63,7 +63,7 @@
     window.onerror = function (msg, src, line) { errors.push(msg + ' @' + line); };
     var out = { matches: [], errors: errors };
     // every CPU substitution must be like for like (GK/DF/MF/FW)
-    out.subs = { made: 0, wrongPos: 0, pairs: [], inPlay: 0, maxTeam: 0, overLimit: 0 };
+    out.subs = { made: 0, wrongPos: 0, pairs: [], inPlay: 0, maxTeam: 0, overLimit: 0, firstHalf: 0, firstHalfFresh: 0 };
     // a CPU player who is the last man in range must never pass (it should shoot)
     out.lastManPasses = 0;
     out.alonePasses = 0;      // a CPU player alone in the opponents' half (no team-mate ahead) must never pass
@@ -95,6 +95,10 @@
         out.subs.made++;
         if (outP.data.pos !== inP.data.pos) out.subs.wrongPos++;
         if (m && m.state !== 'halftime') out.subs.inPlay++;          // made during the match, not at the break
+        if (m && m.state !== 'halftime' && m.half === 1) {            // first half: only players who are nearly finished
+          out.subs.firstHalf++;
+          if (outP.staminaPct() >= SKL.SUB_FIRST_HALF) out.subs.firstHalfFresh++;
+        }
         out.subs.maxTeam = Math.max(out.subs.maxTeam, this.subsMade);
         if (this.subsMade > SKL.MAX_SUBS) out.subs.overLimit++;
         if (out.subs.pairs.length < 8) out.subs.pairs.push(outP.data.pos + ':' + outP.data.short + '>' + inP.data.short);
@@ -240,7 +244,7 @@
         var r = m.result();
         out.matches.push({ score: r.home + ' ' + r.homeScore + '-' + r.awayScore + ' ' + r.away, shots: r.shots,
           events: r.events.map(function (e) { return e.scorer + (e.own ? '(og)' : '') + ' ' + e.minute; }),
-          saves: m.saveStats, alone: m.aloneStats, superStops: m.superStops, rebounds: stats.rebounds || 0, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
+          saves: m.saveStats, subsUsed: m.teams.map(function (t) { return t.human ? null : t.subsMade; }), alone: m.aloneStats, superStops: m.superStops, rebounds: stats.rebounds || 0, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
           superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null });

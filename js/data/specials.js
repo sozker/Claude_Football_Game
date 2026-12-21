@@ -958,4 +958,4 @@ SKL.SPECIALS = {
 
 })();
 
-for (var _id in SKL.SPECIALS) SKL.SPECIALS[_id].id = _id;
+for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

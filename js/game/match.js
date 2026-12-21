@@ -1125,21 +1125,30 @@
   }
   Match.autoSubs = autoSubs;
 
-  // During the match, at a stoppage: a CPU team replaces one exhausted player (like for like),
-  // keeping a sub in hand for the second half while it can.
+  // During the match, at a stoppage, a CPU team makes at most one change (always like for like):
+  // - first half: only a player who is nearly finished (below SUB_FIRST_HALF stamina), keeping 3 subs for later;
+  // - second half: any tired player (below SUB_TIRED), and it uses all its subs on a schedule - by SUB_ALL_BY of the
+  //   half every sub is used, each time replacing its most tired outfield player who has a fresher like-for-like sub.
   Match.prototype.cpuSubsAtStoppage = function () {
     var self = this;
     this.teams.forEach(function (team) {
       if (team.human || team.subsLeft() <= 0) return;
-      var keep = self.half === 1 ? 3 : 0;                  // save some changes for the second half
-      if (team.subsLeft() <= keep) return;
-      var tired = team.onField.map(function (p, i) { return { p: p, i: i }; })
-        .filter(function (o) { return o.p.staminaPct() < 0.3 && !o.p.hasBallFlag && self.ball.owner !== o.p; })
-        .sort(function (a, b) { return a.p.staminaPct() - b.p.staminaPct(); })[0];
-      if (!tired) return;
-      var fresh = team.available().filter(function (b) { return b.data.pos === tired.p.data.pos; })
-        .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
-      if (fresh && fresh.staminaPct() > tired.p.staminaPct() + 0.35) team.substitute(tired.i, fresh, self);
+      var first = self.half === 1;
+      if (first && team.subsLeft() <= 3) return;              // save changes for the second half
+      var limit = first ? SKL.SUB_FIRST_HALF : SKL.SUB_TIRED;
+      var progress = first ? 0 : U.clamp(1 - self.clock / self.halfSeconds, 0, 1);
+      var target = first ? 0 : Math.ceil(SKL.MAX_SUBS * Math.min(1, progress / SKL.SUB_ALL_BY));
+      var behind = !first && team.subsMade < target;
+      var cands = team.onField.map(function (p, i) { return { p: p, i: i }; })
+        .filter(function (o) { return !o.p.hasBallFlag && self.ball.owner !== o.p; })
+        .sort(function (a, b) { return a.p.staminaPct() - b.p.staminaPct(); });
+      for (var k = 0; k < cands.length; k++) {
+        var o = cands[k], tired = o.p.staminaPct() < limit;
+        if (!tired && (!behind || o.p.isGK)) continue;         // the schedule never swaps the keeper just for freshness
+        var fresh = team.available().filter(function (b) { return b.data.pos === o.p.data.pos; })
+          .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
+        if (fresh && fresh.staminaPct() > o.p.staminaPct() + (tired ? 0.35 : 0.05)) { team.substitute(o.i, fresh, self); return; }
+      }
     });
   };
 
