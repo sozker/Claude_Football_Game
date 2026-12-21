@@ -116,7 +116,7 @@
       A.playMusic('title');
       this.t = 0;
       this.menu = new UI.Menu([
-        { label: 'START GAME', action: function () { SKL.loop.setScene(SKL.scenes.mode); } },
+        { label: 'START GAME', action: function () { SKL.loop.setScene(SKL.scenes.gameType); } },
         { label: function () { return 'LEVEL: \u2190 ' + SKL.session.difficulty + ' \u2192'; },
           left: function () { SKL.cycleDifficulty(-1); }, right: function () { SKL.cycleDifficulty(1); },
           action: function () { SKL.cycleDifficulty(1); } },
@@ -220,12 +220,20 @@
     }
   };
 
-  // ------------------------------------------------------------------- mode
-  SKL.scenes.mode = {
+  // -------------------------------------------------------------- game type
+  SKL.scenes.gameType = {
     enter: function () {
       this.menu = new UI.Menu([
-        { label: '1 PLAYER VS CPU', action: function () { SKL.session.mode = '1P'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
-        { label: 'CPU VS CPU (WATCH)', action: function () { SKL.session.mode = 'CPU'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: 'TOURNAMENT', action: function () {
+          var s = SKL.session; s.tournament = true; s.onMatchEnd = null; s.mode = '1P';
+          SKL.Tournament.state = null;
+          SKL.loop.setScene(SKL.scenes.teamSelect);
+        } },
+        { label: 'SINGLE MATCH', action: function () {
+          var s = SKL.session; s.tournament = null; s.onMatchEnd = null;
+          SKL.Tournament.state = null;
+          SKL.loop.setScene(SKL.scenes.mode);
+        } },
         { label: 'BACK', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
       ]);
     },
@@ -235,9 +243,31 @@
     },
     render: function (ctx) {
       UI.background(ctx);
-      UI.title('SELECT MODE', 22);
+      UI.title('START GAME', 22);
       this.menu.draw(VW / 2, 74, 17);
-      R.text('TOURNAMENTS COMING IN A FUTURE VERSION', VW / 2, 184, '#808080', { align: 'center' });
+      R.text('TOURNAMENT: 8 TEAMS, KNOCKOUT, ONE CUP', VW / 2, 150, '#a0a0c0', { align: 'center' });
+      R.text('SINGLE MATCH: ANY TWO TEAMS', VW / 2, 162, '#a0a0c0', { align: 'center' });
+      UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK');
+    }
+  };
+
+  // ------------------------------------------------------------------- mode
+  SKL.scenes.mode = {
+    enter: function () {
+      this.menu = new UI.Menu([
+        { label: '1 PLAYER VS CPU', action: function () { SKL.session.mode = '1P'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: 'CPU VS CPU (WATCH)', action: function () { SKL.session.mode = 'CPU'; SKL.loop.setScene(SKL.scenes.teamSelect); } },
+        { label: 'BACK', action: function () { SKL.loop.setScene(SKL.scenes.gameType); } }
+      ]);
+    },
+    update: function () {
+      if (I.pressed('back') && !I.pressed('confirm')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.gameType); return; }
+      this.menu.update();
+    },
+    render: function (ctx) {
+      UI.background(ctx);
+      UI.title('SINGLE MATCH', 22);
+      this.menu.draw(VW / 2, 74, 17);
       UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK');
     }
   };
@@ -266,6 +296,11 @@
       }
       if (I.pressed('confirm')) {
         A.play('menuOk');
+        if (SKL.session.tournament) {                      // tournament: only your own team, then the draw
+          SKL.Tournament.create(SKL.TEAMS[this.idx[0]].id);
+          SKL.loop.setScene(SKL.scenes.tournament);
+          return;
+        }
         if (this.step === 0) {
           this.step = 1;
           if (this.idx[1] === this.idx[0]) this.idx[1] = (this.idx[0] + 1) % n;
@@ -279,15 +314,27 @@
         }
       } else if (I.pressed('back')) {
         A.play('menuBack');
-        if (this.step === 1) this.step = 0; else SKL.loop.setScene(SKL.scenes.mode);
+        if (this.step === 1) this.step = 0; else SKL.loop.setScene(SKL.session.tournament ? SKL.scenes.gameType : SKL.scenes.mode);
       }
     },
     render: function (ctx) {
       UI.background(ctx);
-      var cpu = SKL.session.mode === 'CPU';
-      var heads = cpu ? ['HOME TEAM', 'AWAY TEAM'] : ['YOUR TEAM', 'OPPONENT'];
+      var cpu = SKL.session.mode === 'CPU', cup = !!SKL.session.tournament;
+      var heads = cup ? ['YOUR TEAM', '7 RIVALS'] : cpu ? ['HOME TEAM', 'AWAY TEAM'] : ['YOUR TEAM', 'OPPONENT'];
       UI.title(this.step === 0 ? 'CHOOSE ' + heads[0] : 'CHOOSE ' + heads[1], 8);
-      for (var side = 0; side < 2; side++) {
+      if (cup) {                                         // the other seven teams, drawn at random after you choose
+        var mine = SKL.TEAMS[this.idx[0]];
+        R.box(VW - 176, 32, 160, 160, '#141c40', '#606080');
+        R.text('7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
+        SKL.TEAMS.filter(function (tm) { return tm !== mine; }).forEach(function (tm, i) {
+          var ry = 56 + i * 16;
+          R.rect(VW - 150, ry, 8, 4, tm.kit.shirt); R.rect(VW - 150, ry + 4, 8, 3, tm.kit.shorts);
+          R.text(tm.name, VW - 136, ry, '#ffffff');
+          R.text(String(SKL.teamRating(tm).ovr), VW - 24, ry, ratingColor(SKL.teamRating(tm).ovr), { align: 'right' });
+        });
+        R.text('RANDOM DRAW', VW - 96, 180, '#808080', { align: 'center' });
+      }
+      for (var side = 0; side < (cup ? 1 : 2); side++) {
         var team = SKL.TEAMS[this.idx[side]];
         if (side === 1) team = SKL.Match.awayKitFor(SKL.TEAMS[this.idx[0]], team);   // the away side wears its light away kit
         var cx = side === 0 ? 96 : VW - 96;  // panels 16..176 and 208..368
@@ -319,7 +366,7 @@
           R.text(String(r[1]), cx + 64, ry, ratingColor(r[1]), { align: 'right' });
         });
       }
-      R.text('VS', VW / 2, 100, '#ff6060', { align: 'center', scale: 2 });
+      if (!cup) R.text('VS', VW / 2, 100, '#ff6060', { align: 'center', scale: 2 });
       UI.hint('\u2190 \u2192: CHANGE TEAM   S: OK   A / ESC: BACK');
     }
   };
@@ -397,7 +444,9 @@
         p.isCaptain = true; p.facing = i ? -1 : 1;
         return p;
       });
-      this.menu = new UI.Menu([
+      this.menu = new UI.Menu(res.tournament ? [
+        { label: 'CONTINUE', action: function () { SKL.loop.setScene(SKL.scenes.tournament); } }
+      ] : [
         { label: 'REMATCH', action: function () { SKL.scenes.match.start(); } },
         { label: 'MAIN MENU', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
       ]);
@@ -406,7 +455,7 @@
     render: function (ctx) {
       UI.background(ctx, 'rgba(0,0,30,0.7)');
       var r = this.res, h = SKL.teamById(r.home), a = SKL.teamById(r.away);
-      UI.title('FULL TIME', 8);
+      UI.title(r.tournament ? r.roundName : 'FULL TIME', 8);
       R.text(h.name, VW / 2 - 40, 40, UI.teamColor(h), { align: 'right' });
       R.text(a.name, VW / 2 + 40, 40, UI.teamColor(a));
       R.text(r.homeScore + ' - ' + r.awayScore, VW / 2, 34, '#ffffff', { align: 'center', scale: 2 });

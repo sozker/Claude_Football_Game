@@ -100,7 +100,7 @@
         }
       } else if (I.pressed('back')) {
         if (this.picked >= 0) { this.picked = -1; A.play('menuBack'); }
-        else { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.teamSelect); }
+        else { A.play('menuBack'); SKL.loop.setScene(SKL.session.tournament ? SKL.scenes.tournament : SKL.scenes.teamSelect); }
       }
     },
     startMatch: function () {
@@ -114,7 +114,7 @@
       var s = SKL.session;
       if (s.humanTeam === 1) s.awayOpts = opts; else s.homeOpts = opts;
       A.play('menuOk');
-      SKL.scenes.match.start();
+      SKL.scenes.match.start(null, s.onMatchEnd || null);   // a tournament match reports back to the cup
     },
     render: function (ctx) {
       UI.background(ctx, 'rgba(0,0,30,0.7)');

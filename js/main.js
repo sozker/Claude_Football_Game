@@ -243,6 +243,40 @@
         m.teams.forEach(function (t) { if ((t.superSaves || 0) > SKL.MAX_SUPER_SAVES) out.superSaveOverCap = (out.superSaveOverCap || 0) + 1; });
       }
       // penalty shootouts (CPU vs CPU and with a human team that gives no input)
+      // tournament mode: whole cups simulated with the real engine; the draw, every winner and the champion must make sense
+      out.tournament = { runs: [], bad: 0, pitch: {}, weather: {} };
+      for (var tr = 0; tr < 3; tr++) {
+        var TS = SKL.Tournament.create('JPN');
+        SKL.Tournament.simRoundsSync(3);
+        var all = TS.rounds[0].concat(TS.rounds[1], TS.rounds[2]);
+        var qfIds = TS.rounds[0].reduce(function (a, m) { return a.concat([m.a, m.b]); }, []);
+        var ok = all.length === 7 && all.every(function (m) { return m.winner && (m.winner === m.a || m.winner === m.b) && m.res; }) &&
+          !!TS.champion && TS.champion === TS.rounds[2][0].winner && TS.slots[0] === 'JPN' && TS.rounds[0][0].a === 'JPN' &&
+          qfIds.filter(function (id, i) { return qfIds.indexOf(id) === i; }).length === 8 &&
+          TS.rounds[1].every(function (m, i) { return m.a === TS.rounds[0][i * 2].winner && m.b === TS.rounds[0][i * 2 + 1].winner; });
+        if (!ok) out.tournament.bad++;
+        all.forEach(function (m) { out.tournament.pitch[m.pitch] = (out.tournament.pitch[m.pitch] || 0) + 1; out.tournament.weather[m.weather] = (out.tournament.weather[m.weather] || 0) + 1; });
+        out.tournament.runs.push({ champion: TS.champion, eliminatedJPN: TS.eliminated,
+          games: all.map(function (m) { return m.a + ' ' + m.res.homeScore + '-' + m.res.awayScore + (m.res.pk ? ' p' + m.res.pk.join('-') : '') + ' ' + m.b; }) });
+      }
+      var cond = { pitch: {}, weather: {} };
+      for (var cr = 0; cr < 2000; cr++) { var cc = SKL.Tournament.rollConditions(); cond.pitch[cc.pitch] = (cond.pitch[cc.pitch] || 0) + 1; cond.weather[cc.weather] = (cond.weather[cc.weather] || 0) + 1; }
+      out.tournament.roll2000 = cond;
+      // the real flow after your match: result screen -> CONTINUE -> the bracket plays the other three, frame by frame
+      (function () {
+        var TT = SKL.Tournament, st = TT.create('JPN'), um = TT.userMatch();
+        TT.onUserMatch({ home: um.a, away: um.b, homeScore: 2, awayScore: 1, pk: null, events: [], shots: [3, 2],
+          teamData: [SKL.teamById(um.a), SKL.teamById(um.b)], captains: [SKL.teamById(um.a).players[1], SKL.teamById(um.b).players[1]] });
+        var onResult = SKL.loop.current() === SKL.scenes.result;
+        SKL.loop.setScene(SKL.scenes.tournament);
+        var frames = 0;
+        while (st.sim && frames < 5000) { SKL.scenes.tournament.update(); frames++; }
+        var sf = st.rounds[1];
+        out.tournament.flow = { onResult: onResult, frames: frames, round: st.round, sfReady: sf.length === 2 && sf[0].a === 'JPN',
+          nextIsUser: TT.userMatch() === sf[0], menu: SKL.scenes.tournament.menu.items[0].label };
+        TT.state = null; SKL.session.tournament = null; SKL.session.onMatchEnd = null;
+      })();
+      SKL.Tournament.state = null;
       out.shootouts = [];
       [null, 0].forEach(function (hum) {
         var nPk = parseInt((location.hash.match(/pkN=(\d+)/) || [])[1] || '3', 10);

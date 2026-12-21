@@ -67,7 +67,6 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   - All of game-consult's 1st and 2nd lists that the user picked: orders to the teammate on the ball, hit-stop and knockback, the keeper duel, specials as the main way to score, chunky chibi sprites.
   - The 3rd list: items 9, 13b, 18, 19, 20, 21 (local 2-player modes; removed again 2026-12-20 at the user's request), 22, 23, 24.
 - Open:
-  - **Fix 14, league/cup mode.** Needs 4+ teams first, so ask fm-scout to add teams. Build it on `SKL.scenes.match.start(cfg, onFinish)`.
   - 11 players have no FM26 data yet. The user may paste their attribute tables.
   - Real keyboard/gamepad feel and audio haven't been checked by a human. Ask the user for feedback from playtesting first.
 - 2026-12-18 later: per-player looks + roster cards done for JPN and TUR. New teams (ENG, ESP, ITA, GER) were started
@@ -210,4 +209,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   after, the result screen ignores it), the ball starts at FW/4 (middle of the left half), 9 s per kick, the CPU kicker dribbles
   in before shooting. Super shots stopped 30-40% (`SKL.PK_SUPER_STOP_MIN/MAX`, measured 36%). Dev `#watch&shootout`.
   Each self-test shootout reports `superStops` and `superSaves`.
+- 2026-12-21 tournament mode (user design): title START GAME -> `SKL.scenes.gameType` (TOURNAMENT / SINGLE MATCH; single
+  goes to the old `mode` scene). `js/scenes/tournament.js`: `SKL.Tournament` (create: user in slot 0, 7 shuffled; QF pairs
+  (0,1)(2,3) left, (4,5)(6,7) right; `rollConditions` GRASS 60 / CLEAR 50 %; `record`, `advance`; CPU matches run silently with
+  the real engine, ~12 ms a frame (`queueRound`/`tickSims`), `simRoundsSync` for tests) and the two-sided bracket scene.
+  `session.tournament` makes teamSelect one-step; `session.onMatchEnd` (= `Tournament.onUserMatch`) is passed to
+  `match.start` by lineup.js / watch mode; the result screen shows only CONTINUE when `res.tournament`. The user is always
+  the home side. Self-test `tournament.bad` must be 0, `tournament.flow` (result -> bracket sims -> SF ready) all true.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
