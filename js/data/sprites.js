@@ -482,7 +482,7 @@
     swept: function (h) {         // medium length, combed back
       h.base(9.6, -0.6, -1.0, function (q) { return q[1] < hl(q[0], 4, -4.6, -3.4) || (q[0] < -5.2 && q[1] < 1.2); });
       h.blob(-1.5, -10.0, 5.0, -9.4, 2.6, h.hair);
-      h.blob(-6.0, -7.2, -8.6, -2.0, 2.3, h.hair);
+      h.blob(-5.4, -7.2, -7.4, -2.6, 2.0, h.hair);
       h.strand(5, -9.5, -4, -10.5); h.strand(4, -7.5, -6, -8.6); h.strand(-3, -10.6, -8.5, -4.5);
     },
     wavy: function (h) {          // fuller, wavy hair with a big front wave
@@ -545,7 +545,7 @@
     messy: function (h) {         // tousled medium hair falling forward over the forehead
       h.base(9.7, -0.7, -1.1, function (q) { return q[1] < hl(q[0], 4, -3.6, -2.8) || (q[0] < -4.8 && q[1] < 1.8); });
       h.blob(1.5, -9.0, 7.6, -5.4, 2.3, h.hair);
-      [[-4, -10.2, -5.5, -11.2], [-0.5, -10.8, 0.5, -11.8], [3, -10.4, 4.8, -10.8], [6.2, -8.8, 7.6, -8.0], [-7.2, -6.8, -8.6, -7.4]].forEach(function (t) { h.blob(t[0], t[1], t[2], t[3], 1.3, h.hair); });
+      [[-4.5, -8.6, -5.6, -9.9], [-1.2, -9.4, -0.6, -10.8], [2.2, -9.2, 3.4, -10.4], [5.0, -8.0, 6.6, -8.6], [-6.8, -6.4, -8.0, -7.0]].forEach(function (t) { h.blob(t[0], t[1], t[2], t[3], 1.15, h.hair); });
       h.strand(5, -6, 7.5, -3.8); h.strand(2, -8, 4.5, -4.8); h.strand(-2, -10, 2, -8);
     },
     longwavy: function (h) {      // wavy hair down to the neck, tucked behind the ear

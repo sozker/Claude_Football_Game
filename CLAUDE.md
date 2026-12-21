@@ -136,6 +136,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   Beards: full short stubble goatee moustache chin thick. Expr adds 'smile' (closed mouth; 'grin' is open-mouthed).
   The user drops photo sheets in `team player faces/` (not to be published); Turkey is done from them. Check with
   `#scene=roster&team=TUR&page=0|1`. Match buffer stays 4x (8x gives no gain on 1080p, 4x the cost).
+- Per-player faces (2026-12-21, all 8 teams from the user's photo sheets): `L(..., face={jaw, chin, head, ear, nose, eye,
+  browY, stub}, cap=[r, frontX, frontY, topY, napeX, napeY, tone], hair_x=[[x1,y1,x2,y2,r,tone]], beard_x=[...], eyes='#hex')`
+  in head units (radius 9, face toward +x, up = -y); tones: d = dark, l = light, s = shaved, b = beard. ENG looks are
+  edited in teams.js directly. Compare with `#scene=faces&team=ID` (one big head per player). Calm brows are level now.
+  B.A.Yilmaz (TUR) had no photo in the sheet and keeps his older look.
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - 2026-12-20: mobile touch controls (`js/core/touch.js`, README "Playing on a phone"). Checked with Playwright phone
   emulation (Pixel 7, iPhone SE/15 Pro Max, iPad Mini): stick, buttons, menu taps, pause, portrait overlay. Not yet
