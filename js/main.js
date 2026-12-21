@@ -43,6 +43,8 @@
     SKL.scenes.match.start();
     SKL.devSpecial(spId);
   }
+  // #watch&shootout : jump straight to a penalty shootout (screenshots)
+  if (/[&#]shootout/.test(h) && SKL.scenes.match.match) { var pmm = SKL.scenes.match.match; pmm.half = 2; pmm.state = 'play'; pmm.endHalf(); }
   var ticks = parseInt((h.match(/ticks=(\d+)/) || [])[1] || '0', 10);
   if (ticks) SKL.loop.simulate(ticks);
   if (h.indexOf('freeze') >= 0) SKL.devFreeze = true;
@@ -101,6 +103,21 @@
     var U2 = SKL.util;
     // an AI outfield player who stands still far from his spot for 4+ seconds of play is stuck
     out.stuck = { count: 0, worst: 0, who: [] };
+    // a player who moves across the pitch for over 2 s while his pose is not run/walk is stuck in a pose (legs frozen)
+    out.floatPose = { count: 0, who: [] };
+    function trackFloat(m, s) {
+      if (m.state !== 'play' || m.freezeT > 0 || m.superSave || m.subShow) return;
+      m.allPlayers().forEach(function (p) {
+        var ps = SKL.Draw.poseOf(p), mv = Math.abs(p.vx) + Math.abs(p.vy) > 0.5;
+        var odd = mv && p.state === 'normal' && ps[0] !== 'run' && ps[0] !== 'walk' && ps[0] !== 'celebrate' && ps[0] !== 'gkhold';   // a keeper walks with the ball held
+        p._floatT = odd ? (p._floatT || 0) + 1 : 0;
+        if (p._floatT === 60) {
+          s.count++;
+          if (s.who.length < 12) s.who.push({ n: p.data.short, pose: ps[0], z: +p.z.toFixed(1), vz: +p.vz.toFixed(2), dive: p.dive, kick: p.kickPose,
+            boost: p.boostPose, spec: p.specialPose, ss: !!p.ssPose, block: p.blockPose, punch: p.punchPose, skid: p.skidT, trap: p.trapT, gk: p.isGK, dej: p.dejected });
+        }
+      });
+    }
     function trackStuck(m, s) {
       if (m.state !== 'play' || m.subShow || m.superSave || m.cutin || m.duel || m.freezeT > 0) return;   // paused frames don't count
       m.teams.forEach(function (t) {
@@ -191,6 +208,7 @@
           m.savePrev(); m.update();
           trackControl(m, out.control);          // check right after the game tick, before the fake player acts
           trackStuck(m, out.stuck);
+          trackFloat(m, out.floatPose);
           if (human === 0) {
             autoUser(m, m.teams[0], t);
             if (t % 140 === 0) m.teams[0].setOrder(['ATTACK', 'DEFEND', 'PRESS'][(t / 140 | 0) % 3], m);
@@ -239,7 +257,7 @@
           }
           pm.pkStats = pm.pkStats || null;
           var kk = pm.pk.kicks.map(function (a) { return a.map(function (x) { return x ? 'o' : 'x'; }).join(''); });
-          out.shootouts.push({ human: hum, ticks: n, state: pm.state, score: pm.pkScore, kicks: kk, result: pm.result().pk });
+          out.shootouts.push({ human: hum, ticks: n, state: pm.state, score: pm.pkScore, kicks: kk, result: pm.result().pk, superStops: pm.superStops, superSaves: (pm.saveStats || {}).superSaves || 0 });
         }
       });
       (function () {      // your throw-in taker loses the ball: he must walk back, not stay frozen on the line

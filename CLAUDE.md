@@ -203,4 +203,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `Match.saveCooldown(gk)`: after parries, tips, punches and stops the keeper has `p.saveCoolT` = `KEEPER_SAVE_COOL` 30 ticks
   (keeperCheck, keeperGrab and the ball's ignore list skip him) so rebounds can be scored. Self-test per match
   `superStops` {tries, stops}: ~22%. Dev `&stopTest` forces stops. Full test after: 10.4 goals/match, 63% from specials.
+- 2026-12-21 floating bug: gravity only ran in the jump/dive/down/celebrate states, so anything that ended a jump in mid-air
+  (kick, hurt, restart reset) left the player hanging, gliding in the jump pose with frozen legs. player.js now drops any
+  airborne player in the other states (not during a super-save pose). Self-test `floatPose.count` must be 0 (was 36 in 8 matches).
+- 2026-12-21 shootouts: every kick at the LEFT goal (pkSetup sets att.attackDir = -1, def.attackDir = 1; halves never come
+  after, the result screen ignores it), the ball starts at FW/4 (middle of the left half), 9 s per kick, the CPU kicker dribbles
+  in before shooting. Super shots stopped 30-40% (`SKL.PK_SUPER_STOP_MIN/MAX`, measured 36%). Dev `#watch&shootout`.
+  Each self-test shootout reports `superStops` and `superSaves`.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

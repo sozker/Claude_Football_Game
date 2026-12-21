@@ -304,7 +304,9 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **Shoulder jump**: press E again in the air while above a teammate to spring off his shoulders. You go
   about twice as high, which is perfect for a special shot.
 - **Keepers punch** high balls and crosses clear, and sometimes uppercut an attacker standing too close.
-- **Penalty shootout** for draws: best of 5, then sudden death, with 7 seconds per kick. The kicker may dribble around the box.
+- **Penalty shootout** for draws: best of 5, then sudden death. Every kick goes at the left goal. The ball starts in the
+  middle of the left half and the kicker has 9 seconds to dribble in and shoot. A set keeper stops 30-40% of super shots
+  here (20-30% in open play). Dev: `#watch&shootout` goes straight to a shootout.
   When you defend, you control the keeper (arrows move, A / S / D dive).
 - **Torn net**: super goals rip a hole in the net and the ball flies out the back. Each team has its own goal
   celebration (Japan: backflip, Turkey: knee slide); teammates run over and pile on.

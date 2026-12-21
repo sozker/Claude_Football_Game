@@ -1,12 +1,12 @@
 // Penalty shootout for drawn matches: best of 5 kicks each, then sudden death.
-// Each kick: the kicker has 7 seconds and may dribble anywhere in the box before shooting
-// (specials allowed). When the human team defends, the player controls the keeper
+// Every kick goes at the LEFT goal. The ball starts in the middle of the left half and the kicker has
+// 9 seconds to dribble in and shoot (specials allowed). When the human team defends, the player controls the keeper
 // (arrows move along the line, A / S / D dive).
 (function () {
   var U = SKL.util, FW = SKL.FIELD_W, FH = SKL.FIELD_H;
   var M = SKL.Match.prototype;
-  var KICK_TICKS = Math.round(7 * 60 * SKL.GAME_SPEED);   // 7 real seconds of sim ticks
-  var SPOT = 52;                                          // penalty spot distance from the goal line
+  var KICK_TICKS = Math.round(9 * 60 * SKL.GAME_SPEED);   // 9 real seconds of sim ticks
+  var SPOT = FW / 4;                                      // the ball starts in the middle of the left half (160 from the line)
 
   function kickOrder(team) {
     var outfield = team.onField.filter(function (p) { return p.slot > 0; });
@@ -40,6 +40,7 @@
     var kicker = order[P.kicks[P.turn].length % order.length];
     if (att.onField.indexOf(kicker) < 0) kicker = att.captain;    // subbed off meanwhile
     var gk = def.gk();
+    att.attackDir = -1; def.attackDir = 1;                       // everyone shoots at the left goal (the save code reads these)
     var gx = def.ownGoalX(), dir = att.attackDir;                // dir points at the goal being attacked
     this.duel = null;
     this.netTear = null;
@@ -100,7 +101,7 @@
     if (!P || P.phase !== 'kick') return;
     var k = P.kicker, gk = P.gk, d = P.dir;
     var kd = (P.gx - k.x) * d;                                    // distance from the goal line
-    if (kd > 76) k.x = P.gx - d * 76;
+    if (kd > SPOT + 8) k.x = P.gx - d * (SPOT + 8);
     if (kd < 6) k.x = P.gx - d * 6;
     k.y = U.clamp(k.y, SKL.GOAL_TOP - 36, SKL.GOAL_BOTTOM + 36);
     if (this.pkCtrlFor(gk.team, 'keeper')) {
@@ -129,7 +130,7 @@
     k.facing = P.dir;
     var close = (P.gx - k.x) * P.dir < c.dist + 4;
     var keeperNear = U.dist(k.x, k.y, P.gk.x, P.gk.y) < 30;
-    if (c.t <= 0 || (close && c.t < 60) || P.t < 25 || keeperNear) {
+    if ((close && c.t <= 0) || P.t < 25 || keeperNear) {           // dribble in from the half first, then shoot
       if (c.special && k.jump(this)) { ai.plan = 'special'; return; }
       k.shoot(this, c.aim);
     }

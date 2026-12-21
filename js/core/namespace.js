@@ -15,6 +15,8 @@ window.SKL = {
   KO_TICKS: 150,          // a knocked-down player stays on the turf 5 s (sim ticks at 30/s), stars over his head
   SUPER_STOP_MIN: 0.2,   // without a super save the keeper stops 20-30% of super shots
   SUPER_STOP_MAX: 0.3,
+  PK_SUPER_STOP_MIN: 0.3,   // in penalty shootouts: 30-40%
+  PK_SUPER_STOP_MAX: 0.4,
   SUPER_STOP_FALL: 30,   // ...and lies in his net for a second (30 sim ticks)
   KEEPER_SAVE_COOL: 30,  // after a parry he cannot save, catch or grab for a second: rebounds can be scored
   MAX_SUPERS_PER_HALF: 2,   // super shots each player may take per half (penalty shootouts don't count)

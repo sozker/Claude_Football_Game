@@ -782,6 +782,6 @@
     c.fillStyle = '#fcfcfc'; c.fillRect(0, y + 3, VW, 1); c.fillRect(0, y + h - 4, VW, 1);
   }
 
-  SKL.Draw = { match: drawMatch, nesDim: nesDim, nesBand: nesBand, player: drawPlayer, ball: ballSprite, lighten: lighten,
+  SKL.Draw = { match: drawMatch, poseOf: poseOf, nesDim: nesDim, nesBand: nesBand, player: drawPlayer, ball: ballSprite, lighten: lighten,
     setCtx: function (c) { ctx = c; } };
 })();

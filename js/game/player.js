@@ -204,6 +204,12 @@
         break;
     }
 
+    // anything that ended a jump in mid-air (a kick, a hit, a restart) must not leave him hanging there:
+    // states without their own fall code still come down (he used to glide along frozen in the jump pose)
+    if (this.z > 0 && this.state !== 'jump' && this.state !== 'dive' && this.state !== 'down' && this.state !== 'celebrate' && !this.ssPose) {
+      this.vz = Math.min(this.vz, 0) - P.GRAV; this.z = Math.max(0, this.z + this.vz);
+      if (this.z === 0) { this.vz = 0; this.shoulderUsed = false; }
+    }
     this.x += this.vx;
     this.y += this.vy;
     this.animDist = (this.animDist || 0) + Math.sqrt(this.vx * this.vx + this.vy * this.vy);

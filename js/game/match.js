@@ -577,7 +577,9 @@
         // a keeper with a super save left turns most of his saves into one (and finds a few more)
         if (this.canSuperSave(team) && (saved || U.chance(0.15))) { this.startSuperSave(gk, team); return; }
         // otherwise he stops 20-30% of super shots (keeper quality and the shot's own rules move it inside that band)
+        // penalties: a set keeper does a little better (30-40%)
         if (!pkKick) saved = U.chance(U.clamp(0.25 + (chanceSave - 0.2) * 0.5, SKL.SUPER_STOP_MIN, SKL.SUPER_STOP_MAX));
+        else saved = U.chance(U.clamp(0.35 + (chanceSave - 0.35) * 0.5, SKL.PK_SUPER_STOP_MIN, SKL.PK_SUPER_STOP_MAX));
         this.superStops = this.superStops || { tries: 0, stops: 0 };
         this.superStops.tries++; if (saved) this.superStops.stops++;
         this.startDuel(gk, team, saved);
