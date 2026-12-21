@@ -3,6 +3,9 @@
 // Every control presses the same key code as the keyboard (SKL.input.setKey), so the game,
 // the menus and the self-test see exactly the same input either way.
 // The controls appear on touch screens (or with #touch in the URL) and hide again when a key is pressed.
+// In menus there is no stick and no buttons: tap what you want on the screen, swipe to change
+// pages / teams / values (swipe left = next = the Right key, swipe up = the Down key), and a small
+// back arrow sits in the top-left corner. Scenes draw their own tap targets (SKL.UI.touchButton).
 (function () {
   var I = SKL.input;
   var forced = /[#&]touch\b/.test(location.hash);
@@ -33,11 +36,13 @@
     var st = getComputedStyle(probe);
     safe = { l: parseFloat(st.paddingLeft) || 0, r: parseFloat(st.paddingRight) || 0,
              t: parseFloat(st.paddingTop) || 0, b: parseFloat(st.paddingBottom) || 0 };
-    SKL.render.view.sideReserve = T.active ? 0.1 : 0;
+    shownMode = mode();
+    SKL.render.view.sideReserve = T.active && shownMode !== 'menu' ? 0.1 : 0;   // menus use the whole width
     SKL.render.fit();
     layout();
   }
 
+  var shownMode = 'menu';
   // ---- control positions (CSS px). r = button radius, R = stick radius.
   var L = {};
   function layout() {
@@ -62,11 +67,8 @@
       ord2:   { x: left + o * 3.4, y: top + o, r: o, code: 'Digit2', order: 'DEFEND' },
       ord3:   { x: left + o * 5.8, y: top + o, r: o, code: 'Digit3', order: 'PRESS' },
       pause:  { x: right - o, y: top + o, r: o, code: 'Escape' },
-      // menus
-      ok:     { x: c2, y: bottom - r * 1.5,  r: r * 1.2, code: 'Enter' },
-      back:   { x: c1, y: bottom - r,        r: r,       code: 'Escape' },
-      capt:   { x: c2, y: bottom - r * 3.95, r: r,       code: 'KeyD' },
-      full:   { x: right - o, y: top + o, r: o, fullscreen: true }
+      // menus: only a back arrow in the top-left corner
+      back:   { x: left + o * 1.2, y: top + o * 1.2, r: o * 1.2, code: 'Escape', tap: true }
     };
     // right thumb: the stick rests here (in a match it follows the thumb anywhere on the right)
     L.stickHome = { x: right - R * 1.75, y: bottom - R * 1.05 };   // in from the edge: easier for the right thumb
@@ -74,7 +76,7 @@
 
   // ---- which controls are showing
   function mode() {
-    var sc = SKL.loop && SKL.loop.current(), S = SKL.scenes;
+    var sc = SKL.loop && SKL.loop.current && SKL.loop.current(), S = SKL.scenes;
     if (sc && sc === S.match && sc.match) {
       var mt = sc.match;
       if (mt.state === 'halftime' || mt.state === 'fulltime') return 'menu';
@@ -101,9 +103,9 @@
       return ['shoot', 'pass', 'lob', 'jump', own ? 'run' : 'swap', 'ord1', 'ord2', 'ord3', 'pause'];
     }
     if (md === 'watch') return ['pause'];
-    var list = ['ok', 'back', 'full'];
-    if (sc === S.lineup || (sc === S.pause && sc.view === 'subs')) list.push('capt');   // D = make captain
-    return list;
+    // menus: the back arrow, except where "back" means nothing (title, result, half time / full time)
+    if (sc === S.title || sc === S.result || sc === S.match) return [];
+    return ['back'];
   }
   var LABELS = {
     me:    { shoot: 'SHOOT', pass: 'PASS',   lob: 'LOB',   jump: 'JUMP' },
@@ -116,7 +118,7 @@
     var l = LABELS[situation()];
     if (l[id]) return l[id];
     return { run: 'RUN', swap: 'SWITCH', ord1: 'ATK', ord2: 'DEF', ord3: 'PRS', pause: 'II',
-             ok: 'OK', back: 'BACK', capt: 'CAPT', full: 'FULL' }[id];
+             back: '\u2190' }[id];
   }
   function subLabelOf(id) {
     var l = LABELS[situation()];
@@ -185,8 +187,13 @@
     var x = e.clientX, y = e.clientY;
     if (portrait()) { ptr[e.pointerId] = { kind: 'none' }; return; }
     var id = hitButton(x, y);
+    if (id && L.btn[id].tap) { ptr[e.pointerId] = { kind: 'icon', id: id }; return; }   // fires on release
     if (id) { ptr[e.pointerId] = { kind: 'btn', id: id }; press(id); return; }
     var md = mode(), cr = canvasRect();
+    if (md === 'menu') {               // menus: a tap or a swipe, decided when the finger lifts
+      ptr[e.pointerId] = { kind: 'gesture', x0: x, y0: y, x: x, y: y };
+      return;
+    }
     var onCanvas = cr && x >= cr.left && x <= cr.right && y >= cr.top && y <= cr.bottom;
     // the stick: anywhere on the right half in a match; in menus beside the screen (taps pick menu items) or on the
     // stick's own ring. In full screen the game picture is wider and the ring lies over it: a touch there is still the stick.
@@ -211,6 +218,7 @@
     var p = ptr[e.pointerId];
     if (!p) return;
     e.preventDefault();
+    if (p.kind === 'gesture') { p.x = e.clientX; p.y = e.clientY; return; }
     if (p.kind === 'stick' && stick && stick.id === e.pointerId) { stick.x = e.clientX; stick.y = e.clientY; updateStick(); }
     else if (p.kind === 'btn') {       // slide the thumb from one button onto another
       var id = hitButton(e.clientX, e.clientY);
@@ -223,11 +231,29 @@
     goFullscreen();                    // pointerup counts as a user gesture on phones
     if (!p) return;
     e.preventDefault();
-    if (p.kind === 'btn') {
-      release(p.id);
-      if (L.btn[p.id].fullscreen && e.type === 'pointerup') SKL.render.toggleFullscreen();
-    } else if (p.kind === 'stick') { stick = null; updateStick(); }
+    if (p.kind === 'gesture' && e.type === 'pointerup') { gesture(p, e.clientX, e.clientY); return; }
+    if (p.kind === 'icon') {
+      if (e.type === 'pointerup' && hitButton(e.clientX, e.clientY) === p.id) { I.tapKey(L.btn[p.id].code); T.flashIcon = { id: p.id, t: performance.now() }; }
+      return;
+    }
+    if (p.kind === 'btn') release(p.id); else if (p.kind === 'stick') { stick = null; updateStick(); }
     else if (p.kind === 'tap' && e.type === 'pointerup') { T.taps.push({ x: p.lx, y: p.ly }); }
+  }
+
+  // Menus: a short touch is a tap on the screen (scenes read it with tapIn); a longer slide is a swipe,
+  // sent as an arrow key: swipe left = Right (next), right = Left, up = Down (next), down = Up.
+  function gesture(p, x, y) {
+    var dx = x - p.x0, dy = y - p.y0, far = Math.max(28, Math.min(vw, vh) * 0.08);
+    if (Math.hypot(dx, dy) >= far) {
+      if (Math.abs(dx) > Math.abs(dy)) I.tapKey(dx < 0 ? dirCodes.right : dirCodes.left);
+      else I.tapKey(dy < 0 ? dirCodes.down : dirCodes.up);
+      T.lastSwipe = { dx: dx, dy: dy, t: performance.now() };
+      return;
+    }
+    var cr = canvasRect();
+    if (cr && p.x0 >= cr.left && p.x0 <= cr.right && p.y0 >= cr.top && p.y0 <= cr.bottom) {
+      T.taps.push({ x: (p.x0 - cr.left) / cr.width * SKL.VIEW_W, y: (p.y0 - cr.top) / cr.height * SKL.VIEW_H });
+    }
   }
 
   // The first touch asks for fullscreen + landscape (Android). iPhones don't allow it:
@@ -306,7 +332,7 @@
   }
   var COL = {
     shoot: '#ff4a3a', pass: '#3aa0ff', lob: '#40d060', jump: '#ffc030', swap: '#c070ff', run: '#ffa040',
-    ok: '#40d060', back: '#ff6a4a', capt: '#ffc030', pause: '#ffffff', full: '#ffffff',
+    back: '#ffffff', pause: '#ffffff',
     ord1: '#ff8040', ord2: '#40a0ff', ord3: '#ffe040'
   };
   function heldBtn(id) { for (var k in ptr) if (ptr[k].kind === 'btn' && ptr[k].id === id) return true; return false; }
@@ -330,6 +356,7 @@
       return;
     }
     var md = mode(), ids = visibleButtons(md);
+    if ((md === 'menu') !== (shownMode === 'menu')) resize();   // menus use the whole width, matches leave room for the controls
     var ht = md === 'game' && SKL.scenes.match.match && SKL.scenes.match.match.humanTeam && SKL.scenes.match.match.humanTeam();
     // See-through: a faint tint, a coloured ring and the label; only a pressed button fills in.
     ids.forEach(function (id) {
@@ -346,7 +373,7 @@
       if (sub) label(sub, b.x, b.y + size * 0.75, size * 0.55, '#ffff80');
       cx.globalAlpha = 1;
     });
-    if (md === 'watch') return;
+    if (md !== 'game') return;         // menus and watch mode: no stick
     // stick: a faint ring, the knob shows where the thumb is
     var R = L.R, o = stick ? { x: stick.ox, y: stick.oy } : L.stickHome;
     cx.globalAlpha = stick ? 0.55 : 0.35;
@@ -363,12 +390,6 @@
     if (running) label('RUN', kx, ky + 1, R * 0.2, '#000000');
     else if (!stick && md === 'game') label('MOVE', kx, ky + 1, R * 0.18, '#000000');
     cx.globalAlpha = 1;
-    // menus: holding the stick scrolls
-    if (md !== 'game' && (curDir.x || curDir.y) && performance.now() >= repeatAt) {
-      if (curDir.x) I.tapKey(curDir.x < 0 ? dirCodes.left : dirCodes.right);
-      if (curDir.y) I.tapKey(curDir.y < 0 ? dirCodes.up : dirCodes.down);
-      repeatAt = performance.now() + 130;
-    }
   }
 
   // Help text in menus: keyboard keys become the touch buttons' names.

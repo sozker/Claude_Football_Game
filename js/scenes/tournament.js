@@ -256,7 +256,7 @@
       R.text(SKL.teamById(e.team).name, 236, y, mine ? '#ffff80' : '#c0c0c0');
       R.text(String(e.goals), VW - 52, y, rank === 1 ? '#ffd040' : col, { align: 'right' });
     });
-    UI.hint('S / A / ESC: BACK TO THE BRACKET');
+    UI.hint('S / A / ESC: BACK TO THE BRACKET', 'TAP TO GO BACK TO THE BRACKET');
   }
 
   var scene = SKL.scenes.tournament = {
@@ -391,7 +391,7 @@
         }
         this.menu.draw(VW / 2, py + 28, 11);
       }
-      UI.hint(S.sim ? 'PLEASE WAIT' : 'ARROWS: CHOOSE   S: OK   A / ESC: BACK');
+      UI.hint(S.sim ? 'PLEASE WAIT' : 'ARROWS: CHOOSE   S: OK   A / ESC: BACK', S.sim ? 'PLEASE WAIT' : 'TAP TO CHOOSE');
     }
   };
 })();

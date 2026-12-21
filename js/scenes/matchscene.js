@@ -63,7 +63,7 @@
       m.updateEffects();
       if ((this.halfT & 1) === 0) m.walkOff();
       if (m.watchMode) {
-        if (this.halfT > 200 || (this.halfT > 30 && I.pressed('confirm'))) this.secondHalf();
+        if (this.halfT > 200 || (this.halfT > 30 && (I.pressed('confirm') || (UI.touch() && SKL.touch.taps.length)))) this.secondHalf();
         return;
       }
       if (!this.halfMenu) {

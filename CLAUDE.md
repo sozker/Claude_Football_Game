@@ -238,4 +238,13 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-21 (user request): SQUADS (roster.js) cards get an overall/position badge; confirm (S/Enter/OK) toggles a
   stats table (`renderList`, `COLS`, sort column with Left/Right, starters = `default`, best outfield value highlighted);
   back returns to the title (confirm no longer does). Dev: `#scene=roster&team=ESP&list`.
+- 2026-12-21 (user: no buttons in menus on phones): touch.js menu mode draws no stick/buttons, only a back icon
+  (`L.btn.back`, kind 'icon', taps Escape on release; hidden on title/result/half time) and uses the full width
+  (`sideReserve` only in game/watch; `resize()` when the mode changes). A menu touch is a 'gesture': short = tap
+  (`T.taps`, logical coords), long = swipe -> arrow key (swipe left = Right, up = Down). Scenes draw pills with
+  `UI.touchButton(id, label, x, y, w, h, col)` and read them with `UI.touchTap(id)` (only drawn on touch screens);
+  `UI.hint(text, touchText)`; `UI.touch()`. Tap targets: team select (arrows, NEXT/OK pill, tap own panel = back),
+  lineup rows/formation/START/MAKE CAPTAIN, pause quit YES/NO, subs rows (tap once = select, again = take off),
+  bench, formation ends, DONE, MAKE CAPTAIN; roster header (pill, team arrows, page/sort label, column heads);
+  controls page and watch-mode half time: tap anywhere. Font has \u25C0 now. Test scripts: scratch tflow*.js.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

@@ -36,11 +36,30 @@
   UI.title = function (text, y, color) {
     R.text(text, VW / 2, y || 8, color || '#ffff60', { align: 'center', scale: 2 });
   };
-  UI.hint = function (text) {
-    if (SKL.touch) text = SKL.touch.hint(text);     // touch screens: name the on-screen buttons
+  // the help line at the bottom; touchText (if given) replaces it on touch screens
+  UI.hint = function (text, touchText) {
+    if (UI.touch()) text = touchText || SKL.touch.hint(text);
     R.rect(0, VH - 12, VW, 12, 'rgba(0,0,0,0.6)');
     R.text(text, VW / 2, VH - 10, '#c0c0c0', { align: 'center' });
   };
+  UI.touch = function () { return !!(SKL.touch && SKL.touch.active); };
+  // Touch screens: a tappable pill drawn in the scene (render), read with UI.touchTap(id) (update).
+  // Nothing is drawn or tapped without a touch screen.
+  var tbtn = {};
+  UI.touchButton = function (id, label, x, y, w, h, color) {
+    if (!UI.touch()) { delete tbtn[id]; return; }
+    tbtn[id] = { x: x, y: y, w: w, h: h, at: performance.now() };   // only buttons drawn just now count
+    color = color || '#40d060';
+    R.rect(x, y, w, h, color);
+    R.rect(x + 1, y + 1, w - 2, h - 2, 'rgba(0,0,0,0.55)');
+    R.text(label, x + w / 2, y + Math.round((h - 7) / 2), color, { align: 'center', shadow: false });
+  };
+  UI.touchTap = function (id) {
+    var b = tbtn[id];
+    if (!b || !UI.touch() || performance.now() - b.at > 250) return false;
+    return !!SKL.touch.tapIn(b.x - 2, b.y - 2, b.w + 4, b.h + 4);
+  };
+
   // Simple vertical menu. items: [{label, action, disabled}]
   UI.Menu = function (items, opts) {
     this.items = items; this.sel = 0; this.opts = opts || {};
@@ -187,7 +206,7 @@
         SKL.Draw.setCtx(ctx); SKL.Draw.ball(bx, 150 - bz, t * 0.3);
       }
       this.menu.draw(VW / 2, 112, 13);
-      UI.hint('ARROWS: MOVE   S / ENTER: OK   F: FULLSCREEN   M: SOUND');
+      UI.hint('ARROWS: MOVE   S / ENTER: OK   F: FULLSCREEN   M: SOUND', 'TAP AN OPTION   TAP \u2190 \u2192 OR SWIPE TO CHANGE');
       R.text('V1.2', VW - 4, VH - 22, '#808080', { align: 'right', shadow: false });
     }
   };
@@ -196,7 +215,8 @@
   SKL.scenes.controls = {
     enter: function (back) { this.back = back || SKL.scenes.title; },
     update: function () {
-      if (I.pressed('confirm') || I.pressed('back')) { A.play('menuBack'); SKL.loop.setScene(this.back, this.back === SKL.scenes.title ? undefined : { resume: true }); }
+      var tapped = UI.touch() && SKL.touch.taps.length > 0;
+      if (I.pressed('confirm') || I.pressed('back') || tapped) { A.play('menuBack'); SKL.loop.setScene(this.back, this.back === SKL.scenes.title ? undefined : { resume: true }); }
     },
     render: function (ctx) {
       UI.background(ctx, 'rgba(0,0,30,0.75)');
@@ -246,7 +266,7 @@
         ['', 'TEAM ORDERS (TOP LEFT)'],
         ['ATK DEF PRS', 'ALL ATTACK / ALL DEFEND / PRESS (AGAIN: OFF)'],
         ['II', 'PAUSE, SUBS, FORMATION'],
-        ['MENUS', 'STICK OR TAP TO CHOOSE, OK / BACK BUTTONS']
+        ['MENUS', 'TAP AN OPTION, SWIPE TO CHANGE PAGE OR VALUE, \u2190 BACK']
       ];
       var X = [8, 92, 188, 290], y = 26;
       rows.forEach(function (r) {
@@ -258,7 +278,7 @@
         }
         y += 12;
       });
-      UI.hint('S / ESC: BACK');
+      UI.hint('S / ESC: BACK', 'TAP TO GO BACK');
     }
   };
 
@@ -289,7 +309,7 @@
       this.menu.draw(VW / 2, 74, 17);
       R.text('TOURNAMENT: 8 TEAMS, KNOCKOUT, ONE CUP', VW / 2, 150, '#a0a0c0', { align: 'center' });
       R.text('SINGLE MATCH: ANY TWO TEAMS', VW / 2, 162, '#a0a0c0', { align: 'center' });
-      UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK');
+      UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK', 'TAP TO CHOOSE');
     }
   };
 
@@ -310,7 +330,7 @@
       UI.background(ctx);
       UI.title('SINGLE MATCH', 22);
       this.menu.draw(VW / 2, 74, 17);
-      UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK');
+      UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK', 'TAP TO CHOOSE');
     }
   };
 
@@ -325,10 +345,12 @@
       this.t++;
       var n = SKL.TEAMS.length;
       // touch: tap the left / right part of the chosen panel to flip through the teams
-      var T = SKL.touch, pcx = this.step === 0 ? 96 : VW - 96, tapD = 0;
-      if (T && T.active) {
+      var T = SKL.touch, pcx = this.step === 0 ? 96 : VW - 96, tapD = 0, tapOk = false, tapBack = false;
+      if (UI.touch()) {
+        tapOk = UI.touchTap('teamOk');
         if (T.tapIn(pcx - 80, 32, 60, 160)) tapD = -1;
         else if (T.tapIn(pcx + 20, 32, 60, 160)) tapD = 1;
+        else if (this.step === 1 && T.tapIn(16, 32, 160, 160)) tapBack = true;    // tap your own team again to change it
       }
       if (I.pressed('left') || I.pressed('right') || tapD) {
         var d = tapD || (I.pressed('left') ? -1 : 1);
@@ -336,7 +358,7 @@
         while (this.step === 1 && this.idx[1] === this.idx[0] && n > 1);
         A.play('menuMove');
       }
-      if (I.pressed('confirm')) {
+      if (I.pressed('confirm') || tapOk) {
         A.play('menuOk');
         if (SKL.session.tournament) {                      // tournament: only your own team, then the draw
           SKL.Tournament.create(SKL.TEAMS[this.idx[0]].id);
@@ -354,7 +376,7 @@
           s.humanTeam = s.mode === 'CPU' ? null : 0;
           SKL.loop.setScene(SKL.scenes.conditions);
         }
-      } else if (I.pressed('back')) {
+      } else if (I.pressed('back') || tapBack) {
         A.play('menuBack');
         if (this.step === 1) this.step = 0; else SKL.loop.setScene(SKL.session.tournament ? SKL.scenes.gameType : SKL.scenes.mode);
       }
@@ -409,7 +431,14 @@
         });
       }
       if (!cup) R.text('VS', VW / 2, 100, '#ff6060', { align: 'center', scale: 2 });
-      UI.hint('\u2190 \u2192: CHANGE TEAM   S: OK   A / ESC: BACK');
+      if (UI.touch()) {                                  // big arrows on the chosen panel and an OK button under it
+        var ax = this.step === 0 ? 96 : VW - 96;
+        R.text('\u25C0', ax - 72, 96, '#ffff60', { align: 'center', scale: 2 });
+        R.text('\u25B6', ax + 72, 96, '#ffff60', { align: 'center', scale: 2 });
+        var okL = cup ? 'START CUP \u25B6' : this.step === 0 ? 'NEXT \u25B6' : 'OK \u25B6';
+        UI.touchButton('teamOk', okL, ax - 40, 196, 80, 13);
+      }
+      UI.hint('\u2190 \u2192: CHANGE TEAM   S: OK   A / ESC: BACK', 'TAP \u25C0 \u25B6 OR SWIPE TO CHANGE TEAM');
     }
   };
 
@@ -465,7 +494,7 @@
       var pitchNote = { GRASS: 'NORMAL BOUNCE AND SPEED.', SAND: 'SLOW RUNNING, THE BALL STOPS QUICKLY.', STREET: 'FAST, LIVELY BOUNCE, HARD FALLS.' }[s.pitch];
       R.text(pitchNote, VW / 2, 162, '#c0c0c0', { align: 'center' });
       R.text(fc, VW / 2, 176, '#c0e0ff', { align: 'center' });
-      UI.hint('\u2191\u2193: CHOOSE   \u2190\u2192: CHANGE   S: OK   A: BACK');
+      UI.hint('\u2191\u2193: CHOOSE   \u2190\u2192: CHANGE   S: OK   A: BACK', 'TAP AN OPTION   TAP \u2190 \u2192 TO CHANGE');
     }
   };
 
@@ -532,7 +561,7 @@
         SKL.Draw.player(ctx, p, x, y, null, { pose: pose, frame: fr, scale: 3 });
       });
       this.menu.draw(VW / 2, 172, 14);
-      UI.hint('ARROWS: CHOOSE   S: OK');
+      UI.hint('ARROWS: CHOOSE   S: OK', 'TAP TO CHOOSE');
     }
   };
 })();

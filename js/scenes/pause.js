@@ -42,8 +42,13 @@
         if (I.pressed('pause') && !I.pressed('confirm')) { this.close(); return; }
         this.menu.update();
       } else if (this.view === 'quit') {
+        var tq = false;
+        if (UI.touch()) {
+          if (SKL.touch.tapIn(VW / 2 - 60, 100, 56, 22)) { this.quitSel = 0; tq = true; }
+          else if (SKL.touch.tapIn(VW / 2 + 4, 100, 56, 22)) { this.quitSel = 1; tq = true; }
+        }
         if (I.pressed('left') || I.pressed('right') || I.pressed('up') || I.pressed('down')) { this.quitSel = 1 - this.quitSel; A.play('menuMove'); }
-        if (I.pressed('confirm')) {
+        if (I.pressed('confirm') || tq) {
           if (this.quitSel === 0) { A.stopMusic(); SKL.loop.setScene(SKL.scenes.title); }
           else { this.view = 'menu'; A.play('menuBack'); }
         } else if (I.pressed('back')) { this.view = 'menu'; A.play('menuBack'); }
@@ -56,12 +61,27 @@
       var t = this.team;
       var bench = t.bench();
       var rows = this.subCol === 0 ? 8 : bench.length;
+      // touch: tap a player on the pitch (then one on the bench), the formation row's ends, DONE, MAKE CAPTAIN
+      var tapOk = false, tapCapt = false;
+      if (UI.touch()) {
+        var T = SKL.touch, i;
+        for (i = 0; i < 6; i++) if (T.tapIn(4, 28 + i * 12, 176, 11)) {
+          // first tap: show him (and MAKE CAPTAIN); a second tap on him: take him off
+          if (this.subCol === 0 && this.subSel === i) tapOk = true;
+          else { this.subCol = 0; this.subPicked = -1; this.subSel = i; A.play('menuMove'); }
+        }
+        var ft = T.tapIn(4, 104, 176, 11);
+        if (ft) { this.subCol = 0; this.subPicked = -1; this.subSel = 6; this.cycleFormation(ft.x < 92 ? -1 : 1); A.play('menuMove'); return; }
+        if (T.tapIn(4, 118, 176, 11)) { this.subCol = 0; this.subSel = 7; tapOk = true; }
+        for (i = 0; i < bench.length; i++) if (T.tapIn(200, 28 + i * 12, 176, 11) && this.subCol === 1) { this.subSel = i; tapOk = true; }
+        tapCapt = UI.touchTap('captain');
+      }
       if (I.pressed('up')) { this.subSel = (this.subSel + rows - 1) % rows; A.play('menuMove'); }
       if (I.pressed('down')) { this.subSel = (this.subSel + 1) % rows; A.play('menuMove'); }
       if (this.subCol === 0 && this.subSel === 6 && (I.pressed('left') || I.pressed('right'))) {
         this.cycleFormation(I.pressed('left') ? -1 : 1); A.play('menuMove'); return;
       }
-      if (I.pressed('confirm')) {
+      if (I.pressed('confirm') || tapOk) {
         if (this.subCol === 0) {
           if (this.subSel === 7) { this.doneSubs(); return; }
           if (this.subSel === 6) { this.cycleFormation(1); A.play('menuMove'); return; }
@@ -76,7 +96,7 @@
           }
           this.subCol = 0; this.subSel = this.subPicked; this.subPicked = -1;
         }
-      } else if (I.pressed('shoot') && this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5) {
+      } else if ((I.pressed('shoot') || tapCapt) && this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5) {
         // D: make this on-field player the captain
         t.captain = t.onField[this.subSel];
         t.applyLineup();
@@ -98,12 +118,16 @@
         R.box(VW / 2 - 100, 40, 200, 130, '#102050', '#ffffff');
         R.text('PAUSED', VW / 2, 48, '#ffff60', { align: 'center', scale: 2 });
         this.menu.draw(VW / 2, 74, 15);
-        UI.hint('ARROWS: CHOOSE   S: OK   ESC: RESUME');
+        UI.hint('ARROWS: CHOOSE   S: OK   ESC: RESUME', 'TAP TO CHOOSE   \u2190 TOP LEFT: RESUME');
       } else if (this.view === 'quit') {
         R.box(VW / 2 - 100, 70, 200, 70, '#102050', '#ffffff');
         R.text('QUIT THIS MATCH?', VW / 2, 84, '#ffffff', { align: 'center' });
-        R.text('YES', VW / 2 - 30, 110, this.quitSel === 0 ? '#ffff40' : '#808080', { align: 'center' });
-        R.text('NO', VW / 2 + 30, 110, this.quitSel === 1 ? '#ffff40' : '#808080', { align: 'center' });
+        if (UI.touch()) {                                  // two big buttons to tap
+          R.rect(VW / 2 - 58, 102, 52, 18, this.quitSel === 0 ? 'rgba(255,255,64,0.3)' : 'rgba(255,255,255,0.1)');
+          R.rect(VW / 2 + 6, 102, 52, 18, this.quitSel === 1 ? 'rgba(255,255,64,0.3)' : 'rgba(255,255,255,0.1)');
+        }
+        R.text('YES', VW / 2 - 32, 108, this.quitSel === 0 ? '#ffff40' : '#808080', { align: 'center' });
+        R.text('NO', VW / 2 + 32, 108, this.quitSel === 1 ? '#ffff40' : '#808080', { align: 'center' });
       } else if (this.team) this.renderSubs(ctx);
       else this.view = 'menu';
     },
@@ -178,9 +202,13 @@
         R.text('SPECIAL: ' + (sp ? sp.name : '-'), 10, 180, sp ? sp.color : '#fff');
         R.text('ENERGY ' + Math.round(cur.staminaPct() * 100) + '%', 10, 192, '#80ff80');
       }
+      if (this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5 && t.onField[this.subSel] !== t.captain)
+        UI.touchButton('captain', 'MAKE CAPTAIN', 272, 189, 100, 13, '#ffc030');
       UI.hint(t.subsLeft() <= 0 && this.subCol === 0 ? 'NO SUBS LEFT  D: CAPTAIN  A: DONE'
         : this.subCol === 1 ? 'CHOOSE WHO COMES ON   A: CANCEL'
-        : 'S: TAKE OFF  D: CAPTAIN  A: DONE');
+        : 'S: TAKE OFF  D: CAPTAIN  A: DONE',
+        this.subCol === 1 ? 'TAP WHO COMES ON (BENCH, RIGHT)' : t.subsLeft() <= 0 ? 'NO SUBS LEFT   TAP DONE WHEN READY'
+        : this.subSel < 6 ? 'TAP ' + t.onField[this.subSel].data.short + ' AGAIN TO TAKE HIM OFF' : 'TAP A PLAYER ON THE PITCH');
     }
   };
 })();

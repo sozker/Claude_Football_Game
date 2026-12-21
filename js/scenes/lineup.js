@@ -69,19 +69,34 @@
       var n = 14;
       if (I.pressed('up')) { this.cursor = (this.cursor + n - 1) % n; A.play('menuMove'); }
       if (I.pressed('down')) { this.cursor = (this.cursor + 1) % n; A.play('menuMove'); }
+      // touch: tap a row to pick / swap it, the formation row's ends to change it, START MATCH to play
+      var tapConfirm = false, tapF = 0, tapCapt = false;
+      if (UI.touch()) {
+        var T = SKL.touch, ft = T.tapIn(4, 16, 170, 11);
+        if (ft) { this.cursor = 0; tapF = ft.x < 89 ? -1 : 1; }
+        for (var r = 0; r < 12 && this.rowY; r++) if (T.tapIn(4, this.rowY[r] - 2, 170, 11)) { this.cursor = r + 1; tapConfirm = true; }
+        if (T.tapIn(4, 182, 170, 13)) { this.cursor = 13; tapConfirm = true; }
+        tapCapt = UI.touchTap('captain');
+      }
       var c = this.cursor;
+      if (tapF) {
+        var nm = SKL.FORMATION_NAMES, kk = nm.indexOf(this.formation);
+        this.formation = nm[(kk + tapF + nm.length) % nm.length]; A.play('menuMove');
+      }
+      if (tapConfirm && this.picked === c - 1) { this.picked = -1; A.play('menuBack'); return; }   // tap the picked player again: drop him
       if (c === 0 && (I.pressed('left') || I.pressed('right'))) {
         var names = SKL.FORMATION_NAMES, k = names.indexOf(this.formation);
         k = (k + (I.pressed('left') ? -1 : 1) + names.length) % names.length;
         this.formation = names[k];
         A.play('menuMove');
       }
-      if (I.pressed('shoot') && c >= 2 && c <= 6) {           // D = make captain
+      if ((I.pressed('shoot') || tapCapt) && c >= 2 && c <= 6) {           // D = make captain
         this.captain = this.order[c - 1];
+        this.picked = -1;
         A.play('menuOk');
         this.flash('NEW CAPTAIN: ' + this.teamData.players[this.captain].short);
       }
-      if (I.pressed('confirm')) {
+      if (I.pressed('confirm') || tapConfirm) {
         if (c === 13) { this.startMatch(); return; }
         if (c === 0) {
           var names2 = SKL.FORMATION_NAMES;
@@ -106,7 +121,7 @@
     startMatch: function () {
       var gk = this.teamData.players[this.order[0]];
       if (gk.pos !== 'GK' && this.msg.indexOf('SURE') < 0) {
-        this.flash('NO REAL KEEPER IN GOAL! PRESS S AGAIN IF SURE');
+        this.flash(UI.touch() ? 'NO REAL KEEPER IN GOAL! TAP START AGAIN IF SURE' : 'NO REAL KEEPER IN GOAL! PRESS S AGAIN IF SURE');
         this.msg += ' ';
         return;
       }
@@ -127,9 +142,11 @@
       R.text('FORMATION  \u2190 ' + this.formation + ' \u2192', 8, y0, onF ? '#ffff60' : '#ffffff');
       // players
       var y = 32;
+      this.rowY = [];
       for (var i = 0; i < 12; i++) {
         if (i === 6) { R.text('BENCH', 8, y + 1, '#808080'); y += 10; }
         var pd = td.players[this.order[i]];
+        this.rowY[i] = y;
         var sel = this.cursor === i + 1, picked = this.picked === i;
         R.rect(4, y - 2, 170, 11, picked ? 'rgba(80,200,255,0.35)' : sel ? 'rgba(255,255,0,0.2)' : 'rgba(0,0,0,0.3)');
         var role = this.roleOf(i);
@@ -159,8 +176,11 @@
         R.text('DEF - MID - FWD', 280, 140, '#c0c0c0', { align: 'center' });
       }
       if (this.msgT > 0) R.text(this.msg, 280, 172, '#ff8080', { align: 'center' });
-      else UI.formationDiagram(this.formation, 250, 170, 60, 24, UI.teamColor(td));
-      UI.hint(this.picked >= 0 ? 'CHOOSE A PLAYER TO SWAP WITH   A: CANCEL' : 'S: PICK / SWAP   D: CAPTAIN   \u2190\u2192: FORMATION');
+      else if (!UI.touch()) UI.formationDiagram(this.formation, 250, 170, 60, 24, UI.teamColor(td));
+      if (this.msgT <= 0 && this.cursor >= 2 && this.cursor <= 6 && this.order[this.cursor - 1] !== this.captain)
+        UI.touchButton('captain', 'MAKE CAPTAIN', 230, 182, 100, 13, '#ffc030');
+      UI.hint(this.picked >= 0 ? 'CHOOSE A PLAYER TO SWAP WITH   A: CANCEL' : 'S: PICK / SWAP   D: CAPTAIN   \u2190\u2192: FORMATION',
+        this.picked >= 0 ? 'TAP A PLAYER TO SWAP WITH (TAP AGAIN TO CANCEL)' : 'TAP A PLAYER, THEN ANOTHER TO SWAP THEM');
     }
   };
 })();

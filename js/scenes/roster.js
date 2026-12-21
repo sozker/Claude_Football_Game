@@ -60,8 +60,23 @@
     },
     update: function () {
       if (I.pressed('back')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.title); return; }
-      if (I.pressed('confirm')) { this.list = !this.list; A.play('menuMove'); return; }
       var n = SKL.TEAMS.length;
+      // touch: the STATS / CARDS pill, the arrows beside the team name, the page / sort label, the table's column heads
+      if (SKL.UI.touch()) {
+        var T = SKL.touch, d = 0;
+        if (SKL.UI.touchTap('view')) { this.list = !this.list; A.play('menuMove'); return; }
+        if (T.tapIn(VW / 2 - 100, 0, 100, TOP)) d = -1; else if (T.tapIn(VW / 2, 0, 100, TOP)) d = 1;
+        if (d) { this.team = (this.team + d + n) % n; this.page = 0; this.build(); A.play('menuMove'); return; }
+        if (T.tapIn(VW - 84, 0, 84, TOP)) {
+          if (this.list) this.sortCol = (this.sortCol + 1) % COLS.length; else this.page = (this.page + 1) % this.pages;
+          A.play('menuMove'); return;
+        }
+        if (this.list) for (var ci = 0; ci < COLS.length; ci++) {
+          var hx = 162 + ci * 25 + (ci ? 14 : 0);
+          if (T.tapIn(hx - 22, TOP, 25, 14)) { this.sortCol = ci; A.play('menuMove'); return; }
+        }
+      }
+      if (I.pressed('confirm')) { this.list = !this.list; A.play('menuMove'); return; }
       if (this.list && (I.pressed('left') || I.pressed('right'))) {
         this.sortCol = (this.sortCol + (I.pressed('left') ? COLS.length - 1 : 1)) % COLS.length; A.play('menuMove');
       } else if (I.pressed('left') || I.pressed('right')) {
@@ -81,9 +96,13 @@
       R.text(td.name, VW / 2 - R.textWidth(title, 1) / 2 - 2, 3, SKL.UI.teamColor(td), { scale: 1 });
       R.text(' - SQUAD', VW / 2 - R.textWidth(title, 1) / 2 - 2 + R.textWidth(td.name, 1), 3, '#ffd84a');
       var keys = '\u2191\u2193 TEAM  S: ' + (this.list ? 'CARDS' : 'STATS');
-      R.text(SKL.touch ? SKL.touch.hint(keys) : keys, 4, 3, '#8090b0', { shadow: false });
+      if (SKL.UI.touch()) {                              // touch: a pill to switch views, arrows to change team
+        SKL.UI.touchButton('view', this.list ? 'CARDS' : 'STATS', 22, 1, 44, 10, '#ffd84a');
+        R.text('\u25C0', VW / 2 - 76, 3, '#ffd84a', { shadow: false });
+        R.text('\u25B6', VW / 2 + 70, 3, '#ffd84a', { shadow: false });
+      } else R.text(keys, 4, 3, '#8090b0', { shadow: false });
       if (this.list) { this.renderList(ctx, td); return; }
-      R.text('\u2190\u2192 PAGE ' + (this.page + 1) + '/' + this.pages, VW - 4, 3, '#8090b0', { align: 'right', shadow: false });
+      R.text((SKL.UI.touch() ? 'PAGE ' : '\u2190\u2192 PAGE ') + (this.page + 1) + '/' + this.pages + (SKL.UI.touch() ? ' \u25B6' : ''), VW - 4, 3, SKL.UI.touch() ? '#ffd84a' : '#8090b0', { align: 'right', shadow: false });
 
       SKL.Draw.setCtx(ctx);
       for (var k = 0; k < PER_PAGE; k++) {
@@ -129,7 +148,7 @@
     // the whole squad in one table, best first (by the chosen column)
     renderList: function (ctx, td) {
       var key = COLS[this.sortCol][0];
-      R.text('\u2190\u2192 SORT BY ' + COLS[this.sortCol][1], VW - 4, 3, '#8090b0', { align: 'right', shadow: false });
+      R.text((SKL.UI.touch() ? 'SORT: ' : '\u2190\u2192 SORT BY ') + COLS[this.sortCol][1], VW - 4, 3, SKL.UI.touch() ? '#ffd84a' : '#8090b0', { align: 'right', shadow: false });
       var rows = td.players.slice().sort(function (a, b) {
         return colVal(b, key) - colVal(a, key) || SKL.playerOverall(b) - SKL.playerOverall(a);
       });
@@ -164,8 +183,8 @@
         var sp = SKL.SPECIALS[pd.special];
         R.text(sp ? sp.id : '-', 332, y, sp ? sp.color : '#606880');
       });
-      var hint = 'A: BACK';
-      R.text(SKL.touch ? SKL.touch.hint(hint) : hint, 6, VH - 9, '#8090b0', { shadow: false });
+      var hint = SKL.UI.touch() ? 'TAP A COLUMN TO SORT' : 'A: BACK';
+      R.text(hint, 6, VH - 9, '#8090b0', { shadow: false });
       R.rect(VW - 210, VH - 10, 2, 9, '#ffd84a');
       R.text('STARTING SIX', VW - 204, VH - 9, '#8090b0', { shadow: false });
       R.rect(VW - 120, VH - 11, 12, 11, 'rgba(255,216,74,0.22)');

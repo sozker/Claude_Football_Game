@@ -43,8 +43,13 @@ Turn the phone sideways (landscape). On-screen controls appear by themselves on 
   - a team-mate has it (e.g. at a restart): SHOOT / PASS / CROSS marked ORDER tell him what to do.
   JUMP, then SHOOT at the top of the jump = special shot. Pushing the stick to the edge also runs.
 - **Top left:** team orders ATK / DEF / PRS (tap again to cancel). **Top right:** II = pause, subs, formation.
-- **Menus:** tap an item, or use the stick and the OK / BACK buttons (CAPT appears on the lineup screen).
-  Holding the stick scrolls.
+- **Menus have no stick and no buttons**, and the picture uses the whole screen width. Tap what you want: menu items,
+  the ends of a "← value →" line to change it, players in the lineup (tap one, then another to swap them), green
+  pill buttons such as NEXT / OK / START CUP and MAKE CAPTAIN. Swipe left or right to change page, team or value
+  (team select, SQUADS, conditions), up or down to change team in SQUADS. The round ← in the top-left corner goes
+  back (in the pause menu it resumes the match). In SQUADS, tap STATS / CARDS, the arrows beside the team name, the
+  page number, or a column of the stats table to sort by it. In substitutions, tap a player once to see him (and
+  MAKE CAPTAIN), again to take him off, then tap who comes on.
 - The first tap goes full screen on Android. On iPhone, use Share, then Add to Home Screen, for a full-screen game.
 - The phone gives a short buzz only for super shots and super saves (the buttons themselves don't buzz).
 - Turning the phone upright or leaving the browser pauses the match.
