@@ -36,6 +36,8 @@
   // #special=COMET&ss=TIDE_WALL : the keeper answers with that super save (screenshots)
   var ssId = (h.match(/[&#]ss=(\w+)/) || [])[1];
   if (ssId && SKL.SUPER_SAVES[ssId]) SKL.devSuperSave = ssId;
+  // #special=COMET&stopTest : the keeper always stops it (no super save), to see the drop and the fall into the net
+  if (/[&#]stopTest/.test(h)) { SKL.SUPER_STOP_MIN = SKL.SUPER_STOP_MAX = 1; SKL.MAX_SUPER_SAVES = 0; }
   if (spId && SKL.SPECIALS[spId]) {
     SKL.session.mode = '1P'; SKL.session.humanTeam = 0;
     SKL.scenes.match.start();
@@ -216,7 +218,7 @@
         var r = m.result();
         out.matches.push({ score: r.home + ' ' + r.homeScore + '-' + r.awayScore + ' ' + r.away, shots: r.shots,
           events: r.events.map(function (e) { return e.scorer + (e.own ? '(og)' : '') + ' ' + e.minute; }),
-          saves: m.saveStats, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
+          saves: m.saveStats, superStops: m.superStops, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
           superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null });

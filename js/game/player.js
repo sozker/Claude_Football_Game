@@ -69,6 +69,7 @@
   Player.prototype.update = function (match) {
     this.animT++;
     if (this.kickCool > 0) this.kickCool--;
+    if (this.saveCoolT > 0) this.saveCoolT--;
     if (this.invuln > 0) this.invuln--;
     if (this.kickPose > 0) this.kickPose--;
     if (this.dive > 0) this.dive--;
@@ -480,9 +481,9 @@
   };
 
   // ---------------------------------------------------------------- damage
-  Player.prototype.knockDown = function (match, ticks, pushX) {
+  Player.prototype.knockDown = function (match, ticks, pushX, short) {   // short: a quick fall (no 5 s knockout)
     if (match.ball.owner === this) match.looseBall(this, pushX * 0.6, U.rand(-1, 1), 1.5);
-    this.setState('down', Math.max(ticks, SKL.KO_TICKS));
+    this.setState('down', short ? ticks : Math.max(ticks, SKL.KO_TICKS));
     this.vx = pushX; this.vy = 0;
     this.vz = this.z > 0 ? 0 : 2.4; this.z = Math.max(this.z, 0.1);
     this.mustPass = false;

@@ -548,7 +548,7 @@
     for (var i = 0; i < 2; i++) {
       var team = this.teams[i], gk = team.gk();
       if (ball.shot.team === team || ball.shot.checked === gk) continue;
-      if (gk.isDown() || gk.state === 'hurt') continue;
+      if (gk.isDown() || gk.state === 'hurt' || gk.saveCoolT > 0) continue;   // just saved: rebounds can be scored
       if (!this.inBox(team, ball.x, ball.y)) continue;
       if (ball.special && ball.special.def.skipKeeper && ball.special.def.skipKeeper(this, gk, ball.special)) continue;
       var dx = Math.abs(ball.x - gk.x), dy = Math.abs(ball.y - gk.y);
@@ -576,6 +576,10 @@
         var saved = U.chance(chanceSave);
         // a keeper with a super save left turns most of his saves into one (and finds a few more)
         if (this.canSuperSave(team) && (saved || U.chance(0.15))) { this.startSuperSave(gk, team); return; }
+        // otherwise he stops 20-30% of super shots (keeper quality and the shot's own rules move it inside that band)
+        if (!pkKick) saved = U.chance(U.clamp(0.25 + (chanceSave - 0.2) * 0.5, SKL.SUPER_STOP_MIN, SKL.SUPER_STOP_MAX));
+        this.superStops = this.superStops || { tries: 0, stops: 0 };
+        this.superStops.tries++; if (saved) this.superStops.stops++;
         this.startDuel(gk, team, saved);
         return;
       } else if (pkKick) {
@@ -600,7 +604,7 @@
       if (U.chance(chanceSave)) {
         this.saveStats.saves++;
         this.sfx('save');
-        if (rel > 17) { if (!alreadyDiving) gk.keeperDive(this, reachDir, 'jump'); this.keeperPunch(gk); return; }   // high ball: fist it away
+        if (rel > 17) { if (!alreadyDiving) gk.keeperDive(this, reachDir, 'jump'); this.keeperPunch(gk); this.saveCooldown(gk); return; }   // high ball: fist it away
         if (ball.speed() < 6.6 && U.chance(0.7)) {
           if (!alreadyDiving && diveKind === 'side') gk.keeperDive(this, reachDir, 'side', Math.min(1, Math.abs(sideY) / 14));
           else if (!alreadyDiving && diveKind === 'jump') gk.keeperDive(this, 0, 'jump');
@@ -611,11 +615,11 @@
           // fingertips: pushed wide of the post, behind for a corner
           var cy = (SKL.GOAL_TOP + SKL.GOAL_BOTTOM) / 2, sd = ball.y === cy ? U.pick([-1, 1]) : U.sign(ball.y - cy);
           ball.kick(gk, -dirOut * 0.6, sd * U.rand(3.2, 3.8), 2.4);
-          ball.lastTouch = gk;
+          ball.lastTouch = gk; this.saveCooldown(gk);
           this.notice('TIPPED WIDE!', '#80ffff', 60);
         } else {
           ball.kick(gk, dirOut * U.rand(1.5, 3), U.rand(-2.5, 2.5), 2.5);
-          ball.lastTouch = gk;
+          ball.lastTouch = gk; this.saveCooldown(gk);
           this.notice('PARRIED!', '#80ffff', 60);
         }
         if (!alreadyDiving && !gk.hasBallFlag && this.ball.owner !== gk) gk.keeperDive(this, reachDir, diveKind, Math.min(1, Math.abs(sideY) / 12));
@@ -629,6 +633,12 @@
   };
 
   // Keeper punches a high ball clear (and may uppercut an attacker who is too close).
+  // after a save that does not end in his hands the keeper needs a moment: rebounds can be scored
+  Match.prototype.saveCooldown = function (gk) {
+    gk.saveCoolT = SKL.KEEPER_SAVE_COOL;
+    this.ball.ignore[gk.id] = Math.max(this.ball.ignore[gk.id] || 0, SKL.KEEPER_SAVE_COOL);
+  };
+
   Match.prototype.keeperPunch = function (gk) {
     var team = gk.team, dir = team.attackDir, b = this.ball, self = this;
     this.saveStats = this.saveStats || { checks: 0, saves: 0 };
@@ -710,18 +720,17 @@
         this.hitStop(5); this.shake(5);
         return;
       }
-      if (held || (D.heavy && gk.st.strength >= 14)) {       // a big keeper braces / smothers it and keeps it
-        gk.takeDamage(def ? def.power : 5);
-        this.gainBall(gk); gk.mustPass = false; gk.dive = 0;
-        this.notice((held ? 'SMOTHERED! ' : 'BRACED! ') + gk.data.short, '#80ffff', 100);
-        this.hitStop(6); this.shake(6); this.sfx('knock');
-        if (this.updateControl) this.updateControl();
-        return;
-      }
+      // stopped: the ball drops dead just in front of the goal, the keeper is knocked back into his net for a second
+      var lineX = D.team.ownGoalX();
+      ball.x = gk.x - D.goalDir * 9; ball.z = Math.min(ball.z, 8);
+      ball.kick(gk, -D.goalDir * U.rand(0.3, 0.8), U.rand(-0.6, 0.6), 1.0);
+      ball.lastTouch = gk;
       gk.takeDamage(def ? def.power * 2 : 10);
-      gk.hurt(this, (def && def.recoverT) || 30, D.goalDir * 0.8);   // some shots (glare) keep him down longer
+      gk.x = lineX + D.goalDir * 5;
+      gk.knockDown(this, SKL.SUPER_STOP_FALL, D.goalDir * 0.4, true);
       gk.dive = 0;
-      this.notice('GREAT SAVE! ' + gk.data.short, '#80ffff', 100);
+      this.saveCooldown(gk);
+      this.notice('STOPPED! ' + gk.data.short, '#80ffff', 100);
       this.burst(ball.x, ball.y, ball.z, '#ffffff', 16);
       this.hitStop(6);
       this.shake(6);

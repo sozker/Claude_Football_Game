@@ -478,7 +478,7 @@
         if (dOwn < 26 && bdx < 70) { tx = ball.owner.x; ty = ball.owner.y; run = true; }
         if (dOwn < 12 && ai.actCool <= 0) {
           ai.actCool = 60;
-          if (U.chance(0.25 + p.st.tackle * 0.02)) match.keeperGrab(p, ball.owner);
+          if (!(p.saveCoolT > 0) && U.chance(0.25 + p.st.tackle * 0.02)) match.keeperGrab(p, ball.owner);
         }
       }
     }

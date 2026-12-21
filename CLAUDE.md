@@ -196,4 +196,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   supersave.js: `emblem(ctx, d, x, y, r, t, ring)` per `d.fx` (also `SKL.SuperSave.emblem`), r 60 behind the keeper in
   the cut-in, r 20 ring around him in play; world effects scaled ~1.5x with thicker lines; drawWorld wrapped in save/restore.
   Contact sheets: scratch scripts render every FX / emblem. 60 fps headless.
+- 2026-12-21 (user: super shots almost always score): when no super save fires, the keeper stops 20-30% of super shots
+  (`SKL.SUPER_STOP_MIN/MAX`; the old chanceSave only moves it inside the band; penalties keep the old rule). A stop drops the
+  ball dead in front of goal and knocks the keeper into his net for `SUPER_STOP_FALL` 30 ticks (`knockDown(.., short=true)`
+  skips the 5 s KO minimum); the old SMOTHERED/BRACED/GREAT SAVE endings are gone (onParry 'in' still works).
+  `Match.saveCooldown(gk)`: after parries, tips, punches and stops the keeper has `p.saveCoolT` = `KEEPER_SAVE_COOL` 30 ticks
+  (keeperCheck, keeperGrab and the ball's ignore list skip him) so rebounds can be scored. Self-test per match
+  `superStops` {tries, stops}: ~22%. Dev `&stopTest` forces stops. Full test after: 10.4 goals/match, 63% from specials.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
