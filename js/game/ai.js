@@ -263,13 +263,71 @@
     return team.onField.every(function (q) { return q === p || q.isGK || q.isDown() || U.dist(q.x, q.y, gx, gy) >= dGoal; });
   }
 
+  // In the opponents' half with no team-mate ahead of him: he must never pass (back) - he goes at goal alone.
+  function aloneAhead(match, p, team) {
+    if (p.isGK || match.state !== 'play' || team.xToFx(p.x) < 0.5) return false;
+    var dir = team.attackDir;
+    return team.onField.every(function (q) { return q === p || q.isGK || q.isDown() || (q.x - p.x) * dir <= 8; });
+  }
+  // Outfield opponents standing in his path to goal.
+  function defendersAhead(match, p, team) {
+    var dir = team.attackDir;
+    return match.otherTeam(team).onField.filter(function (q) {
+      var ax = (q.x - p.x) * dir;
+      return !q.isGK && !q.isDown() && ax > -4 && ax < 110 && Math.abs(q.y - p.y) < 36;
+    }).sort(function (a, b) { return Math.abs(a.x - p.x) - Math.abs(b.x - p.x); });
+  }
+
+  // Alone in the opponents' half: run on until a good shooting spot; with defenders in the way, hop over them
+  // (a running jump keeps the ball) or try a long-range super shot. Never passes.
+  function goAlone(match, p, team, TUNE) {
+    var ai = p.ai, dir = team.attackDir, gx = team.oppGoalX(), gy = SKL.FIELD_H / 2;
+    var dx = Math.abs(gx - p.x), dy = Math.abs(p.y - gy);
+    var sdef = p.superDef(match);
+    var canSuper = !!sdef && TUNE.specialChance > 0 && p.stamina > sdef.cost + 2;
+    var marker = nearestOpponent(match, p, function (q) { return !q.isGK; });
+    var gk = match.otherTeam(team).gk();
+    var lane = defendersAhead(match, p, team);
+    match.aloneStats = match.aloneStats || { runs: 0, shots: 0, supers: 0, longSupers: 0, hops: 0 };
+    if (ai.aloneRun !== match.tick - 1) { match.aloneStats.runs++; ai.aloneChoice = null; }
+    ai.aloneRun = match.tick;
+    var spot = dx < TUNE.shootRange && dy < 48;                 // a good shooting position
+    var keeperClose = gk && !gk.isDown() && U.dist(p.x, p.y, gk.x, gk.y) < 36;
+    if (spot || keeperClose) {
+      if (canSuper && marker.d > 32 && dx > 40 && p.jump(match)) {
+        ai.plan = 'special'; ai.lastSpecial = match.tick; match.aloneStats.supers++; return;
+      }
+      match.aloneStats.shots++;
+      p.shoot(match, 0); return;
+    }
+    var ty = U.lerp(p.y, gy, 0.12);
+    if (lane.length) {
+      var d0 = lane[0], ax = (d0.x - p.x) * dir;
+      // decide once per run: shoot over them with a super shot from distance, or take them on with a hop
+      if (!ai.aloneChoice) ai.aloneChoice = canSuper && U.chance(0.5) ? 'super' : 'hop';
+      if (ai.aloneChoice === 'super' && !canSuper) ai.aloneChoice = 'hop';
+      if (ai.aloneChoice === 'super' && dx < TUNE.longShotRange && dy < 70 && p.jump(match)) {
+        ai.plan = 'special'; ai.lastSpecial = match.tick; match.aloneStats.longSupers++; return;
+      }
+      if (ax > 6 && ax < 30 && Math.abs(d0.y - p.y) < 16 && p.running && p.jump(match)) {
+        ai.plan = 'hop'; match.aloneStats.hops++; return;
+      }
+      if (ax > 30) ty = p.y + (d0.y > p.y ? -1 : 1) * 10;    // drift off his line on the way in
+    }
+    steer(p, p.x + dir * 40, ty, p.staminaPct() > 0.15, 1, match);
+  }
+
   function carrier(match, p, team) {
     var ai = p.ai, ball = match.ball, TUNE = tuneFor(match, team);
+    if (ai.plan === 'hop' && p.state !== 'jump') ai.plan = null;   // landed after hopping a defender
     if (p.state === 'jump') {
       if (ai.plan === 'special' && !p.shoulderUsed && p.vz < 1.5 && p.vz > 0 && U.chance(0.4) && p.shoulderJump(match)) return;
+      if (ai.plan === 'hop') return;                               // keep the ball over the defender
       if (ai.plan === 'special' && p.inSpecialWindow()) { ai.plan = null; p.shoot(match, 0); }
       else if (ai.plan !== 'special' && p.vz <= 0) {
-        if (!lastManInRange(match, p, team)) p.shortPass(match, team.attackDir, 0);
+        if (aloneAhead(match, p, team)) {                          // alone: no pass back; shoot only from a good spot
+          if (Math.abs(team.oppGoalX() - p.x) < TUNE.shootRange && Math.abs(p.y - SKL.FIELD_H / 2) < 48) p.shoot(match, 0);
+        } else if (!lastManInRange(match, p, team)) p.shortPass(match, team.attackDir, 0);
         else if (TUNE.specialChance > 0 || !p.inSpecialWindow()) p.shoot(match, 0);   // Easy: no super shot for the CPU
       }
       return;
@@ -311,6 +369,7 @@
     var stylePass = p.style === 'PASS' ? 0.35 : p.style === 'SHOOT' ? -0.25 : 0;
     var styleRange = p.style === 'SHOOT' ? 45 : p.style === 'PASS' ? -30 : 0;
     var isFW = p.slot > 0 && team.role(p) === 'FW' && p.style !== 'PASS';
+    if (aloneAhead(match, p, team)) { goAlone(match, p, team, TUNE); return; }
     // last man: no team-mate is nearer the goal, so no passing back - he shoots, and with nobody marking him
     // it is a super shot (from a jump, struck at its peak)
     if (lastManInRange(match, p, team)) {
@@ -501,5 +560,5 @@
   }
 
   SKL.AI = { TUNE: TUNE, PRESETS: PRESETS, tuneFor: tuneFor, updateTeam: updateTeam, steer: steer, idle: idle, keeper: keeper,
-    startFormation: cpuStartFormation, lastManInRange: lastManInRange };
+    startFormation: cpuStartFormation, lastManInRange: lastManInRange, aloneAhead: aloneAhead };
 })();

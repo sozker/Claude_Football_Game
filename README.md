@@ -220,6 +220,9 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
   some shots' own rules move it within that range). The ball drops dead in front of the goal and the keeper is knocked
   back into his net for a second ("STOPPED!"). Dev: `#special=COMET&stopTest` always stops it.
+- **Going it alone**: a CPU player with the ball in your half and no team-mate ahead of him never passes back. With
+  nobody in his way he runs on to a good shooting spot; with defenders in front he either hops over them (a running jump
+  keeps the ball) or tries a long-range super shot.
 - **Rebounds**: after any save that doesn't end in his hands (a parry, a tip wide, a punch, a stopped super shot) the
   keeper needs 1.5 seconds before he can save, catch or grab the ball again, so a team-mate following up can score
   (roughly 25-35% of all goals are rebounds).

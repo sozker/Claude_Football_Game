@@ -217,4 +217,10 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `session.tournament` makes teamSelect one-step; `session.onMatchEnd` (= `Tournament.onUserMatch`) is passed to
   `match.start` by lineup.js / watch mode; the result screen shows only CONTINUE when `res.tournament`. The user is always
   the home side. Self-test `tournament.bad` must be 0, `tournament.flow` (result -> bracket sims -> SF ready) all true.
+- 2026-12-21 lone runner (user: players alone at goal passed back and lost the ball): `aloneAhead` in ai.js = CPU carrier in
+  the opponents' half with no team-mate more than 8 px ahead. Then `goAlone` runs instead of the normal carrier logic: never
+  passes (also not on the way down from a jump); no defenders in his lane -> runs to a shooting spot (shootRange, |dy| < 48)
+  and shoots (super shot if unmarked, as the last-man rule); defenders in the lane -> once per run picks a long-range super
+  shot (50% when he has one) or a running hop over the nearest one (`ai.plan = 'hop'`, keeps the ball). Self-test
+  `alonePasses` must be 0 (old AI: 925 in 8 matches); per-match `alone` {runs, shots, supers, longSupers, hops}.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

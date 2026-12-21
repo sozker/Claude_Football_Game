@@ -66,11 +66,14 @@
     out.subs = { made: 0, wrongPos: 0, pairs: [], inPlay: 0, maxTeam: 0, overLimit: 0 };
     // a CPU player who is the last man in range must never pass (it should shoot)
     out.lastManPasses = 0;
+    out.alonePasses = 0;      // a CPU player alone in the opponents' half (no team-mate ahead) must never pass
     ['shortPass', 'longPass'].forEach(function (fn) {
       var orig = SKL.Player.prototype[fn];
       SKL.Player.prototype[fn] = function (match) {
         if (match && match.ball && match.ball.owner === this && !this.team.human && match.state === 'play' && !this.mustPass &&
             SKL.AI.lastManInRange(match, this, this.team)) out.lastManPasses++;
+        if (match && match.ball && match.ball.owner === this && !this.team.human && match.state === 'play' && !this.mustPass &&
+            SKL.AI.aloneAhead(match, this, this.team)) out.alonePasses++;
         return orig.apply(this, arguments);
       };
     });
@@ -237,7 +240,7 @@
         var r = m.result();
         out.matches.push({ score: r.home + ' ' + r.homeScore + '-' + r.awayScore + ' ' + r.away, shots: r.shots,
           events: r.events.map(function (e) { return e.scorer + (e.own ? '(og)' : '') + ' ' + e.minute; }),
-          saves: m.saveStats, superStops: m.superStops, rebounds: stats.rebounds || 0, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
+          saves: m.saveStats, alone: m.aloneStats, superStops: m.superStops, rebounds: stats.rebounds || 0, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
           superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null });
