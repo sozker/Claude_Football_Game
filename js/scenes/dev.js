@@ -26,6 +26,29 @@
     }
   };
 
+  // #scene=faces&team=TUR : each player's head big, front (card) and profile (match), to compare with photos
+  SKL.scenes.faces = {
+    enter: function () {
+      var tid = (location.hash.match(/team=(\w+)/) || [])[1] || 'TUR', td = SKL.teamById(tid), team = { data: td };
+      this.figs = td.players.map(function (pd) {
+        var p = new SKL.Player(pd, team); p.isGK = pd.pos === 'GK';
+        p.lk = SKL.Sprites.lookFor(td, false, false, p.ap);   // outfield kit for everyone: the face is what counts
+        return p;
+      });
+    },
+    update: function () { if (I.pressed('back') || I.pressed('confirm')) SKL.loop.setScene(SKL.scenes.title); },
+    render: function (ctx) {
+      R.clear('#2a3a4a');
+      this.figs.forEach(function (p, i) {
+        var cx = 32 + (i % 6) * 64, top = Math.floor(i / 6) * 112;
+        ctx.save(); ctx.beginPath(); ctx.rect(cx - 32, top, 64, 98); ctx.clip();
+        SKL.Sprites.draw(ctx, p.lk, 'stand', 0, 1, cx - 4, top + 140, 4.6);
+        ctx.restore();
+        R.text(p.data.short.substr(0, 9), cx, top + 104, '#ffffff', { align: 'center' });
+      });
+    }
+  };
+
   SKL.scenes.gallery = {
     enter: function () {
       this.t = 0;

@@ -31,7 +31,8 @@ def game_pos(fm_pos):
     if p in ('DM', 'MC', 'AMC', 'ML', 'MR', 'M'): return 'MF'
     return 'FW'          # ST, AML, AMR, F...
 
-def L(style, hair, skin=None, beard=None, expr='calm', side=None, wrist=False, beard_color=None, brow=None, brow_color=None):
+def L(style, hair, skin=None, beard=None, expr='calm', side=None, wrist=False, beard_color=None, brow=None, brow_color=None,
+      face=None, cap=None, hair_x=None, beard_x=None, eyes=None):
     d = {'style': style, 'hair': hair}
     if side: d['side'] = side
     if skin: d['skin'] = skin
@@ -39,6 +40,11 @@ def L(style, hair, skin=None, beard=None, expr='calm', side=None, wrist=False, b
     if beard_color: d['beardColor'] = beard_color
     if brow: d['brow'] = brow
     if brow_color: d['browColor'] = brow_color
+    if face: d['face'] = face            # per-player head: jaw, chin, head, ear, nose, eye, browY
+    if cap: d['cap'] = cap               # his own hairline [r, frontX, frontY, topY, napeX, napeY, tone]
+    if hair_x: d['hairX'] = hair_x       # his own hair shapes [x1, y1, x2, y2, r, tone(d/l/s)]
+    if beard_x: d['beardX'] = beard_x
+    if eyes: d['eyes'] = eyes
     d['expr'] = expr
     if wrist: d['wrist'] = True
     return d
@@ -61,18 +67,18 @@ TEAMS = {
  'TUR': {'folder': 'Turkey', 'captain': 'Hakan \u00c7alhano\u011flu',
          'pos': {'Arda G\u00fcler': 'FW'}, 'start': ['Arda G\u00fcler'],   # user's choice: G\u00fcler up front, always starts
          'players': {
-   'U\u011furcan \u00c7ak\u0131r': ('\u00c7AKIR', 1, L('fade', '#1a1210', '#d0a07a', beard='chin', expr='calm'), 'CANNON'),
-   'Berke \u00d6zer': ('\u00d6ZER', 12, L('fade', '#1e1410', '#e4bc9c', beard='stubble', expr='calm')),
-   'Abd\u00fclkerim Bardakc\u0131': ('BARDAKCI', 14, L('fade', '#4a3020', '#dca880', beard='short', expr='smile'), 'DRILL'),
-   'Ozan Kabak': ('KABAK', 15, L('curly', '#141010', '#b88058', beard='stubble', expr='calm', wrist=True, brow='thick')),
-   'Ferdi Kad\u0131o\u011flu': ('KADIO\u011eLU', 20, L('longwavy', '#3a2418', '#e4b894', beard='short', expr='smile'), 'ZIGZAG'),
-   'Zeki \u00c7elik': ('\u00c7ELIK', 2, L('short', '#141010', '#c89670', beard='stubble', expr='calm', brow='thick'), 'HOP'),
-   'Hakan \u00c7alhano\u011flu': ('\u00c7ALHANO\u011eLU', 10, L('receding', '#2a1a12', '#d0a07a', beard='short', expr='smile'), 'BANANA'),
-   'Orkun K\u00f6k\u00e7\u00fc': ('K\u00d6K\u00c7\u00dc', 6, L('quiff', '#3a2418', '#ecc6a6', beard='thick', beard_color='#8a4422', brow='thick', expr='calm'), 'SPLIT'),
-   'Arda G\u00fcler': ('G\u00dcLER', 8, L('messy', '#4a2c18', '#ecc8a8', expr='smile'), 'WOLF'),
-   'Kenan Y\u0131ld\u0131z': ('YILDIZ', 19, L('sidepart', '#5a3a22', '#f0d4bc', expr='calm'), 'DRUM'),
+   'U\u011furcan \u00c7ak\u0131r': ('\u00c7AKIR', 1, L('fade', '#1a1210', '#d0a07a', beard='stubble', expr='calm', face={'jaw': 0.92, 'chin': 0.4, 'nose': 1.15, 'stub': 0.3}, beard_x=[[3.0, 4.05, 5.8, 4.05, 0.3, 'd'], [3.4, 6.9, 4.9, 7.0, 0.75, 'd']]), 'CANNON'),
+   'Berke \u00d6zer': ('\u00d6ZER', 12, L('fade', '#1e1410', '#e4bc9c', beard='stubble', expr='calm', face={'jaw': 0.9, 'chin': 0.5, 'nose': 1.1, 'stub': 0.15})),
+   'Abd\u00fclkerim Bardakc\u0131': ('BARDAKCI', 14, L('fade', '#4a3020', '#dca880', beard='short', expr='smile', face={'jaw': 1.1}), 'DRILL'),
+   'Ozan Kabak': ('KABAK', 15, L('curlytop', '#141010', '#b88058', side='#1a1412', beard='stubble', expr='calm', wrist=True, brow='thick', face={'jaw': 1.1, 'head': 1.03, 'nose': 1.2, 'stub': 0.35})),
+   'Ferdi Kad\u0131o\u011flu': ('KADIO\u011eLU', 20, L('longwavy', '#3a2418', '#e4b894', beard='short', expr='smile', face={'chin': 0.3, 'nose': 1.1}), 'ZIGZAG'),
+   'Zeki \u00c7elik': ('\u00c7ELIK', 2, L('short', '#141010', '#c89670', beard='stubble', expr='calm', brow='thick', face={'chin': 0.4, 'nose': 1.25, 'stub': 0.45}), 'HOP'),
+   'Hakan \u00c7alhano\u011flu': ('\u00c7ALHANO\u011eLU', 10, L('receding', '#2a1a12', '#d0a07a', beard='short', expr='smile', face={'chin': 0.5, 'jaw': 0.95, 'nose': 1.15, 'ear': 1.15}), 'BANANA'),
+   'Orkun K\u00f6k\u00e7\u00fc': ('K\u00d6K\u00c7\u00dc', 6, L('quiff', '#3a2418', '#ecc6a6', beard='thick', beard_color='#8a4422', brow='thick', expr='calm', face={'jaw': 1.05}), 'SPLIT'),
+   'Arda G\u00fcler': ('G\u00dcLER', 8, L('sidepart', '#4a2c18', '#ecc8a8', expr='smile', face={'chin': -0.2, 'nose': 0.9, 'eye': 1.05}), 'WOLF'),
+   'Kenan Y\u0131ld\u0131z': ('YILDIZ', 19, L('swept', '#5a3a22', '#f0d4bc', expr='calm', face={'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}), 'DRUM'),
    'Bar\u0131\u015f Alper Y\u0131lmaz': ('YILMAZ', 21, L('quiff', '#5a3a22', '#e0b08a', beard='short', expr='grin'), 'FERRY'),
-   'Yunus Akg\u00fcn': ('AKG\u00dcN', 11, L('fade', '#6a4428', '#e0b08a', beard='stubble', beard_color='#7a5030', expr='smile'), 'EYE')}},
+   'Yunus Akg\u00fcn': ('AKG\u00dcN', 11, L('fade', '#6a4428', '#e0b08a', beard='stubble', beard_color='#7a5030', expr='smile', face={'chin': 0.4, 'stub': 0.35}), 'EYE')}},
  'ARG': {'folder': 'Argentina', 'captain': 'Lionel Messi', 'header': """    id: 'ARG', name: 'ARGENTINA', shortName: 'ARG',
     kit: { shirt: '#3884d2', shirtDark: '#235282', shorts: '#1c1c28', socks: '#3884d2',
            gkShirt: '#c828c8', gkDark: '#841a84', number: '#ffffff', hud: '#92bbe6',
