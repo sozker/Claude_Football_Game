@@ -787,11 +787,12 @@
     var nes = SKL.Sprites.nes, Z;
     // NES: half-resolution raster, so one sprite pixel is one logical pixel in play (1.5-2 in close-ups)
     if (nes) Z = 0.5 * Math.max(1, Math.round(scale / 2));
-    // close-ups get a finer raster instead of blown-up pixels
-    else Z = scale >= 1.5 ? Math.min(4, Math.round(scale * 2) / 2) : 1;
+    // close-ups get a finer raster instead of blown-up pixels; on the 4x match buffer everything gets twice the detail
+    else Z = (scale >= 1.5 ? Math.min(4, Math.round(scale * 2) / 2) : 1) * ((SKL.render.RES || 2) / 2);
     var c = get(look, pose, frame, facing, white, Z, nes);
     var w = CW / 2 * scale, h = CH / 2 * scale;
-    var x = Math.round((sx - OX / 2 * scale) * 2) / 2, y = Math.round((sy - OY / 2 * scale) * 2) / 2;
+    var RS = SKL.render.RES || 2;      // snap to whole buffer pixels
+    var x = Math.round((sx - OX / 2 * scale) * RS) / RS, y = Math.round((sy - OY / 2 * scale) * RS) / RS;
     ctx.drawImage(c, x, y, w, h);
   }
 
@@ -807,23 +808,24 @@
 
   // --------------------------------------------------------------- the ball
   var ballCache = {};
-  function ballCanvas(frame, tint, nes) {
-    var key = frame + (tint || '') + (nes ? 'N' : '');
+  function ballCanvas(frame, tint, nes, res) {
+    var q = res || 1;                        // q = 2 on the 4x match buffer: same ball, twice the pixels
+    var key = frame + (tint || '') + (nes ? 'N' : '') + '|' + q;
     if (ballCache[key]) return ballCache[key];
     if (nes) return (ballCache[key] = nesBall(frame, tint));
-    var N = 22, cv = document.createElement('canvas');
+    var N = 22 * q, cv = document.createElement('canvas');
     cv.width = N; cv.height = N;
     var g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
     var base = tint ? hexRgb(tint) : [250, 250, 250];
     var shadeC = mix(base, [40, 40, 80], 0.35), panel = tint ? mix(base, [0, 0, 0], 0.6) : [36, 36, 44];
-    var r = 9.5, c0 = N / 2;
+    var r = 9.5, c0 = 11;
     var spots = [];
     for (var k = 0; k < 5; k++) {
       var ang = frame * (Math.PI / 8) + k * (Math.PI * 2 / 5);
       spots.push([Math.sin(ang) * 6, (k % 2 ? -3.2 : 2.8) + (k === 4 ? -5 : 0), Math.cos(ang)]);
     }
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
-      var dx = x + 0.5 - c0, dy = y + 0.5 - c0, dd = Math.sqrt(dx * dx + dy * dy);
+      var dx = (x + 0.5) / q - c0, dy = (y + 0.5) / q - c0, dd = Math.sqrt(dx * dx + dy * dy);
       var o = (y * N + x) * 4, col = null;
       if (dd <= r) {
         col = base;
@@ -836,7 +838,7 @@
           if (sx * sx + sy * sy < 5.5 * (0.5 + sp[2] * 0.5)) { col = panel; break; }
         }
         if (l > 0.6 && dd > 4 && dd < 7.5) col = [255, 255, 255];
-      } else if (dd <= r + 1.2) col = OUTLINE;
+      } else if (dd <= r + (q > 1 ? 1.1 : 1.2)) col = OUTLINE;
       if (col) { d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; }
     }
     g.putImageData(img, 0, 0);
@@ -876,7 +878,7 @@
   function drawBall(ctx, sx, sy, spin, tint, scale) {
     scale = scale || 1;
     var frame = ((Math.floor(spin) % 8) + 8) % 8;
-    var c = ballCanvas(frame, tint, SKL.Sprites.nes);
+    var c = ballCanvas(frame, tint, SKL.Sprites.nes, (SKL.render.RES || 2) / 2);
     var s = 11 * scale;
     ctx.drawImage(c, Math.round((sx - s / 2) * 2) / 2, Math.round((sy - s / 2) * 2) / 2, s, s);
   }

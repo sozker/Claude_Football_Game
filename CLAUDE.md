@@ -167,4 +167,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-21: play styles removed from the lineup and half-time subs screens (user request). Since the human controls
   whoever has the ball, the AI carrier logic (the only user of `p.style`) never runs for the human team, so the setting
   did nothing. CPU teams still get automatic styles from traits in `Team` (team.js); the human team stays FREE.
+- 2026-12-21 (user: "we lost too much detail with the players"): players are detailed again, at higher resolution.
+  `SKL.render.setRes(n)` resizes the buffer; `loop.js` calls it every frame with 4 when the scene has `hiRes: true`
+  (match and pause scenes), else 2, so menus are unchanged (pixel-compared). `Sprites.draw` multiplies Z by RES/2 (in
+  play Z=2, so `detailFace`; cut-ins up to Z=6) and snaps to buffer pixels; `ballCanvas(.., res)` builds a 44-px ball
+  at 4x. `nameText` canvases are always built at 2x (`NAME_RES`) and scaled, so names look the same. `drawMatch` no
+  longer sets `SKL.Sprites.nes` (the NES sprite code is kept but unused). Pitch, crowd, HUD and close-up bands stay
+  NES style. 60 fps in headless Chrome.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

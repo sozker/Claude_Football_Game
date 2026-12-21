@@ -6,12 +6,21 @@
   var sctx = screen.getContext('2d');
   // The buffer has 2x the logical resolution: all game code draws in 384x224
   // logical units, while sprites and the ball are drawn with 2x pixel detail.
+  // The match screen switches to 4x (setRes) so the players are drawn with finer detail; menus stay at 2x.
   var RES = 2;
   var buffer = document.createElement('canvas');
   buffer.width = W * RES; buffer.height = H * RES;
   var ctx = buffer.getContext('2d');
   ctx.setTransform(RES, 0, 0, RES, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  function setRes(n) {
+    if (n === RES) return;
+    RES = n;
+    buffer.width = W * RES; buffer.height = H * RES;      // (resizing resets the context state)
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    SKL.render.RES = RES;
+  }
 
   var view = { cssW: W, cssH: H, scale: 1, sideReserve: 0 };
 
@@ -195,14 +204,15 @@
     g.putImageData(img, 0, 0);
     return (nameCache[key] = cv);
   }
-  function nameWidth(str) { return (nameCanvas(str, '#ffffff', '#000000').width - 6) / RES; }
+  var NAME_RES = 2;            // names are built at 2x and scaled up crisply on the 4x match buffer
+  function nameWidth(str) { return (nameCanvas(str, '#ffffff', '#000000').width - 6) / NAME_RES; }
   // y = top of the text in logical pixels (same convention as text())
   function nameText(str, x, y, color, opts) {
     opts = opts || {};
     var cv = nameCanvas(String(str), color || '#ffffff', opts.outline === false ? null : (opts.outline || '#101018'));
-    var w = cv.width / RES, tw = (cv.width - 6) / RES;
+    var NR = NAME_RES, w = cv.width / NR, tw = (cv.width - 6) / NR;
     var lx = opts.align === 'center' ? x - tw / 2 : opts.align === 'right' ? x - tw : x;
-    ctx.drawImage(cv, Math.round((lx - 3 / RES) * RES) / RES, Math.round((y - 3 / RES) * RES) / RES, w, cv.height / RES);
+    ctx.drawImage(cv, Math.round((lx - 3 / NR) * NR) / NR, Math.round((y - 3 / NR) * NR) / NR, w, cv.height / NR);
     return tw;
   }
 
@@ -224,6 +234,7 @@
     fit: fit,
     present: present,
     toggleFullscreen: toggleFullscreen,
+    setRes: setRes,
     text: text,
     textWidth: textWidth,
     nameText: nameText,

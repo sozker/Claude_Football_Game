@@ -38,6 +38,7 @@
       ticks++;
     }
     if (ticks >= 8) acc = 0;
+    SKL.render.setRes(current && current.hiRes ? 4 : 2);   // the match (and its pause screen) draws at 4x
     if (current && current.render) current.render(SKL.render.ctx);
     if (SKL.debug) SKL.render.text('FPS ' + fps, 2, SKL.VIEW_H - 9, '#0f0');
     SKL.render.present();

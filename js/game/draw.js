@@ -479,8 +479,9 @@
   // --------------------------------------------------------------- the match
   function drawMatch(c, m, alpha) {
     var saved = interpolate(m, alpha);
-    SKL.Sprites.nes = true;               // the match screen is drawn in the NES style; menus keep the detailed look
-    try { drawMatchInner(c, m, alpha === undefined ? 1 : alpha); } finally { restore(m, saved); SKL.Sprites.nes = false; }
+    // The pitch, crowd and HUD are NES style; the players keep their detailed art (drawn at 4x, see render.setRes).
+    // SKL.Sprites.nes = true would switch the players to 8-bit sprites too (kept as an option).
+    try { drawMatchInner(c, m, alpha === undefined ? 1 : alpha); } finally { restore(m, saved); }
   }
 
   function drawMatchInner(c, m, alpha) {

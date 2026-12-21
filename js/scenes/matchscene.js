@@ -4,6 +4,7 @@
   var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
 
   var scene = SKL.scenes.match = {
+    hiRes: true,                 // drawn on the 4x buffer (finer player detail)
     // Start a new match from the current session settings.
     // (A future tournament mode can call SKL.scenes.match.start(cfg, onFinish).)
     start: function (cfg, onFinish) {
