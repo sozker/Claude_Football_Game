@@ -9,6 +9,9 @@
     R.box(x, y, 196, 150, '#141c40', '#606080');
     R.text('#' + pd.num + ' ' + pd.name, x + 6, y + 6, '#ffff60');
     R.text(pd.pos + (pd.captain ? '' : ''), x + 6, y + 17, '#a0c0ff');
+    var ov = SKL.playerOverall(pd);
+    R.text('OVERALL', x + 40, y + 17, '#c0c0c0');
+    R.text(String(ov), x + 86, y + 17, UI.ratingColor(ov));
     UI.figure(ctx, team, pd, x + 176, y + 44, pd.pos === 'GK', -1, 0);
     STAT_LABELS.forEach(function (s, i) {
       UI.statBar(s[1], pd.stats[s[0]], x + 6, y + 30 + i * 10, i === 5 ? '#40e040' : '#40c0ff');
@@ -50,7 +53,7 @@
       this.captain = def.captain;
       this.styles = {};                               // roster index -> FREE / PASS / SHOOT
       this.formation = def.formation;
-      this.cursor = 1;                                // 0 formation, 1..12 players, 13 start
+      this.cursor = 13;                               // 0 formation, 1..12 players, 13 start (opens on START MATCH)
       this.picked = -1;
       this.msg = ''; this.msgT = 0;
       this.t = 0;
@@ -140,10 +143,12 @@
         R.text(role, 8, y, role === 'GK' ? '#ffd040' : role === 'SUB' ? '#808080' : '#80c0ff');
         R.text(String(pd.num), 44, y, '#c0c0c0', { align: 'right' });
         R.text(pd.short, 50, y, sel ? '#ffff60' : '#ffffff');
-        if (this.order[i] === this.captain) R.text('(C)', 102, y, '#ffd800');
+        if (this.order[i] === this.captain) R.text('(C)', 110, y, '#ffd800');
         var stl = this.styles[this.order[i]] || 'FREE';
-        if (stl !== 'FREE') R.text(SKL.STYLE_TAG[stl], 122, y, SKL.STYLE_COLOR[stl]);
-        R.text(pd.pos, 156, y, '#a0a0a0');
+        if (stl !== 'FREE') R.text(stl.charAt(0), 131, y, SKL.STYLE_COLOR[stl]);   // P / S (the card shows it in full)
+        var ovr = SKL.playerOverall(pd);
+        R.text(String(ovr), 152, y, UI.ratingColor(ovr), { align: 'right' });
+        R.text(pd.pos, 159, y, '#a0a0a0');
         y += 11;
       }
       // start button

@@ -299,7 +299,9 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   celebration (Japan: backflip, Turkey: knee slide); teammates run over and pile on.
 - **Difficulty** (title screen, LEVEL): EASY (the CPU never uses special shots), NORMAL, HARD.
 - **Play styles**: on the lineup screen (and at half time in the substitutions screen) press Left/Right on a player
-  to set FREE / PASS FIRST / SHOOT ON SIGHT.
+  to set FREE / PASS FIRST / SHOOT ON SIGHT (shown as P / S in the list).
+- **Lineup screen**: opens with START MATCH selected, so OK starts the match straight away. Each row shows the
+  player's overall rating (0-100), and so does his stats card.
 - **Match conditions** (after choosing teams):
   - Pitch: GRASS / BEACH SAND (slow, the ball stops quickly) / STREET COURT (fast, lively bounce, hard falls).
   - Weather: CLEAR / RAIN (puddles slow players and stop the ball) / WIND (high balls drift) /
