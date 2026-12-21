@@ -11,7 +11,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
 
 ## Architecture
 - `index.html` script order matters: core, then data, then `ball`, `player`, `team`, `ai`, `weather`, `match`, `shootout`, `draw`, `specialfx`, then the scenes, then `main`.
-- Logical screen 384×224, buffer at 2× (`RES`).
+- Logical screen 384×224, buffer at 4× (`RES`, `SKL.render.setRes`; was 2× until 2026-12-21).
 - Fixed 60 Hz loop. The simulation runs at `GAME_SPEED 0.5` (30 Hz) through an accumulator, with interpolated drawing.
 - A scene's `update()` returns `'keepInput'` on frames with no simulation tick, so key presses aren't lost.
 - `js/core/` (script order: namespace, input, render, audio, loop, touch)
@@ -174,4 +174,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   at 4x. `nameText` canvases are always built at 2x (`NAME_RES`) and scaled, so names look the same. `drawMatch` no
   longer sets `SKL.Sprites.nes` (the NES sprite code is kept but unused). Pitch, crowd, HUD and close-up bands stay
   NES style. 60 fps in headless Chrome.
+- 2026-12-21 later (user: menus look low-res too): the buffer is 4x everywhere (`RES = 4` in render.js; the per-scene
+  `hiRes` switch is gone). `drawCard` and `Sprites.draw` scale Z by RES/2, `drawBall` builds the ball at the drawn size
+  (`res` up to 8), `nameCanvas` is built at the buffer resolution (font 13*RES/2 px, outline RES/2 px thick, cache key
+  includes RES). The bitmap font is still drawn with logical-pixel blocks on purpose.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

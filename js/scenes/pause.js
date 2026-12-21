@@ -4,7 +4,6 @@
   var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
 
   SKL.scenes.pause = {
-    hiRes: true,                 // the paused match behind the menu keeps its 4x detail
     enter: function (arg) {
       if (arg && arg.resume) { return; }        // back from the controls screen
       this.match = arg.match;

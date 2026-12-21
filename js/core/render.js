@@ -6,8 +6,9 @@
   var sctx = screen.getContext('2d');
   // The buffer has 2x the logical resolution: all game code draws in 384x224
   // logical units, while sprites and the ball are drawn with 2x pixel detail.
-  // The match screen switches to 4x (setRes) so the players are drawn with finer detail; menus stay at 2x.
-  var RES = 2;
+  // The buffer has 4x the logical resolution (setRes can change it): all game code draws in 384x224 logical
+  // units, while sprites, the ball and names are drawn with 4x pixel detail.
+  var RES = 4;
   var buffer = document.createElement('canvas');
   buffer.width = W * RES; buffer.height = H * RES;
   var ctx = buffer.getContext('2d');
@@ -182,37 +183,45 @@
     var m = c.match(/\d+/g); return [+m[0], +m[1], +m[2]];
   }
   function nameCanvas(str, color, outline) {
-    var key = str + '|' + color + '|' + outline;
+    var NR = RES, f = NR / 2;                 // built at the buffer's resolution (f = 2 on the 4x buffer)
+    var key = str + '|' + color + '|' + outline + '|' + NR;
     if (nameCache[key]) return nameCache[key];
+    var font = NAME_FONT.replace('13px', (13 * f) + 'px');
     var m = document.createElement('canvas').getContext('2d');
-    m.font = NAME_FONT;
-    var w = Math.ceil(m.measureText(str).width) + 6, h = 18;
+    m.font = font;
+    var w = Math.ceil(m.measureText(str).width) + 6 * f, h = 18 * f;
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     var g = cv.getContext('2d');
-    g.font = NAME_FONT; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
-    g.fillText(str, 3, 13);
+    g.font = font; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+    g.fillText(str, 3 * f, 13 * f);
     var img = g.getImageData(0, 0, w, h), d = img.data, on = new Uint8Array(w * h);
     for (var i = 0; i < w * h; i++) on[i] = d[i * 4 + 3] >= 120 ? 1 : 0;
     var col = hexToRgb(color), oc = outline ? hexToRgb(outline) : null;
+    function near(x, y) {                     // outline: half a logical pixel thick at any resolution
+      for (var dy = -f; dy <= f; dy++) for (var dx = -f; dx <= f; dx++) {
+        if (dy === -f && dx > 0) continue;    // (the old 1-px outline skipped the top-right corners; keep its shape)
+        var xx = x + dx, yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < w && yy < h && on[yy * w + xx]) return true;
+      }
+      return false;
+    }
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
       var j = y * w + x, o = j * 4, c = null;
       if (on[j]) c = col;
-      else if (oc && ((x > 0 && on[j - 1]) || (x < w - 1 && on[j + 1]) || (y > 0 && on[j - w]) || (y < h - 1 && on[j + w]) ||
-               (x > 0 && y > 0 && on[j - w - 1]) || (y < h - 1 && x > 0 && on[j + w - 1]))) c = oc;
+      else if (oc && near(x, y)) c = oc;
       if (c) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } else d[o + 3] = 0;
     }
     g.putImageData(img, 0, 0);
     return (nameCache[key] = cv);
   }
-  var NAME_RES = 2;            // names are built at 2x and scaled up crisply on the 4x match buffer
-  function nameWidth(str) { return (nameCanvas(str, '#ffffff', '#000000').width - 6) / NAME_RES; }
+  function nameWidth(str) { return (nameCanvas(str, '#ffffff', '#000000').width - 3 * RES) / RES; }
   // y = top of the text in logical pixels (same convention as text())
   function nameText(str, x, y, color, opts) {
     opts = opts || {};
     var cv = nameCanvas(String(str), color || '#ffffff', opts.outline === false ? null : (opts.outline || '#101018'));
-    var NR = NAME_RES, w = cv.width / NR, tw = (cv.width - 6) / NR;
+    var NR = RES, pad = 1.5, w = cv.width / NR, tw = (cv.width - 3 * NR) / NR;   // 1.5 logical px of padding each side
     var lx = opts.align === 'center' ? x - tw / 2 : opts.align === 'right' ? x - tw : x;
-    ctx.drawImage(cv, Math.round((lx - 3 / NR) * NR) / NR, Math.round((y - 3 / NR) * NR) / NR, w, cv.height / NR);
+    ctx.drawImage(cv, Math.round((lx - pad) * NR) / NR, Math.round((y - pad) * NR) / NR, w, cv.height / NR);
     return tw;
   }
 

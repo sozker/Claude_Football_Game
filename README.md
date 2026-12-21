@@ -227,8 +227,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   mown bands, orange sand with dark patches, grey street slabs) and chunky 2-pixel lines; the goals have a dense mesh net;
   the crowd is rows of little pixel fans; and the HUD uses black panels with white borders (score bar, stamina cards
   with a head-and-shoulders portrait, a mini-map in the pitch's own colours). Cut-ins, super saves, the substitution
-  scene and shootouts use the same style. The menus (title, team select, roster cards, lineup, results) are drawn at
-  2x as before. (8-bit players are still available in code: `SKL.Sprites.nes = true` inside `SKL.Draw.match`.)
+  scene and shootouts use the same style. Every screen, menus included, is drawn at 4x resolution, so figures, roster
+  cards, balls and names are sharp; the blocky letters are the game's pixel font on purpose. (8-bit players are still available in code: `SKL.Sprites.nes = true` inside `SKL.Draw.match`.)
 - Bottom corners: each team's player nearest the ball (or on it) with his stamina; just above it, the team's current
   formation (e.g. 2-1-2, which the CPU changes during the match) and its order (NORMAL, ALL ATTACK, ALL DEFEND, PRESS & MARK).
 

@@ -798,7 +798,7 @@
 
   // Roster-card figure: front-facing, drawn with its feet at (sx, sy).
   function drawCard(ctx, look, poseName, facing, sx, sy, scale) {
-    var Z = Math.max(1, Math.round(scale * 2) / 2);
+    var Z = Math.max(1, Math.round(scale * 2) / 2) * ((SKL.render.RES || 2) / 2);   // 4x buffer: twice the detail
     var key = look.key + '|card|' + poseName + '|' + (facing < 0 ? 'L' : 'R') + '|' + Z;
     var c = cache[key];
     if (!c) c = cache[key] = buildFront(look, poseName, Z).toCanvas(facing < 0);
@@ -878,7 +878,7 @@
   function drawBall(ctx, sx, sy, spin, tint, scale) {
     scale = scale || 1;
     var frame = ((Math.floor(spin) % 8) + 8) % 8;
-    var c = ballCanvas(frame, tint, SKL.Sprites.nes, (SKL.render.RES || 2) / 2);
+    var c = ballCanvas(frame, tint, SKL.Sprites.nes, Math.min(8, Math.max(1, Math.round((SKL.render.RES || 2) / 2 * scale))));   // built at the drawn size
     var s = 11 * scale;
     ctx.drawImage(c, Math.round((sx - s / 2) * 2) / 2, Math.round((sy - s / 2) * 2) / 2, s, s);
   }
