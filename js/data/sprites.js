@@ -522,6 +522,36 @@
     long: function (h) {
       HAIR.wavy(h);
       h.blob(-5.5, -3, -6.8, 5, 3.2, h.hair);
+    },
+    fade: function (h) {          // skin fade at the sides, a neat combed-up top
+      h.base(9.35, -0.2, -0.4, function (q) { return q[1] < (q[0] > 3 ? -5.6 : -4.4) || (q[0] < -4.6 && q[1] < 2.4); }, h.buzzT);
+      h.base(9.6, -0.4, -0.8, function (q) { return q[1] < (q[0] > 3 ? -7.0 : -6.6); }, h.hair);
+      h.blob(-0.5, -9.4, 5.2, -9.9, 2.4, h.hair);
+      h.blob(4.8, -9.6, 7.0, -7.8, 1.9, h.hair);
+      h.strand(-1, -10.6, 6, -10.4); h.strand(-3, -9.2, 3, -10.8);
+    },
+    receding: function (h) {      // clipped very short, with a high, receding hairline
+      h.base(9.3, -0.2, -0.4, function (q) { return (q[1] < -5.6 && q[0] < 2.2) || (q[1] < -7.6 && q[0] < 3.6) || (q[0] < -4.6 && q[1] < 2.4); }, h.buzzT);
+    },
+    sidepart: function (h) {      // medium length, combed over from a side parting
+      h.base(9.7, -0.6, -1.0, function (q) { return q[1] < (q[0] > 4 ? -4.0 : -3.0) || (q[0] < -5.0 && q[1] < 1.6); });
+      h.blob(-1.0, -10.0, 6.2, -9.2, 2.7, h.hair);
+      h.blob(6.0, -8.6, 8.0, -5.6, 1.9, h.hair);
+      h.blob(-6.4, -5.8, -8.2, -1.0, 2.2, h.hair);
+      h.strand(-3.5, -10.9, 1.5, -11.6); h.strand(1.5, -11.0, 7.5, -8.0); h.strand(0, -9.0, 6.5, -7.0);
+    },
+    messy: function (h) {         // tousled medium hair falling forward over the forehead
+      h.base(9.7, -0.7, -1.1, function (q) { return q[1] < (q[0] > 4 ? -3.6 : -2.8) || (q[0] < -4.8 && q[1] < 1.8); });
+      h.blob(1.5, -9.0, 7.6, -5.4, 2.3, h.hair);
+      [[-4, -10.2, -5.5, -11.2], [-0.5, -10.8, 0.5, -11.8], [3, -10.4, 4.8, -10.8], [6.2, -8.8, 7.6, -8.0], [-7.2, -6.8, -8.6, -7.4]].forEach(function (t) { h.blob(t[0], t[1], t[2], t[3], 1.3, h.hair); });
+      h.strand(5, -6, 7.5, -3.8); h.strand(2, -8, 4.5, -4.8); h.strand(-2, -10, 2, -8);
+    },
+    longwavy: function (h) {      // wavy hair down to the neck, tucked behind the ear
+      HAIR.wavy(h);
+      h.blob(-5.0, -5.5, -8.4, 3.5, 3.0, h.hair);
+      h.blob(-7.2, 3.0, -5.6, 7.0, 2.3, h.hair);
+      h.blob(-3.4, 5.6, -3.4, 5.6, 1.6, h.hair);
+      h.strand(-6, -4, -7.5, 5); h.strand(-4, -2, -5, 6.5);
     }
   };
   var HAIR_LIST = ['short', 'spiky', 'fringe', 'buzz', 'quiff', 'swept', 'wavy', 'curly'];
@@ -530,8 +560,15 @@
   var BEARD = {
     full: function (q) { return (q[0] > -3.4 && q[1] > 2.5 + 0.05 * (q[0] - 2.5) * (q[0] - 2.5)) || (q[0] > -4.4 && q[0] < -2.8 && q[1] > -0.5); },
     short: function (q) { return (q[0] > -3.2 && q[1] > 3.4 + 0.05 * (q[0] - 2.5) * (q[0] - 2.5)) || (q[0] > -4.2 && q[0] < -3.0 && q[1] > 0.5); },
-    stubble: function (q) { return (q[0] > -3.4 && q[1] > 2.8 + 0.05 * (q[0] - 2.5) * (q[0] - 2.5)) || (q[0] > -4.4 && q[0] < -3.0 && q[1] > 0); },
-    goatee: function (q) { return (q[0] > 2.4 && q[1] > 4.3) || (q[0] > 2.4 && q[1] > 3.5 && q[1] < 4.4); }
+    stubble: function (q) { return (q[0] > -3.0 && q[1] > 3.6 + 0.05 * (q[0] - 2.5) * (q[0] - 2.5)) || (q[0] > -4.2 && q[0] < -3.0 && q[1] > 1.0); },
+    goatee: function (q) { return (q[0] > 2.4 && q[1] > 4.3) || (q[0] > 2.4 && q[1] > 3.5 && q[1] < 4.4); },
+    moustache: function (q) { return q[0] > 2.6 && q[0] < 6.4 && q[1] > 3.7 && q[1] < 4.6; },
+    chin: function (q) {          // a thin moustache and a short beard on the chin
+      return (q[0] > 2.6 && q[0] < 6.4 && q[1] > 3.8 && q[1] < 4.5) || (q[0] > 1.6 && q[1] > 6.0) || (q[0] > 5.6 && q[1] > 4.4);
+    },
+    thick: function (q) {         // a big full beard, up the cheeks and below the jaw
+      return (q[0] > -3.8 && q[1] > 1.8 + 0.04 * (q[0] - 2.5) * (q[0] - 2.5)) || (q[0] > -4.6 && q[0] < -2.6 && q[1] > -1.2);
+    }
   };
 
   function drawHead(R, look, hx, hy, hr, face, Z) {
@@ -560,6 +597,11 @@
       var bt = look.beard === 'stubble' ? look.stubbleT : look.beardT;
       blob(0, 0, 0, 0, 9.25, bt, reg);
       blob(1.2, 4.4, 5.0, 5.4, 3.95, bt, reg);
+      if (look.beard === 'thick') {                       // the volume below the jaw line
+        blob(0.4, 6.4, 4.6, 7.6, 2.5, bt);
+        blob(-2.4, 4.0, 0.4, 7.0, 1.9, bt);
+        if (detail && !R.nes) [[1.2, 7.4], [3.2, 8.2], [-1.2, 5.8], [5.0, 7.0]].forEach(function (c) { blob(c[0], c[1], c[0] + 0.6, c[1] - 0.9, 0.3, flat(bt.shade)); });
+      }
     }
 
     // hair
@@ -639,6 +681,7 @@
     if (expr === 'shout') { R.dot(m[0] - 1, m[1] - 1, 3, 3, [110, 20, 20], 5); R.dot(m[0] - 1, m[1] - 1, 3, 1, white, 5); }
     else if (expr === 'grit') { R.dot(m[0] - 2, m[1] - 1, 4, 2, white, 5); R.dot(m[0] - 1, m[1] - 1, 1, 2, [150, 140, 140], 5); }
     else if (expr === 'grin') { R.dot(m[0] - 1, m[1] - 1, 3, 2, MOUTH, 5); R.dot(m[0] - 1, m[1] - 1, 3, 1, white, 5); }
+    else if (expr === 'smile') { R.dot(m[0] - 1, m[1], 3, 1, look.mouthC, 5); R.dot(m[0] - 2, m[1] - 1, 1, 1, look.mouthC, 5); R.dot(m[0] + 2, m[1] - 1, 1, 1, look.mouthC, 5); }
     else if (expr === 'ko' || expr === 'hurt') R.dot(m[0] - 1, m[1], 3, 2, [110, 20, 20], 5);
     else if (expr === 'cry' || expr === 'cry2') R.dot(m[0] - 1, m[1] - (expr === 'cry2' ? 1 : 0), 3, 2 + (expr === 'cry2' ? 1 : 0), [110, 20, 20], 5);   // wailing
     else R.dot(m[0] - 1, m[1], 2, 1, look.mouthC, 5);
@@ -674,7 +717,7 @@
         blob(x + 0.05, y - 0.45, x + 0.05, y - 0.45, 0.3, flat(WHITE));
         blob(x - 1.4, y - 1.05, x + 1.4, y - 1.05, 0.34, flat(DARK));   // upper lid
         var bi = [x + inner * 1.6, y - 2.0 + slant * 0.75], bo = [x - inner * 1.6, y - 2.7 - slant * 0.15];
-        blob(bi[0], bi[1], bo[0], bo[1], 0.62, brow);                  // thick brow
+        blob(bi[0], bi[1], bo[0], bo[1], look.browW || 0.62, brow);    // the brow (thick / thin per player)
       });
     }
     // nose
@@ -697,6 +740,9 @@
       blob(3.2, 4.4, 5.3, 4.4, 0.5, flat(WHITE));
     } else if (expr === 'fierce') {
       blob(3.0, 5.6, 4.3, 5.2, 0.36, line); blob(4.3, 5.2, 5.5, 5.6, 0.36, line);
+    } else if (expr === 'smile') {                       // closed-mouth smile: upturned corners, a hint of teeth
+      blob(2.7, 4.6, 3.5, 5.4, 0.36, line); blob(3.5, 5.4, 5.0, 5.4, 0.42, line); blob(5.0, 5.4, 5.8, 4.6, 0.36, line);
+      blob(3.6, 5.0, 4.9, 5.0, 0.28, flat(WHITE));
     } else {
       blob(3.1, 5.3, 5.4, 5.2, 0.36, line);
     }
@@ -708,10 +754,10 @@
   // ap = the player's appearance: { skin, hair, hairStyle, beard, expr, wrist, hairSide }
   function lookFor(teamData, isGK, captain, ap) {
     var k = teamData.kit, hairT = tone(ap.hair, 0.4, 0.25), skinT = tone(ap.skin, 0.28, 0.2);
-    var skinC = hexRgb(ap.skin), hairC = hexRgb(ap.hair);
+    var skinC = hexRgb(ap.skin), hairC = hexRgb(ap.hair), beardC = ap.beardColor ? hexRgb(ap.beardColor) : hairC;
     return {
       key: [teamData.id + (teamData.kitTag || ''), isGK ? 'G' : 'P', captain ? 'C' : '', ap.skin, ap.hair, ap.hairStyle,
-            ap.beard || '', ap.expr || '', ap.wrist ? 'w' : '', ap.hairSide || ''].join(','),
+            ap.beard || '', ap.expr || '', ap.wrist ? 'w' : '', ap.hairSide || '', ap.beardColor || '', ap.brow || '', ap.browColor || ''].join(','),
       gk: isGK, captain: captain,
       shirt: tone(isGK ? k.gkShirt : k.shirt, 0.4),
       shorts: tone(isGK ? '#303038' : k.shorts, 0.3),
@@ -728,9 +774,10 @@
       hair: hairT,
       buzzT: tone('#' + mix(hairC, skinC, 0.26).map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''), 0.35, 0.2),
       sideT: ap.hairSide ? tone(ap.hairSide, 0.35, 0.2) : null,
-      beardT: tone('#' + mix(hairC, skinC, 0.3).map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''), 0.3, 0.12),
-      stubbleT: flat(mix(skinT.shade, hairC, 0.42)),
-      browT: flat(mix(hairC, OUTLINE, 0.45)),
+      beardT: tone('#' + mix(beardC, skinC, ap.beardColor ? 0.12 : 0.3).map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''), 0.3, 0.12),
+      stubbleT: flat(mix(skinT.base, beardC, 0.26)),
+      browT: flat(mix(ap.browColor ? hexRgb(ap.browColor) : hairC, OUTLINE, 0.45)),
+      browW: ap.brow === 'thick' ? 0.85 : ap.brow === 'thin' ? 0.45 : 0.62,
       irisC: [72, 44, 26], mouthC: [150, 60, 50],
       boot: tone('#2a2a34', 0.4, 0.35),
       glove: tone('#f4f4f4', 0.25),
@@ -751,7 +798,8 @@
       hairSide: L.side || null,
       beard: L.beard || null,
       expr: L.expr || 'calm',
-      wrist: !!L.wrist
+      wrist: !!L.wrist,
+      beardColor: L.beardColor || null, brow: L.brow || null, browColor: L.browColor || null
     };
   }
 
