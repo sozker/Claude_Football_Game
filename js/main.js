@@ -190,6 +190,7 @@
         stats.goalInfo = [];
         m.scoreGoal = function (team, scorer) {
           var b = this.ball, gk = this.otherTeam(team).gk();
+          if (gk.saveCoolT > 0) stats.rebounds = (stats.rebounds || 0) + 1;   // scored while the keeper is still recovering
           stats.goalInfo.push((b.special || (b.shot && b.shot.duelGoal) ? 'SP' : b.shot ? 'SHOT' : 'LOOSE') +
             ' from=' + (b.shot ? Math.round(Math.abs(b.shot.fromX - this.otherTeam(team).ownGoalX())) : '-') +
             ' chk=' + (b.shot && b.shot.checked ? 1 : 0) + ' gk=' + gk.state + ' dy=' + Math.round(Math.abs(gk.y - b.y)) +
@@ -236,7 +237,7 @@
         var r = m.result();
         out.matches.push({ score: r.home + ' ' + r.homeScore + '-' + r.awayScore + ' ' + r.away, shots: r.shots,
           events: r.events.map(function (e) { return e.scorer + (e.own ? '(og)' : '') + ' ' + e.minute; }),
-          saves: m.saveStats, superStops: m.superStops, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
+          saves: m.saveStats, superStops: m.superStops, rebounds: stats.rebounds || 0, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
           superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null });
