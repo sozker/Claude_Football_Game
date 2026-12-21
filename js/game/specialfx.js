@@ -7,23 +7,29 @@
   var U = SKL.util, R = SKL.render;
   var PT = SKL.PITCH_TOP, VW = SKL.VIEW_W, VH = SKL.VIEW_H;
 
+  // Shapes snap to SNAP steps per logical pixel: the buffer resolution on the pitch (RES), and
+  // RES * the zoom inside the hi-res stamp the transformed shots are drawn in (see stamp()).
+  var SNAP = 2;
+  function sn(v) { return Math.round(v * SNAP) / SNAP; }
   function px(ctx, x, y, w, h, c) {
     ctx.fillStyle = c;
-    ctx.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h);
+    var x0 = sn(x), y0 = sn(y);
+    ctx.fillRect(x0, y0, Math.max(1 / SNAP, sn(x + w) - x0), Math.max(1 / SNAP, sn(y + h) - y0));
   }
   function disc(ctx, x, y, r, c) {
     ctx.fillStyle = c;
-    for (var dy = -r; dy <= r; dy += 0.5) {
+    var st = 1 / SNAP;
+    for (var dy = -r; dy <= r; dy += st) {
       var w = Math.sqrt(Math.max(0, r * r - dy * dy));
-      ctx.fillRect(Math.round((x - w) * 2) / 2, Math.round((y + dy) * 2) / 2, Math.round(w * 4) / 2, 0.5);
+      ctx.fillRect(sn(x - w), sn(y + dy), sn(w * 2), st);
     }
   }
   function line(ctx, x1, y1, x2, y2, c, w) {
-    var n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) * 2));
+    var n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) * SNAP));
     ctx.fillStyle = c; w = w || 0.5;
     for (var i = 0; i <= n; i++) {
       var t = i / n;
-      ctx.fillRect(Math.round((x1 + (x2 - x1) * t) * 2) / 2, Math.round((y1 + (y2 - y1) * t) * 2) / 2, w, w);
+      ctx.fillRect(sn(x1 + (x2 - x1) * t - w / 2 + 0.25), sn(y1 + (y2 - y1) * t - w / 2 + 0.25), w, w);
     }
   }
   // trail point -> screen
@@ -269,11 +275,12 @@
 
 
   // ===================================================== Turkey's signature shots: the ball turns into something
-  function ell(ctx, x, y, rx, ry, c) {                  // filled ellipse in half-pixel rows
+  function ell(ctx, x, y, rx, ry, c) {                  // filled ellipse in SNAP-pixel rows
     ctx.fillStyle = c;
-    for (var dy = -ry; dy <= ry; dy += 0.5) {
+    var st = 1 / SNAP;
+    for (var dy = -ry; dy <= ry; dy += st) {
       var w = rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry)));
-      ctx.fillRect(Math.round((x - w) * 2) / 2, Math.round((y + dy) * 2) / 2, Math.round(w * 4) / 2, 0.5);
+      ctx.fillRect(sn(x - w), sn(y + dy), sn(w * 2), st);
     }
   }
   // drawing in the shot's own frame: +x = the way it flies
@@ -294,47 +301,101 @@
   }
   function always() { return true; }
 
-  // ------------------------------------------------------------ BOZKURT VOLLEY: a grey wolf at full stretch
-  function wolfShape(f, body, snout, dark, stretch) {
-    f.e(-7, 0.5, 2.4, 1.6, body);                         // hind legs tucked into a nosecone
-    f.e(-2, 0, 6, 3, body);                               // body
-    f.e(-2, 1.6, 5, 1.2, snout);                          // pale belly fur
-    f.d(4.5, -1, 2.8, body);                              // head
-    f.r(5.5, -2.2, 4, 1.8, snout);                        // upper jaw / snout
-    f.r(6, 0.6, 3.2, 1, snout);                           // lower jaw, open
-    f.r(6.5, -0.4, 2.8, 1, dark);                         // the open mouth
-    f.r(8.6, -0.6, 0.5, 0.5, '#ffffff'); f.r(7.6, -0.6, 0.5, 0.5, '#ffffff');   // fangs
-    f.r(3, -4.6, 1, 1.8, body); f.r(4.3, -5, 1, 1.8, body);                     // ears
-    f.l(1, 2, 1 + stretch, 3.4, body, 1);                 // front legs reaching
+  // ------------------------------------------------------------ BOZKURT VOLLEY: a grey wolf leaping at full stretch
+  // Drawn with smooth paths (in the hi-res stamp): pointed ears, long open jaws, bushy tail,
+  // galloping legs. solid: one colour only (the ghost copies left along the trail).
+  function wolfDraw(ctx, x, y, d, k, ph, solid) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(d * k, k);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    function fill(c) { ctx.fillStyle = solid || c; ctx.fill(); }
+    function leg(x0, y0, x1, y1, x2, y2, c, w) {
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2);
+      ctx.strokeStyle = solid || c; ctx.lineWidth = w; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x2, y2, w * 0.75, w * 0.5, 0, 0, Math.PI * 2); fill(c);
+    }
+    var sw = Math.sin(ph), cw = Math.cos(ph);
+    var BODY = '#7a92b4', BACK = '#4c5c7a', PALE = '#eef4ff', DARK = '#1c2434';
+    // far legs (darker, behind the body)
+    leg(3, 1, 7 + sw, 4 + cw * 0.5, 9.5 + sw * 1.5, 5 + cw * 0.6, BACK, 1.5);
+    leg(-6, 1, -9 - sw, 4.5, -11.5 - sw * 1.5, 5.4, BACK, 1.6);
+    // bushy tail streaming back
+    ctx.beginPath(); ctx.moveTo(-8.2, -2.4);
+    ctx.quadraticCurveTo(-12, -5.2 - sw * 0.6, -17, -4.2 - sw);
+    ctx.quadraticCurveTo(-13, -1.6, -8.6, 0.2); ctx.closePath(); fill(BODY);
+    ctx.beginPath(); ctx.moveTo(-14.2, -4.4 - sw * 0.8); ctx.quadraticCurveTo(-15.8, -4.4, -17, -4.2 - sw);
+    ctx.quadraticCurveTo(-15.4, -3.0, -14, -3.0); ctx.closePath(); fill(PALE);
+    // body
+    ctx.beginPath(); ctx.moveTo(-9.4, -1.4);
+    ctx.quadraticCurveTo(-3, -5, 4, -3.4);
+    ctx.quadraticCurveTo(6.4, -3.2, 7.4, -1.6);
+    ctx.lineTo(7, 2.2);
+    ctx.quadraticCurveTo(0, 3.8, -6.4, 2.4);
+    ctx.quadraticCurveTo(-10, 1.8, -9.4, -1.4); fill(BODY);
+    // dark saddle along the back
+    ctx.beginPath(); ctx.moveTo(-8.6, -1.8); ctx.quadraticCurveTo(-3, -5, 4, -3.4);
+    ctx.quadraticCurveTo(-1, -2.6, -8.6, -0.6); ctx.closePath(); fill(BACK);
+    // pale chest and belly
+    ctx.beginPath(); ctx.moveTo(7.2, -0.6); ctx.lineTo(7, 2.2); ctx.quadraticCurveTo(0, 3.8, -5, 2.6);
+    ctx.quadraticCurveTo(0, 2.2, 4.4, 0.4); ctx.closePath(); fill(PALE);
+    // head: skull and long snout
+    ctx.beginPath(); ctx.moveTo(5, -3);
+    ctx.quadraticCurveTo(7.6, -5.4, 10.2, -4.2);
+    ctx.lineTo(14.4, -2.8); ctx.quadraticCurveTo(15.2, -2.4, 14.6, -1.7);
+    ctx.lineTo(10.4, -1.1); ctx.lineTo(8, 1.2);
+    ctx.quadraticCurveTo(6, 1.4, 5.4, 0); ctx.closePath(); fill(BODY);
+    ctx.beginPath(); ctx.moveTo(10.2, -2.4); ctx.lineTo(14.6, -1.8); ctx.lineTo(10.4, -1.1); ctx.closePath(); fill(PALE);   // pale muzzle
+    // open mouth and lower jaw
+    ctx.beginPath(); ctx.moveTo(10.2, -1.2); ctx.lineTo(14.2, -1.6); ctx.lineTo(13.6, 0.4); ctx.lineTo(9.6, 0.4); ctx.closePath(); fill(DARK);
+    ctx.beginPath(); ctx.moveTo(9.4, 0); ctx.lineTo(13.8, 0.2); ctx.quadraticCurveTo(13.4, 1.3, 12, 1.3);
+    ctx.lineTo(8, 1.3); ctx.closePath(); fill(PALE);
+    if (!solid) {
+      ctx.beginPath(); ctx.moveTo(13.2, -1.6); ctx.lineTo(13.7, -1.6); ctx.lineTo(13.4, -0.6); ctx.closePath(); fill('#ffffff');   // fangs
+      ctx.beginPath(); ctx.moveTo(11.8, -1.4); ctx.lineTo(12.3, -1.4); ctx.lineTo(12, -0.6); ctx.closePath(); fill('#ffffff');
+      ctx.beginPath(); ctx.moveTo(12.6, 0.2); ctx.lineTo(13.1, 0.2); ctx.lineTo(12.9, -0.6); ctx.closePath(); fill('#ffffff');
+      ctx.beginPath(); ctx.ellipse(14.6, -2.3, 0.6, 0.45, 0, 0, Math.PI * 2); fill(DARK);   // nose
+    }
+    // ears, pricked forward
+    ctx.beginPath(); ctx.moveTo(5.6, -3.4); ctx.lineTo(6.6, -7.6); ctx.lineTo(8.2, -4.4); ctx.closePath(); fill(BACK);
+    ctx.beginPath(); ctx.moveTo(7.6, -4.4); ctx.lineTo(9.2, -7.4); ctx.lineTo(9.8, -4.2); ctx.closePath(); fill(BODY);
+    if (!solid) {
+      ctx.beginPath(); ctx.moveTo(8.2, -4.5); ctx.lineTo(9.1, -6.4); ctx.lineTo(9.4, -4.4); ctx.closePath(); fill('#e0b8c0');   // inner ear
+      ctx.beginPath(); ctx.ellipse(10.2, -3.1, 0.9, 0.55, -0.2, 0, Math.PI * 2); fill('#ffc020');   // amber eye
+      ctx.beginPath(); ctx.ellipse(10.5, -3.1, 0.35, 0.4, 0, 0, Math.PI * 2); fill(DARK);
+      ctx.beginPath(); ctx.moveTo(9, -3.9); ctx.lineTo(11.4, -3.5); ctx.strokeStyle = DARK; ctx.lineWidth = 0.45; ctx.stroke();   // fierce brow
+      ctx.beginPath();                                    // fur streaks
+      ctx.moveTo(-6, -2.6); ctx.lineTo(-3.6, -3.4); ctx.moveTo(-2.4, -3.8); ctx.lineTo(0.4, -3.9); ctx.moveTo(-4.6, -0.8); ctx.lineTo(-2, -1.2);
+      ctx.strokeStyle = '#a8c0dc'; ctx.lineWidth = 0.4; ctx.stroke();
+    }
+    // near legs: front pair reaching, hind pair kicking back
+    leg(4, 1.2, 8 - sw, 3.6 - cw * 0.4, 11 - sw * 1.5, 3.4 - cw * 0.5, BODY, 1.6);
+    leg(-5.4, 1.4, -8 + sw, 3.4, -12 + sw * 1.5, 3.8, BODY, 1.8);
+    ctx.restore();
   }
   FX.WOLF = {
     tint: '#c8f0ff',
     hidden: always,
+    zoom: 2.2,
     update: function (m, b, s) {
-      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-1, 3), vx: -s.dir * U.rand(0.2, 0.8), vy: 0,
-        vz: U.rand(-0.1, 0.3), life: 10, float: true, fade: true, size: 1, color: U.chance(0.5) ? '#e8f8ff' : '#8ab8e0' });
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 14, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-1, 5), vx: -s.dir * U.rand(0.2, 0.8), vy: 0,
+        vz: U.rand(-0.1, 0.3), life: 12, float: true, fade: true, size: 1.5, color: U.chance(0.5) ? '#e8f8ff' : '#8ab8e0' });
     },
     behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
       var s = b.special, tr = b.trail, n = tr.length;
       if (s.t < 5) return;
-      var steps = [[3, '#4a5a70', 0.35], [2, '#6a9ccc', 0.55], [1, '#e8f8ff', 0.75]];   // slate tail, steel body, white snout
+      var steps = [[3, '#4a5a70', 0.25], [2, '#6a9ccc', 0.35], [1, '#c8e8ff', 0.45]];   // ghost wolves along the run
       for (var i = 0; i < steps.length; i++) {
         var tp0 = tr[Math.max(0, n - 1 - steps[i][0] * 2)]; if (!tp0) continue;
         var p = tp(tp0, camX, ox, oy);
         ctx.globalAlpha = steps[i][2];
-        frame(ctx, p[0], p[1], s.dir).e(-2, 0, 7, 3, steps[i][1]);
+        wolfDraw(ctx, p[0], p[1], s.dir, 0.8 * 2.2, m.tick * 0.9 - steps[i][0], steps[i][1]);
       }
       ctx.globalAlpha = 1;
     },
     front: function (ctx, m, b, sx, sy) {
-      var s = b.special, d = s.dir;
+      var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#60e0ff', '#d0d8e0'); return; }
-      var f = frame(ctx, sx, sy, d), st = Math.sin(m.tick * 0.9) * 1.2;
-      ctx.globalAlpha = 0.9; wolfShape(frame(ctx, sx - d * 0.5, sy - 0.5, d), '#fff4c0', '#fff4c0', '#fff4c0', 4);   // crescent-moon rim light
-      ctx.globalAlpha = 1;
-      wolfShape(f, '#6a8cb0', '#eef6ff', '#102030', 4 + st);
-      f.r(-6, -2.6, 2, 0.5, '#9ab8d8'); f.r(-3, -3, 2.5, 0.5, '#9ab8d8'); f.r(0.5, -2.8, 2, 0.5, '#9ab8d8');   // fur streaks
-      f.r(4.6, -2, 0.8, 0.6, '#ffd040');                   // amber eye
+      wolfDraw(ctx, sx, sy, s.dir, 0.8, m.tick * 0.9);
     }
   };
 
@@ -375,6 +436,7 @@
 
   // ------------------------------------------------------------ EVIL EYE RICOCHET: a spinning nazar bead
   FX.EYE = {
+    zoom: 2.5,
     tint: '#c0d8ff',
     hidden: always,
     update: function (m, b, s) {
@@ -458,6 +520,7 @@
 
   // ------------------------------------------------------------ COQ FOUDRE: a lightning rooster mid-stride
   FX.ROOSTER = {
+    zoom: 2.5,
     tint: '#fff8c0',
     hidden: always,
     update: function (m, b, s) {
@@ -534,6 +597,7 @@
 
   // ------------------------------------------------------------ GARGOUILLE DIVE: a stone gargoyle, wings spread
   FX.GARGOYLE = {
+    zoom: 2.5,
     tint: '#c0c0d0',
     hidden: always,
     update: function (m, b, s) {
@@ -571,6 +635,7 @@
 
   // ------------------------------------------------------------ TOURBILLON D'OR: a spinning gilded ironwork vortex
   FX.GOLD = {
+    zoom: 2.5,
     tint: '#fff0c0',
     hidden: always,
     update: function (m, b, s) {
@@ -652,6 +717,7 @@
 
   // ------------------------------------------------------------ CONDOR ANDINO: a broad-winged condor with its shadow below
   FX.CONDOR = {
+    zoom: 2.5,
     tint: '#e0e0e8',
     hidden: always,
     update: function (m, b, s) {
@@ -684,6 +750,7 @@
 
   // ------------------------------------------------------------ TANGO CORTADO: a crimson rose in filigree ribbons
   FX.TANGO = {
+    zoom: 2.5,
     tint: '#ffd0d8',
     hidden: always,
     update: function (m, b, s) {
@@ -736,6 +803,7 @@
     }
   }
   FX.JAGUAR = {
+    zoom: 2.5,
     tint: '#ffe0a0',
     hidden: always,
     update: function (m, b, s) {
@@ -762,6 +830,7 @@
 
   // ------------------------------------------------------------ SAMBA TAMBORIM: a spinning carnival drum with feather plumes
   FX.TAMBORIM = {
+    zoom: 2.5,
     tint: '#e0ffe8',
     hidden: always,
     update: function (m, b, s) {
@@ -851,6 +920,7 @@
   // ===================================================== England's signature shots
   // ------------------------------------------------------------ LIONHEART VOLLEY: a charging heraldic lion
   FX.LION = {
+    zoom: 2.5,
     tint: '#fff0c0',
     hidden: always,
     update: function (m, b, s) {
@@ -882,6 +952,7 @@
 
   // ------------------------------------------------------------ BIG BEN CHIME: a bronze bell with a racing clock face
   FX.BIGBEN = {
+    zoom: 2.5,
     tint: '#ffe0b0',
     hidden: always,
     update: function (m, b, s) {
@@ -907,6 +978,7 @@
 
   // ------------------------------------------------------------ EXCALIBUR STRIKE: a silver broadsword down the lane
   FX.SWORD = {
+    zoom: 2.5,
     tint: '#e0f4ff',
     hidden: always,
     update: function (m, b, s) {
@@ -936,6 +1008,7 @@
 
   // ------------------------------------------------------------ THAMES FOGGER: fog lit by one amber gas-lamp eye
   FX.FOG = {
+    zoom: 2.5,
     tint: '#e0e8f0',
     hidden: always,
     update: function (m, b, s) {
@@ -961,6 +1034,7 @@
   // ===================================================== Italy's signature shots
   // ------------------------------------------------------------ GLADIATORE SCUDO: a crimson Roman shield, eagle boss
   FX.SHIELD = {
+    zoom: 2.5,
     tint: '#ffd0d0',
     hidden: always,
     update: function (m, b, s) {
@@ -986,6 +1060,7 @@
 
   // ------------------------------------------------------------ VESUVIO BLAST: a molten boulder with an ash plume
   FX.VESUVIO = {
+    zoom: 2.5,
     tint: '#ffb080',
     hidden: always,
     update: function (m, b, s) {
@@ -1118,6 +1193,7 @@
 
   // ------------------------------------------------------------ FLAMENCO HEEL: spinning castanets and ribbons
   FX.FLAMENCO = {
+    zoom: 2.5,
     tint: '#ffd8c0',
     hidden: always,
     behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
@@ -1146,6 +1222,7 @@
 
   // ------------------------------------------------------------ SAGRADA SPIRE: a stained-glass spire on a sunbeam
   FX.SPIRE = {
+    zoom: 2.5,
     tint: '#fff0c0',
     hidden: always,
     behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
@@ -1176,6 +1253,7 @@
 
   // ------------------------------------------------------------ KATANA FLASH: a drawn blade and a cyan crescent slash
   FX.KATANA = {
+    zoom: 2.5,
     tint: '#e0f8ff',
     hidden: always,
     behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
@@ -1209,6 +1287,7 @@
 
   // ------------------------------------------------------------ KOI CASCADE: a tricolour koi on a waterfall ribbon
   FX.KOI = {
+    zoom: 2.5,
     tint: '#d0fff8',
     hidden: always,
     behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
@@ -1250,6 +1329,7 @@
     disc(ctx, x, y, 0.8, edge);
   }
   FX.SHURIKEN = {
+    zoom: 2.5,
     tint: '#d0e8ff',
     hidden: always,
     front: function (ctx, m, b, sx, sy) {
@@ -1266,6 +1346,7 @@
 
   // ------------------------------------------------------------ KITSUNE MIRAGE: a fox mask with fox-fire tails
   FX.KITSUNE = {
+    zoom: 2.5,
     tint: '#d8e0ff',
     hidden: always,
     update: function (m, b, s) {
@@ -1290,6 +1371,64 @@
     }
   };
 
+  // ------------------------------------------------- hi-res stamp for the transformed shots
+  // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
+  // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the
+  // move's colour and a dark outline so it reads clearly against grass, sand and crowds.
+  var ZOOM = 2, BOX_W = 44, BOX_H = 30;   // box: half-size around the ball, in the shot's own units
+  var stampC = null, silC = null, glowC = null;
+  function canv(c, w, h) {
+    if (!c) c = document.createElement('canvas');
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return c;
+  }
+  // draws fn(ctx, x, y) zoomed by z around (x, y) onto ctx, with outline/glow when asked
+  function stamp(ctx, x, y, z, fn, glow, outline) {
+    var res = (R.RES || 2) * z, W = Math.ceil(BOX_W * 2 * res), H = Math.ceil(BOX_H * 2 * res);
+    stampC = canv(stampC, W, H);
+    var sc = stampC.getContext('2d');
+    sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, W, H);
+    sc.imageSmoothingEnabled = false;
+    sc.setTransform(res, 0, 0, res, BOX_W * res, BOX_H * res);   // (0,0) = the ball
+    var keep = SNAP; SNAP = res;
+    try { fn(sc, 0, 0); } finally { SNAP = keep; sc.globalAlpha = 1; }
+    var dx = x - BOX_W * z, dy = y - BOX_H * z, dw = BOX_W * 2 * z, dh = BOX_H * 2 * z;
+    ctx.imageSmoothingEnabled = false;
+    if (glow || outline) {
+      silC = canv(silC, W, H); glowC = canv(glowC, W, H);
+      var s1 = silC.getContext('2d'), g1 = glowC.getContext('2d');
+      [[s1, outline || '#000'], [g1, glow || '#000']].forEach(function (q) {
+        var c = q[0]; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+        c.drawImage(stampC, 0, 0); c.globalCompositeOperation = 'source-in';
+        c.fillStyle = q[1]; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
+      });
+      var o, a;
+      if (glow) {
+        ctx.globalAlpha = 0.35;
+        for (a = 0; a < 8; a++) { o = 2.2; ctx.drawImage(glowC, dx + Math.cos(a * 0.785) * o, dy + Math.sin(a * 0.785) * o, dw, dh); }
+      }
+      if (outline) {
+        ctx.globalAlpha = 1;
+        for (a = 0; a < 8; a++) { o = 0.75; ctx.drawImage(silC, dx + Math.cos(a * 0.785) * o, dy + Math.sin(a * 0.785) * o, dw, dh); }
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(stampC, dx, dy, dw, dh);
+  }
+  FX.ZOOM = ZOOM;
+  // called by draw.js for every special in flight (behind the ball / in front of it)
+  FX.drawBehind = function (ctx, m, b, fx, sx, sy, camX, ox, oy) {
+    SNAP = R.RES || 2;
+    fx.behind(ctx, m, b, sx, sy, camX, ox, oy);
+  };
+  FX.drawFront = function (ctx, m, b, fx, sx, sy, camX, ox, oy, zoom) {
+    var s = b.special, z = zoom || fx.zoom || ZOOM;
+    if (!fx.hidden) { SNAP = R.RES || 2; fx.front(ctx, m, b, sx, sy, camX, ox, oy); return; }
+    var settled = s.t >= 5;
+    stamp(ctx, sx, sy, z, function (c, x, y) { fx.front(c, m, b, x, y, camX, ox, oy); },
+      settled ? s.def.color : null, settled ? '#0c0c14' : null);
+  };
+
   // ----------------------------------------------------------------- CUT-IN
   FX.drawCutin = function (ctx, m, alpha) {
     var c = m.cutin, def = c.def, p = c.p;
@@ -1310,15 +1449,30 @@
     // shooter at 3x size sliding in
     var e = Math.min(1, (t - 3) / 7); e = 1 - (1 - e) * (1 - e);
     var fx = -60 + 170 * Math.max(0, e);
-    var pose = t < dur - 14 ? 'windup' : 'overhead';
+    var pose = t < dur - 22 ? 'windup' : 'overhead';
     var facing = p.facing;
     var keep = p.facing; p.facing = 1;
     SKL.Draw.player(ctx, p, fx, by + bandH - 8, p.team.data.kit, { pose: pose, scale: 3 });
     p.facing = keep;
     if (pose === 'overhead') {
-      var bt = (t - (dur - 14)) * 0.9;
-      disc(ctx, fx + 60 + bt * 8, by + bandH / 2 - 10, 18, def.color);
-      SKL.Sprites.drawBall(ctx, fx + 60 + bt * 8, by + bandH / 2 - 10, t, FX[def.id] && FX[def.id].tint, 3);
+      var bt = (t - (dur - 22)) * 0.9, sfx = FX[def.id];
+      var cx = fx + 60 + bt * 6, cy = by + bandH - 32, shown = false;
+      if (sfx && sfx.front && sfx.hidden) {             // the ball has already become the creature: show it big
+        try {
+          var fake = { x: 0, y: 0, z: 0, vx: 4, vy: 0, spin: t, trail: [],
+            special: { id: def.id, def: def, t: 24, dir: 1, travel: 60 } };
+          SNAP = R.RES || 2;
+          ctx.save(); ctx.beginPath(); ctx.rect(0, by + 2, VW, bandH - 4); ctx.clip();   // keep it inside the band
+          ctx.globalAlpha = 0.5; disc(ctx, cx, cy, 30, def.color); ctx.globalAlpha = 1;
+          try { FX.drawFront(ctx, m, fake, sfx, cx, cy, 0, 0, 0, 4.5); } finally { ctx.restore(); }
+          shown = true;
+        } catch (e) { shown = false; }
+      }
+      if (!shown) {
+        SNAP = R.RES || 2;
+        disc(ctx, cx, cy, 18, def.color);
+        SKL.Sprites.drawBall(ctx, cx, cy, t, sfx && sfx.tint, 3);
+      }
     }
     // special name
     var tx = VW + 120 - 200 * Math.min(1, Math.max(0, (t - 5) / 6));

@@ -391,13 +391,13 @@
     if (b.special && visible0) {         // pulsing aura in the special's colour
       ctx.globalAlpha = 0.25 + 0.15 * Math.sin(m.tick * 0.9);
       ctx.fillStyle = b.special.def.color;
-      for (var ay = -9; ay <= 9; ay += 0.5) {
-        var aw = Math.sqrt(81 - ay * ay);
-        ctx.fillRect(Math.round((sx - aw) * 2) / 2, Math.round((sy + ay) * 2) / 2, Math.round(aw * 4) / 2, 0.5);
+      for (var ay = -12; ay <= 12; ay += 0.25) {
+        var aw = Math.sqrt(144 - ay * ay);
+        ctx.fillRect(Math.round((sx - aw) * 4) / 4, Math.round((sy + ay) * 4) / 4, Math.round(aw * 8) / 4, 0.25);
       }
       ctx.globalAlpha = 1;
     }
-    if (fx && fx.behind) fx.behind(ctx, m, b, sx, sy, camX, ox, oy);
+    if (fx && fx.behind) SKL.SpecialFX.drawBehind(ctx, m, b, fx, sx, sy, camX, ox, oy);
     var visible = !(fx && fx.hidden && fx.hidden(m, b));
     var bsp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
     if (!b.special && b.shot && bsp > 3.5 && !b.owner) {             // a struck shot: speed lines behind the ball
@@ -417,8 +417,8 @@
       }
       ctx.globalAlpha = 1;
     }
-    if (visible) SKL.Sprites.drawBall(ctx, sx, sy, b.spin, fx && fx.tint ? fx.tint : null);
-    if (fx && fx.front) fx.front(ctx, m, b, sx, sy, camX, ox, oy);
+    if (visible) SKL.Sprites.drawBall(ctx, sx, sy, b.spin, fx && fx.tint ? fx.tint : null, b.special ? 1.5 : 1);   // a special ball is drawn bigger (drawing only)
+    if (fx && fx.front) SKL.SpecialFX.drawFront(ctx, m, b, fx, sx, sy, camX, ox, oy);
   }
 
   function ballSprite(sx, sy, spin, tint) {
@@ -558,7 +558,7 @@
 
     // particles
     m.particles.forEach(function (q) { drawParticle(q, q.x - camX + ox, PT + q.y + oy - q.z); });
-    if (m.superSave && SKL.SuperSave) SKL.SuperSave.drawWorld(ctx, m, camX, ox, oy, PT);
+    if (m.superSave && SKL.SuperSave) { ctx.save(); SKL.SuperSave.drawWorld(ctx, m, camX, ox, oy, PT); ctx.restore(); }
 
     SKL.Env.drawSky(ctx, m, camX, ox, oy, PT, rect);
     if (SKL.debug) drawDebug(m, camX);

@@ -217,6 +217,12 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **Super saves**: every keeper has his own signature move for stopping a special shot (16 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
+- **Big, clear effects**: a shot that turns the ball into something (Bozkurt's wolf, the macaw, the bull, the ferry...)
+  draws it 2-2.5 times bigger than before at the full screen resolution, with a dark outline and a glow in the move's
+  colour; the shooter's cut-in shows the creature large as it flies off. Other specials draw the ball bigger with a wider
+  aura. Every super save shows a big element emblem (flames, water, wind, sparks, stars, steel, smoke, leaves, cape)
+  behind the keeper in its cut-in and around him on the pitch, and its shields, arcs and shockwaves are bigger and bolder.
+  This is drawing only: the ball's size and physics are unchanged.
   Dev: `#special=COMET&ss=TIDE_WALL` plays a given one (ids in `js/data/supersaves.js`).
 - **CPU formations**: against a clearly stronger side the CPU lines up 2-2-1 (it may go 1-2-2 against a weak one).
   During the match it goes 1-2-2 when chasing a goal and 2-2-1 to protect a late lead ("TUR SWITCH TO 1-2-2").

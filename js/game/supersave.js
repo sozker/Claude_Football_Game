@@ -296,6 +296,130 @@
   }
   function S_out(gk) { return gk.facing || 1; }
 
+  // ----------------------------------------------------------------- element emblems
+  // A big themed motif for each move's element, drawn with smooth paths at the full buffer
+  // resolution: behind the keeper in the cut-in (r ~ 50) and around him on the pitch (r ~ 20).
+  // ring: leave the middle open (on the pitch, so the keeper stays visible).
+  function emblem(ctx, d, x, y, r, t, ring) {
+    var c1 = d.color, c2 = d.color2, k = r / 50, i, a;
+    ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    function tongue(ax, ay, h, w, col) {            // a flame tongue rising from (ax, ay)
+      ctx.beginPath(); ctx.moveTo(ax - w, ay);
+      ctx.quadraticCurveTo(ax - w * 1.1, ay - h * 0.55, ax + w * 0.3, ay - h);
+      ctx.quadraticCurveTo(ax + w * 0.2, ay - h * 0.5, ax + w, ay);
+      ctx.quadraticCurveTo(ax, ay + w * 0.6, ax - w, ay); ctx.fillStyle = col; ctx.fill();
+    }
+    function star(cx, cy, ro, ri, rot, col) {
+      ctx.beginPath();
+      for (var j = 0; j < 10; j++) { var rr = j % 2 ? ri : ro, aa = rot + j * Math.PI / 5; ctx.lineTo(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr); }
+      ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    }
+    function bolt(x0, y0, ang, len, col, w) {
+      ctx.beginPath(); ctx.moveTo(x0, y0);
+      var px = x0, py = y0, n = 5;
+      for (var j = 1; j <= n; j++) {
+        var f = j / n, off = (j % 2 ? 1 : -1) * len * 0.12;
+        px = x0 + Math.cos(ang) * len * f - Math.sin(ang) * off; py = y0 + Math.sin(ang) * len * f + Math.cos(ang) * off;
+        ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+    }
+    var r0 = ring ? r * 0.55 : 0;
+    switch (d.fx) {
+      case 'flame': case 'lava':
+        for (i = 0; i < 9; i++) {
+          a = (i - 4) * 0.36; var fl = 1 + 0.18 * Math.sin(t * 0.8 + i * 1.7);
+          var fx0 = Math.sin(a) * (r0 + r * 0.5), fy0 = r * 0.55 - Math.abs(a) * r * 0.25;
+          tongue(fx0, fy0, r * 1.1 * fl * (1 - Math.abs(a) * 0.35), r * 0.2, c1);
+          tongue(fx0, fy0, r * 0.75 * fl * (1 - Math.abs(a) * 0.35), r * 0.12, c2);
+          if (!ring) tongue(fx0, fy0, r * 0.4 * fl, r * 0.06, '#fff4b0');
+        }
+        if (d.fx === 'lava') for (i = 0; i < 6; i++) {
+          a = t * 0.3 + i * 1.05; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.9, -r * 0.2 + Math.sin(a) * r * 0.5, r * 0.07, 0, 7);
+          ctx.fillStyle = '#ffd040'; ctx.fill();
+        }
+        break;
+      case 'water':
+        for (i = 0; i < 3; i++) {
+          var wr = r * (0.6 + i * 0.22) + (t * 1.5 % 8) * k;
+          ctx.beginPath(); ctx.arc(0, 0, wr, Math.PI * 0.15, Math.PI * 0.85, true);
+          ctx.strokeStyle = i % 2 ? c2 : c1; ctx.lineWidth = r * 0.09; ctx.stroke();
+        }
+        for (i = 0; i < 7; i++) {                       // droplets
+          a = -Math.PI / 2 + (i - 3) * 0.42; var dr = r * (0.95 + 0.1 * Math.sin(t * 0.6 + i));
+          var dx = Math.cos(a) * dr, dy = Math.sin(a) * dr;
+          ctx.beginPath(); ctx.moveTo(dx, dy - r * 0.14); ctx.quadraticCurveTo(dx + r * 0.08, dy, dx, dy + r * 0.07);
+          ctx.quadraticCurveTo(dx - r * 0.08, dy, dx, dy - r * 0.14); ctx.fillStyle = i % 2 ? '#ffffff' : c2; ctx.fill();
+        }
+        break;
+      case 'wind':
+        for (i = 0; i < 4; i++) {
+          a = t * 0.25 + i * Math.PI / 2;
+          ctx.beginPath();
+          for (var j = 0; j <= 20; j++) { var f = j / 20, rr = r0 + r * (0.25 + 0.8 * f); ctx.lineTo(Math.cos(a + f * 2.6) * rr, Math.sin(a + f * 2.6) * rr * 0.75); }
+          ctx.strokeStyle = i % 2 ? c2 : c1; ctx.lineWidth = r * 0.08; ctx.stroke();
+        }
+        break;
+      case 'sparks': case 'bolt':
+        for (i = 0; i < 8; i++) {
+          a = i * Math.PI / 4 + (t >> 1) * 0.3;
+          bolt(Math.cos(a) * (r0 + r * 0.25), Math.sin(a) * (r0 + r * 0.25), a, r * 0.85, i % 2 ? c2 : c1, r * 0.07);
+          if (!ring) bolt(Math.cos(a) * r * 0.25, Math.sin(a) * r * 0.25, a, r * 0.85, '#ffffff', r * 0.025);
+        }
+        break;
+      case 'gold': case 'star':
+        for (i = 0; i < 12; i++) {                      // rays
+          a = i * Math.PI / 6 + t * 0.05;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.08) * (r0 + r * 0.3), Math.sin(a - 0.08) * (r0 + r * 0.3));
+          ctx.lineTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
+          ctx.lineTo(Math.cos(a + 0.08) * (r0 + r * 0.3), Math.sin(a + 0.08) * (r0 + r * 0.3)); ctx.closePath();
+          ctx.fillStyle = i % 2 ? c2 : c1; ctx.fill();
+        }
+        if (!ring) star(0, 0, r * 0.55, r * 0.24, -Math.PI / 2 + t * 0.04, c1);
+        for (i = 0; i < 5; i++) { a = t * 0.15 + i * 1.26; star(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.7, r * 0.12, r * 0.05, a, '#ffffff'); }
+        break;
+      case 'steel':
+        ctx.beginPath();
+        for (i = 0; i < 6; i++) { a = i * Math.PI / 3 + Math.PI / 6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+        ctx.closePath(); ctx.strokeStyle = c1; ctx.lineWidth = r * 0.16; ctx.stroke();
+        ctx.strokeStyle = c2; ctx.lineWidth = r * 0.05; ctx.stroke();
+        for (i = 0; i < 6; i++) { a = i * Math.PI / 3 + Math.PI / 6; ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r, r * 0.08, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); }
+        var sh = (t * 3 % 40) / 40;                    // a glint running across
+        ctx.beginPath(); ctx.moveTo(-r + sh * 2 * r, -r); ctx.lineTo(-r + sh * 2 * r + r * 0.2, -r);
+        ctx.lineTo(-r + sh * 2 * r - r * 0.3, r); ctx.lineTo(-r + sh * 2 * r - r * 0.5, r); ctx.closePath();
+        ctx.globalAlpha *= 0.5; ctx.fillStyle = '#ffffff'; ctx.fill();
+        break;
+      case 'smoke':
+        for (i = 0; i < 9; i++) {
+          a = i * 0.7 + t * 0.08; var sr = r * (0.22 + 0.06 * Math.sin(t * 0.3 + i));
+          ctx.beginPath(); ctx.arc(Math.cos(a) * (r0 + r * 0.6), Math.sin(a) * r * 0.65, sr, 0, 7);
+          ctx.fillStyle = i % 2 ? c1 : c2; ctx.fill();
+        }
+        break;
+      case 'leaf':
+        for (i = 0; i < 10; i++) {
+          a = t * 0.12 + i * 0.63; var lr = r0 + r * (0.45 + 0.45 * ((i * 37) % 10) / 10);
+          ctx.save(); ctx.translate(Math.cos(a) * lr, Math.sin(a) * lr * 0.8); ctx.rotate(a + 1.2);
+          ctx.beginPath(); ctx.moveTo(-r * 0.16, 0); ctx.quadraticCurveTo(0, -r * 0.1, r * 0.16, 0); ctx.quadraticCurveTo(0, r * 0.1, -r * 0.16, 0);
+          ctx.fillStyle = i % 2 ? c1 : c2; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-r * 0.14, 0); ctx.lineTo(r * 0.14, 0); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = r * 0.015; ctx.stroke();
+          ctx.restore();
+        }
+        break;
+      case 'cape':
+        if (ring) break;                              // on the pitch the move draws its own cape
+        for (i = 0; i < 2; i++) {
+          var sw = Math.sin(t * 0.3 + i * 1.5) * 0.4, cr = r * (1 - i * 0.3);
+          ctx.beginPath(); ctx.moveTo(-cr * 0.2, -cr);
+          ctx.quadraticCurveTo(cr * (1 + sw), -cr * 0.4, cr * (0.7 + sw), cr * 0.9);
+          ctx.quadraticCurveTo(0, cr * 0.6, -cr * (0.8 - sw), cr * 0.8);
+          ctx.quadraticCurveTo(-cr * 0.5, 0, -cr * 0.2, -cr); ctx.fillStyle = i ? c2 : c1; ctx.fill();
+        }
+        break;
+    }
+    ctx.restore();
+  }
+
   // ----------------------------------------------------------------- drawing
   SKL.SuperSave = {
     // world-space effects (shields, afterimages, spin streaks, lightning), drawn over the players
@@ -311,6 +435,11 @@
           ctx.globalAlpha = 0.12 + i * 0.05;
           SKL.Draw.player(ctx, gk, q.x - camX + ox, PT + q.y + oy - q.z, null, { pose: q.pose[0], frame: q.pose[1] });
         });
+        ctx.globalAlpha = 1;
+      }
+      if (t <= CONTACT + 8) {                         // the element swirling around him (open in the middle)
+        ctx.globalAlpha = 0.6 * Math.min(1, (t - INTRO) / 6);
+        emblem(ctx, d, sx, sy - 10, 20, t, true);
         ctx.globalAlpha = 1;
       }
       var v = d.variant;
@@ -334,12 +463,12 @@
       }
       if (v === 'lance' && t <= CONTACT + 2) {      // a lance of light out in front
         var lf = -S.goalDir, ly = sy - 10;
-        ctx.fillStyle = d.color2; ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 26), ly, 20, 1);
-        ctx.fillStyle = d.color; ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 24), ly - 1, 18, 0.5); ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 24), ly + 1, 18, 0.5);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + lf * 26 - 1, ly - 1, 2, 3);
+        ctx.fillStyle = d.color2; ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 34), ly - 0.5, 28, 2);
+        ctx.fillStyle = d.color; ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 32), ly - 1.5, 26, 0.75); ctx.fillRect(Math.min(sx + lf * 6, sx + lf * 32), ly + 1.75, 26, 0.75);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(sx + lf * 40, ly + 0.5); ctx.lineTo(sx + lf * 33, ly - 3); ctx.lineTo(sx + lf * 33, ly + 4); ctx.closePath(); ctx.fill();
       }
       if (v === 'matador' && t > INTRO + APPROACH * 0.4 && t < CONTACT + 10) {   // the cape sweeps through the ball's path
-        var cf = U.clamp((t - INTRO - APPROACH * 0.4) / (APPROACH * 0.6 + 10), 0, 1), cw = 18;
+        var cf = U.clamp((t - INTRO - APPROACH * 0.4) / (APPROACH * 0.6 + 10), 0, 1), cw = 26;
         var ang = (-0.9 + 1.8 * cf) * S.side;
         var hx = sx - S.goalDir * 3, hy = sy - 14;
         ctx.fillStyle = d.color; ctx.globalAlpha = 0.95;
@@ -354,53 +483,60 @@
         var a = Math.min(1, (t - INTRO) / 6) * (t > CONTACT + 14 ? (T - t) / 10 : 1);
         var cx = sx - S.goalDir * 9, cy = sy - 12, pulse = t >= CONTACT && t < CONTACT + 8 ? (t - CONTACT) : 0;
         ctx.globalAlpha = 0.25 * a; ctx.fillStyle = d.color;
-        ctx.beginPath(); ctx.ellipse(cx, cy, 5 + pulse * 0.4, 16 + pulse, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 0.8 * a; ctx.strokeStyle = d.color2; ctx.lineWidth = 0.75;
-        ctx.beginPath(); ctx.ellipse(cx, cy, 5 + pulse * 0.4, 16 + pulse, 0, 0, Math.PI * 2); ctx.stroke();
-        for (var h = -12; h <= 12; h += 6) { ctx.beginPath(); ctx.moveTo(cx - 3, cy + h); ctx.lineTo(cx + 3, cy + h + 2); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(cx, cy, 8 + pulse * 0.6, 24 + pulse * 1.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = d.color2; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 8 + pulse * 0.6, 24 + pulse * 1.5, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 6 + pulse * 0.6, 21 + pulse * 1.5, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = d.color2; ctx.lineWidth = 1;
+        for (var h = -18; h <= 18; h += 6) { ctx.beginPath(); ctx.moveTo(cx - 4, cy + h); ctx.lineTo(cx + 4, cy + h + 3); ctx.stroke(); }
         ctx.globalAlpha = 1;
       }
       if (fxk === 'cyclone' && v !== 'heel' && t <= CONTACT + 6) {     // wind spiral around him
-        ctx.strokeStyle = d.color2; ctx.lineWidth = 0.75;
+        ctx.lineWidth = 1.5; ctx.lineCap = 'round';
         for (var i = 0; i < 3; i++) {
           var a0 = t * 0.7 + i * 2.1;
-          ctx.globalAlpha = 0.7;
-          ctx.beginPath(); ctx.ellipse(sx, sy - 10, 12, 5, 0, a0, a0 + 1.6); ctx.stroke();
+          ctx.globalAlpha = 0.85; ctx.strokeStyle = i % 2 ? d.color : d.color2;
+          ctx.beginPath(); ctx.ellipse(sx, sy - 10 - i * 4, 18, 7, 0, a0, a0 + 1.9); ctx.stroke();
         }
         ctx.globalAlpha = 1;
       }
       if (fxk === 'fists' && t >= CONTACT && t < CONTACT + 10) {   // shockwave lines off the fists
-        ctx.strokeStyle = d.color2; ctx.lineWidth = 1;
-        for (var j = 0; j < 6; j++) {
-          var aa = -Math.PI / 2 + (j - 2.5) * 0.35 + (S.goalDir > 0 ? Math.PI * 0.15 : -Math.PI * 0.15), r0 = 6 + (t - CONTACT) * 2;
-          ctx.beginPath(); ctx.moveTo(bx + Math.cos(aa) * r0, by + Math.sin(aa) * r0); ctx.lineTo(bx + Math.cos(aa) * (r0 + 6), by + Math.sin(aa) * (r0 + 6)); ctx.stroke();
+        ctx.strokeStyle = d.color2; ctx.lineWidth = 1.75; ctx.lineCap = 'round';
+        for (var j = 0; j < 8; j++) {
+          var aa = -Math.PI / 2 + (j - 3.5) * 0.3 + (S.goalDir > 0 ? Math.PI * 0.15 : -Math.PI * 0.15), r0 = 6 + (t - CONTACT) * 2;
+          ctx.beginPath(); ctx.moveTo(bx + Math.cos(aa) * r0, by + Math.sin(aa) * r0); ctx.lineTo(bx + Math.cos(aa) * (r0 + 10), by + Math.sin(aa) * (r0 + 10)); ctx.stroke();
         }
       }
       if (fxk === 'scissor' && t > INTRO + APPROACH * 0.5 && t < CONTACT + 8) {   // the boot's arc
-        ctx.strokeStyle = d.color; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.85;
-        ctx.beginPath(); ctx.arc(sx, sy - 12, 13, -Math.PI * 0.9, -Math.PI * 0.1); ctx.stroke();
-        ctx.strokeStyle = d.color2; ctx.lineWidth = 0.5;
-        ctx.beginPath(); ctx.arc(sx, sy - 12, 15, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+        ctx.strokeStyle = d.color; ctx.lineWidth = 3; ctx.globalAlpha = 0.85; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(sx, sy - 12, 19, -Math.PI * 0.9, -Math.PI * 0.1); ctx.stroke();
+        ctx.strokeStyle = d.color2; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(sx, sy - 12, 22, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.arc(sx, sy - 12, 19, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke();
         ctx.globalAlpha = 1;
       }
       if (d.fx === 'bolt' && t >= CONTACT - 6 && t < CONTACT + 10) {   // crackling lightning off the head
-        ctx.strokeStyle = (t & 1) ? d.color2 : d.color; ctx.lineWidth = 0.75;
-        for (var q = 0; q < 3; q++) {
+        ctx.strokeStyle = (t & 1) ? d.color2 : d.color; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+        for (var q = 0; q < 4; q++) {
           var x = bx, y = by; ctx.beginPath(); ctx.moveTo(x, y);
-          for (var s = 0; s < 4; s++) { x += U.rand(-6, 6); y += U.rand(-7, 2); ctx.lineTo(x, y); }
+          for (var s = 0; s < 5; s++) { x += U.rand(-9, 9); y += U.rand(-10, 3); ctx.lineTo(x, y); }
           ctx.stroke();
         }
       }
       if (d.fx === 'cape' && v !== 'matador' && t > INTRO && t < CONTACT + 6) {            // a red cape sweeping behind
         ctx.fillStyle = d.color; ctx.globalAlpha = 0.8;
-        var w = Math.sin((t - INTRO) / APPROACH * Math.PI) * 12;
-        ctx.beginPath(); ctx.moveTo(sx, sy - 16); ctx.quadraticCurveTo(sx + S.goalDir * w, sy - 10, sx + S.goalDir * (w + 4), sy - 2);
+        var w = Math.sin((t - INTRO) / APPROACH * Math.PI) * 18;
+        ctx.beginPath(); ctx.moveTo(sx, sy - 20); ctx.quadraticCurveTo(sx + S.goalDir * w, sy - 12, sx + S.goalDir * (w + 6), sy);
         ctx.lineTo(sx, sy - 6); ctx.closePath(); ctx.fill();
         ctx.globalAlpha = 1;
       }
       if (t >= CONTACT && t < CONTACT + 3) {                            // contact flash on the ball
         ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.9;
-        ctx.beginPath(); ctx.arc(bx, by, 9 - (t - CONTACT) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, 13 - (t - CONTACT) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(bx, by, 10 + (t - CONTACT) * 6, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     },
@@ -422,6 +558,7 @@
       if (bandH < 60) return;
       var e = Math.min(1, (t - 3) / 7); e = 1 - (1 - e) * (1 - e);
       var fx = VW + 60 - 118 * Math.max(0, e);
+      ctx.globalAlpha = 0.9; emblem(ctx, d, fx, by + bandH / 2 - 2, 60, t, false); ctx.globalAlpha = 1;
       var keep = gk.facing; gk.facing = -1;
       var hidden = gk.ssHidden; gk.ssHidden = false;
       SKL.Draw.player(ctx, gk, fx, by + bandH - 8, null, { pose: t < INTRO - 12 ? 'gkready' : 'gkjump', scale: 3 });
@@ -433,6 +570,7 @@
       R.text(gk.team.data.name, Math.max(tx, 8), by + 60, SKL.UI.teamColor(gk.team.data));
       if (t > INTRO - 4) { ctx.globalAlpha = Math.min(1, (t - (INTRO - 4)) / 4) * 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
     },
+    emblem: emblem,
     INTRO: INTRO, T: T
   };
 })();

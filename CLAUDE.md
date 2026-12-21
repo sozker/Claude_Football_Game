@@ -178,4 +178,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `hiRes` switch is gone). `drawCard` and `Sprites.draw` scale Z by RES/2, `drawBall` builds the ball at the drawn size
   (`res` up to 8), `nameCanvas` is built at the buffer resolution (font 13*RES/2 px, outline RES/2 px thick, cache key
   includes RES). The bitmap font is still drawn with logical-pixel blocks on purpose.
+- 2026-12-21 (user: make the wolf of Bozkurt Volley clearly visible, enhance all supers): specialfx.js primitives snap to
+  `SNAP` steps (RES on the pitch). `FX.drawFront` draws a hidden (transformed) shot's `front` into an offscreen stamp at
+  zoom `fx.zoom || FX.ZOOM` (2; 2.2-2.5 for small/detailed ones) and buffer resolution, then glow (def.color) + dark
+  outline; draw.js calls `FX.drawBehind/drawFront`. WOLF is redrawn with canvas paths (`wolfDraw`). The shooter cut-in
+  shows the creature at zoom 4.5 (clipped to the band) from `dur - 22`. Visible specials: ball drawn at 1.5x, aura r 12.
+  supersave.js: `emblem(ctx, d, x, y, r, t, ring)` per `d.fx` (also `SKL.SuperSave.emblem`), r 60 behind the keeper in
+  the cut-in, r 20 ring around him in play; world effects scaled ~1.5x with thicker lines; drawWorld wrapped in save/restore.
+  Contact sheets: scratch scripts render every FX / emblem. 60 fps headless.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
