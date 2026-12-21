@@ -367,6 +367,39 @@ SKL.SPECIALS = {
     }
   };
 
+  // 5. A baguette lance: a needle-thin, dead-straight drive at chest height. It slips between defenders it only grazes
+  //    (a puff of flour); one standing square in its line can chest it dead. Off the keeper's gloves its springy crust
+  //    pops up and sideways into the six-yard box, unless he is square to it and smothers the tip.
+  SKL.SPECIALS.BAGUETTE = {
+    name: 'BAGUETTE LANCE', speed: 7.6, power: 8, cost: 20, color: '#e8b060', trail: 'baguette', blockText: ' CHESTS IT DEAD!',
+    path: function () { return { z: 9 }; },              // waist-to-chest high, no drop, no curve
+    hitDefender: function (match, p, ball, s) {
+      var inLine = Math.abs(p.y - ball.y) <= 2.5;        // the hitbox is long and very thin
+      if (!inLine || p.z > 1 || p.state === 'slide') {   // grazed: flour dust, the shot carries on
+        s.grazes = (s.grazes || 0) + 1;
+        for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: U.rand(6, 14), vx: U.rand(-0.6, 0.6), vy: U.rand(-0.4, 0.4), vz: U.rand(0, 0.6),
+          life: U.randInt(12, 20), float: true, fade: true, size: 1.5, color: i % 3 ? '#fff4dc' : '#e8c890' });
+        match.textPop(p, 'FLOURED!', '#fff0c8');
+        return true;
+      }
+      var still = Math.abs(p.vx) + Math.abs(p.vy) < 0.3;  // holding the central lane early: a solid chest block
+      if (U.chance(still ? 0.35 : 0.12)) { s.chest = true; return 'block'; }
+      s.grazes = (s.grazes || 0) + 1;
+      match.textPop(p, 'SLICED PAST!', '#fff0c8');
+      return true;                                       // no knockback armour either way: nobody is knocked over
+    },
+    keeperMod: function (match, gk, s) {
+      gk.lanceSquare = Math.abs(gk.y - match.ball.y) < 4;  // square to the tip
+      return gk.lanceSquare ? 0.15 : 0;
+    },
+    onParry: function (match, gk, ball, D) {
+      if (gk.lanceSquare) { gk.lanceSquare = false; return 'held'; }   // both hands on the tip: snapped out of the air
+      var side = U.pick([-1, 1]);
+      ball.kick(gk, -D.goalDir * U.rand(1.2, 2.2), side * U.rand(2.2, 3.6), U.rand(4.2, 6));   // springy crust: up and sideways
+      match.notice('CRUSTY REBOUND!', '#ffe0a0', 70);
+    }
+  };
+
   // ---------------------------------------------------------------- Argentina's signature shots (one per forward)
   // 1. The Sun of May: dead straight, no drop. Its glare makes defenders in the lane flinch and keeps a keeper who
   //    parried it down for longer, leaving the rebound for a trailing striker.

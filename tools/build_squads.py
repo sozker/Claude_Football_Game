@@ -146,7 +146,7 @@ TEAMS = {
    'Manu Kon\u00e9': ('KON\u00c9', 8, L('longwavy', '#141010', '#4a2c1c', beard='chin', expr='calm', face={'chin': 0.3}, hair_x=[[-6.8, 0.0, -7.2, 8.5, 0.7, 'l'], [-5.0, 1.5, -5.2, 8.0, 0.7, 'l'], [-8.2, -2.0, -8.8, 6.0, 0.6, 'l']]), 'GOLD'),
    'Kylian Mbapp\u00e9': ('MBAPP\u00c9', 10, L('buzz', '#141010', '#8a5434', expr='smile', face={'ear': 1.25, 'jaw': 1.0, 'nose': 1.1}), 'ROOSTER'),
    'Ousmane Demb\u00e9l\u00e9': ('DEMB\u00c9L\u00c9', 11, L('buzz', '#141010', '#4a2c1c', beard='stubble', expr='smile', face={'jaw': 1.0, 'chin': 0.2, 'stub': 0.3}), 'GARGOYLE'),
-   'Marcus Thuram': ('THURAM', 15, L('buzz', '#141010', '#4a2c1c', beard='chin', expr='calm', face={'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}), 'VANISH'),
+   'Marcus Thuram': ('THURAM', 15, L('buzz', '#141010', '#4a2c1c', beard='chin', expr='calm', face={'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}), 'BAGUETTE'),
    'Michael Olise': ('OLISE', 7, L('long', '#141010', '#5a3424', beard='moustache', expr='calm', face={'chin': 0.3, 'jaw': 0.95}, hair_x=[[5.6, -7.0, 6.6, -1.0, 0.9], [-6.8, 0.0, -7.2, 8.5, 0.7, 'l'], [-4.8, 2.0, -5.0, 8.0, 0.7, 'l'], [5.6, -6.5, 6.4, -1.5, 0.35, 'l']]), 'TGV')}},
  'ITA': {'folder': 'Italy', 'captain': 'Nicol\u00f2 Barella', 'header': """    id: 'ITA', name: 'ITALY', shortName: 'ITA',
     kit: { shirt: '#1248a8', shirtDark: '#0b2d68', shorts: '#0d357c', socks: '#1248a8',
@@ -202,7 +202,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

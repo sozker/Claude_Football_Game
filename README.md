@@ -136,7 +136,11 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Gargouille Dive** (Dembélé): a stone gargoyle lofted high over the defence, then a steep spike down past the
     penalty spot (its violet shadow shows how high it is). Ground tackles can't touch it; an early jump can contest
     the top of the arc. A keeper who stepped out is caught by the drop; one who stayed back catches it.
-  - **Tourbillon d'Or** (Koné, midfielder; Thuram has Ghost Shot): a spinning gilded vortex bent round to the far post. If the keeper is covering it,
+  - **Baguette Lance** (Thuram): the ball becomes a crusty golden baguette, tip first, shedding flour and crumbs. A
+    needle-thin, dead-straight drive at chest height: it slips past defenders it only grazes (a puff of flour), but one
+    standing square in its line can chest it dead. It knocks nobody over. Off the keeper's gloves its springy crust pops
+    up and sideways into the six-yard box for a tap-in, unless he is square to it and smothers the tip.
+  - **Tourbillon d'Or** (Koné, midfielder): a spinning gilded vortex bent round to the far post. If the keeper is covering it,
     it hangs and orbits in the goalmouth, then swings to the other side. Its slipstream tugs defenders in and tangles
     slide tackles; a parry spins back to an attacker, but a composed keeper can smother it.
 - Argentina's forwards (Glaciar Moreno is not used yet: the squad has only three forwards):

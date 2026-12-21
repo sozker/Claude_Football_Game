@@ -723,6 +723,40 @@
     }
   };
 
+  // ------------------------------------------------------------ BAGUETTE LANCE: a golden baguette, tip first
+  FX.BAGUETTE = {
+    zoom: 2.4,
+    tint: '#f0c070',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t < 5) return;
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * U.rand(2, 10), y: b.y + U.rand(-1.5, 1.5), z: b.z + 5 + U.rand(-1, 1), vx: -s.dir * U.rand(0.2, 0.6),
+        vy: U.rand(-0.3, 0.3), vz: U.rand(-0.2, 0.3), life: U.randInt(10, 16), float: true, fade: true, size: U.chance(0.5) ? 1 : 0.5,
+        color: U.pick(['#fff4dc', '#f8e8c0', '#d89040', '#b87028']) });       // flour dust and crust crumbs
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special; if (s.t < 5) return;
+      ctx.globalAlpha = 0.3; ell(ctx, sx, PT + b.y + oy, 9, 1.2, '#101018'); ctx.globalAlpha = 1;   // its thin shadow
+      for (var i = 1; i <= 3; i++) { ctx.globalAlpha = 0.35 - i * 0.08; px(ctx, sx - s.dir * (10 + i * 5), sy - 0.5 + (i % 2) * 1.5, 6, 0.5, '#fff0c8'); }   // speed lines
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e8b060', '#fff4dc'); return; }
+      var f = frame(ctx, sx, sy, s.dir), glow = 0.6 + Math.sin(m.tick * 0.4) * 0.25;
+      f.e(-1, 0.6, 9, 2.4, '#8a4e18');                     // underside crust
+      f.e(-1, 0, 9, 2.2, '#c8822e');                       // warm ochre crust
+      f.e(-1.5, -0.8, 7.5, 1.0, '#e4a850');                // top highlight
+      f.e(7.6, 0.1, 2.2, 1.5, '#c07a2a');                  // the tapered tip, pointed down the line
+      f.e(9.2, 0.1, 1.1, 0.8, '#a8641e');
+      f.e(-9.4, 0.2, 1.4, 1.8, '#a8641e');                 // the blunt end
+      ctx.globalAlpha = glow;
+      for (var i = 0; i < 4; i++) f.l(-6 + i * 3.6, 0.9, -4.6 + i * 3.6, -1.3, '#fff0c8', 0.7);   // diagonal slashes, glowing cream
+      ctx.globalAlpha = 1;
+      for (var k = 0; k < 4; k++) f.r(-6.6 + k * 3.6, -0.2, 0.5, 0.5, '#fffaf0');
+    }
+  };
+
   // ===================================================== Argentina's signature shots
   // ------------------------------------------------------------ SOL DE MAYO: the sun disc with 32 rays, sawblade-spinning
   FX.SUN = {

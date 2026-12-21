@@ -248,7 +248,7 @@ SKL.TEAMS = [
         look: { style: 'curlytop', hair: '#141010', side: '#141010', skin: '#8a5a3a', beard: 'short', face: {'jaw': 1.05}, expr: 'calm' } },
       { name: 'Ousmane Demb\u00e9l\u00e9', short: 'DEMB\u00c9L\u00c9', num: 11, pos: 'FW', stats: { speed: 14, shoot: 13, tackle: 5, pass: 12, strength: 8, stamina: 12 }, traits: { obey: 12, aggro: 10, selfish: 10 }, special: 'GARGOYLE',
         look: { style: 'buzz', hair: '#141010', skin: '#4a2c1c', beard: 'stubble', face: {'jaw': 1.0, 'chin': 0.2, 'stub': 0.3}, expr: 'smile' } },
-      { name: 'Marcus Thuram', short: 'THURAM', num: 15, pos: 'FW', stats: { speed: 14, shoot: 12, tackle: 4, pass: 11, strength: 13, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'VANISH',
+      { name: 'Marcus Thuram', short: 'THURAM', num: 15, pos: 'FW', stats: { speed: 14, shoot: 12, tackle: 4, pass: 11, strength: 13, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'BAGUETTE',
         look: { style: 'buzz', hair: '#141010', skin: '#4a2c1c', beard: 'chin', face: {'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}, expr: 'calm' } }
     ]
   },
