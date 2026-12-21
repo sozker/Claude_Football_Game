@@ -188,8 +188,10 @@
     if (id) { ptr[e.pointerId] = { kind: 'btn', id: id }; press(id); return; }
     var md = mode(), cr = canvasRect();
     var onCanvas = cr && x >= cr.left && x <= cr.right && y >= cr.top && y <= cr.bottom;
-    // the stick: anywhere on the right half in a match; in menus only beside the screen (taps pick menu items)
-    var stickZone = md === 'game' ? x > vw * 0.5 : (x > vw * 0.5 && (!onCanvas || x > cr.right));
+    // the stick: anywhere on the right half in a match; in menus beside the screen (taps pick menu items) or on the
+    // stick's own ring. In full screen the game picture is wider and the ring lies over it: a touch there is still the stick.
+    var onRing = Math.hypot(x - L.stickHome.x, y - L.stickHome.y) <= L.R * 1.15;
+    var stickZone = md === 'game' ? x > vw * 0.5 : (x > vw * 0.5 && (!onCanvas || x > cr.right || onRing));
     if (stickZone && !stick && md !== 'watch') {
       var R = L.R, ox = Math.min(Math.max(x, vw * 0.5 + R), vw - R - safe.r), oy = Math.min(Math.max(y, R), vh - R);
       if (md !== 'game') { ox = L.stickHome.x; oy = L.stickHome.y; }

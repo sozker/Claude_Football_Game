@@ -158,4 +158,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   (`fanSprite`, poses sit / arms up / shout). HUD: `panel()`, `staminaBar()`, `portrait()` (player's own sprite clipped).
   Close-ups: `SKL.Draw.nesDim` (checker dither, no alpha) + `SKL.Draw.nesBand` (dark blue band, dark red when the move
   colour is blue, so black hair/outlines still read). Puddles/rain are solid NES colours too.
+- 2026-12-21 bug fix: in full screen the stick did nothing in menus. The game picture gets wider and the stick's
+  resting ring (`L.stickHome`) lay over it, so the touch counted as a menu tap. In menus a touch within 1.15R of
+  `stickHome` is now always the stick (`onRing` in `onDown`). Checked with Playwright at 915x340 / 915x412 / 932x430 /
+  1180x820 on title, mode and conditions.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
