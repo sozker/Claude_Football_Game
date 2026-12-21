@@ -298,8 +298,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - **Torn net**: super goals rip a hole in the net and the ball flies out the back. Each team has its own goal
   celebration (Japan: backflip, Turkey: knee slide); teammates run over and pile on.
 - **Difficulty** (title screen, LEVEL): EASY (the CPU never uses special shots), NORMAL, HARD.
-- **Play styles**: on the lineup screen (and at half time in the substitutions screen) press Left/Right on a player
-  to set FREE / PASS FIRST / SHOOT ON SIGHT (shown as P / S in the list).
+- **Play styles**: CPU players have a style from their traits (pass first, shoot on sight or free) that changes how
+  they play with the ball. Your own team has none to set: you control whoever has the ball.
 - **Lineup screen**: opens with START MATCH selected, so OK starts the match straight away. Each row shows the
   player's overall rating (0-100), and so does his stats card.
 - **Match conditions** (after choosing teams):

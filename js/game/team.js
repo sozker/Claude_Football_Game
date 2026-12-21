@@ -180,9 +180,6 @@
   };
 
   SKL.STYLES = ['FREE', 'PASS', 'SHOOT'];
-  SKL.STYLE_TAG = { FREE: '', PASS: 'PASS', SHOOT: 'SHOT' };
-  SKL.STYLE_COLOR = { FREE: '#808080', PASS: '#80e0ff', SHOOT: '#ff9060' };
-  SKL.nextStyle = function (s, d) { var L = SKL.STYLES, i = L.indexOf(s || 'FREE'); return L[(i + d + L.length) % L.length]; };
 
   SKL.Team = Team;
 })();

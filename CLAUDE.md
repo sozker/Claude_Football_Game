@@ -163,6 +163,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `stickHome` is now always the stick (`onRing` in `onDown`). Checked with Playwright at 915x340 / 915x412 / 932x430 /
   1180x820 on title, mode and conditions.
 - 2026-12-21 (user request): the lineup screen opens on START MATCH (`cursor = 13` in lineup.js `enter`), and shows
-  `SKL.playerOverall` in each row (right-aligned at x 152, `UI.ratingColor`) and on `UI.playerCard`. The play style in
-  the rows is now one letter (P / S) so the rating fits next to long names (CALHANOGLU + (C)).
+  `SKL.playerOverall` in each row (right-aligned at x 152, `UI.ratingColor`) and on `UI.playerCard`.
+- 2026-12-21: play styles removed from the lineup and half-time subs screens (user request). Since the human controls
+  whoever has the ball, the AI carrier logic (the only user of `p.style`) never runs for the human team, so the setting
+  did nothing. CPU teams still get automatic styles from traits in `Team` (team.js); the human team stays FREE.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

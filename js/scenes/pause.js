@@ -58,10 +58,6 @@
       var rows = this.subCol === 0 ? 8 : bench.length;
       if (I.pressed('up')) { this.subSel = (this.subSel + rows - 1) % rows; A.play('menuMove'); }
       if (I.pressed('down')) { this.subSel = (this.subSel + 1) % rows; A.play('menuMove'); }
-      if (this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5 && (I.pressed('left') || I.pressed('right'))) {
-        var sp0 = t.onField[this.subSel];                     // play style
-        sp0.style = SKL.nextStyle(sp0.style, I.pressed('left') ? -1 : 1); A.play('menuMove'); return;
-      }
       if (this.subCol === 0 && this.subSel === 6 && (I.pressed('left') || I.pressed('right'))) {
         this.cycleFormation(I.pressed('left') ? -1 : 1); A.play('menuMove'); return;
       }
@@ -141,7 +137,6 @@
         R.text(p.data.short, x + 24, y, p.subbedOff ? '#707070' : sel ? '#ffff60' : '#ffffff');
         if (p.subbedOff) R.text('OFF', x + 78, y, '#e06060');
         if (p === t.captain) R.text('C', x + 86, y, '#ffd800');
-        if (p.style && p.style !== 'FREE' && label !== 'SUB') R.text(p.style.charAt(0), x + 93, y, SKL.STYLE_COLOR[p.style]);
         var pct = p.staminaPct();
         R.rect(x + 100, y, 36, 7, '#000');
         R.rect(x + 101, y + 1, Math.round(34 * pct), 5, pct > 0.5 ? '#40e040' : pct > 0.25 ? '#e0c040' : '#e04040');
@@ -183,9 +178,9 @@
         R.text('SPECIAL: ' + (sp ? sp.name : '-'), 10, 180, sp ? sp.color : '#fff');
         R.text('ENERGY ' + Math.round(cur.staminaPct() * 100) + '%', 10, 192, '#80ff80');
       }
-      UI.hint(t.subsLeft() <= 0 && this.subCol === 0 ? 'NO SUBS LEFT  \u2190\u2192: STYLE  D: CAPTAIN  A: DONE'
+      UI.hint(t.subsLeft() <= 0 && this.subCol === 0 ? 'NO SUBS LEFT  D: CAPTAIN  A: DONE'
         : this.subCol === 1 ? 'CHOOSE WHO COMES ON   A: CANCEL'
-        : 'S: TAKE OFF  \u2190\u2192: STYLE  D: CAPTAIN  A: DONE');
+        : 'S: TAKE OFF  D: CAPTAIN  A: DONE');
     }
   };
 })();
