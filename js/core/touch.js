@@ -37,12 +37,19 @@
     safe = { l: parseFloat(st.paddingLeft) || 0, r: parseFloat(st.paddingRight) || 0,
              t: parseFloat(st.paddingTop) || 0, b: parseFloat(st.paddingBottom) || 0 };
     shownMode = mode();
-    SKL.render.view.sideReserve = T.active && shownMode !== 'menu' ? 0.1 : 0;   // menus use the whole width
+    var menu = shownMode === 'menu';
+    SKL.render.view.sideReserve = T.active && !menu ? 0.1 : 0;   // menus use the whole width
+    // menus: the back arrow and the Fullscreen button sit in the black strips beside the picture; when those are
+    // too narrow (16:9 phones, tablets), a band is kept free above the picture for them instead
+    var s0 = Math.min(vw / SKL.VIEW_W, vh / SKL.VIEW_H), strip0 = (vw - SKL.VIEW_W * s0) / 2;
+    var fsShown = !!document.getElementById('fsbtn');
+    SKL.render.view.topReserve = menu && (T.active || fsShown) && strip0 < ICON_COL ? (T.active ? MENU_BAND : 28) + safe.t : 0;
     SKL.render.fit();
     layout();
   }
 
   var shownMode = 'menu';
+  var ICON_COL = 92, MENU_BAND = 34;   // CSS px: side strip wide enough for the corner icons / the band above instead
   // ---- control positions (CSS px). r = button radius, R = stick radius.
   var L = {};
   function layout() {
@@ -72,9 +79,25 @@
     };
     // right thumb: the stick rests here (in a match it follows the thumb anywhere on the right)
     L.stickHome = { x: right - R * 1.75, y: bottom - R * 1.05 };   // in from the edge: easier for the right thumb
-    // the Fullscreen button (render.js): top-right corner; in a match under the pause button, in the side strip
-    var inMatch = T.active && shownMode !== 'menu';
-    SKL.render.placeFsButton(inMatch ? vw - right : 6 + safe.r, inMatch ? top + o * 2 + 8 : 6 + safe.t);
+    // corner icons. In a match the Fullscreen button (render.js) sits under the pause button in the side strip.
+    // In menus both sit beside the picture, or in the band above it (see resize), sized to fit.
+    var cr = canvasRect(), inMatch = T.active && shownMode !== 'menu';
+    var sideFree = cr ? cr.left : vw, topFree = cr ? cr.top : vh;
+    if (inMatch) SKL.render.placeFsButton(vw - right, top + o * 2 + 8, Math.max(40, sideFree - (vw - right) - 4));
+    else if (!T.active) {                // keyboard and mouse: top-right corner, in the band above the picture if there is one
+      var kh = Math.min(22, topFree - 4);
+      SKL.render.placeFsButton(6 + safe.r, topFree >= 20 ? Math.max(2, (topFree - kh) / 2) : 6 + safe.t, 160, topFree >= 20 ? kh : 0);
+    }
+    else if (sideFree >= ICON_COL) {
+      var rs = Math.min(o * 1.2, (sideFree - 2 * m) / 2);
+      L.btn.back = { x: left + rs, y: top + rs, r: rs, code: 'Escape', tap: true };
+      SKL.render.placeFsButton(6 + safe.r, 6 + safe.t, sideFree - 12 - safe.r);
+    } else {
+      var rb = Math.max(10, Math.min(o * 1.2, (topFree - safe.t - 6) / 2));
+      L.btn.back = { x: left + rb, y: safe.t + (topFree - safe.t) / 2, r: rb, code: 'Escape', tap: true };
+      var fh = Math.min(22, topFree - safe.t - 6);
+      SKL.render.placeFsButton(6 + safe.r, safe.t + Math.max(2, (topFree - safe.t - fh) / 2), 160, fh);
+    }
   }
 
   // ---- which controls are showing
@@ -108,6 +131,8 @@
     if (md === 'watch') return ['pause'];
     // menus: the back arrow, except where "back" means nothing (title, result, half time / full time)
     if (sc === S.title || sc === S.result || sc === S.match) return [];
+    var ts = SKL.Tournament && SKL.Tournament.state;   // the cup is over, or results are coming in: back does nothing
+    if (sc === S.tournament && ts && (ts.champion || ts.sim) && sc.view === 'main') return [];
     return ['back'];
   }
   var LABELS = {
@@ -127,7 +152,7 @@
     var l = LABELS[situation()];
     return l.sub && (id === 'shoot' || id === 'pass' || id === 'lob') ? l.sub : '';
   }
-  T.situation = situation; T.visibleButtons = function () { return visibleButtons(mode()); }; T.labelOf = labelOf;   // for tests
+  T.situation = situation; T.visibleButtons = function () { return visibleButtons(mode()); }; T.labelOf = labelOf; T.layout = function () { return L; };   // for tests
 
   // ---- pointers
   var ptr = {};              // pointerId -> { kind: 'btn'|'stick'|'tap', id, ... }
@@ -345,6 +370,8 @@
     requestAnimationFrame(draw);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, vw, vh);
+    var md0 = mode();
+    if ((md0 === 'menu') !== (shownMode === 'menu')) resize();   // menus and matches lay the screen out differently
     if (!T.active) return;
     var por = portrait();
     if (por !== wasPortrait) { wasPortrait = por; if (por) { releaseAll(); autoPause(); } }

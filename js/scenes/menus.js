@@ -119,10 +119,10 @@
       var l = typeof it.label === 'function' ? it.label() : it.label;
       return it.left || it.right ? l.replace(/\u2190 ?/g, '').replace(/ ?\u2192/g, '').replace(/\s+/g, ' ').trim() : l;
     });
-    var need = 0;
-    labels.forEach(function (l, i) { need = Math.max(need, R.textWidth(l) + (self.items[i].left ? 48 : 24)); });
+    var need = 0, pad = this.opts.pad === undefined ? 24 : this.opts.pad;
+    labels.forEach(function (l, i) { need = Math.max(need, R.textWidth(l) + (self.items[i].left ? 48 : pad)); });
     var w = cols === 1 ? Math.max(150, need) : Math.max(100, need);
-    w = Math.min(w, (VW - 12 - TB.GAP * (cols - 1)) / cols);
+    w = Math.min(w, ((this.opts.maxW || VW - 12) - TB.GAP * (cols - 1)) / cols);   // opts.maxW: the room the row may use
     var total = cols * w + (cols - 1) * TB.GAP, x0 = x - total / 2;
     this.rects = [];
     this.items.forEach(function (it, i) {
@@ -307,7 +307,7 @@
         ['', 'TEAM ORDERS (TOP LEFT)'],
         ['ATK DEF PRS', 'ALL ATTACK / ALL DEFEND / PRESS (AGAIN: OFF)'],
         ['II', 'PAUSE, SUBS, FORMATION'],
-        ['MENUS', 'TAP AN OPTION, SWIPE TO CHANGE PAGE OR VALUE, \u2190 BACK']
+        ['MENUS', 'TAP A BUTTON, SWIPE TO CHANGE, \u2190 BACK']
       ];
       var X = [8, 92, 188, 290], y = 26;
       rows.forEach(function (r) {

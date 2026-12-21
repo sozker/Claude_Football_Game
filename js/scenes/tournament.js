@@ -259,6 +259,7 @@
     UI.hint('S / A / ESC: BACK TO THE BRACKET', 'TAP TO GO BACK TO THE BRACKET');
   }
 
+  var CHAMP_X = 74, CHAMP_W = VW - 4 - 74;           // champion panel: the room right of the captain figure
   var scene = SKL.scenes.tournament = {
     renderScorers: renderScorersPage,
     enter: function () {
@@ -290,7 +291,7 @@
         items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.view = 'quit'; self.quit.sel = 0; } });
       }
-      this.menu = new UI.Menu(items, { cols: 3 });
+      this.menu = new UI.Menu(items, S.champion ? { cols: 3, maxW: CHAMP_W, pad: 12 } : { cols: 3 });
       this.choose = new UI.Menu([
         { label: '1 PLAYER VS CPU', action: function () { T.playUserMatch(false); } },
         { label: 'CPU VS CPU (WATCH)', action: function () { T.playUserMatch(true); } },
@@ -360,18 +361,19 @@
       R.rect(0, py, VW, VH - 12 - py, 'rgba(0,0,20,0.55)');
       if (S.champion) {
         var ct = SKL.teamById(S.champion), mine = S.champion === S.user;
-        var ctx2 = VW / 2 + 36;
-        R.text(mine ? 'CHAMPIONS!' : ct.name, ctx2, py + 3, '#ffd040', { align: 'center', scale: 2 });
-        R.text(mine ? 'THE CUP IS YOURS' : 'ARE THE CHAMPIONS', ctx2, py + 20, '#ffffff', { align: 'center' });
+        // the captain celebrates on the left; title, line and buttons share the room to his right
+        var ctx2 = CHAMP_X + CHAMP_W / 2, touch = UI.touch();
+        R.text(mine ? 'CHAMPIONS!' : ct.name, ctx2, py + (touch ? 2 : 3), '#ffd040', { align: 'center', scale: 2 });
+        R.text(mine ? 'THE CUP IS YOURS' : 'ARE THE CHAMPIONS', ctx2, py + (touch ? 18 : 20), '#ffffff', { align: 'center' });
         if (!this.capFig || this.capFig.team !== S.champion) {
           var cap = ct.players.filter(function (p) { return p.captain; })[0] || ct.players[1];
           var p = new SKL.Player(cap, { data: ct }); p.isCaptain = true; p.facing = 1;
           this.capFig = { team: S.champion, p: p };
         }
         var bob = Math.abs(Math.sin(t * 0.1)) * 6;
-        R.rect(48 - 12, 206, 24, 3, 'rgba(0,0,0,0.35)');
-        SKL.Draw.player(ctx, this.capFig.p, 48, 206 - bob, null, { pose: 'celebrate', frame: (t >> 4) & 1, scale: 2 });
-        this.menu.draw(ctx2, py + 31, 11);
+        R.rect(40 - 12, 206, 24, 3, 'rgba(0,0,0,0.35)');
+        SKL.Draw.player(ctx, this.capFig.p, 40, 206 - bob, null, { pose: 'celebrate', frame: (t >> 4) & 1, scale: 2 });
+        this.menu.draw(ctx2, py + (touch ? 39 : 31), 11);
       } else if (S.sim) {
         var cur = S.sim.cur && S.sim.cur.mt;
         R.text('RESULTS COMING IN' + '...'.slice(0, (t >> 4) % 4), VW / 2, py + 10, '#ffff60', { align: 'center' });

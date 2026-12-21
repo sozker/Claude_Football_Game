@@ -257,4 +257,13 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   (top-right; in a touch match under the pause button). While fullscreen, render.js holds a Screen Wake Lock (re-asked on
   visibilitychange) so phones don't dim/lock. Title FULLSCREEN item reads EXIT FULLSCREEN when full. With a mouse the
   button fades after 3 s without movement (`.idle`), since on a full-window canvas it lies over the HUD.
+- 2026-12-21 (user: tournament final screen buttons overlapped text / went off screen; check all menus): champion panel =
+  captain at x 40, title + buttons in `CHAMP_X`/`CHAMP_W` (menu opts `maxW`, `pad` in `UI.Menu.drawTouch`). Corner icons: in
+  menus the back arrow and `#fsbtn` sit in the side strips if they are >= `ICON_COL` 92 CSS px, else `render.view.topReserve`
+  keeps a band above the picture (`MENU_BAND` 34 touch, 28 keyboard; `fit()` uses a top margin) and the icons go there.
+  `placeFsButton(right, top, maxW, maxH)` shrinks the font (8-11 px) / wraps to fit (in a 16:9 match strip: 8 px). Back arrow
+  hidden on the cup screen when it is over or results are coming in. Checker: scratch `uicheck.js [w h] [touch|keys]` records
+  every R.text/nameText/buttonFrame/touchButton of one frame in 28 menu states and reports text under buttons, off-screen
+  buttons/text, overlapping texts and icons over the picture's text (clean at 915x412, 667x375, 740x360, 812x375, 1180x820,
+  keys 768x448 / 1280x720). `SKL.touch.layout()` exposes the control layout for it.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

@@ -23,7 +23,7 @@
     SKL.render.RES = RES;
   }
 
-  var view = { cssW: W, cssH: H, scale: 1, sideReserve: 0 };
+  var view = { cssW: W, cssH: H, scale: 1, sideReserve: 0, topReserve: 0 };
 
   // ---- Fit to any screen size -------------------------------------------
   function fit() {
@@ -33,14 +33,17 @@
     // scale relative to the logical 384x224 screen; snap to whole multiples of the
     // 2x buffer (in device pixels) when there is room, so pixels stay crisp
     // touch mode: keep a strip free at each side for the on-screen controls (touch.js sets view.sideReserve)
-    var side = Math.floor(ww * (view.sideReserve || 0));
-    var scale = Math.min((ww - 2 * side) / W, wh / H);
+    var side = Math.floor(ww * (view.sideReserve || 0)), top = view.topReserve || 0;
+    var scale = Math.min((ww - 2 * side) / W, (wh - top) / H);
     if (scale >= 2) scale = Math.floor(scale);   // whole logical-pixel multiples stay crisp
     if (scale <= 0) scale = 1;
     var cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);
     var dpr = window.devicePixelRatio || 1;
     screen.style.width = cssW + 'px';
     screen.style.height = cssH + 'px';
+    // touch menus on 16:9 phones: a band above the picture for the back arrow and the Fullscreen button
+    // (the page centres the canvas; a top margin of m moves it down by m / 2)
+    screen.style.marginTop = top && 2 * top > wh - cssH ? (2 * top - (wh - cssH)) + 'px' : '0px';
     screen.width = Math.max(1, Math.round(cssW * dpr));
     screen.height = Math.max(1, Math.round(cssH * dpr));
     sctx.imageSmoothingEnabled = false;
@@ -105,12 +108,27 @@
     window.addEventListener('pointermove', wake);
     wake();
   }
-  function fsLabel() { if (fsBtn) fsBtn.textContent = isFull() ? 'Exit Fullscreen' : 'Fullscreen'; }
-  // touch.js moves it left of the pause button during a match (right/top in CSS px)
-  function placeFsButton(right, top) {
+  function fsLabel() { if (fsBtn) { fsBtn.textContent = isFull() ? 'Exit Fullscreen' : 'Fullscreen'; if (lastPlace) placeFsButton.apply(null, lastPlace); } }
+  // touch.js places it (right/top in CSS px) and says how wide it may be (maxW): the font shrinks to fit,
+  // and "Exit Fullscreen" goes onto two lines when one is too wide
+  var lastPlace = null;
+  function placeFsButton(right, top, maxW, maxH) {
+    lastPlace = [right, top, maxW, maxH];
     if (!fsBtn) return;
-    fsBtn.style.right = Math.round(right) + 'px';
-    fsBtn.style.top = Math.round(top) + 'px';
+    var st = fsBtn.style, label = fsBtn.textContent || 'Fullscreen';
+    maxW = maxW || 160;
+    var cw = 0.62, padX = 12;                          // monospace: about 0.62 em a character
+    var fs = Math.max(8, Math.min(11, Math.floor((maxW - padX) / (10 * cw))));
+    var oneLine = label.length * cw * fs + padX <= maxW;
+    if (!oneLine && maxH && maxH < fs * 2.4 + 6) {      // no room for two lines: smaller, on one line
+      fs = Math.max(7, Math.min(fs, Math.floor((maxW - padX) / (label.length * cw)))); oneLine = true;
+    }
+    st.fontSize = fs + 'px';
+    st.whiteSpace = oneLine ? 'nowrap' : 'normal';
+    st.maxWidth = Math.floor(maxW) + 'px';
+    st.padding = (fs > 9 ? 3 : 2) + 'px ' + (fs > 9 ? 6 : 4) + 'px';
+    st.right = Math.round(right) + 'px';
+    st.top = Math.round(top) + 'px';
   }
 
   // Screen Wake Lock: phones dim and lock the screen when nobody touches it (e.g. watching CPU vs CPU).
