@@ -178,7 +178,7 @@
       if (this.msgT > 0) R.text(this.msg, 280, 172, '#ff8080', { align: 'center' });
       else if (!UI.touch()) UI.formationDiagram(this.formation, 250, 170, 60, 24, UI.teamColor(td));
       if (this.msgT <= 0 && this.cursor >= 2 && this.cursor <= 6 && this.order[this.cursor - 1] !== this.captain)
-        UI.touchButton('captain', 'MAKE CAPTAIN', 230, 182, 100, 13, '#ffc030');
+        UI.touchButton('captain', 'MAKE CAPTAIN', 228, 178, 104, 16, '#ffc030');
       UI.hint(this.picked >= 0 ? 'CHOOSE A PLAYER TO SWAP WITH   A: CANCEL' : 'S: PICK / SWAP   D: CAPTAIN   \u2190\u2192: FORMATION',
         this.picked >= 0 ? 'TAP A PLAYER TO SWAP WITH (TAP AGAIN TO CANCEL)' : 'TAP A PLAYER, THEN ANOTHER TO SWAP THEM');
     }

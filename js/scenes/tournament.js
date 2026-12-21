@@ -290,16 +290,16 @@
         items.push({ label: 'TOP SCORERS', action: function () { self.view = 'scorers'; } });
         items.push({ label: 'MAIN MENU', action: function () { self.view = 'quit'; self.quit.sel = 0; } });
       }
-      this.menu = new UI.Menu(items);
+      this.menu = new UI.Menu(items, { cols: 3 });
       this.choose = new UI.Menu([
         { label: '1 PLAYER VS CPU', action: function () { T.playUserMatch(false); } },
         { label: 'CPU VS CPU (WATCH)', action: function () { T.playUserMatch(true); } },
         { label: 'BACK', action: function () { self.view = 'main'; } }
-      ]);
+      ], { cols: 3 });
       this.quit = new UI.Menu([
         { label: 'NO, KEEP PLAYING', action: function () { self.view = 'main'; } },
         { label: 'YES, QUIT TOURNAMENT', action: function () { self.leave(); } }
-      ]);
+      ], { cols: 2 });
     },
     leave: function () {
       T.state = null;
@@ -379,7 +379,7 @@
       } else if (this.view === 'choose' || this.view === 'quit') {
         var mn = this.view === 'choose' ? this.choose : this.quit;
         if (this.view === 'quit') R.text('QUIT THIS TOURNAMENT?', VW / 2, py + 4, '#ff8080', { align: 'center' });
-        mn.draw(VW / 2, this.view === 'choose' ? py + 6 : py + 20, 12);
+        mn.draw(VW / 2, this.view === 'choose' ? py + (UI.touch() ? 26 : 6) : py + 20, 12);
       } else {
         var um = T.userMatch(), rn = ROUND_NAMES[S.round];
         if (um) {
@@ -389,7 +389,7 @@
           R.text(S.eliminated ? SKL.teamById(S.user).name + ' ARE OUT' : rn + 'S', VW / 2, py + 4, S.eliminated ? '#ff8080' : '#ffffff', { align: 'center' });
           R.text('CONTINUE TO PLAY THE ' + rn + (S.round < 2 ? 'S' : ''), VW / 2, py + 14, '#c0c0c0', { align: 'center' });
         }
-        this.menu.draw(VW / 2, py + 28, 11);
+        this.menu.draw(VW / 2, py + (UI.touch() ? 34 : 28), 11);
       }
       UI.hint(S.sim ? 'PLEASE WAIT' : 'ARROWS: CHOOSE   S: OK   A / ESC: BACK', S.sim ? 'PLEASE WAIT' : 'TAP TO CHOOSE');
     }

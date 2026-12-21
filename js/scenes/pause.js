@@ -115,16 +115,17 @@
       SKL.Draw.match(ctx, this.match);
       R.rect(0, 0, VW, VH, 'rgba(0,0,20,0.65)');
       if (this.view === 'menu') {
-        R.box(VW / 2 - 100, 40, 200, 130, '#102050', '#ffffff');
+        var bw = UI.touch() ? 320 : 200;
+        R.box(VW / 2 - bw / 2, 40, bw, 130, '#102050', '#ffffff');
         R.text('PAUSED', VW / 2, 48, '#ffff60', { align: 'center', scale: 2 });
-        this.menu.draw(VW / 2, 74, 15);
+        this.menu.draw(VW / 2, UI.touch() ? 82 : 74, 15);
         UI.hint('ARROWS: CHOOSE   S: OK   ESC: RESUME', 'TAP TO CHOOSE   \u2190 TOP LEFT: RESUME');
       } else if (this.view === 'quit') {
         R.box(VW / 2 - 100, 70, 200, 70, '#102050', '#ffffff');
         R.text('QUIT THIS MATCH?', VW / 2, 84, '#ffffff', { align: 'center' });
         if (UI.touch()) {                                  // two big buttons to tap
-          R.rect(VW / 2 - 58, 102, 52, 18, this.quitSel === 0 ? 'rgba(255,255,64,0.3)' : 'rgba(255,255,255,0.1)');
-          R.rect(VW / 2 + 6, 102, 52, 18, this.quitSel === 1 ? 'rgba(255,255,64,0.3)' : 'rgba(255,255,255,0.1)');
+          UI.buttonFrame(VW / 2 - 58, 101, 52, 18, this.quitSel === 0);
+          UI.buttonFrame(VW / 2 + 6, 101, 52, 18, this.quitSel === 1);
         }
         R.text('YES', VW / 2 - 32, 108, this.quitSel === 0 ? '#ffff40' : '#808080', { align: 'center' });
         R.text('NO', VW / 2 + 32, 108, this.quitSel === 1 ? '#ffff40' : '#808080', { align: 'center' });
@@ -203,7 +204,7 @@
         R.text('ENERGY ' + Math.round(cur.staminaPct() * 100) + '%', 10, 192, '#80ff80');
       }
       if (this.subCol === 0 && this.subSel >= 1 && this.subSel <= 5 && t.onField[this.subSel] !== t.captain)
-        UI.touchButton('captain', 'MAKE CAPTAIN', 272, 189, 100, 13, '#ffc030');
+        UI.touchButton('captain', 'MAKE CAPTAIN', 268, 187, 104, 16, '#ffc030');
       UI.hint(t.subsLeft() <= 0 && this.subCol === 0 ? 'NO SUBS LEFT  D: CAPTAIN  A: DONE'
         : this.subCol === 1 ? 'CHOOSE WHO COMES ON   A: CANCEL'
         : 'S: TAKE OFF  D: CAPTAIN  A: DONE',

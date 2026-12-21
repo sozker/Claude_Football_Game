@@ -50,8 +50,10 @@
     if (!UI.touch()) { delete tbtn[id]; return; }
     tbtn[id] = { x: x, y: y, w: w, h: h, at: performance.now() };   // only buttons drawn just now count
     color = color || '#40d060';
+    R.rect(x + 1, y + h, w, 2, 'rgba(0,0,0,0.45)');
     R.rect(x, y, w, h, color);
-    R.rect(x + 1, y + 1, w - 2, h - 2, 'rgba(0,0,0,0.55)');
+    R.rect(x + 1, y + 1, w - 2, h - 2, '#141c30');
+    R.rect(x + 1, y + 1, w - 2, Math.max(1, Math.round(h / 8)), 'rgba(255,255,255,0.2)');
     R.text(label, x + w / 2, y + Math.round((h - 7) / 2), color, { align: 'center', shadow: false });
   };
   UI.touchTap = function (id) {
@@ -90,6 +92,7 @@
     return false;
   };
   UI.Menu.prototype.draw = function (x, y, spacing) {
+    if (UI.touch()) return this.drawTouch(x, y);
     spacing = spacing || 14;
     var self = this;
     this.rects = [];
@@ -105,6 +108,43 @@
       }
       R.text(label, x, y + i * spacing, on ? '#ffff40' : '#ffffff', { align: 'center' });
     });
+  };
+
+  // Touch screens: every item is a framed button, spaced out, in opts.cols columns (default: 2 when
+  // there are more than 4 items). A "\u2190 value \u2192" item gets \u25C0 / \u25B6 end caps: tap one to change the value.
+  var TB = { RH: 27, BH: 18, GAP: 10 };
+  UI.Menu.prototype.drawTouch = function (x, y) {
+    var n = this.items.length, cols = this.opts.cols || (n > 4 ? 2 : 1), self = this;
+    var labels = this.items.map(function (it) {
+      var l = typeof it.label === 'function' ? it.label() : it.label;
+      return it.left || it.right ? l.replace(/\u2190 ?/g, '').replace(/ ?\u2192/g, '').replace(/\s+/g, ' ').trim() : l;
+    });
+    var need = 0;
+    labels.forEach(function (l, i) { need = Math.max(need, R.textWidth(l) + (self.items[i].left ? 48 : 24)); });
+    var w = cols === 1 ? Math.max(150, need) : Math.max(100, need);
+    w = Math.min(w, (VW - 12 - TB.GAP * (cols - 1)) / cols);
+    var total = cols * w + (cols - 1) * TB.GAP, x0 = x - total / 2;
+    this.rects = [];
+    this.items.forEach(function (it, i) {
+      var bx = Math.round(x0 + (i % cols) * (w + TB.GAP)), by = Math.round(y + Math.floor(i / cols) * TB.RH - 6);
+      self.rects.push({ x: bx, y: by, w: w, h: TB.BH });
+      UI.buttonFrame(bx, by, w, TB.BH, i === self.sel, it.disabled);
+      if (it.left || it.right) {                         // end caps for changing the value
+        R.rect(bx + 2, by + 2, 18, TB.BH - 4, 'rgba(255,255,255,0.14)');
+        R.rect(bx + w - 20, by + 2, 18, TB.BH - 4, 'rgba(255,255,255,0.14)');
+        R.text('\u25C0', bx + 11, by + 6, '#ffd84a', { align: 'center', shadow: false });
+        R.text('\u25B6', bx + w - 11, by + 6, '#ffd84a', { align: 'center', shadow: false });
+      }
+      R.text(labels[i], bx + w / 2, by + 6, it.disabled ? '#707070' : i === self.sel ? '#ffff60' : '#ffffff', { align: 'center' });
+    });
+  };
+  // a raised button: light rim, dark-blue face, a shine on top and a shadow underneath
+  UI.buttonFrame = function (x, y, w, h, on, off) {
+    R.rect(x + 1, y + h, w, 2, 'rgba(0,0,0,0.45)');                     // drop shadow
+    R.rect(x, y, w, h, off ? '#505060' : on ? '#ffe040' : '#8fb0ff');
+    R.rect(x + 1, y + 1, w - 2, h - 2, off ? '#202028' : on ? '#3a3410' : '#18306a');
+    R.rect(x + 1, y + 1, w - 2, 2, off ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.22)');   // shine
+    R.rect(x + 1, y + h - 3, w - 2, 2, 'rgba(0,0,0,0.3)');
   };
 
   // A preview figure using the real player sprite.
@@ -197,16 +237,17 @@
       R.text('6-A-SIDE BRAWL FOOTBALL', VW / 2, 90, '#ffffff', { align: 'center' });
       // two players passing a ball
       var jp = SKL.teamById('JPN'), tr = SKL.teamById('TUR');
+      var fy = UI.touch() ? 204 : 150;                  // touch: the two players stand below the buttons
       if (jp && tr) {
-        UI.figure(ctx, jp, jp.players[3], 70, 150, false, 1, t);
-        UI.figure(ctx, tr, tr.players[3], VW - 70, 150, false, -1, t);
+        UI.figure(ctx, jp, jp.players[3], 70, fy, false, 1, t);
+        UI.figure(ctx, tr, tr.players[3], VW - 70, fy, false, -1, t);
         var ph = (t % 120) / 120, bx = ph < 0.5 ? U.lerp(80, VW - 80, ph * 2) : U.lerp(VW - 80, 80, (ph - 0.5) * 2);
-        var bz = Math.sin((ph < 0.5 ? ph * 2 : (ph - 0.5) * 2) * Math.PI) * 30;
-        R.rect(bx - 3, 149, 6, 2, 'rgba(0,0,0,0.35)');
-        SKL.Draw.setCtx(ctx); SKL.Draw.ball(bx, 150 - bz, t * 0.3);
+        var bz = Math.sin((ph < 0.5 ? ph * 2 : (ph - 0.5) * 2) * Math.PI) * (UI.touch() ? 14 : 30);
+        R.rect(bx - 3, fy - 1, 6, 2, 'rgba(0,0,0,0.35)');
+        SKL.Draw.setCtx(ctx); SKL.Draw.ball(bx, fy - bz, t * 0.3);
       }
-      this.menu.draw(VW / 2, 112, 13);
-      UI.hint('ARROWS: MOVE   S / ENTER: OK   F: FULLSCREEN   M: SOUND', 'TAP AN OPTION   TAP \u2190 \u2192 OR SWIPE TO CHANGE');
+      this.menu.draw(VW / 2, UI.touch() ? 108 : 112, 13);
+      UI.hint('ARROWS: MOVE   S / ENTER: OK   F: FULLSCREEN   M: SOUND', 'TAP A BUTTON   TAP \u25C0 \u25B6 OR SWIPE TO CHANGE');
       R.text('V1.2', VW - 4, VH - 22, '#808080', { align: 'right', shadow: false });
     }
   };
@@ -436,7 +477,7 @@
         R.text('\u25C0', ax - 72, 96, '#ffff60', { align: 'center', scale: 2 });
         R.text('\u25B6', ax + 72, 96, '#ffff60', { align: 'center', scale: 2 });
         var okL = cup ? 'START CUP \u25B6' : this.step === 0 ? 'NEXT \u25B6' : 'OK \u25B6';
-        UI.touchButton('teamOk', okL, ax - 40, 196, 80, 13);
+        UI.touchButton('teamOk', okL, ax - 45, 194, 90, 16);
       }
       UI.hint('\u2190 \u2192: CHANGE TEAM   S: OK   A / ESC: BACK', 'TAP \u25C0 \u25B6 OR SWIPE TO CHANGE TEAM');
     }
@@ -489,12 +530,13 @@
       }
       R.rect(px - 1, py - 1, pw + 2, 1, '#ffffff'); R.rect(px - 1, py + ph, pw + 2, 1, '#ffffff');
       R.rect(px - 1, py - 1, 1, ph + 2, '#ffffff'); R.rect(px + pw, py - 1, 1, ph + 2, '#ffffff');
-      this.menu.draw(VW / 2, 108, 15);
+      this.menu.draw(VW / 2, UI.touch() ? 103 : 108, 15);
       var fc = s.weather === 'RANDOM' ? 'FORECAST: ANYTHING CAN HAPPEN...' : SKL.WEATHERS[s.weather].forecast;
       var pitchNote = { GRASS: 'NORMAL BOUNCE AND SPEED.', SAND: 'SLOW RUNNING, THE BALL STOPS QUICKLY.', STREET: 'FAST, LIVELY BOUNCE, HARD FALLS.' }[s.pitch];
-      R.text(pitchNote, VW / 2, 162, '#c0c0c0', { align: 'center' });
-      R.text(fc, VW / 2, 176, '#c0e0ff', { align: 'center' });
-      UI.hint('\u2191\u2193: CHOOSE   \u2190\u2192: CHANGE   S: OK   A: BACK', 'TAP AN OPTION   TAP \u2190 \u2192 TO CHANGE');
+      var ny = UI.touch() ? 180 : 162;                   // touch: the buttons are taller, the notes go lower
+      R.text(pitchNote, VW / 2, ny, '#c0c0c0', { align: 'center' });
+      R.text(fc, VW / 2, ny + 14, '#c0e0ff', { align: 'center' });
+      UI.hint('\u2191\u2193: CHOOSE   \u2190\u2192: CHANGE   S: OK   A: BACK', 'TAP A BUTTON   TAP \u25C0 \u25B6 TO CHANGE');
     }
   };
 
@@ -520,7 +562,7 @@
       ] : [
         { label: 'REMATCH', action: function () { SKL.scenes.match.start(); } },
         { label: 'MAIN MENU', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
-      ]);
+      ], { cols: 2 });
     },
     update: function () { this.t++; if (this.t > 30) this.menu.update(); },
     render: function (ctx) {
@@ -560,7 +602,7 @@
         R.rect(x - 22, 148, 44, 4, 'rgba(0,0,0,0.35)');
         SKL.Draw.player(ctx, p, x, y, null, { pose: pose, frame: fr, scale: 3 });
       });
-      this.menu.draw(VW / 2, 172, 14);
+      this.menu.draw(VW / 2, UI.touch() ? 182 : 172, 14);
       UI.hint('ARROWS: CHOOSE   S: OK', 'TAP TO CHOOSE');
     }
   };

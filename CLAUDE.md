@@ -247,4 +247,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   lineup rows/formation/START/MAKE CAPTAIN, pause quit YES/NO, subs rows (tap once = select, again = take off),
   bench, formation ends, DONE, MAKE CAPTAIN; roster header (pill, team arrows, page/sort label, column heads);
   controls page and watch-mode half time: tap anywhere. Font has \u25C0 now. Test scripts: scratch tflow*.js.
+  Later (user: options too close, not clearly buttons): on touch `UI.Menu.draw` -> `drawTouch` = framed buttons
+  (`UI.buttonFrame`, `TB` row 27 / height 18 / gap 10), `opts.cols` (default 2 when > 4 items; result 2, tournament 3/2),
+  value items get \u25C0 \u25B6 end caps (labels lose the \u2190 \u2192). Touch-only layout shifts: title figures at y 204,
+  conditions notes at 180, pause box 320 wide. Keyboard layouts are unchanged.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

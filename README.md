@@ -43,7 +43,8 @@ Turn the phone sideways (landscape). On-screen controls appear by themselves on 
   - a team-mate has it (e.g. at a restart): SHOOT / PASS / CROSS marked ORDER tell him what to do.
   JUMP, then SHOOT at the top of the jump = special shot. Pushing the stick to the edge also runs.
 - **Top left:** team orders ATK / DEF / PRS (tap again to cancel). **Top right:** II = pause, subs, formation.
-- **Menus have no stick and no buttons**, and the picture uses the whole screen width. Tap what you want: menu items,
+- **Menus have no stick and no buttons**, and the picture uses the whole screen width. Every menu option is a framed
+  button with space around it (two or three side by side where there are many). Tap what you want: menu items,
   the ends of a "← value →" line to change it, players in the lineup (tap one, then another to swap them), green
   pill buttons such as NEXT / OK / START CUP and MAKE CAPTAIN. Swipe left or right to change page, team or value
   (team select, SQUADS, conditions), up or down to change team in SQUADS. The round ← in the top-left corner goes
