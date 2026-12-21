@@ -79,7 +79,7 @@ SKL.TEAMS = [
         look: { style: 'receding', hair: '#2a1a12', skin: '#d0a07a', beard: 'short', face: {'chin': 0.5, 'jaw': 0.95, 'nose': 1.15, 'ear': 1.15}, expr: 'smile' } },
       { name: 'Arda G\u00fcler', short: 'G\u00dcLER', num: 8, pos: 'FW', stats: { speed: 11, shoot: 13, tackle: 5, pass: 15, strength: 10, stamina: 11 }, traits: { obey: 12, aggro: 11, selfish: 8 }, special: 'WOLF', default: true,
         look: { style: 'sidepart', hair: '#4a2c18', skin: '#ecc8a8', face: {'chin': -0.2, 'nose': 0.9, 'eye': 1.05}, expr: 'smile' } },
-      { name: 'Kenan Y\u0131ld\u0131z', short: 'YILDIZ', num: 19, pos: 'FW', stats: { speed: 12, shoot: 13, tackle: 4, pass: 12, strength: 9, stamina: 10 }, traits: { obey: 11, aggro: 10, selfish: 10 }, special: 'BANANA', default: true,
+      { name: 'Kenan Y\u0131ld\u0131z', short: 'YILDIZ', num: 19, pos: 'FW', stats: { speed: 12, shoot: 13, tackle: 4, pass: 12, strength: 9, stamina: 10 }, traits: { obey: 11, aggro: 10, selfish: 10 }, special: 'TB2', default: true,
         look: { style: 'swept', hair: '#5a3a22', skin: '#f0d4bc', face: {'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}, expr: 'calm' } },
       { name: 'Berke \u00d6zer', short: '\u00d6ZER', num: 12, pos: 'GK', stats: { speed: 7, shoot: 11, tackle: 12, pass: 11, strength: 11, stamina: 7 }, traits: { obey: 10, aggro: 10, selfish: 4 }, special: '-',
         look: { style: 'fade', hair: '#1e1410', skin: '#e4bc9c', beard: 'stubble', face: {'jaw': 0.9, 'chin': 0.5, 'nose': 1.1, 'stub': 0.15}, expr: 'calm' } },

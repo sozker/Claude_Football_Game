@@ -124,7 +124,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   The `stuck` and `control.gkBad` checks skip paused frames (cut-in + super save back to back = 160 frozen ticks,
   which used to show up as rare false 'stuck' reports). gkBad may still show 1 rare tick in play (harmless, known).
 - Super shots: no two players in a team share one (`unique_specials` in build_squads.py; keepers get '-').
-  Turkey's signature shots are WOLF (Güler)/DRUM (Çalhanoğlu, MF, moved from Yildiz at the user's request; Yildiz has BANANA until the user picks his new one)/EYE/FERRY, France's ROOSTER/TGV/GARGOYLE/GOLD, Argentina's
+  Turkey's signature shots are WOLF (Güler)/DRUM (Çalhanoğlu, MF, moved from Yildiz at the user's request)/EYE/FERRY/TB2 (Yildiz: Bayraktar TB2 drone, z 34 cruise, `fly` drops 2-3 bomb particles with `grav` + `onLand` (new generic hooks in match.updateEffects), each `tb2Blast` stuns opponents within 16 px for 12 ticks; `blast`/`bomb` particle kinds in draw.js; keeper on the centre line holds it; self-test signature `bombs`/`bombed`), France's ROOSTER/TGV/GARGOYLE/GOLD, Argentina's
   SUN/CONDOR/TANGO (the user's 4th, Glaciar Moreno, is unused: ARG has 3 FW), Brazil's JAGUAR/TAMBORIM/ARARA/WAVE,
   Italy's SHIELD/VESUVIO/VESPA/GONDOLA, Spain's TORO/CAPE/FLAMENCO + Olmo (MF) SPIRE (onParry may return 'in' = off the bar
   and in, credited to the shooter; KOI uses it too), Japan's KATANA/KOI/SHURIKEN + Kubo (MF) KITSUNE, England's LION/BIGBEN/SWORD/FOG (Rice MF has FOG; ENG is not built by build_squads, edit its `special` fields) (js/data/specials.js, with hooks aim/speedMul/fly/
@@ -255,5 +255,6 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   button on every screen = HTML `#fsbtn` made in render.js (label Fullscreen / Exit Fullscreen, pointerup because touch.js
   cancels touchstart; hidden without the Fullscreen API), placed by touch.js `layout()` via `SKL.render.placeFsButton`
   (top-right; in a touch match under the pause button). While fullscreen, render.js holds a Screen Wake Lock (re-asked on
-  visibilitychange) so phones don't dim/lock. Title FULLSCREEN item reads EXIT FULLSCREEN when full.
+  visibilitychange) so phones don't dim/lock. Title FULLSCREEN item reads EXIT FULLSCREEN when full. With a mouse the
+  button fades after 3 s without movement (`.idle`), since on a full-window canvas it lies over the HUD.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

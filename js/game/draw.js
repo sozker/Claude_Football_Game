@@ -443,6 +443,24 @@
       }
       ctx.fillStyle = q.color === '#ffffff' ? '#ffe040' : q.color;
       ctx.fillRect(x - rr * 0.3, y - rr * 0.3, rr * 0.6, rr * 0.6);
+    } else if (q.bomb) {                   // a falling micro-munition: body, red tip, fins, and its shadow on the turf
+      ctx.globalAlpha = 0.45; ctx.fillStyle = '#101018'; ctx.fillRect(Math.round(x * 2) / 2 - 1.5, Math.round((y + q.z) * 2) / 2, 3.5, 1.5); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#101418'; ctx.fillRect(x - 1.5, y - 3.5, 3, 6);
+      ctx.fillStyle = '#4a525c'; ctx.fillRect(x - 1, y - 3, 2, 5);
+      ctx.fillStyle = '#e02838'; ctx.fillRect(x - 1, y + 1.5, 2, 1);
+      ctx.fillStyle = '#8a9098'; ctx.fillRect(x - 2, y - 4, 4, 1);
+    } else if (q.blast) {                  // a 16-bit blast: a squashed fireball that grows to the stun radius and fades
+      var kb = 1 - q.life / q.max, rb = q.r0 + (q.r1 - q.r0) * Math.sqrt(kb);
+      var fill = kb < 0.3 ? '#fff4b0' : kb < 0.65 ? '#ffa030' : '#a03018', rim = kb < 0.3 ? '#ffffff' : kb < 0.65 ? '#ffe060' : '#ff7030';
+      ctx.globalAlpha = 0.85 * (1 - kb * 0.6);
+      ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rb, rb * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1 - kb * 0.5;
+      ctx.strokeStyle = rim; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, rb, rb * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+      if (kb < 0.5) {                      // the white-hot fireball rising out of it
+        ctx.globalAlpha = 1; ctx.fillStyle = kb < 0.25 ? '#ffffff' : '#ffe060';
+        ctx.beginPath(); ctx.ellipse(x, y - 3 - kb * 6, rb * 0.42, rb * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff9030'; ctx.beginPath(); ctx.ellipse(x, y - 3 - kb * 6, rb * 0.42, rb * 0.42, 0, 0.2, Math.PI - 0.2); ctx.fill();
+      }
     } else if (q.star) {
       ctx.fillRect(x - 1.5, y, 3.5, 0.5); ctx.fillRect(x, y - 1.5, 0.5, 3.5);
     } else if (q.text) {

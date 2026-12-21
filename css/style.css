@@ -41,6 +41,7 @@ html, body {
   touch-action: manipulation;
 }
 #fsbtn:hover { opacity: 1; }
+#fsbtn.idle { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
 
 body {
   display: flex;

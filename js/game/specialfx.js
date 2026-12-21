@@ -510,6 +510,57 @@
     }
   };
 
+  // ------------------------------------------------------------ BAYRAKTAR TB2: a slate-grey drone, seen from above
+  // (long straight wings, inverted V-tail, pusher propeller, Turkish roundels), wingtip contrails, and its
+  // shadow on the turf marking the bombing lane.
+  FX.TB2 = {
+    zoom: 2,
+    tint: '#8a949e',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t < 5) return;
+      for (var k = -1; k <= 1; k += 2) particle(m, { x: b.x - s.dir * 1, y: b.y + k * 19, z: b.z + 5, vx: -s.dir * 0.25, vy: 0, vz: 0,
+        life: 14, float: true, fade: true, size: 0.5, color: '#f4f8ff' });   // thin white contrails off the wingtips
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var s = b.special; if (s.t < 5) return;
+      var gx = sx, gy = PT + b.y + oy;
+      ctx.globalAlpha = 0.4;
+      ell(ctx, gx, gy, 8, 1.5, '#101018');                 // the dark oval shadow right below it
+      px(ctx, gx - 1.5, gy - 9, 3, 18, '#101018');        // its wings: the lane the bombs fall in
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special, d = s.dir;
+      if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e02838', '#ffffff'); return; }
+      var f = frame(ctx, sx, sy, d), t = m.tick;
+      // inverted V-tail (two fins swept back from the tail boom)
+      f.l(-6, 0, -9.5, -4, '#4a525c', 1.2); f.l(-6, 0, -9.5, 4, '#4a525c', 1.2);
+      f.r(-10, -4.4, 1, 0.8, '#e02838'); f.r(-10, 3.6, 1, 0.8, '#e02838');
+      // long straight wings (slight shade on the trailing edge)
+      f.r(-1.8, -10.5, 3.4, 21, '#6c7680');
+      f.r(-1.8, -10.5, 0.8, 21, '#4e5862');
+      f.r(1, -10.5, 0.6, 21, '#9aa4ae');
+      f.r(-1.8, -10.5, 3.4, 0.8, '#3c444c'); f.r(-1.8, 9.7, 3.4, 0.8, '#3c444c');   // wingtips
+      // Turkish roundels on the wings: red disc, white crescent and star
+      for (var k = -1; k <= 1; k += 2) {
+        f.d(-0.1, k * 6.8, 1.5, '#e02838');
+        f.d(-0.3, k * 6.8, 0.8, '#ffffff'); f.d(0.1, k * 6.8, 0.65, '#e02838');
+        f.r(0.6, k * 6.8 - 0.25, 0.5, 0.5, '#ffffff');
+      }
+      // matte slate-grey fuselage with a lighter spine and the bulbous nose
+      f.e(0, 0, 7.5, 1.7, '#5a6470');
+      f.e(0.5, -0.5, 6, 0.6, '#7c8692');
+      f.d(6.2, 0, 1.7, '#66707c'); f.d(6.6, -0.4, 0.7, '#a8b2bc');
+      f.r(-2.5, -0.3, 4, 0.6, '#e02838');                  // a crimson stripe along the spine
+      // pusher propeller at the tail: a spinning blade and its blur
+      var c = Math.cos(t * 1.1), w = 0.4 + Math.abs(c) * 3.6;
+      ctx.globalAlpha = 0.35; f.e(-7.8, 0, 0.6, 3.8, '#c8ccd2'); ctx.globalAlpha = 1;
+      f.l(-7.8, -w, -7.8, w, '#20242a', 0.7);
+      f.d(-7.8, 0, 0.6, '#2a2e34');
+    }
+  };
+
   // ===================================================== France's signature shots
   // tricolour spark as the ball changes
   function triCore(ctx, sx, sy, t) {

@@ -94,6 +94,16 @@
     });
     d.body.appendChild(fsBtn);
     fsLabel();
+    // with a mouse it fades out after 3 s without movement (it can lie over the HUD), and comes back on a move
+    var idleT = null;
+    function wake(e) {
+      if (e && e.pointerType && e.pointerType !== 'mouse') return;
+      fsBtn.classList.remove('idle');
+      clearTimeout(idleT);
+      idleT = setTimeout(function () { if (!(SKL.touch && SKL.touch.active)) fsBtn.classList.add('idle'); }, 3000);
+    }
+    window.addEventListener('pointermove', wake);
+    wake();
   }
   function fsLabel() { if (fsBtn) fsBtn.textContent = isFull() ? 'Exit Fullscreen' : 'Fullscreen'; }
   // touch.js moves it left of the pause button during a match (right/top in CSS px)

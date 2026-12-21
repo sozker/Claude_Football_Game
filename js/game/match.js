@@ -1238,8 +1238,11 @@
       else {
         q.x += q.vx || 0; q.y += q.vy || 0; q.z += q.vz || 0;
         if (q.float) { q.vz *= 0.92; q.vx = (q.vx || 0) * 0.94; q.vy = (q.vy || 0) * 0.94; }
-        else q.vz -= 0.12;
-        if (q.z < 0) { q.z = 0; q.vz = 0; q.vx *= 0.7; q.vy *= 0.7; }
+        else q.vz -= q.grav || 0.12;
+        if (q.z < 0) {
+          q.z = 0; q.vz = 0; q.vx *= 0.7; q.vy *= 0.7;
+          if (q.onLand) { var f = q.onLand; q.onLand = null; f(this, q); ps.splice(i, 1); continue; }   // a dropped bomb goes off
+        }
       }
       if (--q.life <= 0) ps.splice(i, 1);
     }

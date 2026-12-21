@@ -179,6 +179,62 @@ SKL.SPECIALS = {
     },
     keeperMod: function (match, gk, s) { return Math.abs(gk.x - goalLine(s)) < 12 ? 0.12 : 0; }   // deep on his line: can tip it over
   };
+  // 5. A Bayraktar TB2 drone: a high, straight flyover toward the bar that drops 2-3 micro-bombs on the turf behind it.
+  //    Each blast briefly stuns (~0.4 s) defenders inside the ring; sidestepping out of the shadow lane avoids it.
+  //    It descends late under the bar and is light: a keeper who holds the centre line catches it cleanly.
+  var TB2_BLAST = 16, TB2_STUN = 12;                 // blast radius (px), stun (ticks at 30 per second = 0.4 s)
+  function tb2K(s) { return U.clamp(Math.abs((s.cx === undefined ? s.x0 : s.cx) - s.x0) / Math.max(1, Math.abs(goalLine(s) - s.x0)), 0, 1); }
+  function tb2Blast(match, q) {
+    var s = q.shot;
+    match.particles.push({ blast: true, float: true, x: q.x, y: q.y, z: 0, r0: 5, r1: TB2_BLAST + 2, life: 20, color: '#ffffff' });   // shows the stun radius
+    match.particles.push({ impact: true, float: true, x: q.x, y: q.y + 0.5, z: 5, life: 9, color: '#ffb040', size: 9 });
+    for (var i = 0; i < 10; i++) match.particles.push({ x: q.x, y: q.y, z: 1, vx: U.rand(-1.4, 1.4), vy: U.rand(-0.8, 0.8), vz: U.rand(1, 2.6),
+      life: 16, size: 2, color: i % 3 ? match.dustColor() : '#ff8030' });
+    for (var j = 0; j < 4; j++) match.particles.push({ x: q.x + U.rand(-4, 4), y: q.y, z: 3, vx: U.rand(-0.3, 0.3), vy: 0, vz: U.rand(0.6, 1.2),
+      life: 22, float: true, fade: true, size: 3, color: j % 2 ? '#505058' : '#707078' });   // smoke puffs
+    match.sfx('knock'); match.shake(3);
+    if (match.state !== 'play') return;                // no stuns after the whistle or a goal
+    match.otherTeam(s.by.team).onField.forEach(function (p) {
+      if (p.isGK || p.isDown() || p.state === 'hurt') return;
+      if (U.dist(p.x, p.y, q.x, q.y) > TB2_BLAST) return;
+      var sx = U.sign(p.x - q.x) || s.dir, sy = U.sign(p.y - q.y) || U.pick([-1, 1]);
+      p.hurt(match, TB2_STUN, sx * 1.2); p.vy = sy * 1.6; p.flashT = 4;
+      s.bombed = (s.bombed || 0) + 1;
+      match.textPop(p, 'STUNNED!', '#fff0a0');
+    });
+  }
+  SKL.SPECIALS.TB2 = {
+    name: 'BAYRAKTAR TB2', speed: 6.8, power: 8, cost: 22, color: '#ff4040', trail: 'tb2', blockText: ' HEADS IT DOWN!',
+    path: function (p, t, side, s) {
+      var k = tb2K(s);
+      if (k < 0.12) return { z: 6 + 28 * Math.sin(k / 0.12 * Math.PI / 2) };   // climbs to cruising height
+      if (k < 0.74) return { z: 34 };                                          // over every header and slide
+      return { z: 34 - 20 * snap01((k - 0.74) / 0.26) };                      // the final descent, under the bar
+    },
+    fly: function (ball, s, match) {
+      if (s.drops === undefined) {                       // 3 bombs on a long run, 2 on a short one
+        s.drops = Math.abs(goalLine(s) - s.x0) >= 120 ? [0.26, 0.44, 0.62] : [0.36, 0.6];
+        s.dropped = 0;
+      }
+      var k = tb2K(s);
+      if (s.dropped < s.drops.length && k >= s.drops[s.dropped]) {
+        s.dropped++;
+        match.particles.push({ bomb: true, x: ball.x - s.dir * 2, y: ball.y, z: Math.max(4, ball.z - 3), vx: s.dir * 0.9, vy: 0, vz: 0, grav: 0.6,
+          life: 60, color: '#3a4048', shot: s, onLand: tb2Blast });
+        if (!match.silent) match.sfx('pass');
+      }
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (tb2K(s) < 0.74) return true;                   // cruising: far over his head
+      return p.z > 3 && U.chance(0.4) ? 'block' : false; // a leap at the descent can head it down
+    },
+    keeperMod: function (match, gk, s) {
+      s.calm = gk.tb2Calm = Math.abs(gk.y - goalMid()) < 6;   // held the centre line
+      return s.calm ? 0.18 : 0;
+    },
+    onParry: function (match, gk) { if (gk.tb2Calm) { gk.tb2Calm = false; return 'held'; } }   // light at the end: caught cleanly
+  };
+
   // ---------------------------------------------------------------- France's signature shots (one per forward)
   function boxDist(s, x) { return Math.abs(goalLine(s) - x); }
   function prog(s) { return Math.min(1, s.dist / (s.def.speed * s.travel)); }
