@@ -131,6 +131,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   and in, credited to the shooter; KOI uses it too), Japan's KATANA/KOI/SHURIKEN + Kubo (MF) KITSUNE, England's LION/BIGBEN/SWORD/FOG (Rice MF has FOG; ENG is not built by build_squads, edit its `special` fields) (js/data/specials.js, with hooks aim/speedMul/fly/
   hitDefender/reach/skipKeeper/keeperMod/onKeeper/onParry/recoverT/heavy used by ball.js and match.js; drawings in specialfx.js).
   Self-test `checks.signature`: each fired 30 times, all must show their own rule (pierced/shoved/snapped/popped/spiked/orbited); goal rates should stay similar (~11-20 of 30).
+- Faces (2026-12-21): `look` in build_squads `L(style, hair, skin, beard=, expr=, beard_color=, brow='thick'|'thin', brow_color=)`.
+  Hair styles: bald buzz short quiff swept wavy curly curlytop spiky fringe long + fade receding sidepart messy longwavy.
+  Beards: full short stubble goatee moustache chin thick. Expr adds 'smile' (closed mouth; 'grin' is open-mouthed).
+  The user drops photo sheets in `team player faces/` (not to be published); Turkey is done from them. Check with
+  `#scene=roster&team=TUR&page=0|1`. Match buffer stays 4x (8x gives no gain on 1080p, 4x the cost).
 - Known: Japan loses most CPU matches. That comes from the stats data, not a bug.
 - 2026-12-20: mobile touch controls (`js/core/touch.js`, README "Playing on a phone"). Checked with Playwright phone
   emulation (Pixel 7, iPhone SE/15 Pro Max, iPad Mini): stick, buttons, menu taps, pause, portrait overlay. Not yet
