@@ -223,7 +223,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   and shoots (super shot if unmarked, as the last-man rule); defenders in the lane -> once per run picks a long-range super
   shot (50% when he has one) or a running hop over the nearest one (`ai.plan = 'hop'`, keeps the ball). Self-test
   `alonePasses` must be 0 (old AI: 925 in 8 matches); per-match `alone` {runs, shots, supers, longSupers, hops}.
-- 2026-12-21 (user): every super shot costs `SKL.SUPER_COST` 10 stamina (set for all in specials.js; the `cost:` values in the
+- 2026-12-21 (user): every super shot costs `SKL.SUPER_COST` 20 stamina (was 10 until 2026-12-21 late) (set for all in specials.js; the `cost:` values in the
   defs are overridden). CPU subs (`cpuSubsAtStoppage`): 1st half only players below `SUB_FIRST_HALF` 0.10 (keeps 3 subs);
   2nd half players below `SUB_TIRED` 0.30, plus a schedule (all `MAX_SUBS` used by `SUB_ALL_BY` 0.8 of the half: most tired
   outfield player with a like-for-like bench man at least as fresh - defenders barely tire; never the keeper just for

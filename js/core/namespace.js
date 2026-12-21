@@ -21,7 +21,7 @@ window.SKL = {
   KEEPER_SAVE_COOL: 45,  // after a parry he cannot save, catch or grab for 1.5 seconds: rebounds can be scored
   MAX_SUPERS_PER_HALF: 2,   // super shots each player may take per half (penalty shootouts don't count)
   STAMINA_DRAIN: 0.67,    // running/jump/slide/charge stamina cost multiplier (33% slower drain)
-  SUPER_COST: 10,           // stamina a super shot costs (every one of them)
+  SUPER_COST: 20,           // stamina a super shot costs (every one of them)
   SUB_FIRST_HALF: 0.10,     // CPU: in the first half only a player below this stamina is taken off
   SUB_TIRED: 0.30,          // CPU, second half: a player below this stamina is taken off
   SUB_ALL_BY: 0.8,          // CPU: all subs used by this share of the second half
