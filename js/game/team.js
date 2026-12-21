@@ -160,6 +160,7 @@
     if (!out || !benchPlayer || this.onField.indexOf(benchPlayer) >= 0) return false;
     if (this.subsMade >= SKL.MAX_SUBS || benchPlayer.subbedOff) return false;
     out.subbedOff = true;
+    benchPlayer.subbedOn = true;
     benchPlayer.resetState(out.x, out.y);
     benchPlayer.facing = out.facing;
     benchPlayer.ai.obeys = out.ai.obeys;

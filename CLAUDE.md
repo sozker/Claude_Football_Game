@@ -226,6 +226,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-21 (user): every super shot costs `SKL.SUPER_COST` 10 stamina (set for all in specials.js; the `cost:` values in the
   defs are overridden). CPU subs (`cpuSubsAtStoppage`): 1st half only players below `SUB_FIRST_HALF` 0.10 (keeps 3 subs);
   2nd half players below `SUB_TIRED` 0.30, plus a schedule (all `MAX_SUBS` used by `SUB_ALL_BY` 0.8 of the half: most tired
-  outfield player with a fresher like-for-like bench man; never the keeper just for freshness). Self-test `subs.firstHalfFresh`
-  must be 0; per-match `subsUsed`. Teams with 2 bench MF and 1 MF starter (JPN ENG ARG ESP) can only make 4 like-for-like subs.
+  outfield player with a like-for-like bench man at least as fresh - defenders barely tire; never the keeper just for
+  freshness, never a player who came on (`p.subbedOn`)). If no like-for-like change is left (JPN ENG ARG ESP: 2 bench MF, 1 MF
+  starter) a spare MF comes on for the most tired FW (user's choice; self-test `subs.mfForFw`, `wrongPos` must still be 0).
+  Self-test `subs.firstHalfFresh` must be 0; per-match `subsUsed` should be 5 for CPU teams (`benchLeft` shows why if not).
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

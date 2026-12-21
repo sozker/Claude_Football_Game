@@ -1144,11 +1144,21 @@
         .sort(function (a, b) { return a.p.staminaPct() - b.p.staminaPct(); });
       for (var k = 0; k < cands.length; k++) {
         var o = cands[k], tired = o.p.staminaPct() < limit;
-        if (!tired && (!behind || o.p.isGK)) continue;         // the schedule never swaps the keeper just for freshness
+        // the schedule never swaps the keeper just for freshness, nor a player who came on as a sub
+        if (!tired && (!behind || o.p.isGK || o.p.subbedOn)) continue;
         var fresh = team.available().filter(function (b) { return b.data.pos === o.p.data.pos; })
           .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
-        if (fresh && fresh.staminaPct() > o.p.staminaPct() + (tired ? 0.35 : 0.05)) { team.substitute(o.i, fresh, self); return; }
+        // a tired player needs a much fresher replacement; the schedule only needs one at least as fresh
+        // (defenders barely tire, so their bench men would otherwise never come on)
+        if (fresh && fresh.staminaPct() >= o.p.staminaPct() + (tired ? 0.35 : 0)) { team.substitute(o.i, fresh, self); return; }
       }
+      // behind schedule with no like-for-like change left (2 MF on the bench, 1 in the team): a spare MF comes on for the
+      // most tired forward
+      if (!behind) return;
+      var fw = cands.filter(function (o) { return o.p.data.pos === 'FW' && !o.p.subbedOn; })[0];
+      var mf = team.available().filter(function (b) { return b.data.pos === 'MF'; })
+        .sort(function (a, b) { return b.staminaPct() - a.staminaPct(); })[0];
+      if (fw && mf && mf.staminaPct() > fw.p.staminaPct() + 0.05) team.substitute(fw.i, mf, self);
     });
   };
 
