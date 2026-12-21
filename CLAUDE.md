@@ -200,8 +200,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   ball dead in front of goal and knocks the keeper into his net for `SUPER_STOP_FALL` 30 ticks (`knockDown(.., short=true)`
   skips the 5 s KO minimum); the old SMOTHERED/BRACED/GREAT SAVE endings are gone (onParry 'in' still works).
   `Match.saveCooldown(gk)`: after parries, tips, punches and stops the keeper has `p.saveCoolT` = `KEEPER_SAVE_COOL` 30 ticks
-  (keeperCheck, keeperGrab and the ball's ignore list skip him) so rebounds can be scored. Raised to 60 (2 s) at the user's
-  request: per-match self-test `rebounds` (goals while the keeper recovers) went from ~17% to ~34% of goals, ~11 goals/match. Self-test per match
+  (keeperCheck, keeperGrab and the ball's ignore list skip him) so rebounds can be scored. Now 45 (1.5 s) at the user's
+  request: per-match self-test `rebounds` (goals while the keeper recovers) ~17% of goals at 1 s, ~34% at 2 s, 26-38% at 1.5 s. Self-test per match
   `superStops` {tries, stops}: ~22%. Dev `&stopTest` forces stops. Full test after: 10.4 goals/match, 63% from specials.
 - 2026-12-21 floating bug: gravity only ran in the jump/dive/down/celebrate states, so anything that ended a jump in mid-air
   (kick, hurt, restart reset) left the player hanging, gliding in the jump pose with frozen legs. player.js now drops any

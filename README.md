@@ -221,8 +221,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   some shots' own rules move it within that range). The ball drops dead in front of the goal and the keeper is knocked
   back into his net for a second ("STOPPED!"). Dev: `#special=COMET&stopTest` always stops it.
 - **Rebounds**: after any save that doesn't end in his hands (a parry, a tip wide, a punch, a stopped super shot) the
-  keeper needs 2 seconds before he can save, catch or grab the ball again, so a team-mate following up can score
-  (about a third of all goals are rebounds).
+  keeper needs 1.5 seconds before he can save, catch or grab the ball again, so a team-mate following up can score
+  (roughly 25-35% of all goals are rebounds).
 - **Big, clear effects**: a shot that turns the ball into something (Bozkurt's wolf, the macaw, the bull, the ferry...)
   draws it 2-2.5 times bigger than before at the full screen resolution, with a dark outline and a glow in the move's
   colour; the shooter's cut-in shows the creature large as it flies off. Other specials draw the ball bigger with a wider

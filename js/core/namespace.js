@@ -18,7 +18,7 @@ window.SKL = {
   PK_SUPER_STOP_MIN: 0.3,   // in penalty shootouts: 30-40%
   PK_SUPER_STOP_MAX: 0.4,
   SUPER_STOP_FALL: 30,   // ...and lies in his net for a second (30 sim ticks)
-  KEEPER_SAVE_COOL: 60,  // after a parry he cannot save, catch or grab for 2 seconds: rebounds can be scored
+  KEEPER_SAVE_COOL: 45,  // after a parry he cannot save, catch or grab for 1.5 seconds: rebounds can be scored
   MAX_SUPERS_PER_HALF: 2,   // super shots each player may take per half (penalty shootouts don't count)
   STAMINA_DRAIN: 0.67,    // running/jump/slide/charge stamina cost multiplier (33% slower drain)
   MAX_SUBS: 5,              // substitutions per team per match
