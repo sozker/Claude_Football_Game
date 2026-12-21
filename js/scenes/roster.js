@@ -1,7 +1,9 @@
-// Squad roster: big, detailed player cards (3 x 2 per page) with names underneath.
-// Title menu > SQUADS.  Left/Right: page, Up/Down: team.  Dev: #scene=roster&team=TUR&page=1
+// Squad roster: big, detailed player cards (3 x 2 per page) with names underneath, each with its
+// overall rating and position; S / OK switches to a STATS table of the whole squad, sorted by any column.
+// Title menu > SQUADS.  Cards: Left/Right page.  Table: Left/Right sort column.  Up/Down: team.
+// Dev: #scene=roster&team=TUR&page=1 (&list for the table)
 (function () {
-  var R = SKL.render, I = SKL.input, A = SKL.audio, VW = SKL.VIEW_W;
+  var R = SKL.render, I = SKL.input, A = SKL.audio, VW = SKL.VIEW_W, VH = SKL.VIEW_H;
   var PER_PAGE = 6, CARD_W = 124, CARD_H = 104, TOP = 14, ART = 72;
 
   function upper(str, teamId) {
@@ -29,11 +31,18 @@
     R.rect(x + w * 0.62, y + 46, 1, h - 46, 'rgba(216,236,208,0.55)');
   }
 
+  // the stats table's columns (key into pd.stats, or 'ovr')
+  var COLS = [['ovr', 'OVR'], ['speed', 'SPD'], ['shoot', 'SHT'], ['tackle', 'TKL'], ['pass', 'PAS'], ['strength', 'STR'], ['stamina', 'STA']];
+  var POS_COL = { GK: '#ffd040', DF: '#60a0ff', MF: '#60e060', FW: '#ff7060' };
+  function colVal(pd, key) { return key === 'ovr' ? SKL.playerOverall(pd) : pd.stats[key]; }
+  function statColor(v) { return v >= 15 ? '#40ff80' : v >= 13 ? '#a0ff50' : v >= 11 ? '#ffe040' : v >= 9 ? '#ffa040' : '#ff6060'; }
+
   SKL.scenes.roster = {
     enter: function () {
       var h = location.hash;
       var tid = (h.match(/team=(\w+)/) || [])[1];
       this.team = 0; this.page = parseInt((h.match(/page=(\d)/) || [])[1] || '0', 10);
+      this.list = /[&#]list\b/.test(h); this.sortCol = this.sortCol || 0;
       for (var i = 0; i < SKL.TEAMS.length; i++) if (SKL.TEAMS[i].id === tid) this.team = i;
       this.build();
     },
@@ -50,9 +59,12 @@
       });
     },
     update: function () {
-      if (I.pressed('back') || I.pressed('confirm')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.title); return; }
+      if (I.pressed('back')) { A.play('menuBack'); SKL.loop.setScene(SKL.scenes.title); return; }
+      if (I.pressed('confirm')) { this.list = !this.list; A.play('menuMove'); return; }
       var n = SKL.TEAMS.length;
-      if (I.pressed('left') || I.pressed('right')) {
+      if (this.list && (I.pressed('left') || I.pressed('right'))) {
+        this.sortCol = (this.sortCol + (I.pressed('left') ? COLS.length - 1 : 1)) % COLS.length; A.play('menuMove');
+      } else if (I.pressed('left') || I.pressed('right')) {
         this.page = (this.page + (I.pressed('left') ? this.pages - 1 : 1)) % this.pages; A.play('menuMove');
       }
       if (I.pressed('up') || I.pressed('down')) {
@@ -68,7 +80,9 @@
       var title = td.name + ' - SQUAD';
       R.text(td.name, VW / 2 - R.textWidth(title, 1) / 2 - 2, 3, SKL.UI.teamColor(td), { scale: 1 });
       R.text(' - SQUAD', VW / 2 - R.textWidth(title, 1) / 2 - 2 + R.textWidth(td.name, 1), 3, '#ffd84a');
-      R.text('\u2191\u2193 TEAM', 4, 3, '#8090b0', { shadow: false });
+      var keys = '\u2191\u2193 TEAM  S: ' + (this.list ? 'CARDS' : 'STATS');
+      R.text(SKL.touch ? SKL.touch.hint(keys) : keys, 4, 3, '#8090b0', { shadow: false });
+      if (this.list) { this.renderList(ctx, td); return; }
       R.text('\u2190\u2192 PAGE ' + (this.page + 1) + '/' + this.pages, VW - 4, 3, '#8090b0', { align: 'right', shadow: false });
 
       SKL.Draw.setCtx(ctx);
@@ -90,7 +104,12 @@
         if (p.isCaptain) {
           R.rect(x + CARD_W - 13, y + 3, 10, 10, '#ffd800'); R.text('C', x + CARD_W - 10, y + 5, '#402800', { shadow: false });
         }
-        R.text(String(p.data.num), x + 4, y + 4, '#ffffff', { scale: 1 });
+        var ov = SKL.playerOverall(p.data);           // rating badge: overall over position, like a trading card
+        R.rect(x + 2, y + 2, 29, 27, 'rgba(8,12,28,0.82)');
+        R.rect(x + 2, y + 2, 29, 1, POS_COL[p.data.pos] || '#fff');
+        R.text(String(ov), x + 16.5, y + 6, SKL.UI.ratingColor(ov), { scale: 2, align: 'center' });
+        R.text(p.data.pos, x + 16.5, y + 21, POS_COL[p.data.pos] || '#fff', { align: 'center' });
+        R.text('#' + p.data.num, x + 34, y + 4, '#ffffff', { scale: 1 });
         ctx.restore();
         // name plate
         R.rect(x, y + ART, CARD_W, CARD_H - ART, '#16213a');
@@ -105,6 +124,52 @@
         var big = R.textWidth(last, 2) <= CARD_W - 6;
         R.text(last, x + CARD_W / 2, y + ART + (big ? 16 : 15), '#ffffff', { align: 'center', scale: big ? 2 : 1 });
       }
+    },
+
+    // the whole squad in one table, best first (by the chosen column)
+    renderList: function (ctx, td) {
+      var key = COLS[this.sortCol][0];
+      R.text('\u2190\u2192 SORT BY ' + COLS[this.sortCol][1], VW - 4, 3, '#8090b0', { align: 'right', shadow: false });
+      var rows = td.players.slice().sort(function (a, b) {
+        return colVal(b, key) - colVal(a, key) || SKL.playerOverall(b) - SKL.playerOverall(a);
+      });
+      var best = COLS.map(function (c) {                 // the squad's best in each column
+        return Math.max.apply(null, td.players.filter(function (pd) { return c[0] === 'ovr' || pd.pos !== 'GK'; }).map(function (pd) { return colVal(pd, c[0]); }));
+      });
+      var X0 = 162, DX = 25, y0 = TOP + 4, RH = 14;
+      // header
+      R.text('#', 22, y0, '#8090b0', { align: 'right', shadow: false });
+      R.text('NAME', 30, y0, '#8090b0', { shadow: false });
+      R.text('POS', 118, y0, '#8090b0', { shadow: false });
+      COLS.forEach(function (c, i) {
+        var on = i === this.sortCol, cx = X0 + i * DX + (i ? 14 : 0);
+        if (on) R.rect(cx - 21, y0 - 2, 23, 11, '#2a4a80');
+        R.text(c[1], cx, y0, on ? '#ffd84a' : '#8090b0', { align: 'right', shadow: false });
+      }, this);
+      R.text('SPECIAL', 332, y0, '#8090b0', { shadow: false });
+      R.rect(4, y0 + 10, VW - 8, 1, '#3a5a8a');
+      rows.forEach(function (pd, r) {
+        var y = y0 + 15 + r * RH;
+        if (r % 2) R.rect(4, y - 3, VW - 8, RH, '#13203c');
+        if (pd.default) R.rect(4, y - 3, 2, RH, '#ffd84a');   // in the starting six
+        R.text(String(pd.num), 22, y, '#c0c8e0', { align: 'right' });
+        R.nameText(SKL.displayName(pd) + (pd.captain ? ' (C)' : ''), 30, y, pd.captain ? '#ffd84a' : '#ffffff');
+        R.text(pd.pos, 118, y, POS_COL[pd.pos] || '#fff');
+        COLS.forEach(function (c, i) {
+          var v = colVal(pd, c[0]), cx = X0 + i * DX + (i ? 14 : 0);
+          var top = v === best[i] && (i === 0 || pd.pos !== 'GK');
+          if (top) R.rect(cx - (i ? 13 : 13), y - 2, i ? 15 : 15, 11, 'rgba(255,216,74,0.22)');
+          R.text(String(v), cx, y, i === 0 ? SKL.UI.ratingColor(v) : statColor(v), { align: 'right', scale: 1 });
+        });
+        var sp = SKL.SPECIALS[pd.special];
+        R.text(sp ? sp.id : '-', 332, y, sp ? sp.color : '#606880');
+      });
+      var hint = 'A: BACK';
+      R.text(SKL.touch ? SKL.touch.hint(hint) : hint, 6, VH - 9, '#8090b0', { shadow: false });
+      R.rect(VW - 210, VH - 10, 2, 9, '#ffd84a');
+      R.text('STARTING SIX', VW - 204, VH - 9, '#8090b0', { shadow: false });
+      R.rect(VW - 120, VH - 11, 12, 11, 'rgba(255,216,74,0.22)');
+      R.text('BEST OUTFIELD', VW - 104, VH - 9, '#8090b0', { shadow: false });
     }
   };
 })();

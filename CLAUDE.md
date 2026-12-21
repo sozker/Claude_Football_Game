@@ -235,4 +235,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   and the tournament rivals list. `SKL.Tournament.topScorers(n)` totals `res.events` of every played match (own goals out);
   view 'scorers' in the tournament scene (menu TOP SCORERS, dev `&tview=scorers`). Self-test: the scorer total must equal
   the cup's goals (counted in `tournament.bad`).
+- 2026-12-21 (user request): SQUADS (roster.js) cards get an overall/position badge; confirm (S/Enter/OK) toggles a
+  stats table (`renderList`, `COLS`, sort column with Left/Right, starters = `default`, best outfield value highlighted);
+  back returns to the title (confirm no longer does). Dev: `#scene=roster&team=ESP&list`.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.

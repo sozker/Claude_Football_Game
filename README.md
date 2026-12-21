@@ -273,7 +273,11 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 
 ## Squads and player looks
 - **Title > SQUADS** shows every team as player cards (6 per page): a big, detailed figure of each player with
-  their name underneath. Left/Right changes the page, Up/Down changes the team.
+  their name underneath, and a badge with their overall rating (0-100) and position. Left/Right changes the page,
+  Up/Down changes the team.
+- **S / OK** switches to the **stats table**: the whole squad on one screen with position, overall, speed, shooting,
+  tackling, passing, strength, stamina and special shot. Left/Right picks the column to sort by (best first). A yellow
+  bar marks the starting six, and the best outfield value in each column is highlighted. A (or BACK) returns to the title.
 - Every player has their own look (haircut, hair colour, beard, expression, wristband) set in the `look` field of
   `js/data/teams.js`, and kits have extras: Turkey's white chest band with the crescent and star, Japan's
   roundel badge, striped shorts and socks. The same heads and kits are used in matches and in the special-shot
