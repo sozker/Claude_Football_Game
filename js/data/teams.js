@@ -232,7 +232,7 @@ SKL.TEAMS = [
         look: { style: 'buzz', hair: '#141010', skin: '#4a2c1c', beard: 'short', face: {'jaw': 1.1, 'head': 1.03}, expr: 'calm' } },
       { name: 'William Saliba', short: 'SALIBA', num: 17, pos: 'DF', stats: { speed: 12, shoot: 8, tackle: 14, pass: 11, strength: 14, stamina: 13 }, traits: { obey: 13, aggro: 13, selfish: 5 }, special: 'TORNADO', default: true,
         look: { style: 'fade', hair: '#141010', skin: '#9a6440', beard: 'chin', face: {'jaw': 1.0, 'chin': 0.3}, expr: 'calm' } },
-      { name: 'Manu Kon\u00e9', short: 'KON\u00c9', num: 8, pos: 'MF', stats: { speed: 12, shoot: 11, tackle: 11, pass: 12, strength: 13, stamina: 13 }, traits: { obey: 13, aggro: 14, selfish: 8 }, special: 'VANISH', default: true,
+      { name: 'Manu Kon\u00e9', short: 'KON\u00c9', num: 8, pos: 'MF', stats: { speed: 12, shoot: 11, tackle: 11, pass: 12, strength: 13, stamina: 13 }, traits: { obey: 13, aggro: 14, selfish: 8 }, special: 'GOLD', default: true,
         look: { style: 'longwavy', hair: '#141010', skin: '#4a2c1c', beard: 'chin', face: {'chin': 0.3}, hairX: [[-6.8, 0.0, -7.2, 8.5, 0.7, 'l'], [-5.0, 1.5, -5.2, 8.0, 0.7, 'l'], [-8.2, -2.0, -8.8, 6.0, 0.6, 'l']], expr: 'calm' } },
       { name: 'Kylian Mbapp\u00e9', short: 'MBAPP\u00c9', num: 10, pos: 'FW', stats: { speed: 16, shoot: 14, tackle: 2, pass: 13, strength: 10, stamina: 12 }, traits: { obey: 9, aggro: 5, selfish: 13 }, special: 'ROOSTER', default: true, captain: true,
         look: { style: 'buzz', hair: '#141010', skin: '#8a5434', face: {'ear': 1.25, 'jaw': 1.0, 'nose': 1.1}, expr: 'smile' } },
@@ -248,7 +248,7 @@ SKL.TEAMS = [
         look: { style: 'curlytop', hair: '#141010', side: '#141010', skin: '#8a5a3a', beard: 'short', face: {'jaw': 1.05}, expr: 'calm' } },
       { name: 'Ousmane Demb\u00e9l\u00e9', short: 'DEMB\u00c9L\u00c9', num: 11, pos: 'FW', stats: { speed: 14, shoot: 13, tackle: 5, pass: 12, strength: 8, stamina: 12 }, traits: { obey: 12, aggro: 10, selfish: 10 }, special: 'GARGOYLE',
         look: { style: 'buzz', hair: '#141010', skin: '#4a2c1c', beard: 'stubble', face: {'jaw': 1.0, 'chin': 0.2, 'stub': 0.3}, expr: 'smile' } },
-      { name: 'Marcus Thuram', short: 'THURAM', num: 15, pos: 'FW', stats: { speed: 14, shoot: 12, tackle: 4, pass: 11, strength: 13, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'GOLD',
+      { name: 'Marcus Thuram', short: 'THURAM', num: 15, pos: 'FW', stats: { speed: 14, shoot: 12, tackle: 4, pass: 11, strength: 13, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'VANISH',
         look: { style: 'buzz', hair: '#141010', skin: '#4a2c1c', beard: 'chin', face: {'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}, expr: 'calm' } }
     ]
   },
