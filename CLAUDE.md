@@ -279,3 +279,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   gloves, so he is seen holding it back; `duelTick` adds a push-and-shove surge (sin, ~2 px) with a glove thump every 11
   ticks; `Match.duelShatter` breaks the creature apart in `def.color` at the end (into the net + 'BURST THROUGH!' when he
   loses, back out toward the pitch when he wins). Drawing only: outcomes are unchanged. The 10 generic shots stay glowing balls.
+- 2026-12-22 bug fix (user: super shot just in front of the goal broke the screen for 2 s): `onSpecial` starts the cut-in
+  inside a player's update, but the rest of that tick still ran: the ball stepped, `resolveBall`/keeperCheck could start a
+  super save (or the old goal-line out) underneath the cut-in, and the two sequences mixed. Now `Match.update` skips the
+  remaining players and everything after them once `this.cutin` is set that tick (only the camera updates), and
+  `canSuperSave` also requires `!this.cutin`. Shot cut-in, then the keeper's own super-save cut-in, now play in order.
+  Scratch repro: shooter 14 px in front of the keeper (infront.js).

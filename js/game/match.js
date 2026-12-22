@@ -235,6 +235,7 @@
     }
 
     this.allPlayers().forEach(function (p) {
+      if (self.cutin) return;               // a super shot was just fired this tick: everyone else holds for the cut-in
       // after a goal nobody takes orders: without this the last key/AI input kept them running off the screen
       if (self.state === 'goal' && p.state !== 'celebrate') { p.input.mx = 0; p.input.my = 0; p.input.run = false; }
       // the taker of a restart can't wander off with the ball (once he has lost it, he is free again)
@@ -267,6 +268,9 @@
       }
       p.update(self);
     });
+    // A super shot was fired this tick: its cut-in starts now. Nothing else may happen before it ends: no ball
+    // step, no keeper save (a super save hidden behind the cut-in), no goal or goal kick off the line.
+    if (this.cutin) { this.updateCamera(); return; }
     this.separate();
     this.teams.forEach(function (t) { if (t.user && t.user.isGK && self.state !== 'pk') self.clampKeeper(t.user); });
     SKL.Env.tick(this);

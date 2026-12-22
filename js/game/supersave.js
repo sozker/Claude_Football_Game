@@ -12,7 +12,7 @@
 
   M.prototype.canSuperSave = function (team) {
     if (SKL.devSuperSave) return !this.superSave;
-    return (this.state === 'play' || this.state === 'pk') && !this.superSave && !this.duel && !!this.ball.special &&
+    return (this.state === 'play' || this.state === 'pk') && !this.superSave && !this.duel && !this.cutin && !!this.ball.special &&
       (team.superSaves || 0) < SKL.MAX_SUPER_SAVES;
   };
 
