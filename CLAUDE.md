@@ -274,3 +274,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   damps the path's swerve (`dyK`), hugs the line until it is in front of the mouth and never curls out for a throw-in.
   The keeper reaches 22 px across for such shots (was 7) and gets +0.2 save chance. Scratch test (60 shots from the
   byline): before 58 goal kicks / 2 goals, after about 30 goals, the rest saved or loose.
+- 2026-12-22 (user: keep the shot's form in the keeper duel): signature shots already kept their creature in the duel, but
+  it was drawn over the keeper. Now draw.js sorts the duel keeper (`m.duel.gk`) last and shifts the shot 5 px out from his
+  gloves, so he is seen holding it back; `duelTick` adds a push-and-shove surge (sin, ~2 px) with a glove thump every 11
+  ticks; `Match.duelShatter` breaks the creature apart in `def.color` at the end (into the net + 'BURST THROUGH!' when he
+  loses, back out toward the pitch when he wins). Drawing only: outcomes are unchanged. The 10 generic shots stay glowing balls.

@@ -694,7 +694,13 @@
     gk.vx = 0; gk.vy = 0; gk.z = 0;
     gk.blockPose = 1;
     gk.blockShake = (D.t & 1) ? 1 : -1;
-    ball.x = gk.x - D.goalDir * 7 + gk.blockShake * 0.5;
+    // push and shove: the shot surges at his gloves and is shoved back; whoever is winning gains ground at the end
+    var surge = Math.sin(D.t * 0.55) * 2.2 * (1 - f * 0.5);
+    ball.x = gk.x - D.goalDir * (7 - surge) + gk.blockShake * 0.5;
+    if (D.t % 11 === 5 && !this.silent) {                                  // a thump where it meets his gloves
+      this.particles.push({ impact: true, float: true, x: gk.x - D.goalDir * 4, y: gk.y + 0.5, z: D.z + 2, life: 6, color: '#ffffff', size: 5 });
+      this.particles.push({ ring: true, x: gk.x - D.goalDir * 4, y: gk.y, z: D.z + 2, r: 2, dr: 1.4, life: 9, color: def ? def.color : '#ffffff' });
+    }
     ball.y = gk.y + 1; ball.z = D.z;
     ball.spin += 1.2;
     var col = def ? def.color : '#ffffff';
@@ -736,10 +742,12 @@
       this.saveCooldown(gk);
       this.notice('STOPPED! ' + gk.data.short, '#80ffff', 100);
       this.burst(ball.x, ball.y, ball.z, '#ffffff', 16);
+      this.duelShatter(D, def, false);
       this.hitStop(6);
       this.shake(6);
       this.sfx('knock');
     } else {
+      this.duelShatter(D, def, true);
       ball.special = null;
       if (ball.shot) ball.shot.duelGoal = true;
       ball.vx = D.goalDir * 6; ball.vy = 0; ball.vz = 0.4;
@@ -751,6 +759,21 @@
       gk.vz = 2.6;
       this.hitStop(5);
     }
+  };
+
+  // The end of a duel: the shot's creature breaks apart in its own colours. Beaten keeper: the pieces
+  // fly on into the net; winning keeper: they burst back out toward the pitch.
+  Match.prototype.duelShatter = function (D, def, goal) {
+    if (this.silent || !def) return;
+    var b = this.ball, cols = [def.color, '#ffffff', def.color], dir = goal ? D.goalDir : -D.goalDir;
+    for (var i = 0; i < 26; i++) {
+      var a = U.rand(-1.2, 1.2), sp = U.rand(1.2, 3.6);
+      this.particles.push({ x: b.x, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 6), vx: dir * Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.5,
+        vz: U.rand(0.4, 2.6), life: U.randInt(14, 26), color: cols[i % 3], size: i % 4 ? 2 : 3 });
+    }
+    this.particles.push({ ring: true, x: b.x, y: b.y, z: b.z + 3, r: 3, dr: 2.2, life: 14, color: def.color });
+    this.particles.push({ impact: true, float: true, x: b.x, y: b.y + 0.5, z: b.z + 3, life: 10, color: def.color, size: 10 });
+    if (goal) this.particles.push({ text: 'BURST THROUGH!', x: D.gk.x, y: D.gk.y, z: 40, vx: 0, vy: 0, vz: 0.25, life: 45, max: 45, color: def.color, float: true });
   };
 
   // A special shot knocks over opponents in its path.

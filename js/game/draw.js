@@ -385,6 +385,7 @@
       sx += o.facing * (Math.sin(q * Math.PI) * (o.running ? 5 : 2.5) - 1.5);
     }
     var fx = b.special && SKL.SpecialFX ? SKL.SpecialFX[b.special.id] : null;
+    if (m.duel && b.special) sx -= m.duel.goalDir * 5;       // a duel: the shot sits just in front of the keeper's gloves
     shadow(sx, gy, Math.max(5, 10 - Math.round(b.z / 8)));
     var sy = gy - b.z - 5;              // ball centre
     var visible0 = !(fx && fx.hidden && fx.hidden(m, b));
@@ -515,7 +516,9 @@
     goalBack(camX, 0, m); goalBack(camX, 1, m);
 
     // sort players + ball by depth
-    var items = m.allPlayers().map(function (p) { return { y: p.y, p: p }; });
+    // in a keeper duel he is drawn in front of the shot, so you see him holding the creature back
+    var duelGk = m.duel && m.duel.gk;
+    var items = m.allPlayers().map(function (p) { return { y: p === duelGk ? 1e6 : p.y, p: p }; });
     items.push({ y: m.ball.y + 0.5, ball: true });
     items.sort(function (a, b) { return a.y - b.y; });
     var human = m.humanTeam();
