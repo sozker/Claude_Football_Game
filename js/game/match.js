@@ -183,6 +183,7 @@
     this.updateEffects();
     if (this.subShow && this.subShowTick()) { this.frozenTick = true; return; }
     if (this.superSave) { this.superSaveTick(); this.frozenTick = true; return; }
+    if (this.uppercut) { this.uppercutTick(); this.frozenTick = true; return; }
     this.frozenTick = this.freezeT > 0;
     if (this.freezeT > 0) {
       this.freezeT--;
@@ -192,6 +193,8 @@
     }
     this.tick++;
     var self = this;
+    // an attacker with the ball in the six-yard box: the keeper's rising fist comes before anything else he can do
+    if (this.state === 'play' && this.uppercutCheck && this.uppercutCheck()) { this.uppercutTick(); this.frozenTick = true; return; }
 
     switch (this.state) {
       case 'kickoff':

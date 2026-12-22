@@ -75,7 +75,7 @@
         ['jump', 0], ['jump', 1], ['land', 0], ['skid', 0], ['kick', 0], ['kick', 1], ['kick', 2], ['pass', 0], ['pass', 1], ['header', 0], ['header', 1], ['windup', 0], ['overhead', 0], ['slide', 0], ['slide', 1],
         ['down', 0], ['getup', 0], ['getup', 1], ['getup', 2], ['punch', 0], ['punch', 1], ['punch', 2],
         ['charge', 0], ['hurt', 0], ['hurt', 1], ['celebrate', 0], ['celebrate', 1], ['throw', 0], ['throw', 1], ['gkready', 0], ['gkdiveup', 0], ['gkdiveup', 1], ['gkdivedown', 0], ['gkdivedown', 1], ['gkjump', 0], ['gkland', 0], ['gkhold', 0], ['gkhold', 1],
-        ['gkblock', 0], ['gkpunch', 0], ['tumble', 0], ['tumble', 1], ['kneeslide', 0], ['airplane', 0], ['flip', 1], ['flip', 2], ['boost', 0]];
+        ['gkblock', 0], ['gkpunch', 0], ['uppercut', 0], ['uppercut', 1], ['uppercut', 2], ['tumble', 0], ['tumble', 1], ['kneeslide', 0], ['airplane', 0], ['flip', 1], ['flip', 2], ['boost', 0]];
       var self = this, fig = this.figs[this.show || 0];
       poses.forEach(function (ps, i) {
         var col = i % 16, row = Math.floor(i / 16);
@@ -110,6 +110,18 @@
     b.kick(p, team.attackDir * 7, (ty - p.y) / 8.5, tz);
     b.shot = { by: p, team: team, power: 6, special: null, fromX: b.x };
     m.camX = gx - (team.attackDir > 0 ? SKL.VIEW_W - 60 : 60);
+  };
+
+  // #watch&upTest : a home forward with the ball in the six-yard box: the keeper's rising fist
+  SKL.devUppercut = function () {
+    var m = SKL.scenes.match.match, team = m.teams[0], opp = m.teams[1], gk = opp.gk();
+    var p = team.onField.filter(function (q) { return q.data.pos === 'FW'; })[0] || team.onField[1];
+    var gx = team.oppGoalX();
+    m.state = 'play'; m.banner = null;
+    gk.x = gx - team.attackDir * 4; gk.y = SKL.FIELD_H / 2 - 8; gk.setState('normal');
+    p.x = gx - team.attackDir * 24; p.y = SKL.FIELD_H / 2 + 4; p.facing = team.attackDir; p.setState('normal');
+    m.ball.setOwner(p);
+    m.camX = SKL.util.clamp(gx - SKL.VIEW_W / 2, -56, SKL.FIELD_W + 56 - SKL.VIEW_W);
   };
 
   SKL.devSpecial = function (id) {

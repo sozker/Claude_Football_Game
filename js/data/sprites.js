@@ -157,6 +157,12 @@
     gkpunch: { frames: 2, get: function (f) { return f === 0
       ? { lean: -0.2, legF: [0.55, 1.0], legB: [-0.25, 0.4], armF: [2.3, 0.0], armB: [0.6, 1.6], reachF: 2.2, fistF: 3.9, face: 'shout' }
       : { lean: -0.05, legF: [0.4, 0.6], legB: [-0.2, 0.4], armF: [2.0, 0.3], armB: [0.7, 1.4], reachF: 1.7, fistF: 3.3, face: 'grit' }; } },
+    // keeper's rising fist: 0 = deep crouch, fist cocked low; 1 = driving up, fist straight overhead, knee raised;
+    // 2 = top of the climb, body tilted back, arm fully stretched
+    uppercut: { frames: 3, get: function (f) { return [
+      { lean: 0.45, legF: [0.7, 1.7], legB: [-0.45, 1.5], armF: [-0.5, 1.9], armB: [0.9, 1.6], face: 'fierce' },
+      { rot: -0.12, lean: -0.08, legF: [1.15, 1.7], legB: [-0.15, 0.15], armF: [2.95, 0.0], armB: [0.3, 1.8], reachF: 2.2, fistF: 3.9, face: 'shout' },
+      { rot: -0.3, lean: -0.15, legF: [0.9, 1.3], legB: [-0.3, 0.6], armF: [3.1, 0.0], armB: [0.5, 1.6], reachF: 2.35, fistF: 3.9, face: 'shout' }][f]; } },
     kneeslide: { frames: 1, get: function () { return { lean: -0.3, legF: [0.45, 2.1], legB: [0.25, 2.0], armF: [2.9, 0.25], armB: [3.0, 0.2], face: 'shout' }; } },
     airplane: { frames: 1, get: function (f) { return { lean: 0.35, legF: [0.6, 0.5], legB: [-0.5, 0.6], armF: [1.9, 0.0], armB: [-1.3, 0.0], face: 'shout' }; } },
     flip: { frames: 4, get: function (f) { return { rot: -f * Math.PI / 2, lean: 0, legF: [1.7, 2.3], legB: [1.5, 2.3], armF: [1.3, 1.6], armB: [1.1, 1.6], face: 'shout' }; } },

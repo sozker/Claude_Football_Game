@@ -285,3 +285,14 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   remaining players and everything after them once `this.cutin` is set that tick (only the camera updates), and
   `canSuperSave` also requires `!this.cutin`. Shot cut-in, then the keeper's own super-save cut-in, now play in order.
   Scratch repro: shooter 14 px in front of the keeper (infront.js).
+- 2026-12-22 (user design, Street-Fighter-style rising uppercut, original name/look): keeper special RISING FIST,
+  `js/game/uppercut.js` (after supersave.js). `Match.uppercutCheck` runs at the start of every play tick, before players
+  move: an outfield carrier inside the defenders' six-yard box (`inSixYard`: |x - goal| < 27, GOAL_TOP-12..GOAL_BOTTOM+12)
+  with their keeper within `REACH` 34 px (not down/hurt/in saveCoolT, `gk.upNext` cooldown 150 ticks) -> `startUppercut`.
+  Frozen sequence like the super save (`m.uppercut`, `uppercutTick` from Match.update): INTRO 30-tick close-up
+  (`SKL.Uppercut.drawOverlay`: gold band, keeper pose `uppercut` 0 -> 1/2 at 3x, fiery arc), DASH 8 (keeper slides
+  goal-side of the attacker, crouched), contact (notice RISING FIST!, impact/ring/burst), keeper RISE 14 to z 38 + FALL 10
+  with a fire trail (`drawWorld`), attacker flies FLY 44 ticks (`hurt` -> `flip` -> `tumble`, peak z ~48) to the middle of the
+  keeper's half (`ownGoalX + attackDir * FW/4`) and lands with `knockDown(KO_TICKS)`; the ball lands 14 px beyond, loose.
+  New sprite pose `uppercut` (3 frames, also in the gallery). Self-test `uppercut` {n, landedHalf, notDown (must be 0)},
+  per-match `uppercuts`: ~1 a match. Dev `#watch&upTest`.
