@@ -55,6 +55,9 @@
     this.owner = null;
     this.lastTouch = by;
     this.passTo = null;
+    // never start behind a line: by the byline the ball would be out (goal kick) before the shot even began
+    this.x = U.clamp(this.x, 3, SKL.FIELD_W - 3);
+    this.y = U.clamp(this.y, 2, SKL.FIELD_H - 2);
     var dist = Math.abs(targetX - this.x);
     this.special = {
       def: def, id: def.id, by: by, t: 0,
@@ -65,10 +68,23 @@
       side: this.y < targetY ? 1 : -1
     };
     if (def.aim) { def.aim(this.special, by); this.special.side = this.y < this.special.targetY ? 1 : -1; }
+    this.tightAngle(this.special);
     this.shot = { by: by, team: by.team, power: def.power, special: def, fromX: this.x };
     this.vx = this.special.dir * def.speed;
     this.vy = 0; this.vz = 0;
     this.ignore[by.id] = 40;
+  };
+
+  // From a tight angle by the byline a straight line to the goal crosses the line outside the posts.
+  // Then the shot bends in: it slows along x, reaches its target height just before the line, and
+  // slides along the line (never over it) until it is in front of the goal mouth.
+  Ball.prototype.tightAngle = function (s) {
+    var lineX = s.dir > 0 ? SKL.FIELD_W : 0, toLine = Math.abs(lineX - s.x0);
+    var dist = Math.max(1, Math.abs(s.targetX - s.x0));
+    var crossY = s.y0 + (s.targetY - s.y0) * Math.min(1, toLine / dist);
+    if (crossY > SKL.GOAL_TOP + 4 && crossY < SKL.GOAL_BOTTOM - 4) return;
+    var dy = Math.abs(s.targetY - s.y0), ticks = dy / 4.5 + 6;           // the y step is capped at 6 a tick
+    s.tight = { lineX: lineX, yDist: Math.max(1, toLine - 2), xs: U.clamp(toLine / (ticks * s.def.speed), 0.05, 1), dyK: U.clamp(toLine / 80, 0.15, 1) };
   };
 
   // End a special and turn the ball back into a normal, physical ball.
@@ -95,16 +111,22 @@
       var s = this.special, def = s.def;
       s.t++;
       var prevX = this.x, prevY = this.y;
-      s.dist = (s.dist || 0) + def.speed * (def.speedMul ? def.speedMul(s) : 1);   // some shots start slow or lose pace
+      var tg = s.tight;
+      s.dist = (s.dist || 0) + def.speed * (def.speedMul ? def.speedMul(s) : 1) * (tg ? tg.xs : 1);   // some shots start slow or lose pace
       this.x = s.x0 + s.dir * s.dist;
       s.cx = this.x;
       var prog = Math.min(1, s.dist / (def.speed * s.travel));
       var off = def.path(prog, s.t, s.side, s) || {};
-      var baseY = U.lerp(s.y0, s.targetY, prog);
+      var baseY = U.lerp(s.y0, s.targetY, tg ? Math.min(1, s.dist / tg.yDist) : prog);
+      if (tg) off.dy = (off.dy || 0) * tg.dyK;          // no wide swerve off the line
       var baseZ = U.lerp(s.z0, 10, prog);
       var ramp = Math.min(1, s.t / 6);                // ease the curve in: no sideways jump on the first frames
       var ny = baseY + (off.dy || 0) * ramp;
       this.y = prevY + U.clamp(ny - prevY, -6, 6);
+      if (tg && (this.y <= SKL.GOAL_TOP + 2 || this.y >= SKL.GOAL_BOTTOM - 2) && (this.x - tg.lineX) * s.dir > -1) {
+        this.x = tg.lineX - s.dir; s.dist = Math.abs(this.x - s.x0);    // hug the line until it is in front of the goal
+      }
+      this.y = U.clamp(this.y, 0, SKL.FIELD_H);       // a super shot never curls out for a throw-in
       var nz = off.z !== undefined ? U.lerp(baseZ, off.z, ramp) : baseZ + (off.dz || 0) * ramp;
       this.z = Math.max(0, nz);
       this.vx = this.x - prevX; this.vy = this.y - prevY; this.vz = 0;

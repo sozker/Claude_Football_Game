@@ -555,7 +555,8 @@
       var rel = ball.z - gk.z;
       var pkKick = this.state === 'pk';
       var reachY = pkKick ? (gk.dive > 0 ? 20 : 7) : 16;          // penalties: guess the side and dive!
-      if (dx > 7 + Math.abs(ball.vx) * 0.6 || dy > reachY || rel > 32 || rel < -4) continue;
+      var tight = ball.special && ball.special.tight;                // a shot bending in along the byline: the keeper is on his line
+      if (dx > (tight ? 22 : 7) + Math.abs(ball.vx) * 0.6 || dy > reachY || rel > 32 || rel < -4) continue;
       ball.shot.checked = gk;
       this.saveStats = this.saveStats || { checks: 0, saves: 0 };
       this.saveStats.checks++;
@@ -572,6 +573,7 @@
         if (sdf.onKeeper) sdf.onKeeper(this, gk, ball.special);
         if (gk.staminaPct() < 0.25) chanceSave -= 0.05;
         if (pkKick) chanceSave += 0.15;                      // the keeper is set and waiting
+        if (tight) chanceSave += 0.2;                         // from that angle he has the near post covered
         chanceSave = U.clamp(chanceSave, 0.03, 0.5);
         var saved = U.chance(chanceSave);
         // a keeper with a super save left turns most of his saves into one (and finds a few more)

@@ -267,3 +267,10 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   buttons/text, overlapping texts and icons over the picture's text (clean at 915x412, 667x375, 740x360, 812x375, 1180x820,
   keys 768x448 / 1280x720). `SKL.touch.layout()` exposes the control layout for it.
 - How to pick up: ask what the user noticed in testing, fix that first, then optionally run game-consult for a 4th review.
+- 2026-12-22 bug fix (user: super shot right by the byline broke the view and gave a goal kick): `specialShot` put the ball
+  8 px in front of the shooter, i.e. past the goal line, so the cut-in froze play and the ball was already out. Now
+  `Ball.startSpecial` keeps the start inside the pitch, and `Ball.tightAngle` marks a shot whose straight line would
+  cross the byline outside the posts (`s.tight`): it slows along x (`xs`), reaches its target y just before the line,
+  damps the path's swerve (`dyK`), hugs the line until it is in front of the mouth and never curls out for a throw-in.
+  The keeper reaches 22 px across for such shots (was 7) and gets +0.2 save chance. Scratch test (60 shots from the
+  byline): before 58 goal kicks / 2 goals, after about 30 goals, the rest saved or loose.
