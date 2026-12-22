@@ -296,3 +296,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   keeper's half (`ownGoalX + attackDir * FW/4`) and lands with `knockDown(KO_TICKS)`; the ball lands 14 px beyond, loose.
   New sprite pose `uppercut` (3 frames, also in the gallery). Self-test `uppercut` {n, landedHalf, notDown (must be 0)},
   per-match `uppercuts`: ~1 a match. Dev `#watch&upTest`.
+- 2026-12-22 (user: no stop/banner for the uppercut): RISING FIST now runs in live play. No INTRO close-up (drawOverlay
+  removed), no notice, no screen flash; the clock and the other players go on. `Match.update` calls `uppercutCheck()` at
+  the start of a play tick, skips `p.update` for `inUppercut(p)` (keeper + attacker), and runs `uppercutTick()` in place
+  of ball.update/resolveBall while it lasts (the ball is scripted, nobody can take it in flight). If the state leaves
+  'play' mid-move (whistle), `finishUppercut` ends it at once. DASH is 6 ticks now.

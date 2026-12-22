@@ -183,7 +183,6 @@
     this.updateEffects();
     if (this.subShow && this.subShowTick()) { this.frozenTick = true; return; }
     if (this.superSave) { this.superSaveTick(); this.frozenTick = true; return; }
-    if (this.uppercut) { this.uppercutTick(); this.frozenTick = true; return; }
     this.frozenTick = this.freezeT > 0;
     if (this.freezeT > 0) {
       this.freezeT--;
@@ -194,7 +193,7 @@
     this.tick++;
     var self = this;
     // an attacker with the ball in the six-yard box: the keeper's rising fist comes before anything else he can do
-    if (this.state === 'play' && this.uppercutCheck && this.uppercutCheck()) { this.uppercutTick(); this.frozenTick = true; return; }
+    if (this.state === 'play' && this.uppercutCheck) this.uppercutCheck();
 
     switch (this.state) {
       case 'kickoff':
@@ -238,7 +237,8 @@
     }
 
     this.allPlayers().forEach(function (p) {
-      if (self.cutin) return;               // a super shot was just fired this tick: everyone else holds for the cut-in
+      if (self.cutin) return;
+      if (self.uppercut && self.inUppercut(p)) return;   // the keeper's rising fist: he and the attacker are scripted               // a super shot was just fired this tick: everyone else holds for the cut-in
       // after a goal nobody takes orders: without this the last key/AI input kept them running off the screen
       if (self.state === 'goal' && p.state !== 'celebrate') { p.input.mx = 0; p.input.my = 0; p.input.run = false; }
       // the taker of a restart can't wander off with the ball (once he has lost it, he is free again)
@@ -277,7 +277,8 @@
     this.separate();
     this.teams.forEach(function (t) { if (t.user && t.user.isGK && self.state !== 'pk') self.clampKeeper(t.user); });
     SKL.Env.tick(this);
-    if (this.duel) this.duelTick();
+    if (this.uppercut) this.uppercutTick();             // also places the ball while it flies
+    else if (this.duel) this.duelTick();
     else {
       this.ball.update(this);
       this.resolveBall();

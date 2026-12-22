@@ -241,9 +241,9 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   some shots' own rules move it within that range). The ball drops dead in front of the goal and the keeper is knocked
   back into his net for a second ("STOPPED!"). Dev: `#special=COMET&stopTest` always stops it.
 - **Rising Fist** (keeper special): carry the ball into the six-yard box with the keeper within reach and he strikes
-  first, before you can shoot. A short close-up shows him crouch and drive his fist up; on the pitch he dashes in and
-  rises with a fiery uppercut, and the attacker and the ball fly out to the middle of the keeper's half, where the
-  attacker lands knocked down (5 s). Works on CPU and human attackers alike; each keeper needs 5 s before the next one.
+  first, before you can shoot. It happens in live play (no pause, no banner): he dashes in from a crouch and rises
+  with a fiery uppercut, and the attacker and the ball fly out to the middle of the keeper's half, where the attacker
+  lands knocked down (5 s). Nobody can touch the ball while it flies; everyone else plays on. Works on CPU and human attackers alike; each keeper needs 5 s before the next one.
   Dev: `#watch&upTest`.
 - **Going it alone**: a CPU player with the ball in your half and no team-mate ahead of him never passes back. With
   nobody in his way he runs on to a good shooting spot; with defenders in front he either hops over them (a running jump

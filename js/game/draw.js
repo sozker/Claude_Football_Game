@@ -586,7 +586,6 @@
     if (SKL.debug) drawDebug(m, camX);
     if (m.cutin && SKL.SpecialFX) { SKL.SpecialFX.drawCutin(ctx, m, alpha); drawHUD(m); return; }
     if (m.superSave && m.superSave.t <= SKL.SuperSave.INTRO + 2) { SKL.SuperSave.drawOverlay(ctx, m, alpha); return; }
-    if (m.uppercut && SKL.Uppercut && m.uppercut.t <= SKL.Uppercut.INTRO) { SKL.Uppercut.drawOverlay(ctx, m, alpha); return; }
 
     drawHUD(m);
     if (m.subShow && SKL.SubShow) { SKL.SubShow.draw(ctx, m); return; }
