@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -318,3 +318,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   (winged sun disc) in supersave.js. Flag `FLAGS.EGY`. Rivals list rows fit 9 (rowH 110/(n-1)). Signature test (30 each):
   EAGLE 10 goals (20 super saves), PYRAMID 18, SCARAB 12, KHOPESH 16. The photo sheet lists El Said as AMC, his FM page MC
   (kept MF).
+- 2026-12-23 Iran (IRN, 11th team, 12 FM27 pages in `team manual scrap/Iran/`, faces from `Iran/images.png`; Niazmand had no
+  photo, generic look). Captain Taremi (my pick); Hosseinzadeh (AMC) moved to FW. Kits: home Persian Emerald #12804c, away
+  Chalk Ivory #f2f0e8, keeper charcoal #34343c. Shots (my picks by style): CHEETAH (Ghayedi), CARPET (Hosseinzadeh),
+  SAMOVAR (Torabi; steam ring stuns opponents within 18 px for 8 ticks), SHAHED (Taremi; 12-tick hover, then reline dive).
+  Keeper super saves SHAMSEH_GRIP (Beiranvand, grip) and ZAGROS_FISTS (Niazmand, fists/giant), new emblem fx 'shamseh'.
+  Flag `FLAGS.IRN`. Signature test (30 each): CHEETAH 16, CARPET 14, SAMOVAR 15, SHAHED 13.

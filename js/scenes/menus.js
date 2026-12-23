@@ -203,6 +203,14 @@
       c.lineTo(cx + s * 0.6, cy + s * 0.9); c.lineTo(cx - s * 0.6, cy + s * 0.9); c.closePath(); c.fill();   // spread wings
       c.fillRect(cx - s * 0.45, cy - s * 0.9, s * 0.9, s * 1.9);   // body and head
     },
+    IRN: function (c, x, y, w, h) {                      // green, white, red bands; a small red emblem in the middle
+      box(c, x, y, w, h / 3, '#239f40'); box(c, x, y + h / 3, w, h / 3, '#ffffff'); box(c, x, y + h * 2 / 3, w, h - h * 2 / 3, '#da0000');
+      var cx = x + w / 2, cy = y + h / 2, s = h * 0.13;
+      c.fillStyle = '#da0000';
+      c.fillRect(cx - s * 0.25, cy - s * 1.1, s * 0.5, s * 2.2);
+      c.beginPath(); c.arc(cx - s * 0.6, cy, s * 0.75, Math.PI * 0.5, Math.PI * 1.5); c.lineTo(cx - s * 0.35, cy - s * 0.6); c.lineTo(cx - s * 0.35, cy + s * 0.6); c.closePath(); c.fill();
+      c.beginPath(); c.arc(cx + s * 0.6, cy, s * 0.75, -Math.PI * 0.5, Math.PI * 0.5); c.lineTo(cx + s * 0.35, cy + s * 0.6); c.lineTo(cx + s * 0.35, cy - s * 0.6); c.closePath(); c.fill();
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }

@@ -238,6 +238,20 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Khopesh Hook** (Salah): a bronze sickle-sword with lapis inlay, spinning flat. It heads for the near post, then
     whips inward toward the far post ("SICKLE WHIP!"). Defenders only get a clink. A keeper who commits to the near post
     is beaten; a patient one holding the centre smothers it.
+- Iran's forwards:
+  - **Asiatic Cheetah Dash** (Ghayedi): a spotted cheetah in pale gold, ochre and jet tiles, stretched flat out with
+    turquoise streak-lines. A flat, dead-straight sprint at waist-to-knee height, flat out almost at once. Late defenders
+    only clip its tail ("TOO SLOW!"); one already planted in its lane stops it. Slow-reacting keepers are beaten in the corner.
+  - **Persian Carpet Glide** (Hosseinzadeh): a rippling crimson-and-indigo carpet with a gold medallion and tassels. A
+    wavy lob over presses and walls that hovers over the penalty spot, then dips under the bar inside the far post
+    ("DIP!"). Beats keepers glued to their line; late tips spill softly. A fast full-back can get back and head it clear.
+  - **Samovar Steam Blast** (Torabi): a brass samovar with cobalt and crimson enamel, embers under its base. A calm
+    ground roller that rattles harder, then vents a steam blast near the box ("STEAM BLAST!") and surges into the bottom
+    corner; the steam ring stumbles defenders close by ("SCALDED!"). A defender pressing square in its path before the
+    arc kills it.
+  - **Shahed Swarm Strike** (Taremi): a tiled delta-wing drone flanked by two wing-nodes. An elevated launch, a short
+    buzzing hover over the edge of the box ("BZZ"), then a steep dive into the lower far corner ("DIVE!"). Late jumpers
+    get buzzed; a firm block on the nose stops it. Keepers who dive at the launch are beaten; one holding the centre reads it.
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -264,7 +278,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (20 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (22 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -320,7 +334,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Ten teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco and Egypt, with FM27 data from player
+- Eleven teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt and Iran, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.

@@ -243,6 +243,29 @@ TEAMS = {
    'Mohamed Salah': ('SALAH', 10, L('short', '#1a1410', '#c8946a', beard='full', expr='smile', brow='thick'), 'KHOPESH'),
    'Omar Marmoush': ('MARMOUSH', 7, L('short', '#141010', '#c08a62', beard='goatee', expr='calm', brow='thick'), 'EAGLE'),
    'Mostafa Mohamed': ('MOSTAFA', 9, L('buzz', '#141010', '#a87048', expr='grin', face={'jaw': 1.0}), 'PYRAMID')}},
+ 'IRN': {'folder': 'Iran', 'captain': 'Mehdi Taremi', 'pos': {'Amir Hossein Hosseinzadeh': 'FW'}, 'header': """    id: 'IRN', name: 'IRAN', shortName: 'IRN',
+    kit: { shirt: '#12804c', shirtDark: '#0a5232', shorts: '#0e2a1e', socks: '#12804c',
+           gkShirt: '#34343c', gkDark: '#16161c', number: '#ffffff', hud: '#5ad09a',
+           emblem: 'disc', emblemColor: '#c8102e', cuff: '#c8102e', stripe: '#f2f0e8', sockBand: '#f2f0e8' },
+    away: { shirt: '#f2f0e8', shirtDark: '#c2c0b6', shorts: '#e4e2d8', socks: '#f2f0e8',
+            gkShirt: '#34343c', gkDark: '#16161c', number: '#12804c', hud: '#f6f5ee',
+            emblem: 'disc', emblemColor: '#c8102e', cuff: '#12804c', stripe: '#c8102e', sockBand: '#12804c' },
+    skin: ['#d8a882', '#c8946a', '#b88058'],
+    hair: ['#141010', '#1a1410', '#2a1a12'],
+    defaultFormation: '2-1-2',
+    celebration: 'kneeslide',""", 'players': {
+   'Alireza Beiranvand': ('BEIRANVAND', 1, L('swept', '#141010', '#d0a07a', expr='smile', face={'jaw': 0.95})),
+   'Payam Niazmand': ('NIAZMAND', 12, L('short', '#1a1410', '#d0a07a', beard='stubble', expr='calm', face={'stub': 0.08})),
+   'Ramin Rezaeian': ('REZAEIAN', 2, L('fade', '#141010', '#c08a62', beard='short', expr='calm')),
+   'Hossein Kanaani': ('KANAANI', 4, L('quiff', '#141010', '#c8946a', beard='thick', expr='grin', brow='thick')),
+   'Rouzbeh Cheshmi': ('CHESHMI', 6, L('receding', '#2a1a12', '#d0a882', beard='thick', expr='calm', brow='thick')),
+   'Mohammad Naderi': ('NADERI', 3, L('long', '#141010', '#c8946a', beard='goatee', expr='calm')),
+   'Ahmad Nourollahi': ('NOUROLLAHI', 21, L('receding', '#2a1a12', '#d8b090', beard='short', expr='calm')),
+   'Omid Nourafkan': ('NOURAFKAN', 8, L('wavy', '#141010', '#d0a07a', beard='short', expr='grin')),
+   'Amir Hossein Hosseinzadeh': ('HOSSEINZADEH', 17, L('buzz', '#6a5a48', '#e0b896', expr='grin'), 'CARPET'),
+   'Mehdi Torabi': ('TORABI', 14, L('short', '#141010', '#c8946a', beard='stubble', expr='calm', brow='thick', face={'stub': 0.12}), 'SAMOVAR'),
+   'Mehdi Ghayedi': ('GHAYEDI', 11, L('short', '#b8b8b8', '#b88058', beard='short', beard_color='#1a1410', brow_color='#1a1410', expr='calm'), 'CHEETAH'),
+   'Mehdi Taremi': ('TAREMI', 9, L('quiff', '#141010', '#d8a882', beard='short', expr='grin', brow='thick'), 'SHAHED')}},
 }
 
 def js(v):
@@ -251,7 +274,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

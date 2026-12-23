@@ -407,6 +407,45 @@ SKL.TEAMS = [
       { name: 'Mostafa Mohamed', short: 'MOSTAFA', num: 9, pos: 'FW', stats: { speed: 9, shoot: 10, tackle: 4, pass: 8, strength: 13, stamina: 11 }, traits: { obey: 10, aggro: 11, selfish: 7 }, special: 'PYRAMID',
         look: { style: 'buzz', hair: '#141010', skin: '#a87048', face: {'jaw': 1.0}, expr: 'grin' } }
     ]
+  },
+  {
+    id: 'IRN', name: 'IRAN', shortName: 'IRN',
+    kit: { shirt: '#12804c', shirtDark: '#0a5232', shorts: '#0e2a1e', socks: '#12804c',
+           gkShirt: '#34343c', gkDark: '#16161c', number: '#ffffff', hud: '#5ad09a',
+           emblem: 'disc', emblemColor: '#c8102e', cuff: '#c8102e', stripe: '#f2f0e8', sockBand: '#f2f0e8' },
+    away: { shirt: '#f2f0e8', shirtDark: '#c2c0b6', shorts: '#e4e2d8', socks: '#f2f0e8',
+            gkShirt: '#34343c', gkDark: '#16161c', number: '#12804c', hud: '#f6f5ee',
+            emblem: 'disc', emblemColor: '#c8102e', cuff: '#12804c', stripe: '#c8102e', sockBand: '#12804c' },
+    skin: ['#d8a882', '#c8946a', '#b88058'],
+    hair: ['#141010', '#1a1410', '#2a1a12'],
+    defaultFormation: '2-1-2',
+    celebration: 'kneeslide',
+    players: [
+      { name: 'Alireza Beiranvand', short: 'BEIRANVAND', num: 1, pos: 'GK', stats: { speed: 8, shoot: 9, tackle: 11, pass: 11, strength: 10, stamina: 10 }, traits: { obey: 10, aggro: 12, selfish: 3 }, special: '-', default: true,
+        look: { style: 'swept', hair: '#141010', skin: '#d0a07a', face: {'jaw': 0.95}, expr: 'smile' } },
+      { name: 'Hossein Kanaani', short: 'KANAANI', num: 4, pos: 'DF', stats: { speed: 10, shoot: 4, tackle: 10, pass: 9, strength: 11, stamina: 11 }, traits: { obey: 10, aggro: 12, selfish: 6 }, special: 'DRILL', default: true,
+        look: { style: 'quiff', hair: '#141010', skin: '#c8946a', beard: 'thick', brow: 'thick', expr: 'grin' } },
+      { name: 'Mohammad Naderi', short: 'NADERI', num: 3, pos: 'DF', stats: { speed: 9, shoot: 6, tackle: 10, pass: 9, strength: 11, stamina: 11 }, traits: { obey: 10, aggro: 10, selfish: 6 }, special: 'COMET', default: true,
+        look: { style: 'long', hair: '#141010', skin: '#c8946a', beard: 'goatee', expr: 'calm' } },
+      { name: 'Omid Nourafkan', short: 'NOURAFKAN', num: 8, pos: 'MF', stats: { speed: 10, shoot: 9, tackle: 9, pass: 10, strength: 9, stamina: 10 }, traits: { obey: 12, aggro: 11, selfish: 5 }, special: 'PHOENIX', default: true,
+        look: { style: 'wavy', hair: '#141010', skin: '#d0a07a', beard: 'short', expr: 'grin' } },
+      { name: 'Mehdi Taremi', short: 'TAREMI', num: 9, pos: 'FW', stats: { speed: 9, shoot: 12, tackle: 5, pass: 12, strength: 11, stamina: 9 }, traits: { obey: 11, aggro: 7, selfish: 7 }, special: 'SHAHED', default: true, captain: true,
+        look: { style: 'quiff', hair: '#141010', skin: '#d8a882', beard: 'short', brow: 'thick', expr: 'grin' } },
+      { name: 'Mehdi Torabi', short: 'TORABI', num: 14, pos: 'FW', stats: { speed: 10, shoot: 10, tackle: 5, pass: 11, strength: 8, stamina: 11 }, traits: { obey: 11, aggro: 8, selfish: 10 }, special: 'SAMOVAR', default: true,
+        look: { style: 'short', hair: '#141010', skin: '#c8946a', beard: 'stubble', brow: 'thick', face: {'stub': 0.12}, expr: 'calm' } },
+      { name: 'Payam Niazmand', short: 'NIAZMAND', num: 12, pos: 'GK', stats: { speed: 8, shoot: 8, tackle: 10, pass: 9, strength: 10, stamina: 8 }, traits: { obey: 9, aggro: 6, selfish: 3 }, special: '-',
+        look: { style: 'short', hair: '#1a1410', skin: '#d0a07a', beard: 'stubble', face: {'stub': 0.08}, expr: 'calm' } },
+      { name: 'Rouzbeh Cheshmi', short: 'CHESHMI', num: 6, pos: 'DF', stats: { speed: 7, shoot: 6, tackle: 10, pass: 9, strength: 12, stamina: 9 }, traits: { obey: 12, aggro: 14, selfish: 4 }, special: 'ZIGZAG',
+        look: { style: 'receding', hair: '#2a1a12', skin: '#d0a882', beard: 'thick', brow: 'thick', expr: 'calm' } },
+      { name: 'Ramin Rezaeian', short: 'REZAEIAN', num: 2, pos: 'DF', stats: { speed: 9, shoot: 8, tackle: 8, pass: 10, strength: 10, stamina: 10 }, traits: { obey: 10, aggro: 10, selfish: 9 }, special: 'VANISH',
+        look: { style: 'fade', hair: '#141010', skin: '#c08a62', beard: 'short', expr: 'calm' } },
+      { name: 'Ahmad Nourollahi', short: 'NOUROLLAHI', num: 21, pos: 'MF', stats: { speed: 8, shoot: 10, tackle: 7, pass: 11, strength: 10, stamina: 10 }, traits: { obey: 10, aggro: 9, selfish: 8 }, special: 'TORNADO',
+        look: { style: 'receding', hair: '#2a1a12', skin: '#d8b090', beard: 'short', expr: 'calm' } },
+      { name: 'Amir Hossein Hosseinzadeh', short: 'HOSSEINZADEH', num: 17, pos: 'FW', stats: { speed: 11, shoot: 9, tackle: 5, pass: 10, strength: 8, stamina: 10 }, traits: { obey: 10, aggro: 11, selfish: 8 }, special: 'CARPET',
+        look: { style: 'buzz', hair: '#6a5a48', skin: '#e0b896', expr: 'grin' } },
+      { name: 'Mehdi Ghayedi', short: 'GHAYEDI', num: 11, pos: 'FW', stats: { speed: 8, shoot: 10, tackle: 4, pass: 11, strength: 5, stamina: 9 }, traits: { obey: 8, aggro: 6, selfish: 11 }, special: 'CHEETAH',
+        look: { style: 'short', hair: '#b8b8b8', skin: '#b88058', beard: 'short', beardColor: '#1a1410', browColor: '#1a1410', expr: 'calm' } }
+    ]
   }
 ];
 

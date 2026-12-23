@@ -282,8 +282,8 @@
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2;
       m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
-        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' ? 1 : 2, float: true,
-        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'sparks' });
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'sparks' });
     }
   }
   function smokePuff(m, gk, d) {
@@ -412,6 +412,28 @@
           });
         }
         for (i = 0; i < 4; i++) { a = t * 0.12 + i * 1.57; star(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.6, r * 0.1, r * 0.04, a, '#ffffff'); }
+        break;
+      case 'shamseh':                                   // a Persian sunburst medallion: interlaced star, turquoise and gold petals
+        for (i = 0; i < 24; i++) {                      // the outer sunburst of petals
+          a = i * Math.PI / 12 + t * 0.02;
+          var pr0 = r0 + r * 0.55, pr1 = r * (i % 2 ? 1.0 : 1.18);
+          ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.12) * pr0, Math.sin(a - 0.12) * pr0);
+          ctx.quadraticCurveTo(Math.cos(a) * (pr1 + r * 0.1), Math.sin(a) * (pr1 + r * 0.1), Math.cos(a + 0.12) * pr0, Math.sin(a + 0.12) * pr0);
+          ctx.closePath(); ctx.fillStyle = i % 2 ? c2 : c1; ctx.fill();
+          ctx.strokeStyle = 'rgba(20,30,60,0.5)'; ctx.lineWidth = r * 0.015; ctx.stroke();
+        }
+        if (!ring) {
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, 7); ctx.fillStyle = '#1a2a6a'; ctx.fill();   // the lapis field
+          ctx.strokeStyle = c1; ctx.lineWidth = r * 0.05; ctx.stroke();
+          for (var q = 0; q < 2; q++) {                 // two interlaced squares = an eight-point star
+            ctx.save(); ctx.rotate(q * Math.PI / 4 - t * 0.03);
+            ctx.strokeStyle = q ? c2 : c1; ctx.lineWidth = r * 0.06; ctx.strokeRect(-r * 0.34, -r * 0.34, r * 0.68, r * 0.68);
+            ctx.restore();
+          }
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, 7); ctx.fillStyle = c1; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.07, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill();
+        }
+        for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.0, Math.sin(a) * r * 0.65, r * 0.1, r * 0.04, a, '#ffffff'); }
         break;
       case 'steel':
         ctx.beginPath();

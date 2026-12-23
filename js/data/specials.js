@@ -1303,6 +1303,141 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Iran's signature shots (Ghayedi, Hosseinzadeh, Torabi, Taremi)
+  // Mosaic morphs in moarraq tile work (drawings in specialfx.js).
+
+  // 1. The Asiatic cheetah: a flat, dead-straight sprint at waist-to-knee height, at top speed almost at once. Late
+  //    defenders only clip its tail (a dust puff, no stall); a centre-back already planted in the lane stops it cold.
+  //    Keepers with slow reactions are beaten in the corner before they can stretch.
+  SKL.SPECIALS.CHEETAH = {
+    name: 'ASIATIC CHEETAH DASH', speed: 8.4, power: 6, cost: 22, color: '#e8c050', trail: 'cheetah', reach: 5, blockText: ' PLANTED IN ITS LANE!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38; },   // near or far corner
+    path: function () { return { z: 6 }; },
+    speedMul: function (s) { return Math.min(1.04, 0.92 + s.t * 0.02); },   // minimal wind-up, flat out by the arc
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.4 && Math.abs(p.y - ball.y) < 2.2;
+      if (planted && U.chance(0.7)) return 'block';
+      s.tails = (s.tails || 0) + 1; p.flashT = 2;        // only the tail: a dust puff
+      match.textPop(p, 'TOO SLOW!', '#ffe090');
+      for (var i = 0; i < 4; i++) match.particles.push({ x: ball.x, y: ball.y, z: 1, vx: U.rand(-0.6, 0.6), vy: U.rand(-0.5, 0.5), vz: U.rand(0.3, 0.9),
+        life: 12, float: true, fade: true, size: 1.5, color: '#e0b060' });
+      return true;
+    },
+    keeperMod: function (match, gk) { return U.clamp((gk.st.tackle - 14) * 0.04, -0.2, 0.1); }   // a reaction test
+  };
+
+  // 2. The Persian carpet: a rippling lob that climbs over presses and walls on a wavy line, hovers over the penalty
+  //    spot, then dips under the bar inside the far post. Punishes a keeper glued to his line; a late tip spills softly
+  //    into the six-yard box. The hover gives a fast full-back time to get back and head it clear.
+  SKL.SPECIALS.CARPET = {
+    name: 'PERSIAN CARPET GLIDE', speed: 6.6, power: 6, cost: 22, color: '#c02040', trail: 'carpet', blockText: ' HEADS IT CLEAR!',
+    aim: function (s) {
+      var far = s.y0 < goalMid() ? 1 : -1;
+      s.targetY = goalMid() + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.34;
+    },
+    path: function (p, t) {
+      var base = p < 0.4 ? 4 + 36 * snap01(p / 0.4) : p < 0.66 ? 40 : 40 - 30 * snap01((p - 0.66) / 0.34);
+      return { z: base + Math.sin(t * 0.35) * (p < 0.66 ? 3 : 0.5) };   // ripples on the warm breeze
+    },
+    speedMul: function (s) { var p = prog(s); return p > 0.42 && p < 0.66 ? 0.65 : 1; },   // the hover
+    fly: function (ball, s, match) {
+      if (s.dipped || prog(s) < 0.66) return;
+      s.dipped = true; textAt(match, ball, 'DIP!', '#ff90b0');
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.dipped) { match.textPop(p, 'OVER!', '#ffb0c8'); return true; }
+      if (p.st.speed >= 14 && Math.abs(p.x - goalLine(s)) < 40 && U.chance(0.5)) return 'block';   // sprinted back in time
+      match.textPop(p, 'FLUTTER!', '#ffb0c8'); return true;
+    },
+    keeperMod: function (match, gk, s) { return Math.abs(gk.x - goalLine(s)) < 6 ? -0.15 : 0.05; },   // glued to his line
+    onStop: function (match, gk, ball, D) {             // a late upward tip: a soft rebound into the six-yard box
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 0.8), U.rand(-0.5, 0.5), 2.6);
+      if (D.s) D.s.tipped = true;
+    }
+  };
+
+  // 3. The samovar: a calm ground roller that rattles harder as it goes, then vents a steam blast just outside the
+  //    six-yard box for a surge into the bottom corner. The blast's steam ring stumbles nearby defenders (~0.25 s).
+  //    Keepers lulled by the calm roll are caught flat. Pressing it before the arc kills it before it can blow.
+  var SAMOVAR_RING = 18, SAMOVAR_STUN = 8;
+  SKL.SPECIALS.SAMOVAR = {
+    name: 'SAMOVAR STEAM BLAST', speed: 7.2, power: 6, cost: 22, color: '#d8a030', trail: 'samovar', blockText: ' PRESSES IT EARLY!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36; },   // a bottom corner
+    path: function () { return { z: 1 }; },
+    speedMul: function (s) { return s.blown ? 1.5 : 0.72; },
+    fly: function (ball, s, match) {
+      if (s.blown || boxDist(s, ball.x) > 46) return;
+      s.blown = true; textAt(match, ball, 'STEAM BLAST!', '#ffffff'); match.sfx('kick'); match.shake(2);
+      match.particles.push({ blast: true, float: true, x: ball.x, y: ball.y, z: 0, r0: 4, r1: SAMOVAR_RING + 2, life: 16, color: '#ffffff' });
+      for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2;
+        match.particles.push({ x: ball.x, y: ball.y, z: 3, vx: Math.cos(a) * 1.4, vy: Math.sin(a) * 0.8, vz: U.rand(0.2, 0.8),
+          life: 16, float: true, fade: true, size: 2.5, color: i % 2 ? '#ffffff' : '#e8eef4' }); }   // the steam ring
+      if (match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p) {
+        if (p.isGK || p.isDown() || p.state === 'hurt') return;
+        if (U.dist(p.x, p.y, ball.x, ball.y) > SAMOVAR_RING) return;
+        p.hurt(match, SAMOVAR_STUN, U.sign(p.x - ball.x) * 0.8); p.flashT = 4;
+        s.scalded = (s.scalded || 0) + 1; match.textPop(p, 'SCALDED!', '#ffffff');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.blown && boxDist(s, ball.x) > 48 && p.state === 'normal' && Math.abs(p.y - ball.y) < 3 && U.chance(0.5)) return 'block';   // pressed square in its path before the arc
+      match.textPop(p, s.blown ? 'STEAMED PAST!' : 'RATTLE!', '#ffe0a0'); return true;
+    },
+    keeperMod: function (match, gk, s) {
+      if (!s.blown) return 0;
+      return gk.state === 'dive' || gk.dive > 0 ? 0.05 : -0.15;      // caught flat-footed by the surge
+    }
+  };
+
+  // 4. A loitering drone: an elevated mid-line launch, a short hover with a micro-orbit over the edge of the box (a
+  //    buzzing telegraph), then a steep locked dive into the lower far corner. Late jumpers get a buzz flinch (~0.2 s);
+  //    a firm body block on the nose stops it. Keepers who dive at the launch angle are finished before it comes;
+  //    one holding the centre through the hover reads it. A late stop pops a lively rebound into the six-yard box.
+  SKL.SPECIALS.SHAHED = {
+    name: 'SHAHED SWARM STRIKE', speed: 7.0, power: 7, cost: 22, color: '#a8a070', trail: 'shahed', reach: 9, blockText: ' BODY-BLOCKS THE NOSE!',
+    aim: function (s) { s.far = s.y0 < goalMid() ? 1 : -1; s.targetY = goalMid() + s.far * 4; },   // launched at the middle first
+    path: function (p, t, side, s) {
+      var z = s.dived ? 16 - 13 * snap01((p - s.diveP) / Math.max(0.05, 1 - s.diveP)) : p < 0.25 ? 4 + 12 * snap01(p / 0.25) : 16;
+      return { dy: s.loiterT > 0 ? Math.sin(t * 0.9) * 3 : 0, z: z };   // tight micro-orbit while it hovers
+    },
+    speedMul: function (s) { return s.loiterT > 0 ? 0.08 : s.dived ? 1.25 : 1; },
+    fly: function (ball, s, match) {
+      if (s.loiterT > 0) {
+        if (s.loiterT % 4 === 0) textAt(match, ball, 'BZZ', '#d0c890');
+        if (--s.loiterT === 0) {                         // the dive: locked onto the lower far corner
+          s.dived = true; s.diveP = prog(s);
+          var gk = keeperOf(match, s);
+          gk.heldCentre = Math.abs(gk.y - goalMid()) < 4;
+          reline(s, ball, goalMid() + s.far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38);
+          textAt(match, ball, 'DIVE!', '#ffd080');
+        }
+        return;
+      }
+      if (!s.launchRead && s.t > 3) {                    // does the keeper go early at the launch angle?
+        s.launchRead = true;
+        var g0 = keeperOf(match, s);
+        if (U.chance(U.clamp(0.28 - (g0.st.tackle - 10) * 0.04, 0.08, 0.4))) { s.committed = true; g0.keeperDive(match, -s.far, 'side', 1); }
+      }
+      if (s.loitered || boxDist(s, ball.x) > 52) return;
+      s.loitered = true; s.loiterT = 12;                 // hovers about 0.4 s over the edge of the box
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function (match, gk) { return gk.heldCentre ? 0.25 : 0.02; },
+    hitDefender: function (match, p, ball, s) {
+      if (s.t < 10 && U.chance(0.3)) return 'block';     // pressed at the launch
+      var nose = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.4 && Math.abs(p.y - ball.y) < 2.5;
+      if (nose && U.chance(0.45)) return 'block';
+      p.hurt(match, 6, 0); p.flashT = 4; s.buzzed = (s.buzzed || 0) + 1;   // buzz flinch
+      match.textPop(p, 'BUZZED!', '#d0c890'); return true;
+    },
+    onStop: function (match, gk, ball, D) {              // a heavy, buzzing impact: a lively rebound
+      ball.kick(gk, -D.goalDir * U.rand(1.2, 1.6), U.rand(-0.9, 0.9), 2.0);
+      if (D.s) D.s.lively = true;
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

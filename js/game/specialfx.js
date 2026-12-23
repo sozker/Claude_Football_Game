@@ -1814,6 +1814,175 @@
     }
   };
 
+  // ================================================================ Iran: moarraq tile-mosaic morphs
+  var IR = { pale: '#f0d890', gold: '#e0a830', ochre: '#b87820', jet: '#141414', turq: '#30b8c0', crimson: '#a81830',
+             indigo: '#2a2a78', brass: '#c89838', cobalt: '#2850c0', slate: '#6a7078', olive: '#6a6a3a', burnt: '#a8682c' };
+
+  // ------------------------------------------------------------ ASIATIC CHEETAH DASH: a sprinting spotted cheetah, stretched flat out
+  function cheetahDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.2, 1.2); ctx.lineCap = 'round';
+    var g = Math.sin(ph) * 2.2;
+    function leg(x0, x1, c) { ctx.strokeStyle = c; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x0, 1); ctx.lineTo(x1, 4.8); ctx.stroke(); }
+    leg(-5, -8 - g, IR.ochre); leg(4, 7 + g, IR.ochre);  // far legs, stretched fore and aft
+    ctx.strokeStyle = IR.gold; ctx.lineWidth = 0.9;       // long tail, black-ringed tip
+    ctx.beginPath(); ctx.moveTo(-8, -0.6); ctx.quadraticCurveTo(-12, -1.5, -14.5, -3 + g * 0.3); ctx.stroke();
+    ctx.fillStyle = IR.jet; ctx.fillRect(-14.8, -3.6 + g * 0.3, 1.2, 1.2);
+    ellPath(ctx, -0.5, 0, 8.2, 2.5); tilePath(ctx, IR.pale, [IR.gold], 1.3, -9, -3, 17, 6, 5);   // the long, low body
+    ctx.fillStyle = IR.jet;                               // black spots
+    [[-6, -1], [-3.5, 0.6], [-1, -1.2], [1.6, 0.4], [4, -1], [-4.6, 1.4], [2.6, -1.8]].forEach(function (q) { ctx.fillRect(q[0], q[1], 0.8, 0.8); });
+    leg(-3.5, -6.5 + g, IR.gold); leg(5.5, 8.5 - g, IR.gold);   // near legs
+    ellPath(ctx, 8.8, -1.4, 2.2, 1.7); ctx.fillStyle = IR.pale; ctx.fill();   // small head
+    ctx.fillStyle = IR.gold; ctx.fillRect(7.6, -3.2, 0.9, 0.9);
+    ctx.fillStyle = IR.jet; ctx.fillRect(9.6, -2, 0.6, 0.5);    // eye
+    ctx.fillRect(9.4, -1.5, 0.35, 1.6);                         // the black tear line
+    ctx.fillRect(10.6, -1.3, 0.6, 0.5);                         // nose
+    ctx.restore();
+  }
+  FX.CHEETAH = {
+    zoom: 2.4,
+    tint: '#fff0c0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 9, y: b.y + U.rand(-2, 2), z: U.rand(0.5, 3), vx: -s.dir * U.rand(0.3, 0.8), vy: U.rand(-0.3, 0.3), vz: U.rand(0.1, 0.5),
+        life: 10, float: true, fade: true, size: 1.3, color: U.chance(0.6) ? '#e8b050' : '#40c8d0' });   // amber dust, turquoise streaks
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail, n = tr.length; if (n < 4) return;
+      for (var i = Math.max(1, n - 8); i < n; i++) {     // turquoise streak-lines off the flanks
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy);
+        ctx.globalAlpha = 0.1 + 0.4 * (i - n + 8) / 8;
+        line(ctx, p0[0], p0[1] - 2, p1[0], p1[1] - 2, '#40d0d8', 0.6); line(ctx, p0[0], p0[1] + 2, p1[0], p1[1] + 2, '#40d0d8', 0.6);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [IR.pale, IR.ochre, IR.jet]); return; }
+      cheetahDraw(ctx, sx, sy, s.dir, m.tick * 1.4);
+    }
+  };
+
+  // ------------------------------------------------------------ PERSIAN CARPET GLIDE: a rippling patterned carpet with tassels
+  function carpetDraw(ctx, x, y, t) {
+    ctx.save(); ctx.translate(x, y);
+    var W = 11, H = 6, N = 10;
+    function edge(f, side) { return side * H * 0.5 + Math.sin(t * 0.5 + f * 5) * 1.2 - f * 0.8; }   // the ripple
+    ctx.beginPath();
+    for (var i = 0; i <= N; i++) { var f = i / N; ctx.lineTo(-W + 2 * W * f, edge(f, -1)); }
+    for (var j = N; j >= 0; j--) { var f2 = j / N; ctx.lineTo(-W + 2 * W * f2, edge(f2, 1)); }
+    ctx.closePath();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = IR.crimson; ctx.fillRect(-W - 1, -H - 3, 2 * W + 2, 2 * H + 6);
+    ctx.fillStyle = IR.indigo; ctx.fillRect(-W - 1, -H - 3, 2 * W + 2, 1.6 + 3); ctx.fillRect(-W - 1, H - 1.6, 2 * W + 2, 4);   // border bands
+    ctx.fillRect(-W - 1, -H - 3, 2.2, 2 * H + 6); ctx.fillRect(W - 1.2, -H - 3, 2.4, 2 * H + 6);
+    ctx.fillStyle = IR.gold;                              // the central medallion and corner motifs
+    ctx.beginPath(); ctx.moveTo(0, -2.8); ctx.lineTo(3.4, 0); ctx.lineTo(0, 2.8); ctx.lineTo(-3.4, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = IR.turq; ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(1.7, 0); ctx.lineTo(0, 1.4); ctx.lineTo(-1.7, 0); ctx.closePath(); ctx.fill();
+    [[-6.5, -2], [6.5, -2], [-6.5, 1.8], [6.5, 1.8]].forEach(function (q) { ctx.fillStyle = IR.gold; ctx.fillRect(q[0] - 0.7, q[1] - 0.7, 1.4, 1.4); });
+    ctx.fillStyle = IR.turq; for (var k = -8; k <= 8; k += 2) ctx.fillRect(k, -H * 0.5 - 0.2, 0.8, 0.6);
+    ctx.restore();
+    ctx.strokeStyle = '#f0e0b0'; ctx.lineWidth = 0.4;    // tassels on the short ends
+    for (var q2 = 0; q2 < 4; q2++) {
+      var ty = -H * 0.5 + 1 + q2 * (H - 2) / 3;
+      ctx.beginPath(); ctx.moveTo(-W, ty + edge(0, 0)); ctx.lineTo(-W - 1.8, ty + edge(0, 0) + Math.sin(t + q2) * 0.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W, ty + edge(1, 0)); ctx.lineTo(W + 1.8, ty + edge(1, 0) + Math.sin(t + q2) * 0.4); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  FX.CARPET = {
+    zoom: 2.2,
+    tint: '#ffd0e0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x + U.rand(-6, 6), y: b.y + U.rand(-2, 2), z: b.z + U.rand(-1, 1), vx: U.rand(-0.2, 0.2), vy: 0, vz: -0.2,
+        life: 12, float: true, fade: true, size: 1.2, star: true, color: U.chance(0.5) ? '#ffd860' : '#60e0e8' });   // a little glitter
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [IR.crimson, IR.indigo, IR.turq, IR.gold]); return; }
+      carpetDraw(ctx, sx, sy, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ SAMOVAR STEAM BLAST: an ornate brass samovar venting steam
+  function samovarDraw(ctx, x, y, t, rattle, blown) {
+    var jx = rattle ? Math.sin(t * 3.1) * rattle : 0;
+    ctx.save(); ctx.translate(x + jx, y + 1);
+    ctx.fillStyle = blown || t % 6 < 3 ? '#ff8020' : '#ffc040'; ctx.fillRect(-2.6, 5.4, 5.2, 0.9);   // embers under the base
+    ctx.fillStyle = IR.brass; ctx.fillRect(-3.6, 4, 7.2, 1.4);   // the base
+    ctx.fillRect(-1.4, 2.6, 2.8, 1.6);
+    ellPath(ctx, 0, -1, 4.6, 4.2); tilePath(ctx, IR.gold, [IR.cobalt, IR.crimson, IR.brass], 1.3, -5, -6, 10, 10, 8);   // the pot belly
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-2.8, -3, 0.6, 2.2);
+    ctx.strokeStyle = IR.brass; ctx.lineWidth = 0.8;     // handles and tap
+    ctx.beginPath(); ctx.arc(-5, -1.2, 1.4, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(5, -1.2, 1.4, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+    ctx.fillStyle = IR.brass; ctx.fillRect(1.6, 1.2, 3, 0.8);
+    ctx.fillRect(-1.8, -6, 3.6, 1.2);                     // neck, and the little teapot on top
+    ellPath(ctx, 0, -7.8, 2.4, 1.8); ctx.fillStyle = IR.cobalt; ctx.fill();
+    ctx.fillStyle = IR.gold; ctx.fillRect(-0.4, -10, 0.8, 0.9);
+    ctx.restore();
+    for (var i = 0; i < 2; i++) {                         // twin steam jets
+      var sx2 = x + jx + (i ? 2.4 : -2.4);
+      for (var k = 0; k < 4; k++) {
+        ctx.globalAlpha = (blown ? 0.9 : 0.55) - k * 0.15;
+        disc(ctx, sx2 + (i ? 1 : -1) * k * 0.6, y - 9 - k * 1.8 - (t % 4) * 0.3, 0.8 + k * 0.3, '#ffffff');
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  FX.SAMOVAR = {
+    zoom: 2.3,
+    tint: '#fff0c8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % (s.blown ? 1 : 4) === 0) particle(m, { x: b.x - s.dir * 3, y: b.y + U.rand(-2, 2), z: s.blown ? U.rand(1, 6) : 0.5, vx: -s.dir * U.rand(0.2, s.blown ? 1.4 : 0.4), vy: U.rand(-0.4, 0.4), vz: U.rand(0.1, 0.6),
+        life: 12, float: true, fade: true, size: s.blown ? 2.5 : 1.2, color: s.blown ? '#ffffff' : '#ff9030' });
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [IR.gold, IR.cobalt, IR.crimson]); return; }
+      samovarDraw(ctx, sx, sy, m.tick, s.blown ? 0.3 : Math.min(0.7, s.t * 0.02), !!s.blown);
+    }
+  };
+
+  // ------------------------------------------------------------ SHAHED SWARM STRIKE: a tiled delta-wing drone with two wing-nodes
+  function shahedDraw(ctx, x, y, d, t, dive) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(dive ? 0.32 : 0);
+    function delta(sc, ox, oy) {                          // seen from above and a little behind: a clipped delta
+      ctx.beginPath(); ctx.moveTo(ox + 5 * sc, oy); ctx.lineTo(ox - 4 * sc, oy - 5 * sc); ctx.lineTo(ox - 4.6 * sc, oy - 3.6 * sc);
+      ctx.lineTo(ox - 3.2 * sc, oy); ctx.lineTo(ox - 4.6 * sc, oy + 3.6 * sc); ctx.lineTo(ox - 4 * sc, oy + 5 * sc); ctx.closePath();
+    }
+    var bob = Math.sin(t * 0.8) * 0.6;
+    [-1, 1].forEach(function (k) {                        // the two flanking wing-nodes in formation
+      delta(0.42, -6, k * 7 + bob * k); ctx.fillStyle = IR.olive; ctx.fill();
+      ctx.strokeStyle = '#2a2a20'; ctx.lineWidth = 0.3; ctx.stroke();
+    });
+    delta(1.15, 0, 0); tilePath(ctx, IR.slate, [IR.olive, IR.burnt], 1.2, -7, -7, 14, 14, 6);   // the main drone
+    ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 0.4; delta(1.15, 0, 0); ctx.stroke();
+    ctx.fillStyle = IR.olive; ctx.fillRect(-4.6, -0.7, 9.5, 1.4);   // fuselage spine
+    ctx.fillStyle = '#383838'; ctx.fillRect(-5.4, -1.6, 0.6, 3.2);  // the pusher prop, blurring
+    ctx.globalAlpha = 0.5; ctx.fillStyle = '#c0c0c0'; ctx.fillRect(-5.8, -2.4 + (t % 2) * 2, 0.5, 2.4); ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  FX.SHAHED = {
+    zoom: 2.3,
+    tint: '#e8e4c8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 7, y: b.y + U.rand(-3, 3), z: Math.max(0.5, b.z - U.rand(4, 10)), vx: -s.dir * U.rand(0.1, 0.4), vy: U.rand(-0.3, 0.3), vz: U.rand(0, 0.3),
+        life: 14, float: true, fade: true, size: 1.6, color: U.chance(0.5) ? '#d8c8a0' : '#c0b490' });   // faint desert haze
+    },
+    behind: function (ctx, m, b, sx, sy) {               // the shadow on the turf
+      var s = b.special; if (s.t < 5) return;
+      ctx.globalAlpha = 0.22; ell(ctx, sx, sy + b.z, 6, 1.6, '#000000'); ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [IR.slate, IR.olive, IR.burnt]); return; }
+      shahedDraw(ctx, sx, sy, s.dir, m.tick, !!s.dived);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the
