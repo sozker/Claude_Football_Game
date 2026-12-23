@@ -49,6 +49,53 @@
     }
   };
 
+  // #scene=fxsheet&team=MAR (or &ids=ATLAS,TORO) : each transformed special shot big (left) and at in-play size on
+  // grass (right), to judge the drawings. &t=N sets the animation tick.
+  SKL.scenes.fxsheet = {
+    enter: function () {
+      var h = location.hash, ids = (h.match(/ids=([\w,]+)/) || [])[1];
+      if (ids) this.ids = ids.split(',');
+      else {
+        var td = SKL.teamById((h.match(/team=(\w+)/) || [])[1] || 'MAR'), seen = {};
+        this.ids = td.players.map(function (p) { return p.special; }).filter(function (id) {
+          var fx = SKL.SpecialFX[id], ok = fx && fx.hidden && !seen[id]; seen[id] = true; return ok;
+        });
+      }
+      this.t0 = parseInt((h.match(/[&#]t=(\d+)/) || [])[1] || '40', 10);
+      this.t = 0;
+      if (/bench/.test(h)) {                          // &bench: ms per in-play draw of each shot (texture caches warm)
+        var out = [], FX = SKL.SpecialFX, ctx = SKL.render.ctx, self = this;
+        this.ids.forEach(function (id) {
+          var fx = FX[id], def = SKL.SPECIALS[id], n = 200, t0;
+          var ball = { x: 0, y: 0, z: 0, vx: 4, vy: 0, spin: 0, trail: [], special: { id: id, def: def, t: 24, dir: 1, travel: 60, drift: 1, hook: 1, far: 1 } };
+          for (var w = 0; w < 5; w++) FX.drawFront(ctx, { tick: w, particles: [] }, ball, fx, 100, 100, 0, 0, 0);
+          t0 = performance.now();
+          for (var i = 0; i < n; i++) FX.drawFront(ctx, { tick: i, particles: [] }, ball, fx, 100, 100, 0, 0, 0);
+          out.push(id + ' ' + ((performance.now() - t0) / n).toFixed(3) + ' ms');
+        });
+        var pre = document.createElement('pre'); pre.id = 'bench'; pre.textContent = out.join('\n'); document.body.appendChild(pre);
+      }
+    },
+    update: function () { this.t++; if (I.pressed('back') || I.pressed('confirm')) SKL.loop.setScene(SKL.scenes.title); },
+    render: function (ctx) {
+      R.clear('#1c2438');
+      var FX = SKL.SpecialFX, tick = this.t0 + this.t;
+      this.ids.slice(0, 4).forEach(function (id, i) {
+        var def = SKL.SPECIALS[id], fx = FX[id], cx = (i % 2) * 192, cy = Math.floor(i / 2) * 112;
+        var ball = { x: 0, y: 0, z: 0, vx: 4, vy: 0, spin: tick, trail: [],
+          special: { id: id, def: def, t: 24, dir: 1, travel: 60, drift: 1, hook: 1, far: 1 } };
+        var m = { tick: tick, particles: [] };
+        ctx.save(); ctx.beginPath(); ctx.rect(cx, cy, 192, 112); ctx.clip();
+        R.rect(cx + 132, cy + 52, 60, 60, '#3a8a3a');                    // grass swatch for the in-play size
+        try { FX.drawFront(ctx, m, ball, fx, cx + 70, cy + 60, 0, 0, 0, 3.6); } catch (e) { R.text('ERR', cx + 60, cy + 50, '#f00'); }
+        try { FX.drawFront(ctx, m, ball, fx, cx + 162, cy + 84, 0, 0, 0); } catch (e) { R.text('ERR', cx + 150, cy + 80, '#f00'); }
+        ctx.restore();
+        R.rect(cx, cy, 192, 1, '#405070'); R.rect(cx, cy, 1, 112, '#405070');
+        R.text(def.name, cx + 4, cy + 4, def.color);
+      });
+    }
+  };
+
   SKL.scenes.gallery = {
     enter: function () {
       this.t = 0;

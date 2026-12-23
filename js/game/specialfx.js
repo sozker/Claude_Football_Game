@@ -1461,49 +1461,205 @@
   // Shapes are canvas paths drawn in the hi-res stamp (units = the shot's own logical pixels, +x = flight direction).
   var ZG = { gold: '#e0a828', ochre: '#c07818', obsidian: '#1c1614', amber: '#8a4a10', cobalt: '#2858c8', emerald: '#1e8a46',
              ivory: '#f4ecd8', silver: '#d4dbe4', brass: '#c8a040', grout: '#2a2220', mint: '#40c878', tea: '#e09a30' };
-  function mosaicMorph(ctx, sx, sy, t, cols) {           // tiles fly apart from the ball, then pull in
-    var k = t / 5, n = 8;
-    for (var i = 0; i < n; i++) {
-      var a = i / n * Math.PI * 2 + 0.3, r = 1.5 + Math.sin(k * Math.PI) * 4;
-      px(ctx, sx + Math.cos(a) * r - 1.2, sy + Math.sin(a) * r - 1.2, 2.4, 2.4, ZG.grout);
-      px(ctx, sx + Math.cos(a) * r - 0.9, sy + Math.sin(a) * r - 0.9, 1.8, 1.8, cols[i % cols.length]);
-    }
-    disc(ctx, sx, sy, 1.2, '#ffffff');
+  // colour helpers for the painted fills
+  function rgbOf(c) {
+    if (c.charAt(0) !== '#') { var mm = c.match(/[\d.]+/g); return mm ? [+mm[0], +mm[1], +mm[2]] : [128, 128, 128]; }
+    if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+    return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)];
   }
-  // fills the current path with a tile grid: base colour, grout lines every `step`, a few tiles in accent colours
-  function tilePath(ctx, base, accents, step, x0, y0, w, h, seed) {
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = base; ctx.fillRect(x0, y0, w, h);
-    var i = seed || 0;
-    for (var y = y0; y < y0 + h; y += step) for (var x = x0; x < x0 + w; x += step) {
-      i = (i * 37 + 11) % 97;
-      if (accents.length && i % 3 === 0) { ctx.fillStyle = accents[i % accents.length]; ctx.fillRect(x, y, step, step); }
+  function mix(a, b, t, alpha) {
+    var A = rgbOf(a), B = rgbOf(b), r = [0, 1, 2].map(function (i) { return Math.round(A[i] + (B[i] - A[i]) * t); });
+    return alpha === undefined ? 'rgb(' + r.join(',') + ')' : 'rgba(' + r.join(',') + ',' + alpha + ')';
+  }
+  function lite(c, t) { return mix(c, '#ffffff', t); }
+  function dark(c, t) { return mix(c, '#000000', t); }
+  function rnd(seed) { var v = seed; return function () { v = (v * 9301 + 49297) % 233280; return v / 233280; }; }
+
+  // The transformation: the ball bursts into glossy glazed shards that spin out, then gather into the shape.
+  function mosaicMorph(ctx, sx, sy, t, cols) {
+    var k = t / 5, n = 10, burst = Math.sin(k * Math.PI);
+    ctx.save();
+    ctx.globalAlpha = 0.5 * burst; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(sx, sy, 2 + burst * 3, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2 + 0.3 + k * 1.2, r = 1.4 + burst * (3.4 + (i % 3) * 0.8), sz = 1.1 + (i % 2) * 0.4;
+      ctx.save(); ctx.translate(sx + Math.cos(a) * r, sy + Math.sin(a) * r * 0.8); ctx.rotate(a + k * 4);
+      var c = cols[i % cols.length], g = ctx.createLinearGradient(-sz, -sz, sz, sz);
+      g.addColorStop(0, lite(c, 0.45)); g.addColorStop(0.5, c); g.addColorStop(1, dark(c, 0.35));
+      ctx.beginPath(); ctx.moveTo(0, -sz * 1.3); ctx.lineTo(sz, 0); ctx.lineTo(0, sz * 1.3); ctx.lineTo(-sz, 0); ctx.closePath();
+      ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,16,14,0.7)'; ctx.lineWidth = 0.18; ctx.stroke();
+      ctx.restore();
     }
-    ctx.fillStyle = ZG.grout;
-    for (var gy = y0; gy < y0 + h; gy += step) ctx.fillRect(x0, gy, w, step * 0.14);
-    for (var gx = x0; gx < x0 + w; gx += step) ctx.fillRect(gx, y0, step * 0.14, h);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx, sy, 0.9 + (1 - burst) * 0.6, 0, 7); ctx.fill();
     ctx.restore();
   }
+
+  // Fills the current path with a smooth painted body (it used to be a grid of square tiles): a light-to-dark
+  // gradient in the base colour, the first accent as the shadow tone, a soft glossy highlight and a shaded rim, plus
+  // a fine texture by `style`: 'fur', 'feather', 'metal', 'wood', 'glaze', 'fabric', 'stone' or 'smooth' (default).
+  // The bounding box (x0, y0, w, h) places the shading; `step` sets the texture scale.
+  function paintBody(ctx, base, accents, step, x0, y0, w, h, seed, style) {
+    var acc = accents && accents.length ? accents : [dark(base, 0.3)], R2 = rnd((seed || 1) * 7 + 3), i, x, y;
+    var g = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    g.addColorStop(0, lite(base, 0.32)); g.addColorStop(0.45, base); g.addColorStop(1, mix(dark(base, 0.25), acc[0], 0.35));
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+    ctx.lineCap = 'round';
+    if (style === 'fur') {                                        // short brushed strands along the body
+      for (i = 0; i < w * h / (step * step) * 2.2; i++) {
+        x = x0 + R2() * w; y = y0 + R2() * h;
+        ctx.strokeStyle = i % 3 ? mix(acc[i % acc.length], base, 0.35, 0.55) : lite(base, 0.4);
+        ctx.lineWidth = step * 0.11; ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x - step * 0.5, y + step * 0.12, x - step * 1.1, y + step * 0.05); ctx.stroke();
+      }
+    } else if (style === 'feather') {                             // overlapping rows of feather scallops with barbs
+      var rows = Math.ceil(h / (step * 0.75)) + 1, cols = Math.ceil(w / step) + 2;
+      for (var ry = 0; ry < rows; ry++) for (var cx = 0; cx < cols; cx++) {
+        x = x0 + w - cx * step + (ry % 2) * step * 0.5; y = y0 + ry * step * 0.75;
+        var fc = (cx + ry * 3 + (seed || 0)) % 5 === 0 ? acc[(cx + ry) % acc.length] : null;
+        if (fc) { ctx.fillStyle = mix(fc, base, 0.25, 0.75); ctx.beginPath(); ctx.ellipse(x - step * 0.45, y, step * 0.55, step * 0.4, 0, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(20,12,6,0.45)'; ctx.lineWidth = step * 0.07;
+        ctx.beginPath(); ctx.arc(x - step * 0.45, y - step * 0.1, step * 0.55, 0.35, Math.PI - 0.35); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,240,210,0.22)'; ctx.lineWidth = step * 0.05;
+        ctx.beginPath(); ctx.moveTo(x - step * 0.05, y + step * 0.2); ctx.lineTo(x - step * 0.8, y + step * 0.32); ctx.stroke();
+      }
+    } else if (style === 'metal') {                               // brushed lines and a bright specular band
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = step * 0.05;
+      for (y = y0; y < y0 + h; y += step * 0.3) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y + step * 0.05); ctx.stroke(); }
+      var sb = ctx.createLinearGradient(0, y0, 0, y0 + h);
+      sb.addColorStop(0.18, 'rgba(255,255,255,0)'); sb.addColorStop(0.3, 'rgba(255,255,255,0.45)'); sb.addColorStop(0.42, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sb; ctx.fillRect(x0, y0, w, h);
+    } else if (style === 'wood') {                                // wavy grain
+      for (i = 0; i < h / (step * 0.35); i++) {
+        y = y0 + i * step * 0.35 + R2() * step * 0.2;
+        ctx.strokeStyle = i % 2 ? mix(acc[0], base, 0.2, 0.6) : mix(acc[acc.length - 1], base, 0.3, 0.45); ctx.lineWidth = step * 0.08;
+        ctx.beginPath(); ctx.moveTo(x0, y);
+        for (x = x0; x <= x0 + w; x += step * 0.8) ctx.lineTo(x, y + Math.sin(x * 1.3 + i) * step * 0.12);
+        ctx.stroke();
+      }
+    } else if (style === 'fabric') {                              // a fine woven texture
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = step * 0.05;
+      for (x = x0; x < x0 + w; x += step * 0.25) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + h); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      for (y = y0; y < y0 + h; y += step * 0.25) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.stroke(); }
+    } else if (style === 'glaze' || style === 'stone') {          // soft cloudy dabs in the accent colours
+      for (i = 0; i < w * h / (step * step) * 0.25; i++) {
+        x = x0 + R2() * w; y = y0 + R2() * h;
+        var r = step * (0.4 + R2() * 0.6), rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, mix(acc[i % acc.length], base, 0.2, style === 'stone' ? 0.25 : 0.5)); rg.addColorStop(1, mix(acc[i % acc.length], base, 0.2, 0));
+        ctx.fillStyle = rg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
+    // the soft glossy highlight up top and the shaded rim
+    var hl = ctx.createRadialGradient(x0 + w * 0.4, y0 + h * 0.22, 0, x0 + w * 0.4, y0 + h * 0.22, Math.max(w, h) * 0.45);
+    hl.addColorStop(0, style === 'fabric' || style === 'fur' || style === 'stone' ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.38)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl; ctx.fillRect(x0, y0, w, h);
+  }
+  // The painted texture is made once per look, size and resolution and kept, so a frame only copies it.
+  var bodyCache = {}, bodyCount = 0;
+  function tilePath(ctx, base, accents, step, x0, y0, w, h, seed, style) {
+    var T = ctx.getTransform(), sc = Math.max(1, Math.round(Math.sqrt(T.a * T.a + T.b * T.b) * 2) / 2);
+    var key = [base, (accents || []).join('/'), step, x0, y0, w, h, seed, style, sc].join('|'), tex = bodyCache[key];
+    if (!tex) {
+      if (bodyCount > 400) { bodyCache = {}; bodyCount = 0; }
+      var pad = step, cw = Math.ceil((w + pad * 2) * sc), ch = Math.ceil((h + pad * 2) * sc);
+      tex = document.createElement('canvas'); tex.width = cw; tex.height = ch;
+      var tc = tex.getContext('2d');
+      tc.setTransform(sc, 0, 0, sc, (pad - x0) * sc, (pad - y0) * sc);
+      paintBody(tc, base, accents, step, x0 - pad, y0 - pad, w + pad * 2, h + pad * 2, seed, style);
+      tex.pad = pad; bodyCache[key] = tex; bodyCount++;
+    }
+    ctx.save(); ctx.clip(); ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(tex, x0 - tex.pad, y0 - tex.pad, w + tex.pad * 2, h + tex.pad * 2);
+    ctx.restore();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(10,8,12,0.35)'; ctx.lineWidth = step * 0.35; ctx.stroke(); ctx.restore();
+  }
   function ellPath(ctx, x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
+
+  // a smooth, shaded limb through the joints pts [[x, y], ...], width w0 at the top tapering to w1, with a paw
+  function limb(ctx, pts, w0, w1, col, paw) {
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var n = pts.length - 1;
+    [[dark(col, 0.55), 0.4], [col, 0], [lite(col, 0.35), -1]].forEach(function (pass, k) {
+      for (var i = 0; i < n; i++) {
+        var w = w0 + (w1 - w0) * (i + 0.5) / n, oy = k === 2 ? -w * 0.2 : 0;
+        ctx.strokeStyle = pass[0]; ctx.lineWidth = k === 2 ? w * 0.26 : w + pass[1];
+        ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1] + oy); ctx.lineTo(pts[i + 1][0], pts[i + 1][1] + oy); ctx.stroke();
+      }
+    });
+    if (paw) { var f = pts[n]; ellPath(ctx, f[0] + 0.35, f[1] + 0.1, w1 * 0.8, w1 * 0.5); ctx.fillStyle = paw; ctx.fill(); }
+    ctx.restore();
+  }
+  // glazed-ceramic gloss over what is already drawn (the shot's own stamp canvas): a soft highlight up-left, shade low-right
+  function glaze(ctx, x, y, r, sy) {
+    ctx.save(); ctx.globalCompositeOperation = 'source-atop';
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35 * sy, 0, x - r * 0.35, y - r * 0.35 * sy, r * 0.9);
+    g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(0.45, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
+    var d = ctx.createRadialGradient(x + r * 0.4, y + r * 0.4 * sy, r * 0.2, x + r * 0.4, y + r * 0.4 * sy, r * 1.1);
+    d.addColorStop(0, 'rgba(0,0,30,0.22)'); d.addColorStop(1, 'rgba(0,0,30,0)');
+    ctx.fillStyle = d; ctx.fillRect(x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
+    ctx.restore();
+  }
+  // a round animal eye: coloured iris, dark rim, pupil and a glint
+  function eyeBall(ctx, x, y, r, iris) {
+    ellPath(ctx, x, y, r, r); ctx.fillStyle = iris; ctx.fill();
+    ctx.strokeStyle = '#1a1008'; ctx.lineWidth = r * 0.3; ctx.stroke();
+    ellPath(ctx, x + r * 0.15, y, r * 0.45, r * 0.55); ctx.fillStyle = '#0c0806'; ctx.fill();
+    ellPath(ctx, x - r * 0.22, y - r * 0.3, r * 0.25, r * 0.25); ctx.fillStyle = '#ffffff'; ctx.fill();
+  }
+  // one tapered feather pointing along `ang`, shaded from c0 at the root to c1 at the tip, with a light shaft
+  function feather(ctx, x, y, ang, L, w, c0, c1) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.45, -w, L, -w * 0.1); ctx.quadraticCurveTo(L * 0.55, w * 0.9, 0, 0); ctx.closePath();
+    var g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, c0); g.addColorStop(0.55, mix(c0, c1, 0.4)); g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(10,6,4,0.6)'; ctx.lineWidth = w * 0.16; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,245,220,0.35)'; ctx.lineWidth = w * 0.1;
+    ctx.beginPath(); ctx.moveTo(L * 0.06, 0); ctx.lineTo(L * 0.85, -w * 0.12); ctx.stroke();
+    ctx.restore();
+  }
+  // a spread wing from the shoulder (o.x, o.y): o.n primaries fanned from angle o.a0 to o.a1 with lengths o.L0..o.L1,
+  // shorter secondaries over them and a feathered covert patch at the root
+  function wingFan(ctx, o) {
+    var i, a, t, n = o.n;
+    for (i = n - 1; i >= 0; i--) { t = i / (n - 1); a = o.a0 + (o.a1 - o.a0) * t;
+      feather(ctx, o.x + Math.cos(a) * (o.r || 1.5), o.y + Math.sin(a) * (o.r || 1.5), a, o.L0 + (o.L1 - o.L0) * t, o.w, o.base, o.tip); }
+    for (i = n - 1; i >= 0; i--) { t = i / (n - 1); a = o.a0 + (o.a1 - o.a0) * t;
+      feather(ctx, o.x, o.y, a, (o.L0 + (o.L1 - o.L0) * t) * 0.6, o.w * 1.2, lite(o.base, 0.08), o.mid || o.base); }
+    var am = (o.a0 + o.a1) / 2, cl = o.cov || 4.5;
+    ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(am);
+    ellPath(ctx, cl * 0.42, 0, cl * 0.6, o.w * 1.6);
+    tilePath(ctx, o.cover || o.base, [o.mid || o.base], 0.9, -1, -o.w * 2, cl * 1.4, o.w * 4, 5, 'feather');
+    ctx.restore();
+  }
 
   // ------------------------------------------------------------ ATLAS LION ROAR: a charging Barbary lion in gold, ochre and obsidian tiles
   function atlasDraw(ctx, x, y, d, ph) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.25, 1.25); ctx.lineCap = 'round';
-    var g = Math.sin(ph) * 1.6;
-    function leg(x0, x1, c) { ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, 1.5); ctx.lineTo(x1, 6); ctx.stroke();
-      ctx.fillStyle = ZG.obsidian; ctx.fillRect(x1 - 0.9, 5.6, 1.8, 0.9); }
-    leg(-5, -6 + g, ZG.ochre); leg(3, 4 - g, ZG.ochre);   // far legs
-    ctx.strokeStyle = ZG.ochre; ctx.lineWidth = 0.9;      // tail with a dark tuft
+    var g = Math.sin(ph) * 1.6, i;
+    limb(ctx, [[-5, 0.6], [-5.8 + g * 0.4, 3.4], [-6 + g, 5.9]], 2.3, 1.3, ZG.ochre, '#5a3210');   // far legs
+    limb(ctx, [[3.2, 0.6], [3.8 - g * 0.4, 3.4], [4 - g, 5.9]], 2.1, 1.3, ZG.ochre, '#5a3210');
+    ctx.strokeStyle = dark(ZG.ochre, 0.3); ctx.lineWidth = 1.1;  // tail with a dark tuft
     ctx.beginPath(); ctx.moveTo(-7, -0.5); ctx.quadraticCurveTo(-10, -3, -11.5, -1 + g * 0.4); ctx.stroke();
-    ellPath(ctx, -11.6, -0.9 + g * 0.4, 1.1, 0.9); ctx.fillStyle = ZG.obsidian; ctx.fill();
-    ellPath(ctx, -1, 0.5, 7, 3.4); tilePath(ctx, ZG.gold, [ZG.ochre, '#f0c040'], 1.6, -8, -3, 15, 8, 3);   // tiled body
-    leg(-3.5, -4.5 - g, ZG.gold); leg(4.5, 6 + g, ZG.gold);   // near legs
-    ellPath(ctx, 5, -1.2, 4.6, 4.8); tilePath(ctx, ZG.amber, [ZG.obsidian, ZG.ochre], 1.4, 0, -6.2, 10, 10, 7);   // the thick mane
-    ellPath(ctx, 7.6, -1, 2.6, 2.4); tilePath(ctx, ZG.gold, ['#f0c848'], 1.2, 5, -3.6, 6, 5.2, 5);   // face
-    ctx.fillStyle = ZG.obsidian; ctx.fillRect(9.4, 0.2, 1.8, 1.4);                     // roaring jaw
-    ctx.fillStyle = ZG.ivory; ctx.fillRect(9.6, 0.2, 0.5, 0.8); ctx.fillRect(10.5, 0.2, 0.5, 0.7);   // ivory teeth
-    ctx.fillStyle = '#fff4a0'; ctx.fillRect(8.4, -2, 1, 0.8);                           // piercing eye
-    ctx.fillStyle = ZG.obsidian; ctx.fillRect(8.9, -1.9, 0.4, 0.6);
+    ctx.strokeStyle = ZG.gold; ctx.lineWidth = 0.7; ctx.stroke();
+    ellPath(ctx, -11.8, -0.9 + g * 0.4, 1.3, 1); tilePath(ctx, '#4a2a10', [ZG.obsidian], 0.8, -13.2, -2, 3, 2.4, 2, 'fur');
+    ellPath(ctx, -1, 0.5, 7, 3.4); tilePath(ctx, ZG.gold, [ZG.ochre, '#f0c040'], 1.6, -8, -3, 15, 8, 3, 'fur');   // body
+    limb(ctx, [[-3.5, 1], [-4 - g * 0.4, 3.6], [-4.5 - g, 5.9]], 2.4, 1.4, ZG.gold, '#6a3a12');   // near legs
+    limb(ctx, [[4.6, 1], [5.2 + g * 0.4, 3.6], [6 + g, 5.9]], 2.2, 1.4, ZG.gold, '#6a3a12');
+    ctx.beginPath();                                       // the shaggy mane, a ragged ring of locks
+    for (i = 0; i <= 20; i++) { var a = i / 20 * Math.PI * 2, r = i % 2 ? 4.4 : 5.8; ctx.lineTo(5 + Math.cos(a) * r * 0.95, -1.2 + Math.sin(a) * r); }
+    ctx.closePath(); tilePath(ctx, ZG.amber, [ZG.obsidian, ZG.ochre], 1.2, -1, -7.2, 12, 12, 7, 'fur');
+    ellPath(ctx, 7.6, -1, 2.7, 2.5); tilePath(ctx, ZG.gold, ['#d09020'], 1.2, 4.9, -3.5, 5.4, 5, 5, 'smooth');   // face
+    ellPath(ctx, 9.5, 0.1, 1.7, 1.25); ctx.fillStyle = '#f8e0a0'; ctx.fill();          // pale muzzle
+    ctx.beginPath(); ctx.moveTo(9.1, 0.7); ctx.quadraticCurveTo(10.2, 0.5, 11.2, 0.5); ctx.lineTo(10.6, 2); ctx.quadraticCurveTo(9.8, 2.1, 9.2, 1.6); ctx.closePath();
+    ctx.fillStyle = '#5a1008'; ctx.fill();                 // the roaring jaw
+    ctx.fillStyle = ZG.ivory;                              // fangs
+    [[9.6, 0.65, 1], [10.6, 0.55, 1], [9.9, 1.85, -1]].forEach(function (f) {
+      ctx.beginPath(); ctx.moveTo(f[0] - 0.25, f[1]); ctx.lineTo(f[0] + 0.25, f[1]); ctx.lineTo(f[0], f[1] + f[2] * 0.6); ctx.closePath(); ctx.fill(); });
+    ctx.beginPath(); ctx.moveTo(10.3, -0.9); ctx.lineTo(11.3, -0.6); ctx.lineTo(10.6, 0); ctx.closePath(); ctx.fillStyle = '#3a1c0c'; ctx.fill();   // nose
+    eyeBall(ctx, 8.5, -1.7, 0.6, '#f0c020');
+    ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(7.6, -2.6); ctx.lineTo(9.2, -2.3); ctx.stroke();   // fierce brow
     ctx.restore();
   }
   FX.ATLAS = {
@@ -1531,7 +1687,7 @@
     ctx.lineWidth = 1.3;                                  // the long spout
     ctx.beginPath(); ctx.moveTo(4, 1.5); ctx.quadraticCurveTo(7.5, 0.5, 9.5, -3.5); ctx.stroke();
     ellPath(ctx, 0, 0.8, 5.2, 4.2);                       // the faceted body: bands of cobalt and emerald
-    tilePath(ctx, ZG.silver, [ZG.cobalt, ZG.emerald], 1.4, -6, -4, 12, 10, 2);
+    tilePath(ctx, ZG.silver, [ZG.cobalt, ZG.emerald], 1.4, -6, -4, 12, 10, 2, 'metal');
     ctx.fillStyle = ZG.cobalt; ctx.fillRect(-5, 1.6, 10, 0.9);
     ctx.fillStyle = ZG.brass; ctx.fillRect(-3.4, 4.6, 6.8, 0.9);   // foot
     ellPath(ctx, 0, -3.6, 3, 1.5); ctx.fillStyle = '#b8c2ce'; ctx.fill();   // lid
@@ -1575,7 +1731,7 @@
     ctx.fillStyle = ZG.brass; ctx.fillRect(-2.4, -2.4, 1.6, 4.8);   // engraved brass guard
     ctx.fillStyle = '#8a6a20'; ctx.fillRect(-2, -1.6, 0.4, 3.2);
     ctx.beginPath(); ctx.moveTo(-2.4, -1.2); ctx.lineTo(-8, -1.6); ctx.lineTo(-8.8, 0); ctx.lineTo(-8, 1.6); ctx.lineTo(-2.4, 1.2); ctx.closePath();
-    tilePath(ctx, ZG.emerald, ['#2aa860', '#106030'], 1.1, -9, -2, 7, 4, 4);   // emerald tile hilt
+    tilePath(ctx, ZG.emerald, ['#2aa860', '#106030'], 1.1, -9, -2, 7, 4, 4, 'glaze');   // emerald tile hilt
     ellPath(ctx, -9.2, 0, 1.3, 1.6); ctx.fillStyle = ZG.brass; ctx.fill();   // pommel
     ctx.restore();
   }
@@ -1627,6 +1783,7 @@
     star(3.4, 1.9, ZG.ivory);                             // ivory inner star
     ellPath(ctx, 0, 0, 1.1, 1.1); ctx.fillStyle = ZG.gold; ctx.fill();
     ctx.restore();
+    glaze(ctx, x, y, 8.6, 0.72);
   }
   FX.ZELLIGE = {
     zoom: 2.2,
@@ -1653,26 +1810,22 @@
   // ------------------------------------------------------------ EAGLE OF SALADIN DIVE: a heraldic gold eagle, the flag's shield on its breast
   function eagleDraw(ctx, x, y, d, rot, flap) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(rot); ctx.lineJoin = 'round';
-    function wing(up, c, tile) {                           // a spread wing, long primaries tipped in obsidian
-      ctx.beginPath(); ctx.moveTo(-3, -1); ctx.quadraticCurveTo(-2, -6 - up, -9, -10 - up);
-      for (var i = 0; i < 5; i++) ctx.lineTo(-9.5 + i * 1.6, -10 - up + i * 0.5 + (i % 2 ? 1.6 : 0));
-      ctx.quadraticCurveTo(2, -3, 2.5, -0.5); ctx.closePath();
-      tilePath(ctx, c, tile, 1.3, -11, -13 - up, 15, 14, 9);
-      ctx.fillStyle = EG.obsidian; for (var j = 0; j < 4; j++) ctx.fillRect(-9.6 + j * 1.6, -10 - up + j * 0.5, 0.9, 1.3);
+    function wing(up, c, tile) {                           // a raised heraldic wing: gold primaries tipped in obsidian
+      wingFan(ctx, { x: -0.5, y: -1, a0: -1.7 - up * 0.04, a1: -2.65 - up * 0.04, n: 6, L0: 10, L1: 8.4, w: 1.15,
+        base: c, tip: EG.obsidian, mid: tile[0], cover: c, cov: 5 });
     }
     wing(flap * 0.6 - 1, EG.dgold, [EG.ochre]);           // far wing
-    ctx.beginPath(); ctx.moveTo(-8.5, 0.6); ctx.lineTo(-11.5, -0.6); ctx.lineTo(-11.5, 2.6); ctx.closePath();
-    ctx.fillStyle = EG.dgold; ctx.fill();                  // tail fan
-    ellPath(ctx, -1, 0.8, 7.2, 3); tilePath(ctx, EG.gold, ['#f4cc40', EG.dgold], 1.3, -9, -3, 16, 8, 4);   // tiled body
+    [-0.3, -0.1, 0.1, 0.3].forEach(function (a) { feather(ctx, -7, 1, Math.PI + a, 5, 1, EG.gold, EG.dgold); });   // tail fan
+    ellPath(ctx, -1, 0.8, 7.2, 3); tilePath(ctx, EG.gold, ['#f4cc40', EG.dgold], 1.3, -9, -3, 16, 8, 4, 'feather');   // tiled body
     ctx.save(); ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(3.4, -1.4); ctx.lineTo(3.4, 1.4); ctx.quadraticCurveTo(1.7, 3.6, 0, 1.4); ctx.closePath();
     ctx.clip(); ctx.fillStyle = EG.crimson; ctx.fillRect(0, -1.4, 3.4, 1); ctx.fillStyle = EG.white; ctx.fillRect(0, -0.4, 3.4, 1);
     ctx.fillStyle = EG.obsidian; ctx.fillRect(0, 0.6, 3.4, 2.4); ctx.restore();   // the shield: red, white, black
     ctx.strokeStyle = EG.dgold; ctx.lineWidth = 0.35; ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(3.4, -1.4); ctx.lineTo(3.4, 1.4); ctx.quadraticCurveTo(1.7, 3.6, 0, 1.4); ctx.closePath(); ctx.stroke();
-    ellPath(ctx, 6.8, -2, 2.2, 1.9); ctx.fillStyle = EG.gold; ctx.fill();   // head
+    ellPath(ctx, 6.8, -2, 2.2, 1.9); tilePath(ctx, EG.gold, [EG.dgold], 0.9, 4.6, -3.9, 4.4, 3.8, 3, 'feather');   // head
     ctx.beginPath(); ctx.moveTo(8.4, -2.8); ctx.quadraticCurveTo(11.2, -2.6, 10.6, -0.6); ctx.lineTo(9.2, -1.4); ctx.closePath();
     ctx.fillStyle = EG.obsidian; ctx.fill();               // hooked beak
-    ctx.fillStyle = '#fff4a0'; ctx.fillRect(7.3, -2.8, 0.9, 0.8); ctx.fillStyle = EG.obsidian; ctx.fillRect(7.7, -2.7, 0.4, 0.5);
-    ctx.fillStyle = EG.dgold; ctx.fillRect(-3, 3.4, 1, 1.6); ctx.fillRect(0, 3.4, 1, 1.6);   // talons
+    eyeBall(ctx, 7.6, -2.5, 0.48, '#ffd040');
+    limb(ctx, [[-2.5, 2.6], [-2.8, 4.2]], 0.9, 0.7, EG.dgold, EG.obsidian); limb(ctx, [[0.5, 2.6], [0.6, 4.2]], 0.9, 0.7, EG.dgold, EG.obsidian);   // talons
     wing(-flap, EG.gold, ['#f4cc40', EG.dgold, EG.white]);  // near wing
     ctx.restore();
   }
@@ -1699,24 +1852,35 @@
     ctx.save(); ctx.translate(x, y + 4); ctx.scale(d, 1);
     var H = 15, W = 11;
     ctx.beginPath(); ctx.moveTo(-W, 0); ctx.lineTo(1.5, -H); ctx.lineTo(1.5, 2.4); ctx.lineTo(-W + 2, 2.4); ctx.closePath();
-    ctx.fillStyle = EG.lime; ctx.fill();                   // the lit face
+    var lg = ctx.createLinearGradient(-W, 0, 1.5, -H); lg.addColorStop(0, '#d8c898'); lg.addColorStop(1, '#fbf2d8');
+    ctx.fillStyle = lg; ctx.fill();                        // the lit face
     ctx.beginPath(); ctx.moveTo(1.5, -H); ctx.lineTo(W, 0); ctx.lineTo(W - 2, 2.4); ctx.lineTo(1.5, 2.4); ctx.closePath();
-    ctx.fillStyle = EG.ochre; ctx.fill();                  // the shaded face
+    var sg = ctx.createLinearGradient(1.5, 0, W, 0); sg.addColorStop(0, '#c09048'); sg.addColorStop(1, '#7a5420');
+    ctx.fillStyle = sg; ctx.fill();                        // the shaded face
     ctx.save(); ctx.beginPath(); ctx.moveTo(-W, 0); ctx.lineTo(1.5, -H); ctx.lineTo(W, 0); ctx.lineTo(W - 2, 2.4); ctx.lineTo(-W + 2, 2.4); ctx.closePath(); ctx.clip();
     for (var r = 0; r < 7; r++) {                          // stepped courses and block joints
       var yy = 2.4 - r * 2.4; ctx.fillStyle = 'rgba(80,50,10,0.45)'; ctx.fillRect(-W, yy - 0.3, 2 * W, 0.35);
       for (var c = -W + (r % 2) * 1.5; c < W; c += 3) ctx.fillRect(c, yy - 2.4, 0.25, 2.1);
     }
-    for (var h = 0; h < 6; h++) {                          // turquoise hieroglyph inlays, glowing
-      var hx = -6 + (h % 3) * 2.6 + (h > 2 ? 1.3 : 0), hy = -3 - (h > 2 ? 3.6 : 0);
-      ctx.fillStyle = (h + (t >> 3)) % 3 ? EG.turq : '#a0fff4';
-      ctx.fillRect(hx, hy, 0.9, 1.6); ctx.fillRect(hx - 0.3, hy, 1.5, 0.4);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (var h = 0; h < 6; h++) {                          // turquoise hieroglyph inlays (ankh, eye, reed), glowing in turn
+      var hx = -6 + (h % 3) * 2.6 + (h > 2 ? 1.3 : 0), hy = -3 - (h > 2 ? 3.6 : 0), lit = (h + (t >> 3)) % 3 === 0;
+      ctx.strokeStyle = lit ? '#b0fff8' : EG.turq; ctx.lineWidth = 0.32;
+      if (lit) { ctx.save(); ctx.globalAlpha = 0.35; ellPath(ctx, hx + 0.4, hy + 0.9, 1.3, 1.3); ctx.fillStyle = '#a0fff4'; ctx.fill(); ctx.restore(); }
+      ctx.beginPath();
+      if (h % 3 === 0) { ctx.ellipse(hx + 0.4, hy + 0.35, 0.35, 0.45, 0, 0, 7); ctx.moveTo(hx + 0.4, hy + 0.8); ctx.lineTo(hx + 0.4, hy + 1.9);
+        ctx.moveTo(hx - 0.15, hy + 1.05); ctx.lineTo(hx + 0.95, hy + 1.05); }
+      else if (h % 3 === 1) { ctx.ellipse(hx + 0.45, hy + 0.9, 0.65, 0.32, 0, 0, 7); ctx.moveTo(hx + 0.45, hy + 1.2); ctx.lineTo(hx + 0.3, hy + 1.8);
+        ctx.moveTo(hx + 0.8, hy + 1.15); ctx.quadraticCurveTo(hx + 1.2, hy + 1.8, hx + 0.9, hy + 1.9); }
+      else { ctx.moveTo(hx + 0.4, hy + 1.9); ctx.lineTo(hx + 0.4, hy); ctx.quadraticCurveTo(hx + 1, hy + 0.3, hx + 0.6, hy + 0.8); }
+      ctx.stroke();
     }
     ctx.restore();
     var glow = 0.55 + 0.3 * Math.sin(t * 0.4);
     ctx.globalAlpha = glow * 0.5; ellPath(ctx, 1.5, -H + 1.5, 4.2, 4.2); ctx.fillStyle = '#ffe680'; ctx.fill(); ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.moveTo(-1.6, -H + 3.6); ctx.lineTo(1.5, -H); ctx.lineTo(4.4, -H + 3.6); ctx.closePath();
-    ctx.fillStyle = EG.gold; ctx.fill();                   // the golden pyramidion
+    var pg = ctx.createLinearGradient(-1.6, -H, 4.4, -H + 3.6); pg.addColorStop(0, '#fff4b0'); pg.addColorStop(1, EG.gold);
+    ctx.fillStyle = pg; ctx.fill();                        // the golden pyramidion
     ctx.beginPath(); ctx.moveTo(1.5, -H); ctx.lineTo(4.4, -H + 3.6); ctx.lineTo(1.5, -H + 3.6); ctx.closePath(); ctx.fillStyle = EG.dgold; ctx.fill();
     ctx.restore();
   }
@@ -1745,9 +1909,9 @@
     }
     if (open) {                                            // wings out: translucent membranes behind lifted wing-cases
       ctx.globalAlpha = 0.55; ellPath(ctx, -6, -4.5, 5.5, 2.2, -0.5); ctx.fillStyle = '#c0f4ff'; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.save(); ctx.translate(-1, -2); ctx.rotate(-0.55); ellPath(ctx, -3, 0, 4.6, 2); tilePath(ctx, EG.lapis, [EG.turq, EG.gold], 1.2, -8, -2.5, 10, 5, 6); ctx.restore();
+      ctx.save(); ctx.translate(-1, -2); ctx.rotate(-0.55); ellPath(ctx, -3, 0, 4.6, 2); tilePath(ctx, EG.lapis, [EG.turq, EG.gold], 1.2, -8, -2.5, 10, 5, 6, 'glaze'); ctx.restore();
     }
-    ellPath(ctx, -0.5, 0, 6, 3.4); tilePath(ctx, EG.lapis, [EG.turq, '#1a3480'], 1.2, -7, -4, 13, 8, 2);   // shell
+    ellPath(ctx, -0.5, 0, 6, 3.4); tilePath(ctx, EG.lapis, [EG.turq, '#1a3480'], 1.2, -7, -4, 13, 8, 2, 'glaze');   // shell
     if (!open) { ctx.fillStyle = EG.gold; ctx.fillRect(-6.2, -0.2, 11.4, 0.5); }   // the gold seam between the wing-cases
     ellPath(ctx, 5.8, 0.2, 2, 1.9); ctx.fillStyle = EG.gold; ctx.fill();   // head
     ctx.fillStyle = EG.dgold; ctx.fillRect(5.4, -1.4, 0.4, 3.2);
@@ -1822,20 +1986,25 @@
   function cheetahDraw(ctx, x, y, d, ph) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.2, 1.2); ctx.lineCap = 'round';
     var g = Math.sin(ph) * 2.2;
-    function leg(x0, x1, c) { ctx.strokeStyle = c; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x0, 1); ctx.lineTo(x1, 4.8); ctx.stroke(); }
-    leg(-5, -8 - g, IR.ochre); leg(4, 7 + g, IR.ochre);  // far legs, stretched fore and aft
-    ctx.strokeStyle = IR.gold; ctx.lineWidth = 0.9;       // long tail, black-ringed tip
+    limb(ctx, [[-5, 0.6], [-6.4 + g * 0.3, 2.8], [-8 - g, 4.8]], 1.6, 0.8, IR.ochre, '#5a3a18');   // far legs, stretched
+    limb(ctx, [[4, 0.4], [5.4 - g * 0.3, 2.6], [7 + g, 4.8]], 1.5, 0.8, IR.ochre, '#5a3a18');
+    ctx.strokeStyle = dark(IR.gold, 0.3); ctx.lineWidth = 1.1;   // long tail with black rings at the tip
     ctx.beginPath(); ctx.moveTo(-8, -0.6); ctx.quadraticCurveTo(-12, -1.5, -14.5, -3 + g * 0.3); ctx.stroke();
-    ctx.fillStyle = IR.jet; ctx.fillRect(-14.8, -3.6 + g * 0.3, 1.2, 1.2);
-    ellPath(ctx, -0.5, 0, 8.2, 2.5); tilePath(ctx, IR.pale, [IR.gold], 1.3, -9, -3, 17, 6, 5);   // the long, low body
-    ctx.fillStyle = IR.jet;                               // black spots
-    [[-6, -1], [-3.5, 0.6], [-1, -1.2], [1.6, 0.4], [4, -1], [-4.6, 1.4], [2.6, -1.8]].forEach(function (q) { ctx.fillRect(q[0], q[1], 0.8, 0.8); });
-    leg(-3.5, -6.5 + g, IR.gold); leg(5.5, 8.5 - g, IR.gold);   // near legs
-    ellPath(ctx, 8.8, -1.4, 2.2, 1.7); ctx.fillStyle = IR.pale; ctx.fill();   // small head
-    ctx.fillStyle = IR.gold; ctx.fillRect(7.6, -3.2, 0.9, 0.9);
-    ctx.fillStyle = IR.jet; ctx.fillRect(9.6, -2, 0.6, 0.5);    // eye
-    ctx.fillRect(9.4, -1.5, 0.35, 1.6);                         // the black tear line
-    ctx.fillRect(10.6, -1.3, 0.6, 0.5);                         // nose
+    ctx.strokeStyle = IR.pale; ctx.lineWidth = 0.75; ctx.stroke();
+    ctx.fillStyle = IR.jet; [[-12.6, -2], [-13.6, -2.5], [-14.5, -3]].forEach(function (q) { ellPath(ctx, q[0], q[1] + g * 0.25, 0.5, 0.45); ctx.fill(); });
+    ellPath(ctx, -0.5, 0, 8.2, 2.5); tilePath(ctx, IR.pale, [IR.gold], 1.3, -9, -3, 17, 6, 5, 'fur');   // the long, low body
+    ctx.fillStyle = IR.jet;                               // round black spots
+    [[-6, -1], [-3.5, 0.6], [-1, -1.2], [1.6, 0.4], [4, -1], [-4.6, 1.3], [2.6, -1.7], [-7.4, 0.3], [0.3, 1.2], [5.6, 0.4], [-2.4, -1.9], [3.2, 1.3]]
+      .forEach(function (q, i) { ellPath(ctx, q[0], q[1], 0.42 + (i % 3) * 0.07, 0.38); ctx.fill(); });
+    limb(ctx, [[-3.5, 0.8], [-5 + g * 0.3, 2.9], [-6.5 + g, 4.8]], 1.7, 0.85, IR.gold, '#6a4a20');   // near legs
+    limb(ctx, [[5.5, 0.6], [6.8 - g * 0.3, 2.7], [8.5 - g, 4.8]], 1.6, 0.85, IR.gold, '#6a4a20');
+    ctx.beginPath(); ctx.moveTo(7.7, -2.6); ctx.lineTo(8, -3.7); ctx.lineTo(8.7, -2.8); ctx.closePath(); ctx.fillStyle = IR.gold; ctx.fill();   // small round ear
+    ellPath(ctx, 8.8, -1.4, 2.2, 1.7); tilePath(ctx, IR.pale, [IR.gold], 1, 6.6, -3.1, 4.4, 3.4, 2, 'smooth');   // small head
+    ellPath(ctx, 10.3, -0.8, 0.9, 0.7); ctx.fillStyle = '#fff4dc'; ctx.fill();   // muzzle
+    eyeBall(ctx, 9.4, -1.9, 0.42, '#e0a020');
+    ctx.strokeStyle = IR.jet; ctx.lineWidth = 0.3;       // the black tear line
+    ctx.beginPath(); ctx.moveTo(9.5, -1.5); ctx.quadraticCurveTo(9.4, -0.6, 10, -0.2); ctx.stroke();
+    ellPath(ctx, 11, -1.1, 0.35, 0.28); ctx.fillStyle = IR.jet; ctx.fill();       // nose
     ctx.restore();
   }
   FX.CHEETAH = {
@@ -1871,15 +2040,29 @@
     for (var i = 0; i <= N; i++) { var f = i / N; ctx.lineTo(-W + 2 * W * f, edge(f, -1)); }
     for (var j = N; j >= 0; j--) { var f2 = j / N; ctx.lineTo(-W + 2 * W * f2, edge(f2, 1)); }
     ctx.closePath();
+    tilePath(ctx, IR.crimson, ['#7a1020'], 1.2, -W - 1, -H - 3, 2 * W + 2, 2 * H + 6, 2, 'fabric');   // the woven field
     ctx.save(); ctx.clip();
-    ctx.fillStyle = IR.crimson; ctx.fillRect(-W - 1, -H - 3, 2 * W + 2, 2 * H + 6);
-    ctx.fillStyle = IR.indigo; ctx.fillRect(-W - 1, -H - 3, 2 * W + 2, 1.6 + 3); ctx.fillRect(-W - 1, H - 1.6, 2 * W + 2, 4);   // border bands
-    ctx.fillRect(-W - 1, -H - 3, 2.2, 2 * H + 6); ctx.fillRect(W - 1.2, -H - 3, 2.4, 2 * H + 6);
-    ctx.fillStyle = IR.gold;                              // the central medallion and corner motifs
-    ctx.beginPath(); ctx.moveTo(0, -2.8); ctx.lineTo(3.4, 0); ctx.lineTo(0, 2.8); ctx.lineTo(-3.4, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = IR.turq; ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(1.7, 0); ctx.lineTo(0, 1.4); ctx.lineTo(-1.7, 0); ctx.closePath(); ctx.fill();
-    [[-6.5, -2], [6.5, -2], [-6.5, 1.8], [6.5, 1.8]].forEach(function (q) { ctx.fillStyle = IR.gold; ctx.fillRect(q[0] - 0.7, q[1] - 0.7, 1.4, 1.4); });
-    ctx.fillStyle = IR.turq; for (var k = -8; k <= 8; k += 2) ctx.fillRect(k, -H * 0.5 - 0.2, 0.8, 0.6);
+    function lozenge(cx, cy, rx, ry, col, line) {
+      ctx.beginPath(); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx - rx, cy); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 0.22; ctx.stroke(); }
+    }
+    ctx.save(); ctx.translate(0, -0.4);                   // borders follow the ripple roughly: drawn on a gently skewed frame
+    ctx.fillStyle = IR.indigo; ctx.fillRect(-W - 1, -H - 3, 2 * W + 2, 3.3); ctx.fillRect(-W - 1, H - 1.4, 2 * W + 2, 4);   // border bands
+    ctx.fillRect(-W - 1, -H - 3, 2.4, 2 * H + 6); ctx.fillRect(W - 1.4, -H - 3, 2.6, 2 * H + 6);
+    ctx.strokeStyle = IR.gold; ctx.lineWidth = 0.22; ctx.setLineDash([0.5, 0.4]);   // stitched gold guard lines
+    ctx.strokeRect(-W + 1.6, -H + 0.6, 2 * W - 3.2, 2 * H - 2.2); ctx.setLineDash([]);
+    ctx.strokeStyle = IR.turq; ctx.lineWidth = 0.25; ctx.beginPath();   // a fine zigzag in the top and bottom borders
+    for (var k = -W + 1; k <= W - 1; k += 0.8) { ctx.lineTo(k, -H + 1.6 + ((k * 1.25 | 0) % 2 ? 0.35 : -0.35)); } ctx.stroke();
+    ctx.beginPath(); for (k = -W + 1; k <= W - 1; k += 0.8) { ctx.lineTo(k, H - 0.4 + ((k * 1.25 | 0) % 2 ? 0.35 : -0.35)); } ctx.stroke();
+    ctx.restore();
+    lozenge(0, 0, 4, 3, IR.gold, '#5a3a10');               // the central medallion: gold, indigo, turquoise, a crimson heart
+    lozenge(0, 0, 2.9, 2.15, IR.indigo);
+    for (var pt = 0; pt < 4; pt++) { var pa = pt * Math.PI / 2; ellPath(ctx, Math.cos(pa) * 1.5, Math.sin(pa) * 1.1, 0.55, 0.4, pa); ctx.fillStyle = IR.turq; ctx.fill(); }
+    lozenge(0, 0, 0.9, 0.7, IR.crimson, IR.gold);
+    [[-6.3, -1.8], [6.3, -1.8], [-6.3, 1.6], [6.3, 1.6]].forEach(function (q) { lozenge(q[0], q[1], 1.1, 0.85, IR.gold, '#5a3a10'); lozenge(q[0], q[1], 0.45, 0.35, IR.turq); });
+    var sh = ctx.createLinearGradient(-W, 0, W, 0);       // soft light and shade along the ripple
+    for (var si = 0; si <= 6; si++) sh.addColorStop(si / 6, Math.sin(t * 0.5 + si / 6 * 5) > 0 ? 'rgba(255,240,220,0.12)' : 'rgba(20,0,10,0.18)');
+    ctx.fillStyle = sh; ctx.fillRect(-W - 1, -H - 3, 2 * W + 2, 2 * H + 6);
     ctx.restore();
     ctx.strokeStyle = '#f0e0b0'; ctx.lineWidth = 0.4;    // tassels on the short ends
     for (var q2 = 0; q2 < 4; q2++) {
@@ -1911,7 +2094,7 @@
     ctx.fillStyle = blown || t % 6 < 3 ? '#ff8020' : '#ffc040'; ctx.fillRect(-2.6, 5.4, 5.2, 0.9);   // embers under the base
     ctx.fillStyle = IR.brass; ctx.fillRect(-3.6, 4, 7.2, 1.4);   // the base
     ctx.fillRect(-1.4, 2.6, 2.8, 1.6);
-    ellPath(ctx, 0, -1, 4.6, 4.2); tilePath(ctx, IR.gold, [IR.cobalt, IR.crimson, IR.brass], 1.3, -5, -6, 10, 10, 8);   // the pot belly
+    ellPath(ctx, 0, -1, 4.6, 4.2); tilePath(ctx, IR.gold, [IR.cobalt, IR.crimson, IR.brass], 1.3, -5, -6, 10, 10, 8, 'metal');   // the pot belly
     ctx.fillStyle = '#ffffff'; ctx.fillRect(-2.8, -3, 0.6, 2.2);
     ctx.strokeStyle = IR.brass; ctx.lineWidth = 0.8;     // handles and tap
     ctx.beginPath(); ctx.arc(-5, -1.2, 1.4, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
@@ -1957,7 +2140,7 @@
       delta(0.42, -6, k * 7 + bob * k); ctx.fillStyle = IR.olive; ctx.fill();
       ctx.strokeStyle = '#2a2a20'; ctx.lineWidth = 0.3; ctx.stroke();
     });
-    delta(1.15, 0, 0); tilePath(ctx, IR.slate, [IR.olive, IR.burnt], 1.2, -7, -7, 14, 14, 6);   // the main drone
+    delta(1.15, 0, 0); tilePath(ctx, IR.slate, [IR.olive, IR.burnt], 1.2, -7, -7, 14, 14, 6, 'metal');   // the main drone
     ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 0.4; delta(1.15, 0, 0); ctx.stroke();
     ctx.fillStyle = IR.olive; ctx.fillRect(-4.6, -0.7, 9.5, 1.4);   // fuselage spine
     ctx.fillStyle = '#383838'; ctx.fillRect(-5.4, -1.6, 0.6, 3.2);  // the pusher prop, blurring
@@ -1990,23 +2173,20 @@
   // ------------------------------------------------------------ BUNDESADLER DIVE: an angular black eagle with gold and slate tiles, red beak
   function adlerDraw(ctx, x, y, d, rot, flap) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(rot); ctx.lineJoin = 'miter';
-    function wing(up, c, tile) {                           // sharp, angular wing with stepped feather ends
-      ctx.beginPath(); ctx.moveTo(-3, -0.5); ctx.lineTo(-4, -6 - up); ctx.lineTo(-10, -10 - up);
-      for (var i = 0; i < 5; i++) { ctx.lineTo(-10 + i * 1.7, -8.4 - up + i * 0.4); ctx.lineTo(-9.2 + i * 1.7, -10.4 - up + i * 0.9); }
-      ctx.lineTo(2.5, -0.8); ctx.closePath();
-      tilePath(ctx, c, tile, 1.3, -11, -13 - up, 15, 14, 3);
+    function wing(up, c, tile) {                           // a spread black wing, slate and gold glinting in the feathers
+      wingFan(ctx, { x: -0.5, y: -0.8, a0: -1.8 - up * 0.04, a1: -2.7 - up * 0.04, n: 6, L0: 10.2, L1: 8.6, w: 1.1,
+        base: c, tip: '#08080a', mid: tile[0], cover: c, cov: 5 });
     }
     wing(flap * 0.6 - 1, DE.slate, [DE.black]);            // far wing
-    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-11.5, -1.2); ctx.lineTo(-11, 1); ctx.lineTo(-11.5, 3); ctx.closePath();
-    ctx.fillStyle = DE.black; ctx.fill();                  // squared tail
+    [-0.28, -0.1, 0.08, 0.26].forEach(function (a) { feather(ctx, -6.6, 0.8, Math.PI + a, 5.2, 1, '#2a2a30', '#08080a'); });   // tail
     ctx.beginPath(); ctx.moveTo(-8, 0.5); ctx.lineTo(-2, -2.4); ctx.lineTo(6, -2.2); ctx.lineTo(5, 2); ctx.lineTo(-6, 2.8); ctx.closePath();
-    tilePath(ctx, DE.black, [DE.slate, DE.rgold], 1.3, -9, -3, 16, 7, 6);   // the angular body
-    ctx.beginPath(); ctx.moveTo(5, -2); ctx.lineTo(8.4, -3.6); ctx.lineTo(9, -1.2); ctx.lineTo(6, 0.6); ctx.closePath();
-    ctx.fillStyle = DE.black; ctx.fill();                  // head
+    tilePath(ctx, DE.black, [DE.slate, DE.rgold], 1.3, -9, -3, 16, 7, 6, 'feather');   // the angular body
+    ctx.beginPath(); ctx.moveTo(5, -2); ctx.quadraticCurveTo(6.6, -3.6, 8.4, -3.6); ctx.quadraticCurveTo(9.4, -2.4, 9, -1.2); ctx.lineTo(6, 0.6); ctx.closePath();
+    tilePath(ctx, '#26262c', [DE.slate], 0.8, 4.8, -4, 4.6, 4.8, 4, 'feather');   // head
     ctx.beginPath(); ctx.moveTo(8.6, -3.2); ctx.lineTo(11, -2.4); ctx.lineTo(9.4, -1); ctx.closePath(); ctx.fillStyle = DE.red; ctx.fill();   // red beak
-    ctx.fillStyle = DE.gold; ctx.fillRect(7.4, -2.8, 0.7, 0.6);   // eye
-    ctx.fillStyle = DE.red; ctx.fillRect(-2.5, 2.6, 0.8, 1.8); ctx.fillRect(0.5, 2.6, 0.8, 1.8);   // red talons
-    wing(-flap, DE.black, [DE.slate, DE.gold, DE.rgold]);   // near wing
+    eyeBall(ctx, 7.6, -2.5, 0.45, DE.gold);
+    limb(ctx, [[-2.2, 2.4], [-2.4, 4.3]], 0.9, 0.7, DE.red, '#600808'); limb(ctx, [[0.8, 2.2], [0.9, 4.2]], 0.9, 0.7, DE.red, '#600808');   // red talons
+    wing(-flap, '#26262c', [DE.slate, DE.gold, DE.rgold]);   // near wing
     ctx.restore();
   }
   FX.ADLER = {
@@ -2029,15 +2209,18 @@
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
     var stretch = over ? 1.35 : 1.1;
     ctx.save(); ctx.scale(stretch, 0.9);                   // the round sign, stretched by speed
-    ellPath(ctx, 0, 0, 6, 6); ctx.fillStyle = DE.dgrey; ctx.fill();
+    var rim = ctx.createLinearGradient(-6, -6, 6, 6); rim.addColorStop(0, '#f4f6fa'); rim.addColorStop(0.5, '#8a909a'); rim.addColorStop(1, '#3a3e46');
+    ellPath(ctx, 0, 0, 6, 6); ctx.fillStyle = rim; ctx.fill();   // the pressed metal rim
     ellPath(ctx, 0, 0, 5.2, 5.2); ctx.save(); ctx.clip();
-    ctx.fillStyle = DE.white; ctx.fillRect(-6, -6, 12, 12);
-    ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (var g = -6; g < 6; g += 1.6) ctx.fillRect(g, -6, 0.3, 12);   // matte tile seams
+    var face = ctx.createLinearGradient(0, -5, 0, 5); face.addColorStop(0, '#ffffff'); face.addColorStop(1, '#d8dce4');
+    ctx.fillStyle = face; ctx.fillRect(-6, -6, 12, 12);   // the reflective white face
     ctx.rotate(-0.78);                                     // five black diagonal stripes
-    ctx.fillStyle = DE.black; for (var k = -2; k <= 2; k++) ctx.fillRect(-7, k * 1.6 - 0.35, 14, 0.7);
+    ctx.fillStyle = '#26282e'; for (var k = -2; k <= 2; k++) ctx.fillRect(-7, k * 1.6 - 0.35, 14, 0.7);
     ctx.restore();
     ctx.restore();
-    ctx.fillStyle = DE.silver; ctx.fillRect(-1, 5.4, 2, 1.2);   // a silver stub of the post, flicking back
+    glaze(ctx, 0, 0, 6.6, 0.9);
+    var post = ctx.createLinearGradient(-1, 0, 1, 0); post.addColorStop(0, '#f0f2f6'); post.addColorStop(1, '#7a808a');
+    ctx.fillStyle = post; ctx.fillRect(-0.9, 5.3, 1.8, 1.4);   // a silver stub of the post, flicking back
     ctx.restore();
   }
   FX.AUTOBAHN = {
@@ -2070,7 +2253,7 @@
     ctx.strokeStyle = DE.frost; ctx.lineWidth = 1.3;       // the thick handle
     ctx.beginPath(); ctx.moveTo(-4, -3); ctx.quadraticCurveTo(-8.5, -2.5, -8, 1); ctx.quadraticCurveTo(-7.6, 3.6, -4, 3.4); ctx.stroke();
     ctx.beginPath(); ctx.rect(-4.4, -5, 8.8, 10);          // the glass body: amber beer behind dimpled frosted tiles
-    tilePath(ctx, DE.amber, ['#f8c040', '#e09018'], 1.6, -5, -6, 10, 12, 4);
+    tilePath(ctx, DE.amber, ['#f8c040', '#e09018'], 1.6, -5, -6, 10, 12, 4, 'glaze');
     ctx.fillStyle = 'rgba(238,246,255,0.55)';
     for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) { ellPath(ctx, -2.8 + c * 2.8, -2.4 + r * 2.8, 0.9, 0.9); ctx.fill(); }   // dimples
     ctx.fillStyle = DE.cobalt; ctx.fillRect(-4.4, 3.6, 8.8, 0.9);   // cobalt band at the base
@@ -2099,9 +2282,9 @@
     ctx.fillStyle = '#22241f'; for (var w = 0; w < 6; w++) { ellPath(ctx, -7.4 + w * 2.8, 3.2, 1.1, 1.1); ctx.fill(); }
     ctx.fillStyle = '#8a8a80'; for (var k = 0; k < 9; k++) ctx.fillRect(-9 + ((k * 2 + t) % 17), 1.4, 0.5, 0.5);   // tread links running
     ctx.beginPath(); ctx.moveTo(-9.5, 1.6); ctx.lineTo(-8.5, -1.6); ctx.lineTo(7.5, -1.6); ctx.lineTo(9.5, 1.6); ctx.closePath();
-    tilePath(ctx, DE.grey, [DE.olive, '#7a8070'], 1.3, -10, -2, 20, 4, 2);   // sloped hull
+    tilePath(ctx, DE.grey, [DE.olive, '#7a8070'], 1.3, -10, -2, 20, 4, 2, 'metal');   // sloped hull
     ctx.beginPath(); ctx.moveTo(-5, -1.6); ctx.lineTo(-4.4, -4.6); ctx.lineTo(3.4, -4.6); ctx.lineTo(4.4, -1.6); ctx.closePath();
-    tilePath(ctx, DE.olive, [DE.grey], 1.2, -6, -5, 11, 4, 5);   // boxy turret
+    tilePath(ctx, DE.olive, [DE.grey], 1.2, -6, -5, 11, 4, 5, 'metal');   // boxy turret
     ctx.fillStyle = DE.dgrey; ctx.fillRect(4, -3.6, 9, 1);       // the long gun
     ctx.fillRect(12.4, -3.9, 1.2, 1.6);
     ctx.fillStyle = '#16161a'; ctx.fillRect(-3, -0.9, 2.6, 0.6); ctx.fillRect(-2, -1.6, 0.6, 2);   // cross marking: black on white
@@ -2135,7 +2318,7 @@
     ctx.quadraticCurveTo(-3, -3.2, -9, -0.5);
     ctx.lineTo(-9, 0.7); ctx.quadraticCurveTo(-3, 3, 4, 2.6);
     ctx.quadraticCurveTo(8, 2.2, 8.8, 1.2); ctx.lineTo(12, 1.1); ctx.closePath();
-    tilePath(ctx, GR.cobalt, ['#2a6ad0', GR.sea], 1.4, -10, -4, 23, 8, 7);
+    tilePath(ctx, GR.cobalt, ['#2a6ad0', GR.sea], 1.4, -10, -4, 23, 8, 7, 'smooth');
     ctx.beginPath(); ctx.moveTo(11.6, 1); ctx.lineTo(8.6, 1.3); ctx.quadraticCurveTo(3, 2.9, -5, 1.2); ctx.quadraticCurveTo(2, 1.2, 8.6, 0.6); ctx.closePath();
     ctx.fillStyle = GR.pearl; ctx.fill();                  // pearly belly and lower jaw
     ctx.beginPath(); ctx.moveTo(1, -3.2); ctx.quadraticCurveTo(-0.6, -5.6, -3.2, -6); ctx.quadraticCurveTo(-1.8, -4.6, -2.4, -3); ctx.closePath();
@@ -2200,7 +2383,7 @@
     ctx.fillStyle = '#8a6a30'; ctx.fillRect(5, -0.35, 3.8, 0.7);
     ctx.scale(0.62, 1);                                    // the round shield, seen a little side-on
     ellPath(ctx, 0, 0, 8, 8); ctx.fillStyle = GR.obsidian; ctx.fill();
-    ellPath(ctx, 0, 0, 7.4, 7.4); tilePath(ctx, GR.bronze, ['#d08a3a', GR.gold], 1.4, -8, -8, 16, 16, 5);   // hammered bronze
+    ellPath(ctx, 0, 0, 7.4, 7.4); tilePath(ctx, GR.bronze, ['#d08a3a', GR.gold], 1.4, -8, -8, 16, 16, 5, 'metal');   // hammered bronze
     ctx.save(); ellPath(ctx, 0, 0, 7.4, 7.4); ctx.clip();  // the key border in gold
     ctx.strokeStyle = GR.gold; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 0, 6.3, 0, 7); ctx.stroke();
     for (var k = 0; k < 12; k++) { var a = k * Math.PI / 6; ctx.fillStyle = GR.obsidian; ctx.fillRect(Math.cos(a) * 6.3 - 0.3, Math.sin(a) * 6.3 - 0.3, 0.6, 0.6); }
@@ -2233,7 +2416,7 @@
     ctx.beginPath(); ctx.moveTo(6, -0.8); ctx.quadraticCurveTo(9, -1, 11 * fl, 0); ctx.quadraticCurveTo(9, 1, 6, 0.8); ctx.closePath();
     ctx.fillStyle = '#fff0a0'; ctx.fill();
     ctx.beginPath(); ctx.moveTo(-7, -2.4); ctx.lineTo(3, -1.8); ctx.lineTo(6.4, -2.6); ctx.lineTo(6.4, 2.6); ctx.lineTo(3, 1.8); ctx.lineTo(-7, 2.4); ctx.closePath();
-    tilePath(ctx, GR.crimson, [GR.soot, '#e05020'], 1.2, -8, -3, 15, 6, 9);   // the tiled tube
+    tilePath(ctx, GR.crimson, [GR.soot, '#e05020'], 1.2, -8, -3, 15, 6, 9, 'metal');   // the tiled tube
     ctx.fillStyle = GR.brass; ctx.fillRect(-7.6, -2.8, 1.2, 5.6); ctx.fillRect(-2, -2.3, 0.9, 4.6); ctx.fillRect(2.6, -2, 0.9, 4);   // brass bands
     ctx.fillRect(5.6, -2.8, 1, 5.6);                       // the flared brass mouth
     ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -1.9, 6, 0.4);
@@ -2259,22 +2442,27 @@
   // ------------------------------------------------------------ IBERIAN WOLF PROWL: a low-slung wolf in slate, cobalt and ivory tiles
   function ibwolfDraw(ctx, x, y, d, ph) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.2, 1.2); ctx.lineCap = 'round';
-    var g = Math.sin(ph) * 1.8;
-    function leg(x0, x1, c) { ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x0, 1.4); ctx.lineTo(x1, 5.6); ctx.stroke(); }
-    leg(-5, -6.5 + g, PT2.slate); leg(3.5, 5 - g, PT2.slate);
-    ctx.beginPath(); ctx.moveTo(-7, -0.6); ctx.quadraticCurveTo(-11, -0.5, -12.5, 1.5 + g * 0.3); ctx.quadraticCurveTo(-10, 1.2, -7, 1); ctx.closePath();
-    ctx.fillStyle = PT2.slate; ctx.fill();                 // bushy tail
-    ellPath(ctx, -1, 0.4, 7.2, 3); tilePath(ctx, PT2.slate, [PT2.cobalt, '#8a94a8'], 1.4, -9, -3, 16, 7, 3);   // tiled body
-    ellPath(ctx, -0.4, 2.6, 4.2, 0.7); ctx.fillStyle = '#c8d0dc'; ctx.fill();   // pale belly
-    ctx.fillStyle = PT2.black; ctx.fillRect(2.4, -2.6, 2, 3.2); ctx.fillRect(-0.6, -2.8, 1.4, 1.2);   // dark shoulder markings
-    leg(-3, -4 - g, '#8a94a8'); leg(5, 6.6 + g, '#8a94a8');
-    ctx.beginPath(); ctx.moveTo(5.4, -2.2); ctx.lineTo(9.6, -1.6); ctx.lineTo(11.6, 0.4); ctx.lineTo(8.8, 1.4); ctx.lineTo(5.6, 1); ctx.closePath();
-    ctx.fillStyle = '#8a94a8'; ctx.fill();                 // head and long muzzle
-    ctx.fillStyle = PT2.ivory; ctx.fillRect(8.6, 0.2, 2.6, 0.9);   // pale lips
+    var g = Math.sin(ph) * 1.8, LG = '#8a94a8';
+    limb(ctx, [[-5, 1], [-5.6 + g * 0.4, 3.4], [-6.5 + g, 5.6]], 1.9, 1, PT2.slate, '#2a2e38');   // far legs
+    limb(ctx, [[3.5, 1], [4 - g * 0.4, 3.4], [5 - g, 5.6]], 1.8, 1, PT2.slate, '#2a2e38');
+    ctx.beginPath(); ctx.moveTo(-7, -0.8); ctx.quadraticCurveTo(-11, -0.9, -12.8, 1.6 + g * 0.3); ctx.quadraticCurveTo(-10, 1.6, -7, 1.2); ctx.closePath();
+    tilePath(ctx, PT2.slate, ['#3a4250'], 1, -13, -1.6, 6.5, 3.8, 4, 'fur');   // bushy tail
+    ellPath(ctx, -1, 0.4, 7.2, 3); tilePath(ctx, PT2.slate, [PT2.cobalt, LG], 1.4, -9, -3, 16, 7, 3, 'fur');   // body
+    ellPath(ctx, -0.4, 2.5, 4.4, 0.8); ctx.fillStyle = 'rgba(220,228,238,0.75)'; ctx.fill();   // pale belly
+    ctx.beginPath(); ctx.moveTo(-1.5, -2.2); ctx.quadraticCurveTo(2, -3.4, 4.6, -2.4); ctx.quadraticCurveTo(4.2, -0.2, 3, 0.6);
+    ctx.quadraticCurveTo(1.4, -1.6, -1.5, -2.2); ctx.closePath();
+    tilePath(ctx, '#2a2e38', [PT2.black], 0.9, -1.6, -3.6, 6.4, 4.4, 8, 'fur');   // the dark saddle over the shoulders
+    limb(ctx, [[-3, 1.2], [-3.6 - g * 0.4, 3.5], [-4 - g, 5.6]], 2, 1.05, LG, '#3a4050');   // near legs
+    limb(ctx, [[5, 1], [5.6 + g * 0.4, 3.4], [6.6 + g, 5.6]], 1.9, 1.05, LG, '#3a4050');
     ctx.beginPath(); ctx.moveTo(6.4, -2); ctx.lineTo(6.8, -4.6); ctx.lineTo(7.8, -2); ctx.closePath(); ctx.fillStyle = PT2.slate; ctx.fill();   // alert ears
     ctx.beginPath(); ctx.moveTo(7.6, -1.9); ctx.lineTo(8.2, -4.2); ctx.lineTo(9, -1.7); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffb020'; ctx.fillRect(8.4, -1.1, 0.9, 0.6);   // amber eye
-    ctx.fillStyle = PT2.black; ctx.fillRect(11.2, -0.1, 0.7, 0.6);  // nose
+    ctx.beginPath(); ctx.moveTo(6.85, -2.2); ctx.lineTo(6.95, -3.7); ctx.lineTo(7.4, -2.2); ctx.closePath(); ctx.fillStyle = '#c89090'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(5.4, -2.2); ctx.quadraticCurveTo(8, -2.6, 9.6, -1.6); ctx.lineTo(11.6, 0.3); ctx.quadraticCurveTo(10, 1.5, 8.8, 1.4);
+    ctx.lineTo(5.6, 1.2); ctx.closePath(); tilePath(ctx, LG, [PT2.slate], 1, 5.2, -2.8, 6.6, 4.4, 6, 'fur');   // head and long muzzle
+    ctx.beginPath(); ctx.moveTo(8.4, 0.5); ctx.quadraticCurveTo(10, 0.4, 11.3, 0.4); ctx.quadraticCurveTo(10, 1.3, 8.6, 1.1); ctx.closePath();
+    ctx.fillStyle = PT2.ivory; ctx.fill();                 // pale lips
+    eyeBall(ctx, 8.7, -1, 0.45, '#ffb020');
+    ellPath(ctx, 11.4, 0.1, 0.45, 0.35); ctx.fillStyle = PT2.black; ctx.fill();   // nose
     ctx.restore();
   }
   FX.IBWOLF = {
@@ -2298,19 +2486,23 @@
       ctx.beginPath(); ctx.ellipse(-4 + Math.cos(a) * 3.5, -1 + Math.sin(a) * 3.5, 1.3, 4, a + Math.PI / 2, 0, 7);
       ctx.fillStyle = [PT2.cobalt, PT2.crimson, PT2.saffron, PT2.cobalt][i]; ctx.fill();
     }
-    ellPath(ctx, 0, 0.8, 5.4, 4.2); ctx.fillStyle = PT2.black; ctx.fill();   // the glossy black body
+    ellPath(ctx, 0, 0.8, 5.4, 4.2); tilePath(ctx, '#20202a', ['#101018'], 1, -5.5, -3.5, 11, 8.6, 3, 'glaze');   // the glossy black body
     ctx.fillStyle = PT2.crimson;                          // painted hearts and dots
     [[-1.6, -0.4], [1.4, 1.6], [-2.4, 2.4]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0] - 0.4, q[1], 0.55, 0, 7); ctx.arc(q[0] + 0.4, q[1], 0.55, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.moveTo(q[0] - 0.9, q[1] + 0.2); ctx.lineTo(q[0], q[1] + 1.2); ctx.lineTo(q[0] + 0.9, q[1] + 0.2); ctx.fill(); });
-    ctx.fillStyle = PT2.saffron; [[0.2, 2.8], [2.8, -0.2], [-0.4, 1]].forEach(function (q) { ctx.fillRect(q[0], q[1], 0.7, 0.7); });
-    ctx.fillStyle = PT2.white; ctx.fillRect(-3.6, 1.2, 0.6, 0.6); ctx.fillRect(2, 0.4, 0.6, 0.6);
-    ctx.beginPath(); ctx.moveTo(3.4, -1.6); ctx.lineTo(5.2, -6.4); ctx.lineTo(7, -5.4); ctx.lineTo(5.6, -0.6); ctx.closePath(); ctx.fillStyle = PT2.black; ctx.fill();   // neck
-    ellPath(ctx, 6.2, -6.4, 1.6, 1.4); ctx.fill();         // head
+    [[0.5, 3.1, PT2.saffron], [3.1, 0.1, PT2.saffron], [-0.1, 1.3, PT2.saffron], [-3.3, 1.5, PT2.white], [2.3, 0.7, PT2.white], [-3, -1.2, PT2.cobalt], [3.6, 2.4, PT2.cobalt]]
+      .forEach(function (q) { ellPath(ctx, q[0], q[1], 0.38, 0.38); ctx.fillStyle = q[2]; ctx.fill(); });
+    ctx.strokeStyle = PT2.saffron; ctx.lineWidth = 0.25;   // a folk-art scroll on the wing
+    ctx.beginPath(); ctx.moveTo(-3.6, 3); ctx.quadraticCurveTo(-1, 4.4, 2.6, 3.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3.4, -1.6); ctx.lineTo(5.2, -6.4); ctx.lineTo(7, -5.4); ctx.lineTo(5.6, -0.6); ctx.closePath();
+    tilePath(ctx, '#20202a', ['#101018'], 0.9, 3.2, -7, 4, 6.6, 5, 'glaze');   // neck
+    ellPath(ctx, 6.2, -6.4, 1.6, 1.4); tilePath(ctx, '#20202a', ['#101018'], 0.8, 4.6, -7.8, 3.2, 2.8, 2, 'glaze');   // head
     ctx.fillStyle = PT2.crimson;                           // big comb and wattle
-    for (var c = 0; c < 3; c++) { ctx.beginPath(); ctx.arc(5.2 + c * 1.1, -8 - (c === 1 ? 0.4 : 0), 0.8, 0, 7); ctx.fill(); }
-    ctx.beginPath(); ctx.ellipse(7.2, -4.8, 0.6, 1, 0, 0, 7); ctx.fill();
+    for (var c = 0; c < 3; c++) { ellPath(ctx, 5.2 + c * 1.1, -8 - (c === 1 ? 0.4 : 0), 0.8, 0.8); ctx.fill(); }
+    ellPath(ctx, 7.2, -4.8, 0.6, 1); ctx.fill();
+    ctx.fillStyle = 'rgba(255,200,200,0.45)'; ellPath(ctx, 5, -8.3, 0.3, 0.25); ctx.fill();
     ctx.fillStyle = PT2.saffron; ctx.beginPath(); ctx.moveTo(7.6, -6.6); ctx.lineTo(9.2, -6.1); ctx.lineTo(7.6, -5.6); ctx.closePath(); ctx.fill();   // beak
-    ctx.fillStyle = PT2.white; ctx.fillRect(6.4, -6.9, 0.6, 0.6);
+    eyeBall(ctx, 6.6, -6.6, 0.38, '#f0a020');
     ctx.strokeStyle = PT2.saffron; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-0.6, 4.6); ctx.lineTo(-1, 6.4); ctx.moveTo(1.4, 4.6); ctx.lineTo(1.8, 6.4); ctx.stroke();   // legs
     ctx.restore();
   }
@@ -2349,6 +2541,7 @@
     for (var q = 0; q < 4; q++) { var qa = q * Math.PI / 2 + Math.PI / 4; ellPath(ctx, Math.cos(qa) * 1.7, Math.sin(qa) * 1.7, 1.3, 1.3); ctx.fillStyle = PT2.cobalt; ctx.fill(); }
     ellPath(ctx, 0, 0, 0.9, 0.9); ctx.fillStyle = PT2.indigo; ctx.fill();
     ctx.restore();
+    glaze(ctx, x, y, 8.6, 0.72);
   }
   FX.AZULEJO = {
     zoom: 2.2, tint: '#c8d8ff', hidden: always,
@@ -2368,7 +2561,7 @@
   function espadaDraw(ctx, x, y, d, rot) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(rot);
     ctx.beginPath(); ctx.moveTo(-1, -0.9); ctx.lineTo(10.5, -0.6); ctx.lineTo(12.6, 0); ctx.lineTo(10.5, 0.6); ctx.lineTo(-1, 0.9); ctx.closePath();
-    tilePath(ctx, PT2.iron, ['#2a2e34', '#50565e'], 1.1, -1, -1, 14, 2, 3);   // the dark faceted blade
+    tilePath(ctx, PT2.iron, ['#2a2e34', '#50565e'], 1.1, -1, -1, 14, 2, 3, 'metal');   // the dark faceted blade
     ctx.fillStyle = '#9aa2ac'; ctx.fillRect(0, -0.25, 10.5, 0.3);   // the fuller's glint
     ctx.strokeStyle = PT2.brass; ctx.lineWidth = 0.5;      // the swept guard rings
     ctx.beginPath(); ctx.ellipse(-1.4, -1.8, 1.4, 1.1, 0, 0, 7); ctx.stroke();
@@ -2409,18 +2602,16 @@
   function baldEagleDraw(ctx, x, y, d, ph) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.lineJoin = 'round';
     var f = Math.sin(ph) * 1.2;
-    ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(-7, -7 - f); ctx.lineTo(-10.5, -6.4 - f); ctx.lineTo(-8, -4.6 - f); ctx.lineTo(-10, -3.6 - f);
-    ctx.lineTo(-6.6, -2.6); ctx.lineTo(-3, 0); ctx.closePath();
-    tilePath(ctx, US.umber, [US.brown, '#3a2412'], 1.3, -11, -8, 11, 9, 5);   // upper wing, swept back
-    ctx.beginPath(); ctx.moveTo(-6.4, 0.4); ctx.lineTo(-10.6, 0); ctx.lineTo(-11, 2); ctx.lineTo(-6.4, 1.8); ctx.closePath(); ctx.fillStyle = US.pearl; ctx.fill();   // white tail
-    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, US.brown, [US.umber, '#7a5232'], 1.2, -7, -2, 11, 5, 2);   // body
-    ctx.beginPath(); ctx.moveTo(-1.4, 1.2); ctx.lineTo(-6.6, 6 + f); ctx.lineTo(-9.4, 5.6 + f); ctx.lineTo(-6.4, 3.8 + f); ctx.lineTo(-3.4, 2); ctx.closePath();
-    tilePath(ctx, '#3a2412', [US.umber], 1.3, -10, 1, 9, 6, 7);   // far wing below
-    ellPath(ctx, 4.6, -0.6, 2.6, 2.2); ctx.fillStyle = US.pearl; ctx.fill();   // white head
-    ctx.fillStyle = '#d8d0c0'; ctx.fillRect(2.4, 0.4, 1.6, 0.6);
+    wingFan(ctx, { x: -1, y: -1, a0: -2.2 - f * 0.05, a1: -2.95 - f * 0.05, n: 6, L0: 9.2, L1: 8, w: 1, base: US.umber, tip: '#1c1008',
+      mid: US.brown, cover: US.brown, cov: 4.6 });          // upper wing, swept back
+    [-0.15, 0, 0.15].forEach(function (a) { feather(ctx, -6, 1.1, Math.PI + a, 5, 0.9, '#d8d0c0', US.pearl); });   // white tail
+    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, US.brown, [US.umber, '#7a5232'], 1.2, -7, -2, 11, 5, 2, 'feather');   // body
+    wingFan(ctx, { x: -1.4, y: 1.4, a0: 2.35 + f * 0.05, a1: 2.95 + f * 0.05, n: 5, L0: 7.4, L1: 6.4, w: 0.95, base: '#3a2412', tip: '#140a04',
+      mid: US.umber, cover: US.umber, cov: 3.6 });          // far wing below
+    ellPath(ctx, 4.6, -0.6, 2.6, 2.2); tilePath(ctx, US.pearl, ['#c8c0b0'], 0.9, 2, -2.8, 5.2, 4.4, 4, 'feather');   // white head
     ctx.fillStyle = US.amber; ctx.beginPath(); ctx.moveTo(6.8, -1.4); ctx.lineTo(8.8, -0.4); ctx.lineTo(7.6, 0.6); ctx.lineTo(6.8, 0.2); ctx.closePath(); ctx.fill();   // hooked beak
-    ctx.fillStyle = '#1a1208'; ctx.fillRect(5.2, -1.4, 0.8, 0.7);   // fierce eye
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(5.4, -1.4, 0.3, 0.3);
+    eyeBall(ctx, 5.6, -1.1, 0.45, '#f0c020');            // fierce eye
+    ctx.strokeStyle = '#6a6050'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(4.9, -1.8); ctx.lineTo(6.3, -1.6); ctx.stroke();
     ctx.strokeStyle = US.amber; ctx.lineWidth = 0.7; ctx.lineCap = 'round';   // golden talons thrust forward
     ctx.beginPath(); ctx.moveTo(1.4, 2.4); ctx.lineTo(4, 3.6); ctx.moveTo(4, 3.6); ctx.lineTo(5, 3.2); ctx.moveTo(4, 3.6); ctx.lineTo(4.8, 4.4); ctx.stroke();
     ctx.restore();
@@ -2444,10 +2635,10 @@
     ctx.save(); ctx.translate(x, y); ctx.scale(1.15, 1.15);
     var fl = Math.sin(t * 0.5) * 0.6;
     ctx.beginPath(); ctx.moveTo(-1.2, 9); ctx.lineTo(1.2, 9); ctx.lineTo(2.2, 1); ctx.lineTo(-2.2, 1); ctx.closePath();
-    tilePath(ctx, US.verd, [US.verdD, '#78d0b4'], 1.1, -3, 0, 6, 10, 4);   // the tapering handle
+    tilePath(ctx, US.verd, [US.verdD, '#78d0b4'], 1.1, -3, 0, 6, 10, 4, 'stone');   // the tapering handle
     ctx.fillStyle = US.verdD; ctx.fillRect(-2.6, 4.2, 5.2, 0.8);
     ctx.beginPath(); ctx.moveTo(-4.4, -1); ctx.lineTo(4.4, -1); ctx.lineTo(3, 1.6); ctx.lineTo(-3, 1.6); ctx.closePath();
-    tilePath(ctx, US.bronze, [US.verd, '#d0a050'], 1.1, -5, -2, 10, 4, 2);   // the cup and balcony rim
+    tilePath(ctx, US.bronze, [US.verd, '#d0a050'], 1.1, -5, -2, 10, 4, 2, 'metal');   // the cup and balcony rim
     ctx.fillStyle = '#d8b060'; ctx.fillRect(-4.4, -1.2, 8.8, 0.6);
     function flame(k, col) {                              // nested flame panes, outer to inner
       ctx.beginPath(); ctx.moveTo(-3.6 * k, -1); ctx.quadraticCurveTo(-4.6 * k, -6 * k, (-1 + fl) * k, -1 - 10 * k);
@@ -2498,6 +2689,7 @@
       ctx.lineTo(Math.cos(a0 + 0.39) * R * 0.92, Math.sin(a0 + 0.39) * R * 0.92); ctx.closePath(); ctx.fillStyle = i % 2 ? US.navy : US.crimson; ctx.fill();
     }
     ctx.restore();
+    glaze(ctx, x, y, 8.6, 0.72);
   }
   FX.QUILT = {
     zoom: 2.2, tint: '#fff0e0', hidden: always,
@@ -2519,7 +2711,7 @@
     var P = [[10, 0], [5, -1.2], [2, -1.6], [-1, -6.6], [-4, -6.6], [-4.4, -2.2], [-6.4, -3.8], [-8.4, -3.8], [-7.6, -1.2],
              [-7.6, 1.2], [-8.4, 3.8], [-6.4, 3.8], [-4.4, 2.2], [-4, 6.6], [-1, 6.6], [2, 1.6], [5, 1.2]];
     ctx.beginPath(); P.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath();
-    tilePath(ctx, US.stealth, [US.gun, '#9aa2ac', US.slate], 1.2, -9, -7, 20, 14, 6);   // faceted grey planform
+    tilePath(ctx, US.stealth, [US.gun, '#9aa2ac', US.slate], 1.2, -9, -7, 20, 14, 6, 'metal');   // faceted grey planform
     ctx.strokeStyle = US.slate; ctx.lineWidth = 0.3; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, 0); ctx.stroke();               // the spine chine
     ctx.fillStyle = '#c8a040'; ellPath(ctx, 4.2, 0, 1.8, 0.6); ctx.fill();           // gold-tinted canopy
@@ -2559,19 +2751,17 @@
   function goldEagleDraw(ctx, x, y, d, ph) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.lineJoin = 'round';
     var f = Math.sin(ph) * 1.2;
-    ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(-6, -7.4 - f); ctx.lineTo(-10.8, -7 - f); ctx.lineTo(-8.2, -5 - f); ctx.lineTo(-10.4, -3.8 - f);
-    ctx.lineTo(-6.6, -2.6); ctx.lineTo(-3, 0); ctx.closePath();
-    tilePath(ctx, MX.umber, [MX.amber, MX.obsid], 1.3, -11, -8, 11, 9, 4);   // upper wing
-    ctx.beginPath(); ctx.moveTo(-6.4, 0.4); ctx.lineTo(-10.6, -0.2); ctx.lineTo(-11, 1.8); ctx.lineTo(-6.4, 1.8); ctx.closePath();
-    tilePath(ctx, MX.umber, [MX.obsid], 1.2, -11, -1, 5, 3, 8);           // dark tail
-    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, MX.umber, [MX.amber, '#6a3c1a'], 1.2, -7, -2, 11, 5, 2);   // body
-    ctx.beginPath(); ctx.moveTo(-1.4, 1.2); ctx.lineTo(-6.6, 6 + f); ctx.lineTo(-9.4, 5.6 + f); ctx.lineTo(-6.4, 3.8 + f); ctx.lineTo(-3.4, 2); ctx.closePath();
-    tilePath(ctx, MX.obsid, [MX.umber], 1.3, -10, 1, 9, 6, 7);             // far wing
-    ellPath(ctx, 4.4, -0.6, 2.6, 2.1); tilePath(ctx, MX.umber, [MX.gold, MX.amber], 1, 1.6, -3, 6, 5, 3);   // head with gilded nape
-    ctx.fillStyle = MX.gold; ctx.fillRect(2, -2.2, 2.2, 1);
+    wingFan(ctx, { x: -1, y: -1, a0: -2.15 - f * 0.05, a1: -2.95 - f * 0.05, n: 6, L0: 9.6, L1: 8.2, w: 1.05, base: MX.umber, tip: MX.obsid,
+      mid: MX.amber, cover: '#5a3418', cov: 4.6 });          // upper wing
+    [-0.15, 0, 0.15].forEach(function (a) { feather(ctx, -6, 1.1, Math.PI + a, 5, 0.9, MX.umber, MX.obsid); });   // dark tail
+    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, MX.umber, [MX.amber, '#6a3c1a'], 1.2, -7, -2, 11, 5, 2, 'feather');   // body
+    wingFan(ctx, { x: -1.4, y: 1.4, a0: 2.35 + f * 0.05, a1: 2.95 + f * 0.05, n: 5, L0: 7.4, L1: 6.4, w: 0.95, base: '#2a1a0c', tip: MX.obsid,
+      mid: MX.umber, cover: MX.umber, cov: 3.6 });           // far wing
+    ellPath(ctx, 4.4, -0.6, 2.6, 2.1); tilePath(ctx, MX.umber, [MX.amber], 0.9, 1.6, -3, 6, 5, 3, 'feather');   // head
+    ctx.beginPath(); ctx.moveTo(1.8, -1.6); ctx.quadraticCurveTo(3.4, -3.2, 5.4, -2.6); ctx.quadraticCurveTo(3.6, -1.6, 2.4, -0.4); ctx.closePath();
+    tilePath(ctx, MX.gold, [MX.amber], 0.8, 1.6, -3.4, 4, 3.2, 6, 'feather');   // gilded nape feathers
     ctx.fillStyle = '#e8c040'; ctx.beginPath(); ctx.moveTo(6.6, -1.4); ctx.lineTo(8.8, -0.4); ctx.lineTo(7.6, 0.6); ctx.lineTo(6.6, 0.2); ctx.closePath(); ctx.fill();   // hooked beak
-    ctx.fillStyle = '#1a1208'; ctx.fillRect(5.1, -1.4, 0.8, 0.7);
-    ctx.fillStyle = '#ffd860'; ctx.fillRect(5.3, -1.4, 0.3, 0.3);
+    eyeBall(ctx, 5.5, -1.1, 0.45, '#e08a20');
     ctx.strokeStyle = MX.turq; ctx.lineWidth = 0.75; ctx.lineCap = 'round';  // jade-turquoise talons
     ctx.beginPath(); ctx.moveTo(1.4, 2.4); ctx.lineTo(4, 3.6); ctx.moveTo(4, 3.6); ctx.lineTo(5, 3.2); ctx.moveTo(4, 3.6); ctx.lineTo(4.8, 4.4); ctx.stroke();
     ctx.restore();
@@ -2608,6 +2798,7 @@
     ellPath(ctx, 0, 0, R * 0.2, R * 0.2); ctx.fillStyle = MX.marigold; ctx.fill();
     ellPath(ctx, 0, 0, R * 0.08, R * 0.08); ctx.fillStyle = MX.terra; ctx.fill();
     ctx.restore();
+    glaze(ctx, x, y, 8.6, 0.72);
   }
   FX.TALAVERA = {
     zoom: 2.2, tint: '#d8e4ff', hidden: always,
@@ -2627,18 +2818,26 @@
   function sombreroDraw(ctx, x, y, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(1.2, 1.2);
     var sp = t * 0.25;
-    ellPath(ctx, 0, 1.6, 10, 3.2); tilePath(ctx, MX.crimson, ['#a01420', '#d83038'], 1.2, -11, -2, 22, 7, 3);   // wide brim
+    ellPath(ctx, 0, 1.6, 10, 3.2); tilePath(ctx, MX.crimson, ['#a01420', '#d83038'], 1.2, -11, -2, 22, 7, 3, 'fabric');   // wide brim
     ctx.strokeStyle = MX.gold; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(0, 1.6, 9.4, 2.8, 0, 0, 7); ctx.stroke();   // gold braid
-    for (var i = 0; i < 10; i++) {                        // turning tassels on the rim
-      var a = i * Math.PI / 5 + sp, tx = Math.cos(a) * 10, ty = 1.6 + Math.sin(a) * 3.2;
-      ctx.fillStyle = i % 2 ? MX.gold : MX.ivory; ctx.fillRect(tx - 0.4, ty, 0.8, 1.4);
+    for (var i = 0; i < 12; i++) {                        // turning tassels on the rim: cord and a round pom
+      var a = i * Math.PI / 6 + sp, tx = Math.cos(a) * 9.8, ty = 1.6 + Math.sin(a) * 3.1;
+      if (Math.sin(a) < -0.2) continue;                    // behind the brim
+      ctx.strokeStyle = MX.gold; ctx.lineWidth = 0.18; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty + 0.9); ctx.stroke();
+      ellPath(ctx, tx, ty + 1.2, 0.42, 0.42); ctx.fillStyle = i % 2 ? MX.gold : MX.ivory; ctx.fill();
     }
     ctx.beginPath(); ctx.moveTo(-4.2, 1.4); ctx.quadraticCurveTo(-4.6, -5, -1.6, -7.2); ctx.quadraticCurveTo(0, -8, 1.6, -7.2);
     ctx.quadraticCurveTo(4.6, -5, 4.2, 1.4); ctx.closePath();
-    tilePath(ctx, MX.crimson, ['#a01420', MX.cobalt], 1.2, -5, -8, 10, 10, 6);   // tall crown
-    ctx.fillStyle = MX.gold; ctx.fillRect(-4.3, -1.4, 8.6, 1.3);   // braided crown band
-    ctx.fillStyle = MX.cobalt; for (i = 0; i < 4; i++) ctx.fillRect(-3.6 + i * 2.2, -1.2, 0.9, 0.9);
-    ctx.fillStyle = MX.ivory; ctx.fillRect(-1, -5.4, 2, 0.6);
+    tilePath(ctx, MX.crimson, ['#a01420', MX.cobalt], 1.2, -5, -8, 10, 10, 6, 'fabric');   // tall crown
+    ctx.beginPath(); ctx.moveTo(-4.35, -1.6); ctx.quadraticCurveTo(0, -0.8, 4.35, -1.6); ctx.lineTo(4.3, -0.2); ctx.quadraticCurveTo(0, 0.6, -4.3, -0.2); ctx.closePath();
+    var bg = ctx.createLinearGradient(0, -1.6, 0, 0.4); bg.addColorStop(0, '#fff0a0'); bg.addColorStop(1, '#b07818');
+    ctx.fillStyle = bg; ctx.fill();                        // the braided gold crown band
+    ctx.strokeStyle = '#7a4a08'; ctx.lineWidth = 0.15; ctx.beginPath();   // braid twists
+    for (i = -4; i <= 4; i += 0.6) { var by = -0.9 + (i * i) * 0.012; ctx.moveTo(i - 0.25, by - 0.45); ctx.lineTo(i + 0.25, by + 0.45); } ctx.stroke();
+    for (i = 0; i < 4; i++) { ellPath(ctx, -3 + i * 2, -0.85 + Math.pow(-3 + i * 2, 2) * 0.012, 0.35, 0.35); ctx.fillStyle = MX.cobalt; ctx.fill(); }   // cobalt studs
+    ctx.strokeStyle = MX.ivory; ctx.lineWidth = 0.22; ctx.beginPath();   // ivory embroidered scroll on the crown
+    ctx.moveTo(-2, -4.6); ctx.quadraticCurveTo(-1, -6, 0, -4.8); ctx.quadraticCurveTo(1, -6, 2, -4.6); ctx.stroke();
+    ctx.strokeStyle = MX.gold; ctx.lineWidth = 0.2; ctx.beginPath(); ctx.ellipse(0, 1.6, 7.6, 2.2, 0, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();   // brim embroidery
     ctx.restore();
   }
   FX.SOMBRERO = {
@@ -2665,7 +2864,7 @@
     ctx.fillStyle = '#4a2c14'; ctx.fillRect(-9, -0.8, 4.4, 1.6);   // the grip with a cord wrap
     ctx.fillStyle = MX.ivory; for (var k = 0; k < 3; k++) ctx.fillRect(-8.6 + k * 1.4, -0.8, 0.35, 1.6);
     ctx.beginPath(); ctx.moveTo(-4.8, -1.4); ctx.lineTo(9, -2.6); ctx.quadraticCurveTo(11, 0, 9, 2.6); ctx.lineTo(-4.8, 1.4); ctx.closePath();
-    tilePath(ctx, MX.wood, ['#5a3418', '#9a6230'], 1.2, -5, -3, 16, 6, 4);   // flat hardwood paddle
+    tilePath(ctx, MX.wood, ['#5a3418', '#9a6230'], 1.2, -5, -3, 16, 6, 4, 'wood');   // flat hardwood paddle
     ctx.fillStyle = MX.jade; for (k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-1 + k * 3.4, 0, 0.6, 0, 7); ctx.fill(); }   // jade inlay
     for (var e = -1; e <= 1; e += 2) for (k = 0; k < 6; k++) {   // obsidian blades along both edges
       var bx = -3 + k * 2.2, by = e * (1.5 + (bx + 4.8) / 13.8 * 1.1);

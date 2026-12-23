@@ -374,3 +374,10 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   final at y 114 fed by `dropJoint`; the current round's header turns white. Scores only, a cyan P marks the penalty winner
   (legend 'P = WON ON PENALTIES' at y 140 when any). Team select rivals panel: '15 RIVALS' (two columns of 8 / 7). Self-test
   `tournament`: 15 matches a cup, every round paired from the one before; `flow.qfReady` replaces sfReady. Dev `tround=0..4`.
+- 2026-12-23 (user: the new 8 teams' shots looked tiled / low-res): specialfx.js no longer draws tile grids. `tilePath(.., style)`
+  now paints a smooth shaded body once per shape/scale into a cache (`paintBody`: gradient + 'fur' | 'feather' | 'metal' |
+  'wood' | 'fabric' | 'glaze' | 'stone' texture + highlight) and clips it in. New helpers: `limb` (tapered shaded legs/arms),
+  `eyeBall`, `feather`, `wingFan` (layered feathered wings), `glaze` (ceramic gloss on the discs), colour helpers `mix/lite/dark`;
+  `mosaicMorph` = glossy shards. Lion, cheetah, wolf, rooster, the four eagles, carpet, pyramid, sombrero and the Autobahn sign
+  were redrawn. Drawing only, no gameplay change. Dev sheet: `#scene=fxsheet&ids=A,B,C,D` (big + in-play size, `&t=N`;
+  `&bench` times drawFront into `<pre id="bench">`). In-play cost unchanged (~10-17 ms per 200 draws headless, same as before).
