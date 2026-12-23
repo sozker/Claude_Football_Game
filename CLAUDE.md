@@ -398,3 +398,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-23 (user: "make it a BMW sedan"): AUTOBAHN is drawn as a generic German sports sedan (`autobahnDraw` + `sedanWheel`
   in specialfx.js: metallic blue, chrome trim, LED lights, spinning alloys; overdrive lifts the nose, beams + exhaust pops).
   No BMW roundel or kidney grille on purpose (trademarks, the game is public). Drawing only.
+- 2026-12-23 (user, from a photo `bayraktar_drone.webp`, git-ignored-by-hand, do not commit): TB2 redrawn (`tb2Draw` in
+  specialfx.js, top-down): twin tail booms with red/white prop-warning bands, a tail panel on each boom end (flag on one),
+  straight tapered wings with a dark leading edge, red-white-red roundels, bulbous nose + probe, pusher prop between the booms.
+  Drawing only: update/behind (contrails, shadow lane) and the shot's rules unchanged.

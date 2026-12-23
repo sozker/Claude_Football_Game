@@ -510,9 +510,98 @@
     }
   };
 
-  // ------------------------------------------------------------ BAYRAKTAR TB2: a slate-grey drone, seen from above
-  // (long straight wings, inverted V-tail, pusher propeller, Turkish roundels), wingtip contrails, and its
-  // shadow on the turf marking the bombing lane.
+  // ------------------------------------------------------------ BAYRAKTAR TB2: a grey drone seen from above, drawn after a photo
+  // of the real aircraft: long straight wings with a dark leading edge, twin tail booms, a tail panel on each boom end,
+  // a pusher propeller between the booms, a bulbous nose with a probe, red-white-red roundels, a Turkish flag on the
+  // tail and red propeller-warning bands. Wingtip contrails and its shadow on the turf mark the bombing lane.
+  function tb2Roundel(ctx, x, y, r) {
+    ellPath(ctx, x, y, r, r); ctx.fillStyle = '#d8202c'; ctx.fill();
+    ellPath(ctx, x, y, r * 0.66, r * 0.66); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ellPath(ctx, x, y, r * 0.36, r * 0.36); ctx.fillStyle = '#d8202c'; ctx.fill();
+  }
+  function tb2Draw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+    var LE = 2.2, TE = -0.6, SPAN = 10.6, BY = 3.3, TAILX = -9.6;
+    function grey(y0, y1) {                                   // cylindrical/plank shading across y
+      var g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, '#d4d9df'); g.addColorStop(0.45, '#a9b0b9'); g.addColorStop(1, '#6e7680'); return g;
+    }
+    // --- tail booms (thin tubes from the wing back to the tail) with red warning bands by the propeller
+    for (var k = -1; k <= 1; k += 2) {
+      ctx.beginPath(); ctx.moveTo(TE + 0.4, k * BY - 0.32); ctx.lineTo(TAILX + 0.6, k * BY - 0.28);
+      ctx.lineTo(TAILX + 0.6, k * BY + 0.28); ctx.lineTo(TE + 0.4, k * BY + 0.32); ctx.closePath();
+      ctx.fillStyle = grey(k * BY - 0.32, k * BY + 0.32); ctx.fill();
+      ctx.fillStyle = '#d8202c'; ctx.fillRect(-3.0, k * BY - 0.33, 0.28, 0.66); ctx.fillRect(-4.6, k * BY - 0.31, 0.28, 0.62);
+      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-4.32, k * BY - 0.31, 1.32, 0.62);   // the white warning panel between them
+      // tail panel on the boom end: a trapezoid swept out and back, dark leading edge
+      var o = k * 2.6;
+      ctx.beginPath(); ctx.moveTo(TAILX + 1.9, k * BY); ctx.lineTo(TAILX + 0.9, k * BY + o); ctx.lineTo(TAILX - 0.7, k * BY + o);
+      ctx.lineTo(TAILX - 0.6, k * BY); ctx.closePath();
+      var tg = ctx.createLinearGradient(TAILX + 1.9, 0, TAILX - 0.7, 0); tg.addColorStop(0, '#aeb5be'); tg.addColorStop(1, '#d6dbe1');
+      ctx.fillStyle = tg; ctx.fill();
+      ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 0.32; ctx.beginPath(); ctx.moveTo(TAILX + 1.9, k * BY); ctx.lineTo(TAILX + 0.9, k * BY + o); ctx.stroke();
+      ctx.strokeStyle = 'rgba(60,66,74,0.6)'; ctx.lineWidth = 0.08;   // elevator hinge line
+      ctx.beginPath(); ctx.moveTo(TAILX - 0.05, k * BY); ctx.lineTo(TAILX - 0.1, k * BY + o); ctx.stroke();
+      ellPath(ctx, TAILX - 0.5, k * BY, 0.5, 0.36); ctx.fillStyle = '#8e959e'; ctx.fill();   // boom end cap
+    }
+    // the Turkish flag on the upper tail panel
+    var fx0 = TAILX - 0.35, fy0 = -BY - 1.95;
+    ctx.fillStyle = '#d8202c'; ctx.fillRect(fx0, fy0, 1.5, 1);
+    ellPath(ctx, fx0 + 0.6, fy0 + 0.5, 0.32, 0.32); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ellPath(ctx, fx0 + 0.7, fy0 + 0.5, 0.26, 0.26); ctx.fillStyle = '#d8202c'; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(fx0 + 0.98, fy0 + 0.42, 0.16, 0.16);
+    // --- pusher propeller between the booms: a blur disc and the spinning two-blade prop
+    var PX = -3.7;
+    ctx.globalAlpha = 0.3; ellPath(ctx, PX, 0, 0.5, 2.9); ctx.fillStyle = '#e8ecf0'; ctx.fill(); ctx.globalAlpha = 1;
+    var c = Math.cos(t * 1.1), w = 0.35 + Math.abs(c) * 2.55;
+    ctx.strokeStyle = '#1c2026'; ctx.lineWidth = 0.42; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(PX, -w); ctx.lineTo(PX, w); ctx.stroke(); ctx.lineCap = 'butt';
+    ellPath(ctx, PX + 0.1, 0, 0.45, 0.45); ctx.fillStyle = '#dfe3e8'; ctx.fill();   // spinner
+    // --- wings: straight, slightly tapered, dark leading edge, flap fairings on the trailing edge
+    function wing(k) {
+      ctx.beginPath(); ctx.moveTo(LE, 0); ctx.lineTo(LE - 0.35, k * SPAN); ctx.lineTo(TE + 0.45, k * SPAN); ctx.lineTo(TE, 0); ctx.closePath();
+    }
+    for (k = -1; k <= 1; k += 2) {
+      wing(k);
+      var wg = ctx.createLinearGradient(LE, 0, TE, 0); wg.addColorStop(0, '#9aa2ac'); wg.addColorStop(0.35, '#c9cfd6'); wg.addColorStop(1, '#b0b7c0');
+      ctx.fillStyle = wg; ctx.fill();
+      ctx.save(); wing(k); ctx.clip();
+      ctx.fillStyle = '#262a30';                                // the dark leading-edge strip
+      ctx.beginPath(); ctx.moveTo(LE, 0); ctx.lineTo(LE - 0.35, k * SPAN); ctx.lineTo(LE - 0.95, k * SPAN); ctx.lineTo(LE - 0.62, 0); ctx.fill();
+      ctx.strokeStyle = 'rgba(70,76,86,0.55)'; ctx.lineWidth = 0.07;   // flap / aileron hinge and panel lines
+      ctx.beginPath(); ctx.moveTo(TE + 0.75, k * 1.6); ctx.lineTo(TE + 1.05, k * SPAN);
+      ctx.moveTo(TE, k * 6.2); ctx.lineTo(TE + 1.0, k * 6.2); ctx.stroke();
+      ctx.restore();
+      for (var f = 0; f < 5; f++) {                             // flap-actuator fairings along the trailing edge
+        var fy = k * (2.4 + f * 1.75);
+        ctx.fillStyle = '#8e969f'; ctx.fillRect(TE - 0.08, fy - 0.1, 0.6, 0.2);
+      }
+      ctx.fillStyle = '#7e8690'; ctx.fillRect(TE + 0.4, k * SPAN - (k > 0 ? 0.22 : 0), LE - TE - 0.8, 0.22);   // wingtip cap
+      ctx.strokeStyle = '#30343a'; ctx.lineWidth = 0.1;          // wingtip pitot probes
+      ctx.beginPath(); ctx.moveTo(LE - 0.4, k * (SPAN - 0.25)); ctx.lineTo(LE + 0.7, k * (SPAN - 0.25)); ctx.stroke();
+      tb2Roundel(ctx, 0.75, k * 6.9, 0.7);
+    }
+    // --- fuselage: rear fairing behind the wing, smooth body, bulbous nose
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 0); ctx.quadraticCurveTo(-3.1, -0.7, -1.6, -1.25);
+    ctx.lineTo(4.4, -1.45); ctx.quadraticCurveTo(7.8, -1.35, 8.4, 0);
+    ctx.quadraticCurveTo(7.8, 1.35, 4.4, 1.45); ctx.lineTo(-1.6, 1.25); ctx.quadraticCurveTo(-3.1, 0.7, -3.2, 0);
+    ctx.closePath();
+    ctx.fillStyle = grey(-1.45, 1.45); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,44,50,0.55)'; ctx.lineWidth = 0.1; ctx.stroke();
+    var hg = ctx.createLinearGradient(0, -1.2, 0, 0.4);         // the smooth dorsal fairing, lit from above
+    hg.addColorStop(0, 'rgba(255,255,255,0.0)'); hg.addColorStop(0.5, 'rgba(255,255,255,0.45)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.beginPath(); ctx.moveTo(0.4, -0.2); ctx.quadraticCurveTo(3, -1.15, 6.6, -0.35); ctx.quadraticCurveTo(3, -0.05, 0.4, -0.2);
+    ctx.fillStyle = hg; ctx.fill();
+    ctx.strokeStyle = 'rgba(60,66,74,0.5)'; ctx.lineWidth = 0.07;   // panel lines and access hatches
+    ctx.beginPath(); ctx.moveTo(2.6, -1.4); ctx.lineTo(2.6, 1.4); ctx.moveTo(5.6, -1.3); ctx.lineTo(5.6, 1.3); ctx.moveTo(-1.6, -1.2); ctx.lineTo(-1.6, 1.2); ctx.stroke();
+    ctx.strokeRect(3.2, 0.55, 1.4, 0.45); ctx.strokeRect(0.2, 0.6, 1.2, 0.4);
+    ctx.fillStyle = '#3a3e44'; ctx.fillRect(6.4, 0.75, 1.2, 0.16);   // a dark sensor window on the nose
+    ellPath(ctx, -3.0, 0, 0.5, 0.75); ctx.fillStyle = '#7a828c'; ctx.fill();   // engine exhaust fairing
+    ctx.strokeStyle = '#2e3238'; ctx.lineWidth = 0.12;           // the nose probe with its little vanes
+    ctx.beginPath(); ctx.moveTo(8.35, 0); ctx.lineTo(10.2, 0); ctx.moveTo(9.7, -0.3); ctx.lineTo(9.9, 0); ctx.lineTo(9.7, 0.3); ctx.stroke();
+    ctx.restore();
+  }
   FX.TB2 = {
     zoom: 2,
     tint: '#8a949e',
@@ -533,31 +622,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special, d = s.dir;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e02838', '#ffffff'); return; }
-      var f = frame(ctx, sx, sy, d), t = m.tick;
-      // inverted V-tail (two fins swept back from the tail boom)
-      f.l(-6, 0, -9.5, -4, '#4a525c', 1.2); f.l(-6, 0, -9.5, 4, '#4a525c', 1.2);
-      f.r(-10, -4.4, 1, 0.8, '#e02838'); f.r(-10, 3.6, 1, 0.8, '#e02838');
-      // long straight wings (slight shade on the trailing edge)
-      f.r(-1.8, -10.5, 3.4, 21, '#6c7680');
-      f.r(-1.8, -10.5, 0.8, 21, '#4e5862');
-      f.r(1, -10.5, 0.6, 21, '#9aa4ae');
-      f.r(-1.8, -10.5, 3.4, 0.8, '#3c444c'); f.r(-1.8, 9.7, 3.4, 0.8, '#3c444c');   // wingtips
-      // Turkish roundels on the wings: red disc, white crescent and star
-      for (var k = -1; k <= 1; k += 2) {
-        f.d(-0.1, k * 6.8, 1.5, '#e02838');
-        f.d(-0.3, k * 6.8, 0.8, '#ffffff'); f.d(0.1, k * 6.8, 0.65, '#e02838');
-        f.r(0.6, k * 6.8 - 0.25, 0.5, 0.5, '#ffffff');
-      }
-      // matte slate-grey fuselage with a lighter spine and the bulbous nose
-      f.e(0, 0, 7.5, 1.7, '#5a6470');
-      f.e(0.5, -0.5, 6, 0.6, '#7c8692');
-      f.d(6.2, 0, 1.7, '#66707c'); f.d(6.6, -0.4, 0.7, '#a8b2bc');
-      f.r(-2.5, -0.3, 4, 0.6, '#e02838');                  // a crimson stripe along the spine
-      // pusher propeller at the tail: a spinning blade and its blur
-      var c = Math.cos(t * 1.1), w = 0.4 + Math.abs(c) * 3.6;
-      ctx.globalAlpha = 0.35; f.e(-7.8, 0, 0.6, 3.8, '#c8ccd2'); ctx.globalAlpha = 1;
-      f.l(-7.8, -w, -7.8, w, '#20242a', 0.7);
-      f.d(-7.8, 0, 0.6, '#2a2e34');
+      tb2Draw(ctx, sx, sy, d, m.tick);
     }
   };
 
