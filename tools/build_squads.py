@@ -194,6 +194,32 @@ TEAMS = {
    'Lamine Yamal': ('YAMAL', 19, L('curlytop', '#e8d088', '#a8704a', side='#141010', expr='smile', face={'chin': 0.1}), 'TORO'),
    'Nico Williams': ('N.WILLIAMS', 17, L('curlytop', '#e8d8a0', '#3a2418', side='#141010', expr='smile', face={'chin': 0.2, 'jaw': 0.98}), 'FLAMENCO'),
    'Mikel Oyarz\u00e1bal': ('OYARZ\u00c1BAL', 21, L('sidepart', '#2a1a12', '#ecc6a6', expr='smile', face={'chin': 0.4}), 'CAPE')}},
+ # Morocco (FM27 pages, 2026-12-23). Kits: the user's Atlas Maroon rgb(154,18,42) home / Mint Chalk rgb(230,242,234) away,
+ # Moroccan green trim; keepers in saffron (no other team's keeper wears it). Brahim Diaz and Saibari (AMC in FM) play FW
+ # (user's choice) so each of the 4 forwards gets one of the user's shots.
+ 'MAR': {'folder': 'Morocco', 'captain': 'Achraf Hakimi', 'pos': {'Brahim D\u00edaz': 'FW', 'Ismael Saibari': 'FW'}, 'header': """    id: 'MAR', name: 'MOROCCO', shortName: 'MAR',
+    kit: { shirt: '#9a122a', shirtDark: '#640b1b', shorts: '#0f3f26', socks: '#9a122a',
+           gkShirt: '#f2c81e', gkDark: '#a8860e', number: '#ffffff', hud: '#e0687e',
+           emblem: 'disc', emblemColor: '#1e8a46', cuff: '#1e8a46', stripe: '#1e8a46', sockBand: '#1e8a46' },
+    away: { shirt: '#e6f2ea', shirtDark: '#b4c6b8', shorts: '#d6e6da', socks: '#e6f2ea',
+            gkShirt: '#f2c81e', gkDark: '#a8860e', number: '#9a122a', hud: '#eef6f0',
+            emblem: 'disc', emblemColor: '#1e8a46', cuff: '#9a122a', stripe: '#1e8a46', sockBand: '#9a122a' },
+    skin: ['#e4b894', '#d4a07a', '#b07850'],
+    hair: ['#141010', '#2a1a12', '#3a2418'],
+    defaultFormation: '2-1-2',
+    celebration: 'backflip',""", 'players': {
+   'Yassine Bounou': ('BOUNOU', 1, L('wavy', '#1e1410', '#e4b894', expr='smile', face={'jaw': 0.92, 'chin': 0.4})),
+   'Alaa Bellaarouch': ('BELLAAROUCH', 12, L('short', '#141010', '#d4a07a', expr='calm', face={'jaw': 1.0})),
+   'Achraf Hakimi': ('HAKIMI', 2, L('fade', '#141010', '#c8946a', beard='stubble', expr='grin', face={'jaw': 1.02, 'stub': 0.35})),
+   'Nayef Aguerd': ('AGUERD', 5, L('short', '#141010', '#e0b08a', expr='grin', brow='thick', face={'chin': 0.4, 'jaw': 0.95})),
+   'Abdelkabir Abqar': ('ABQAR', 18, L('quiff', '#141010', '#ecc8a8', beard='short', expr='grin', brow='thick', face={'jaw': 1.05})),
+   'Souffian El Karouani': ('EL KAROUANI', 3, L('wavy', '#5a3a22', '#ecc8a8', beard='stubble', expr='smile', face={'stub': 0.1})),
+   'Ayyoub Bouaddi': ('BOUADDI', 8, L('curly', '#141010', '#c8946a', beard='chin', expr='smile', face={'chin': 0.4, 'jaw': 0.9})),
+   'Neil El Aynaoui': ('EL AYNAOUI', 24, L('curlytop', '#6a4a2c', '#e4b894', side='#3a2a20', beard='goatee', expr='calm')),
+   'Ismael Saibari': ('SAIBARI', 11, L('fade', '#141010', '#dcae86', beard='thick', expr='calm', brow='thick', face={'jaw': 1.05}), 'ZELLIGE'),
+   'Brahim D\u00edaz': ('BRAHIM', 10, L('short', '#2a1a12', '#e8c0a0', expr='smile', brow='thick', face={'jaw': 0.95, 'chin': 0.35}), 'BERRAD'),
+   'Ez Abde': ('EZ ABDE', 16, L('curlytop', '#2a1a12', '#d8a882', side='#2a1a12', beard='short', expr='calm'), 'KOUMMYA'),
+   'Soufiane Rahimi': ('RAHIMI', 9, L('buzz', '#141010', '#a06c48', expr='smile', face={'jaw': 0.9, 'chin': 0.4}), 'ATLAS')}},
 }
 
 def js(v):
@@ -202,7 +228,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

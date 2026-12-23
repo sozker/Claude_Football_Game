@@ -31,7 +31,9 @@
     GIANT_FISTS:   { name: 'GIANT FISTS',       kind: 'fists',   fx: 'water', color: '#3080ff', color2: '#c0e0ff', variant: 'giant' },
     LAVA_SCISSOR:  { name: 'VOLCANO SCISSORS',  kind: 'scissor', fx: 'lava',  color: '#ff6020', color2: '#ffd040', variant: 'double' },
     CAPE_GLIDE:    { name: 'MATADOR GLIDE',     kind: 'glide',   fx: 'cape',  color: '#e02030', color2: '#ffd040', variant: 'matador' },
-    SHADOW_BLINK:  { name: 'SHADOW STEP',       kind: 'blink',   fx: 'smoke', color: '#404060', color2: '#a0a0ff', variant: 'clones' }
+    SHADOW_BLINK:  { name: 'SHADOW STEP',       kind: 'blink',   fx: 'smoke', color: '#404060', color2: '#a0a0ff', variant: 'clones' },
+    ATLAS_WALL:    { name: 'ATLAS WALL',        kind: 'wall',    fx: 'gold',  color: '#9a122a', color2: '#ffd060' },
+    SAHARA_SPIN:   { name: 'SAHARA WHIRL',      kind: 'cyclone', fx: 'wind',  color: '#e0a848', color2: '#1e8a46' }
   };
 
   // every keeper in the squads has his own move
@@ -43,7 +45,8 @@
     'Alisson': 'JAGUAR_GRIP', 'Ederson': 'SAMBA_SPIN',
     'Mike Maignan': 'THUNDER_HEAD', 'Lucas Chevalier': 'KNIGHT_LANCE',
     'Gianluigi Donnarumma': 'GIANT_FISTS', 'Marco Carnesecchi': 'LAVA_SCISSOR',
-    'David Raya': 'CAPE_GLIDE', 'Unai Sim\u00f3n': 'SHADOW_BLINK'
+    'David Raya': 'CAPE_GLIDE', 'Unai Sim\u00f3n': 'SHADOW_BLINK',
+    'Yassine Bounou': 'ATLAS_WALL', 'Alaa Bellaarouch': 'SAHARA_SPIN'
   };
 
   // the move for a keeper (outfield players in goal or new keepers get one from their name)

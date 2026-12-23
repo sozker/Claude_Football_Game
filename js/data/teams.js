@@ -329,6 +329,45 @@ SKL.TEAMS = [
       { name: 'Nico Williams', short: 'N.WILLIAMS', num: 17, pos: 'FW', stats: { speed: 12, shoot: 10, tackle: 7, pass: 12, strength: 11, stamina: 12 }, traits: { obey: 13, aggro: 11, selfish: 8 }, special: 'FLAMENCO',
         look: { style: 'curlytop', hair: '#e8d8a0', side: '#141010', skin: '#3a2418', face: {'chin': 0.2, 'jaw': 0.98}, expr: 'smile' } }
     ]
+  },
+  {
+    id: 'MAR', name: 'MOROCCO', shortName: 'MAR',
+    kit: { shirt: '#9a122a', shirtDark: '#640b1b', shorts: '#0f3f26', socks: '#9a122a',
+           gkShirt: '#f2c81e', gkDark: '#a8860e', number: '#ffffff', hud: '#e0687e',
+           emblem: 'disc', emblemColor: '#1e8a46', cuff: '#1e8a46', stripe: '#1e8a46', sockBand: '#1e8a46' },
+    away: { shirt: '#e6f2ea', shirtDark: '#b4c6b8', shorts: '#d6e6da', socks: '#e6f2ea',
+            gkShirt: '#f2c81e', gkDark: '#a8860e', number: '#9a122a', hud: '#eef6f0',
+            emblem: 'disc', emblemColor: '#1e8a46', cuff: '#9a122a', stripe: '#1e8a46', sockBand: '#9a122a' },
+    skin: ['#e4b894', '#d4a07a', '#b07850'],
+    hair: ['#141010', '#2a1a12', '#3a2418'],
+    defaultFormation: '2-1-2',
+    celebration: 'backflip',
+    players: [
+      { name: 'Yassine Bounou', short: 'BOUNOU', num: 1, pos: 'GK', stats: { speed: 8, shoot: 10, tackle: 13, pass: 10, strength: 12, stamina: 10 }, traits: { obey: 12, aggro: 7, selfish: 2 }, special: '-', default: true,
+        look: { style: 'wavy', hair: '#1e1410', skin: '#e4b894', face: {'jaw': 0.92, 'chin': 0.4}, expr: 'smile' } },
+      { name: 'Achraf Hakimi', short: 'HAKIMI', num: 2, pos: 'DF', stats: { speed: 15, shoot: 11, tackle: 10, pass: 12, strength: 10, stamina: 15 }, traits: { obey: 12, aggro: 12, selfish: 8 }, special: 'ZIGZAG', default: true, captain: true,
+        look: { style: 'fade', hair: '#141010', skin: '#c8946a', beard: 'stubble', face: {'jaw': 1.02, 'stub': 0.35}, expr: 'grin' } },
+      { name: 'Nayef Aguerd', short: 'AGUERD', num: 5, pos: 'DF', stats: { speed: 11, shoot: 8, tackle: 12, pass: 10, strength: 11, stamina: 10 }, traits: { obey: 9, aggro: 11, selfish: 5 }, special: 'DRILL', default: true,
+        look: { style: 'short', hair: '#141010', skin: '#e0b08a', brow: 'thick', face: {'chin': 0.4, 'jaw': 0.95}, expr: 'grin' } },
+      { name: 'Ayyoub Bouaddi', short: 'BOUADDI', num: 8, pos: 'MF', stats: { speed: 10, shoot: 7, tackle: 13, pass: 12, strength: 11, stamina: 12 }, traits: { obey: 12, aggro: 9, selfish: 8 }, special: 'PHOENIX', default: true,
+        look: { style: 'curly', hair: '#141010', skin: '#c8946a', beard: 'chin', face: {'chin': 0.4, 'jaw': 0.9}, expr: 'smile' } },
+      { name: 'Ez Abde', short: 'EZ ABDE', num: 16, pos: 'FW', stats: { speed: 15, shoot: 10, tackle: 4, pass: 9, strength: 7, stamina: 11 }, traits: { obey: 8, aggro: 8, selfish: 11 }, special: 'KOUMMYA', default: true,
+        look: { style: 'curlytop', hair: '#2a1a12', side: '#2a1a12', skin: '#d8a882', beard: 'short', expr: 'calm' } },
+      { name: 'Soufiane Rahimi', short: 'RAHIMI', num: 9, pos: 'FW', stats: { speed: 12, shoot: 11, tackle: 3, pass: 11, strength: 9, stamina: 11 }, traits: { obey: 9, aggro: 7, selfish: 10 }, special: 'ATLAS', default: true,
+        look: { style: 'buzz', hair: '#141010', skin: '#a06c48', face: {'jaw': 0.9, 'chin': 0.4}, expr: 'smile' } },
+      { name: 'Alaa Bellaarouch', short: 'BELLAAROUCH', num: 12, pos: 'GK', stats: { speed: 10, shoot: 11, tackle: 12, pass: 11, strength: 11, stamina: 8 }, traits: { obey: 9, aggro: 12, selfish: 8 }, special: '-',
+        look: { style: 'short', hair: '#141010', skin: '#d4a07a', face: {'jaw': 1.0}, expr: 'calm' } },
+      { name: 'Abdelkabir Abqar', short: 'ABQAR', num: 18, pos: 'DF', stats: { speed: 9, shoot: 6, tackle: 11, pass: 7, strength: 13, stamina: 12 }, traits: { obey: 12, aggro: 13, selfish: 4 }, special: 'COMET',
+        look: { style: 'quiff', hair: '#141010', skin: '#ecc8a8', beard: 'short', brow: 'thick', face: {'jaw': 1.05}, expr: 'grin' } },
+      { name: 'Souffian El Karouani', short: 'EL KAROUANI', num: 3, pos: 'DF', stats: { speed: 11, shoot: 8, tackle: 9, pass: 11, strength: 8, stamina: 12 }, traits: { obey: 12, aggro: 10, selfish: 6 }, special: 'CANNON',
+        look: { style: 'wavy', hair: '#5a3a22', skin: '#ecc8a8', beard: 'stubble', face: {'stub': 0.1}, expr: 'smile' } },
+      { name: 'Neil El Aynaoui', short: 'EL AYNAOUI', num: 24, pos: 'MF', stats: { speed: 11, shoot: 8, tackle: 10, pass: 12, strength: 10, stamina: 12 }, traits: { obey: 12, aggro: 10, selfish: 7 }, special: 'SPLIT',
+        look: { style: 'curlytop', hair: '#6a4a2c', side: '#3a2a20', skin: '#e4b894', beard: 'goatee', expr: 'calm' } },
+      { name: 'Ismael Saibari', short: 'SAIBARI', num: 11, pos: 'FW', stats: { speed: 12, shoot: 10, tackle: 5, pass: 12, strength: 10, stamina: 10 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'ZELLIGE',
+        look: { style: 'fade', hair: '#141010', skin: '#dcae86', beard: 'thick', brow: 'thick', face: {'jaw': 1.05}, expr: 'calm' } },
+      { name: 'Brahim D\u00edaz', short: 'BRAHIM', num: 10, pos: 'FW', stats: { speed: 12, shoot: 10, tackle: 6, pass: 12, strength: 6, stamina: 10 }, traits: { obey: 11, aggro: 7, selfish: 9 }, special: 'BERRAD',
+        look: { style: 'short', hair: '#2a1a12', skin: '#e8c0a0', brow: 'thick', face: {'jaw': 0.95, 'chin': 0.35}, expr: 'smile' } }
+    ]
   }
 ];
 

@@ -208,6 +208,20 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Sagrada Spire** (Olmo, MF): a stained-glass spire on a golden sunbeam, shedding prism motes. A pinpoint drive
     into the far top corner. It glints past defenders it only brushes, but a man squarely in its narrow path shatters
     it. Strongest from outside the box; parries are often tipped onto the underside of the bar and in.
+- Morocco's forwards:
+  - **Atlas Lion Roar** (Rahimi): a charging lion built of gold, ochre and obsidian zellige tiles, shedding ceramic dust.
+    A slow-starting, ground-hugging ram straight down the middle with no curve. Defenders in its lane are mauled aside
+    ("MAULED!"); a quick one stepping out of the lane escapes, a strong one in the box can absorb it. A keeper square on
+    braces for it; a stopped lion spills heavily back into the six-yard box ("HEAVY SPILL!").
+  - **Berrad Pour** (Brahim): a silver-and-emerald mint-tea pot. A steep lob that climbs over everyone ("OVER!"), hangs
+    at the top, then pours down into the far corner under the bar ("POUR!"). Defenders under the drop flinch in the
+    steam; a fast one who sprints back to the line can head it clear. Beats keepers off their line; a stop pops up awkwardly.
+  - **Koummya Slash** (Ez Abde): a J-shaped dagger with a brass-and-emerald hilt. A fast, flat diagonal that bows out
+    toward the wing, then hooks back in ("J-HOOK!"). Defenders are only grazed. A keeper who dives early for the first
+    line is beaten; a patient one holding the centre catches it.
+  - **Zellige Star Disc** (Saibari): a spinning eight-pointed star of cobalt, emerald, ochre and ivory tiles. A
+    waist-high saw-drive with a slight drift: grazes shear off tiles ("CLACK!") and it carries on; only a defender
+    planted squarely in its lane stops it. Stops ricochet off at sharp angles ("RICOCHET!").
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -234,7 +248,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (16 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (18 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -290,7 +304,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Eight teams: Japan, Turkey, England, Argentina, Brazil, France, Italy and Spain, with FM27 data from player
+- Nine teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain and Morocco, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.
@@ -338,7 +352,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   about twice as high, which is perfect for a special shot.
 - **Keepers punch** high balls and crosses clear, and sometimes uppercut an attacker standing too close.
 - **Tournament (SKL CUP)**: START GAME asks TOURNAMENT or SINGLE MATCH. In a tournament you pick only your team;
-  the other 7 are drawn at random into a knockout bracket (quarter-finals, semi-finals, final), your team in the top-left
+  7 rivals are drawn at random from the other teams into a knockout bracket (quarter-finals, semi-finals, final), your team in the top-left
   slot. START MATCH lets you play (1 PLAYER VS CPU, with the lineup screen) or watch (CPU VS CPU) your match; every other
   match is played out by the real match engine in the background ("RESULTS COMING IN..."). Draws go to penalties. Pitch and
   weather are random per match (grass and clear weather the most likely). Knocked out? CONTINUE plays the remaining rounds

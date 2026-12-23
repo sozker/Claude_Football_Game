@@ -1456,6 +1456,196 @@
     }
   };
 
+  // ================================================================ Morocco: zellige "mosaic morphs"
+  // The ball cracks along grout lines into tiles for the first ticks, then locks into its tiled shape.
+  // Shapes are canvas paths drawn in the hi-res stamp (units = the shot's own logical pixels, +x = flight direction).
+  var ZG = { gold: '#e0a828', ochre: '#c07818', obsidian: '#1c1614', amber: '#8a4a10', cobalt: '#2858c8', emerald: '#1e8a46',
+             ivory: '#f4ecd8', silver: '#d4dbe4', brass: '#c8a040', grout: '#2a2220', mint: '#40c878', tea: '#e09a30' };
+  function mosaicMorph(ctx, sx, sy, t, cols) {           // tiles fly apart from the ball, then pull in
+    var k = t / 5, n = 8;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2 + 0.3, r = 1.5 + Math.sin(k * Math.PI) * 4;
+      px(ctx, sx + Math.cos(a) * r - 1.2, sy + Math.sin(a) * r - 1.2, 2.4, 2.4, ZG.grout);
+      px(ctx, sx + Math.cos(a) * r - 0.9, sy + Math.sin(a) * r - 0.9, 1.8, 1.8, cols[i % cols.length]);
+    }
+    disc(ctx, sx, sy, 1.2, '#ffffff');
+  }
+  // fills the current path with a tile grid: base colour, grout lines every `step`, a few tiles in accent colours
+  function tilePath(ctx, base, accents, step, x0, y0, w, h, seed) {
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = base; ctx.fillRect(x0, y0, w, h);
+    var i = seed || 0;
+    for (var y = y0; y < y0 + h; y += step) for (var x = x0; x < x0 + w; x += step) {
+      i = (i * 37 + 11) % 97;
+      if (accents.length && i % 3 === 0) { ctx.fillStyle = accents[i % accents.length]; ctx.fillRect(x, y, step, step); }
+    }
+    ctx.fillStyle = ZG.grout;
+    for (var gy = y0; gy < y0 + h; gy += step) ctx.fillRect(x0, gy, w, step * 0.14);
+    for (var gx = x0; gx < x0 + w; gx += step) ctx.fillRect(gx, y0, step * 0.14, h);
+    ctx.restore();
+  }
+  function ellPath(ctx, x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
+
+  // ------------------------------------------------------------ ATLAS LION ROAR: a charging Barbary lion in gold, ochre and obsidian tiles
+  function atlasDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.25, 1.25); ctx.lineCap = 'round';
+    var g = Math.sin(ph) * 1.6;
+    function leg(x0, x1, c) { ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, 1.5); ctx.lineTo(x1, 6); ctx.stroke();
+      ctx.fillStyle = ZG.obsidian; ctx.fillRect(x1 - 0.9, 5.6, 1.8, 0.9); }
+    leg(-5, -6 + g, ZG.ochre); leg(3, 4 - g, ZG.ochre);   // far legs
+    ctx.strokeStyle = ZG.ochre; ctx.lineWidth = 0.9;      // tail with a dark tuft
+    ctx.beginPath(); ctx.moveTo(-7, -0.5); ctx.quadraticCurveTo(-10, -3, -11.5, -1 + g * 0.4); ctx.stroke();
+    ellPath(ctx, -11.6, -0.9 + g * 0.4, 1.1, 0.9); ctx.fillStyle = ZG.obsidian; ctx.fill();
+    ellPath(ctx, -1, 0.5, 7, 3.4); tilePath(ctx, ZG.gold, [ZG.ochre, '#f0c040'], 1.6, -8, -3, 15, 8, 3);   // tiled body
+    leg(-3.5, -4.5 - g, ZG.gold); leg(4.5, 6 + g, ZG.gold);   // near legs
+    ellPath(ctx, 5, -1.2, 4.6, 4.8); tilePath(ctx, ZG.amber, [ZG.obsidian, ZG.ochre], 1.4, 0, -6.2, 10, 10, 7);   // the thick mane
+    ellPath(ctx, 7.6, -1, 2.6, 2.4); tilePath(ctx, ZG.gold, ['#f0c848'], 1.2, 5, -3.6, 6, 5.2, 5);   // face
+    ctx.fillStyle = ZG.obsidian; ctx.fillRect(9.4, 0.2, 1.8, 1.4);                     // roaring jaw
+    ctx.fillStyle = ZG.ivory; ctx.fillRect(9.6, 0.2, 0.5, 0.8); ctx.fillRect(10.5, 0.2, 0.5, 0.7);   // ivory teeth
+    ctx.fillStyle = '#fff4a0'; ctx.fillRect(8.4, -2, 1, 0.8);                           // piercing eye
+    ctx.fillStyle = ZG.obsidian; ctx.fillRect(8.9, -1.9, 0.4, 0.6);
+    ctx.restore();
+  }
+  FX.ATLAS = {
+    zoom: 2.4,
+    tint: '#ffe0a0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 7, y: b.y + U.rand(-2, 2), z: U.rand(2, 6), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.3, 0.3), vz: U.rand(0, 0.4),
+        life: 14, float: true, fade: true, size: 1.5, color: U.chance(0.5) ? '#e0b030' : '#c08020' });   // golden ceramic dust off the shoulders
+      if (s.t % 5 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y, z: 0.5, vx: -s.dir * U.rand(0.4, 1), vy: U.rand(-0.5, 0.5), vz: U.rand(0.5, 1.2),
+        life: 12, size: 1.5, color: m.dustColor ? m.dustColor() : '#a08060' });   // turf kicked up
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [ZG.gold, ZG.ochre, ZG.obsidian]); return; }
+      atlasDraw(ctx, sx, sy, s.dir, m.tick * 1.1);
+    }
+  };
+
+  // ------------------------------------------------------------ BERRAD POUR: a silver, cobalt and emerald teapot pouring mint tea
+  function berradDraw(ctx, x, y, d, tilt, pour, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(tilt); ctx.lineCap = 'round';
+    ctx.strokeStyle = ZG.silver; ctx.lineWidth = 1.1;     // handle at the back
+    ctx.beginPath(); ctx.moveTo(-4.6, -2.5); ctx.quadraticCurveTo(-8.5, -1, -4.6, 2.6); ctx.stroke();
+    ctx.lineWidth = 1.3;                                  // the long spout
+    ctx.beginPath(); ctx.moveTo(4, 1.5); ctx.quadraticCurveTo(7.5, 0.5, 9.5, -3.5); ctx.stroke();
+    ellPath(ctx, 0, 0.8, 5.2, 4.2);                       // the faceted body: bands of cobalt and emerald
+    tilePath(ctx, ZG.silver, [ZG.cobalt, ZG.emerald], 1.4, -6, -4, 12, 10, 2);
+    ctx.fillStyle = ZG.cobalt; ctx.fillRect(-5, 1.6, 10, 0.9);
+    ctx.fillStyle = ZG.brass; ctx.fillRect(-3.4, 4.6, 6.8, 0.9);   // foot
+    ellPath(ctx, 0, -3.6, 3, 1.5); ctx.fillStyle = '#b8c2ce'; ctx.fill();   // lid
+    ellPath(ctx, 0, -5.4, 0.8, 0.9); ctx.fillStyle = ZG.brass; ctx.fill(); // knob
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-2.8, -1.5, 0.7, 2.2);         // shine
+    ctx.restore();
+    if (!pour) return;
+    var tx = x + d * 9.5 * Math.cos(tilt) + 3.5 * Math.sin(tilt) * d, ty = y - 3.5 * Math.cos(tilt) + 9.5 * Math.sin(tilt);
+    for (var i = 0; i < 9; i++) {                         // the arcing amber stream, with mint leaves
+      var f = i / 8, sxx = tx + d * f * 5, syy = ty + f * f * 12 + Math.sin(t * 0.9 + i) * 0.3;
+      ctx.fillStyle = i % 3 === 2 ? ZG.mint : (i % 2 ? ZG.tea : '#f4c060');
+      ctx.fillRect(sxx - 0.6, syy - 0.6, 1.2, 1.2);
+    }
+  }
+  FX.BERRAD = {
+    zoom: 2.4,
+    tint: '#d0fff0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 4 === 0) particle(m, { x: b.x, y: b.y + U.rand(-2, 2), z: b.z + 6, vx: U.rand(-0.2, 0.2), vy: 0, vz: 0.35, life: 14, float: true, fade: true, size: 2, color: '#f4f8f4' });   // steam puffs
+      if (s.poured && s.t % 2 === 0) particle(m, { x: b.x + U.rand(-2, 2), y: b.y + U.rand(-2, 2), z: Math.max(0, b.z - 4), vx: U.rand(-0.3, 0.3), vy: U.rand(-0.3, 0.3), vz: -0.6,
+        life: 12, size: 1.5, color: U.chance(0.3) ? '#40c878' : '#e09a30' });   // sparkling tea and mint drops
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [ZG.silver, ZG.cobalt, ZG.emerald]); return; }
+      var tilt = s.poured ? 0.55 : Math.sin(s.t * 0.15) * 0.12;
+      berradDraw(ctx, sx, sy, s.dir, tilt, !!s.poured, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ KOUMMYA SLASH: a J-shaped dagger in silver, brass and emerald
+  function koummyaDraw(ctx, x, y, d, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(rot); ctx.lineJoin = 'round';
+    ctx.beginPath();                                      // the curved blade: straight, then hooks up into the J
+    ctx.moveTo(-1, -1.1); ctx.lineTo(6, -1.1); ctx.quadraticCurveTo(10.5, -1.1, 11, -5.2);
+    ctx.lineTo(9.8, -4.6); ctx.quadraticCurveTo(9.6, 1.2, 5.6, 1.2); ctx.lineTo(-1, 1.2); ctx.closePath();
+    ctx.fillStyle = ZG.silver; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -0.8, 6, 0.45);   // the edge glint
+    ctx.fillStyle = '#8e98a6'; ctx.fillRect(0, 0.45, 5.6, 0.45);
+    ctx.fillStyle = ZG.brass; ctx.fillRect(-2.4, -2.4, 1.6, 4.8);   // engraved brass guard
+    ctx.fillStyle = '#8a6a20'; ctx.fillRect(-2, -1.6, 0.4, 3.2);
+    ctx.beginPath(); ctx.moveTo(-2.4, -1.2); ctx.lineTo(-8, -1.6); ctx.lineTo(-8.8, 0); ctx.lineTo(-8, 1.6); ctx.lineTo(-2.4, 1.2); ctx.closePath();
+    tilePath(ctx, ZG.emerald, ['#2aa860', '#106030'], 1.1, -9, -2, 7, 4, 4);   // emerald tile hilt
+    ellPath(ctx, -9.2, 0, 1.3, 1.6); ctx.fillStyle = ZG.brass; ctx.fill();   // pommel
+    ctx.restore();
+  }
+  FX.KOUMMYA = {
+    zoom: 2.4,
+    tint: '#e8f0f8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-1.5, 1.5), z: b.z + U.rand(-1, 2), vx: -s.dir * 0.3, vy: U.rand(-0.4, 0.4), vz: U.rand(-0.1, 0.3),
+        life: 10, float: true, fade: true, size: 1.2, color: s.t % 4 ? '#e0e8f4' : '#c8a040' });   // silver crescent sparks
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail, n = tr.length; if (n < 6) return;
+      for (var i = Math.max(1, n - 10); i < n; i++) {   // the slash arc traced on the grass
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy);
+        ctx.globalAlpha = 0.15 + 0.5 * (i - n + 10) / 10;
+        line(ctx, p0[0], p0[1], p1[0], p1[1], '#e8f0ff', 0.8);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [ZG.silver, ZG.brass, ZG.emerald]); return; }
+      var rot = s.hooked ? -0.35 : 0.12;                  // tips inward as it hooks
+      koummyaDraw(ctx, sx, sy, s.dir, rot);
+    }
+  };
+
+  // ------------------------------------------------------------ ZELLIGE STAR DISC: a spinning eight-pointed tile medallion
+  function zelligeDraw(ctx, x, y, a, chipped) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, 0.72);   // spinning flat, seen at an angle
+    function star(r1, r2, c) {
+      ctx.beginPath();
+      for (var i = 0; i < 16; i++) { var ang = i * Math.PI / 8, r = i % 2 ? r2 : r1; if (i) ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); else ctx.moveTo(r, 0); }
+      ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+    }
+    var R0 = 8.2 - chipped * 0.6;
+    star(R0 + 0.7, 5.4, ZG.grout);                        // grout edge
+    star(R0, 4.9, ZG.cobalt);
+    for (var i = 0; i < 8; i++) {                         // a tile in each point, alternating colours
+      var ang = i * Math.PI / 4;
+      ctx.fillStyle = i % 2 ? ZG.emerald : ZG.ochre;
+      ctx.beginPath(); ctx.moveTo(Math.cos(ang) * (R0 - 1.2), Math.sin(ang) * (R0 - 1.2));
+      ctx.lineTo(Math.cos(ang + 0.24) * 4.6, Math.sin(ang + 0.24) * 4.6); ctx.lineTo(Math.cos(ang - 0.24) * 4.6, Math.sin(ang - 0.24) * 4.6);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.beginPath(); for (var k = 0; k < 8; k++) { var b8 = k * Math.PI / 4 + Math.PI / 8; if (k) ctx.lineTo(Math.cos(b8) * 4.2, Math.sin(b8) * 4.2); else ctx.moveTo(Math.cos(b8) * 4.2, Math.sin(b8) * 4.2); }
+    ctx.closePath(); ctx.fillStyle = ZG.emerald; ctx.fill();   // the inner octagon
+    star(3.4, 1.9, ZG.ivory);                             // ivory inner star
+    ellPath(ctx, 0, 0, 1.1, 1.1); ctx.fillStyle = ZG.gold; ctx.fill();
+    ctx.restore();
+  }
+  FX.ZELLIGE = {
+    zoom: 2.2,
+    tint: '#c0d0ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.4, vy: U.rand(-0.5, 0.5), vz: U.rand(0, 0.4),
+        life: 10, float: true, fade: true, size: 1.2, color: ['#ffffff', '#a0c0ff', '#e0c060'][s.t % 3] });   // glaze glints
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      ctx.globalAlpha = 0.18; disc(ctx, sx, sy, 7, '#80a0ff'); ctx.globalAlpha = 1;   // the spin blur
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [ZG.cobalt, ZG.emerald, ZG.ochre, ZG.ivory]); return; }
+      zelligeDraw(ctx, sx, sy, m.tick * 0.8 * s.dir, Math.min(3, s.sheared || 0));
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

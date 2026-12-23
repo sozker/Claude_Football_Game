@@ -677,7 +677,7 @@
     var goalDir = -team.attackDir;                           // towards the keeper's own net
     var lineX = team.ownGoalX(), heavy = ball.special && ball.special.def.heavy;
     if (heavy && saved && gk.staminaPct() < 0.35) { saved = false; this.notice('CARRIED OVER THE LINE!', '#ff6070', 90); }   // a tired keeper is driven back into the net
-    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy, by: ball.special && ball.special.by,
+    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy, by: ball.special && ball.special.by, s: ball.special,
       startX: gk.x, endX: saved ? gk.x + goalDir * Math.max(4, Math.abs(lineX - gk.x) * (heavy ? 0.85 : 0.55)) : lineX + goalDir * 3,
       z: U.clamp(ball.z, 4, 20), y: U.clamp(U.clamp(ball.y, gk.y - 8, gk.y + 8), SKL.GOAL_TOP + 5, SKL.GOAL_BOTTOM - 5) };
     gk.setState('wait');
@@ -749,6 +749,7 @@
       gk.dive = 0;
       this.saveCooldown(gk);
       this.notice('STOPPED! ' + gk.data.short, '#80ffff', 100);
+      if (def && def.onStop) def.onStop(this, gk, ball, D);   // some shots send the rebound their own way
       this.burst(ball.x, ball.y, ball.z, '#ffffff', 16);
       this.duelShatter(D, def, false);
       this.hitStop(6);

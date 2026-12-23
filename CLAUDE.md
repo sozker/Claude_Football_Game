@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -301,3 +301,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   the start of a play tick, skips `p.update` for `inUppercut(p)` (keeper + attacker), and runs `uppercutTick()` in place
   of ball.update/resolveBall while it lasts (the ball is scripted, nobody can take it in flight). If the state leaves
   'play' mid-move (whistle), `finishUppercut` ends it at once. DASH is 6 ticks now.
+- 2026-12-23 Morocco (MAR, 9th team, from 12 saved FM27 pages in `team manual scrap/Morocco/`; faces from
+  `images/images.png`, Bellaarouch had no photo so his look is generic). Captain Hakimi; Brahim Díaz and Saibari moved to FW.
+  Shirt numbers are approximate picks. Kits: home Atlas Maroon #9a122a, away Mint Chalk #e6f2ea (user's colours). Shots:
+  ATLAS (Rahimi; England already uses LION), BERRAD (Brahim), KOUMMYA (Ez Abde), ZELLIGE (Saibari); drawings in specialfx.js
+  (zellige tile helpers `mosaicMorph`/`tilePath`). New special hook `onStop(match, gk, ball, D)` runs after a super-shot
+  stop's standard drop (match.js; `D.s` = ball.special). Keeper super saves ATLAS_WALL (Bounou), SAHARA_SPIN (Bellaarouch).
+  Flag `FLAGS.MAR`. The tournament draws 7 rivals from all other teams (`shuffle().slice(0, 7)`); the team-select rivals
+  list reads '7 OF THESE N'. Signature test (30 each): ATLAS 16 goals, BERRAD 20, KOUMMYA 19 (early keeper commits made
+  rarer), ZELLIGE 14. BERRAD's steam flinch rarely fires (needs a defender under the drop near goal).

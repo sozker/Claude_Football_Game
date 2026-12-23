@@ -38,7 +38,8 @@
 
     // The user's team takes the top-left slot; the other seven are drawn at random.
     create: function (userId) {
-      var others = shuffle(SKL.TEAMS.map(function (t) { return t.id; }).filter(function (id) { return id !== userId; }));
+      // 7 rivals drawn at random from all the other teams (there may be more than 7)
+      var others = shuffle(SKL.TEAMS.map(function (t) { return t.id; }).filter(function (id) { return id !== userId; })).slice(0, 7);
       var slots = [userId].concat(others);
       var qf = [];
       for (var i = 0; i < 4; i++) qf.push(T.newMatch(slots[i * 2], slots[i * 2 + 1]));

@@ -1045,6 +1045,137 @@ SKL.SPECIALS = {
     }
   };
 
+  // ---------------------------------------------------------------- Morocco's signature shots (one per forward)
+  // All four are "mosaic morphs": the ball shatters along grout lines and locks into a zellige-tiled shape.
+  // onStop(match, gk, ball, D): after a keeper stops it (the ball has dropped in front of the goal) the shot may redirect the rebound.
+
+  // 1. The Atlas lion: a ground-hugging heavyweight ram straight down the spine of the box. Slow to get going, no curve.
+  //    Standing blocks are shoved aside (~0.35 s), opening the lane; a defender who sidesteps early, or a strong one
+  //    planted on his own line, absorbs it. Heavy: a tired keeper is carried back, and a stop spills into the six-yard box.
+  SKL.SPECIALS.ATLAS = {
+    name: 'ATLAS LION ROAR', speed: 7.0, power: 10, cost: 24, color: '#d8a020', trail: 'atlas', heavy: true, blockText: ' ABSORBS THE LION!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-4, 4); },          // the spine of the box
+    path: function () { return { z: 3 }; },
+    speedMul: function (s) { return Math.min(1, 0.55 + s.t * 0.03); },   // the slowest start of the four
+    hitDefender: function (match, p, ball, s) {
+      if (p.st.speed >= 13 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 3) {   // stepped out of its way early
+        match.textPop(p, 'SIDESTEP!', '#ffe0a0'); return true;
+      }
+      if (boxDist(s, ball.x) < 22 && p.st.strength >= 13 && U.chance(0.5)) return 'block';   // covering the line, braced
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.4); p.vy = side * 2.6; p.flashT = 4;   // shoved sideways, ~0.35 s
+      s.mauled = (s.mauled || 0) + 1;
+      match.textPop(p, 'MAULED!', '#ffc040'); match.shake(3);
+      for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: 4, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.3, 1.4),
+        life: 16, float: true, fade: true, size: 2, color: i % 2 ? '#e0b030' : '#c07818' });   // golden ceramic dust
+      return true;
+    },
+    keeperMod: function (match, gk) {
+      return Math.abs(gk.y - match.ball.y) < 4 && gk.st.strength >= 13 ? 0.1 : -0.05;   // braced, square on
+    },
+    onStop: function (match, gk, ball, D) {              // the weight carries through: a heavy spill into the six-yard box
+      ball.kick(gk, -D.goalDir * U.rand(1.2, 1.7), U.rand(-0.8, 0.8), 1.4);
+      gk.x += D.goalDir * 3;
+      if (D.s) D.s.spilled = true;
+      match.notice('HEAVY SPILL!', '#ffc040', 60);
+    }
+  };
+
+  // 2. A berrad pouring mint tea: a steep lob that climbs over everything, hangs at its apex, then drops straight into the
+  //    far corner under the bar. Untouchable on the way up; defenders under the splash flinch (~0.2 s), but a fast
+  //    full-back who got back can head it clear. Punishes a keeper off his line; a stop pops up awkwardly into the box.
+  SKL.SPECIALS.BERRAD = {
+    name: 'BERRAD POUR', speed: 6.4, power: 7, cost: 22, color: '#30b0a0', trail: 'berrad', blockText: ' HEADS IT CLEAR!',
+    aim: function (s) {
+      var far = s.y0 < goalMid() ? 1 : -1;
+      s.targetY = goalMid() + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36;   // the far corner
+    },
+    path: function (p) {
+      var z = p < 0.45 ? 4 + 48 * Math.sin(p / 0.45 * Math.PI / 2) : p < 0.62 ? 52 : 52 - 40 * snap01((p - 0.62) / 0.38);
+      return { z: z };                                   // climb, hang, pour down under the bar
+    },
+    speedMul: function (s) { var p = prog(s); return p > 0.4 && p < 0.65 ? 0.7 : 1; },   // generous hang time at the apex
+    fly: function (ball, s, match) {
+      if (s.poured || prog(s) < 0.62) return;
+      s.poured = true; textAt(match, ball, 'POUR!', '#80f0d0');
+      if (s.gkX0 === undefined) s.gkX0 = keeperOf(match, s).x;
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (!s.poured) { match.textPop(p, 'OVER!', '#a0f0e0'); return true; }
+      if (p.st.speed >= 14 && Math.abs(p.x - goalLine(s)) < 40 && U.chance(0.5)) return 'block';   // sprinted back in time
+      p.hurt(match, 6, 0); p.flashT = 6; s.steamed = (s.steamed || 0) + 1;
+      match.textPop(p, 'STEAM!', '#e0fff4'); return true;
+    },
+    keeperMod: function (match, gk, s) {
+      var off = Math.abs(gk.x - goalLine(s)) > 10;     // rushed off his line
+      return off ? -0.15 : 0.05;
+    },
+    onStop: function (match, gk, ball, D) {              // an awkward upward parry that drops back into the six-yard box
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 0.9), U.rand(-0.6, 0.6), 3.2);
+      if (D.s) D.s.splashed = true;
+    }
+  };
+
+  // 3. A koummya dagger: fast and flat on a diagonal that bows outward, then snaps inward along the J-curve as it nears
+  //    the keeper. Slips past late blocks (a graze, no stall); a keeper who dives early for the first line is beaten,
+  //    a patient one holding the centre catches it. Low knockback.
+  SKL.SPECIALS.KOUMMYA = {
+    name: 'KOUMMYA SLASH', speed: 8.4, power: 6, cost: 22, color: '#c8d0d8', trail: 'koummya', reach: 7,
+    aim: function (s) {
+      s.hook = s.y0 < goalMid() ? -1 : 1;               // bows out toward the shooter's wing first
+      s.targetY = goalMid() - s.hook * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.3;
+    },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 24);
+      var off = k < 0.55 ? 18 * Math.sin(k / 0.55 * Math.PI / 2) : 18 * (1 - snap01((k - 0.55) / 0.3));
+      return { dy: s.hook * off, z: 4 };
+    },
+    fly: function (ball, s, match) {
+      if (s.hooked || kKeeper(s, 24) < 0.55) return;
+      s.hooked = true; textAt(match, ball, 'J-HOOK!', '#e0e8f0');
+      var gk = keeperOf(match, s);
+      gk.heldCentre = Math.abs(gk.y - goalMid()) < 4;
+      if (!gk.heldCentre && U.chance(U.clamp(0.28 - (gk.st.tackle - 10) * 0.04, 0.08, 0.4))) {
+        s.committed = true; gk.keeperDive(match, s.hook, 'side', 1);   // dived for the first, outward line
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function (match, gk) { return gk.heldCentre ? 0.3 : 0.1; },   // waited out the curve / stayed on his feet
+    hitDefender: function (match, p, ball, s) {
+      p.hurt(match, 5, 0); p.flashT = 4; s.slashes = (s.slashes || 0) + 1;    // grazed by the flat of the blade
+      match.textPop(p, 'GRAZED!', '#d8e0e8'); return true;
+    }
+  };
+
+  // 4. A zellige star disc: a spinning saw-drive at waist-to-chest height with a slight drift. A late touch on its edge
+  //    shears off tiles (a clack) and it keeps going; only a defender planted in the core lane stops it. Lighter than the
+  //    lion. A keeper set in the centre reads it; one who lunges early is beaten. Stops rebound on crisp geometric angles.
+  SKL.SPECIALS.ZELLIGE = {
+    name: 'ZELLIGE STAR DISC', speed: 7.4, power: 7, cost: 22, color: '#2860d0', trail: 'zellige', reach: 12,
+    aim: function (s) { s.drift = U.pick([-1, 1]); },
+    path: function (p, t, side, s) { return { dy: Math.sin(p * Math.PI) * 6 * s.drift, z: 12 }; },
+    hitDefender: function (match, p, ball, s) {
+      var core = Math.abs(p.y - ball.y) < 2.5 && p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5;
+      if (core && U.chance(0.6)) return 'block';        // planted squarely in its lane
+      s.sheared = (s.sheared || 0) + 1;
+      p.hurt(match, 5, s.dir * 0.3); p.flashT = 3; match.hitStop(2);
+      match.textPop(p, 'CLACK!', '#a0c0ff');
+      for (var i = 0; i < 6; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.4, 1.6),
+        life: 14, size: 1.5, color: ['#2860d0', '#1e8a46', '#d8a020', '#f4efe0'][i % 4] });   // tile chips
+      return true;
+    },
+    keeperMod: function (match, gk) {
+      if (gk.dive > 0 || gk.state === 'dive') return -0.1;   // lunged early
+      return Math.abs(gk.y - match.ball.y) < 5 ? 0.15 : 0;    // stayed centred: a readable window
+    },
+    onStop: function (match, gk, ball, D) {              // faceted geometry: it kicks off on a sharp 45-degree line
+      var up = U.pick([-1, 1]);
+      ball.kick(gk, -D.goalDir * 1.9, up * 1.9, 1.0);
+      if (D.s) D.s.geoBounce = true;
+      textAt(match, ball, 'RICOCHET!', '#a0c0ff');
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

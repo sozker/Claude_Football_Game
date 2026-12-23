@@ -187,6 +187,14 @@
     },
     FRA: function (c, x, y, w, h) { box(c, x, y, w / 3, h, '#0055a4'); box(c, x + w / 3, y, w / 3, h, '#ffffff'); box(c, x + w * 2 / 3, y, w / 3, h, '#ef4135'); },
     ITA: function (c, x, y, w, h) { box(c, x, y, w / 3, h, '#009246'); box(c, x + w / 3, y, w / 3, h, '#ffffff'); box(c, x + w * 2 / 3, y, w / 3, h, '#ce2b37'); },
+    MAR: function (c, x, y, w, h) {                      // red field, green interlaced five-pointed star (outline)
+      box(c, x, y, w, h, '#c1272d');
+      var cx = x + w / 2, cy = y + h / 2 + h * 0.03, r = h * 0.3;
+      c.strokeStyle = '#006233'; c.lineWidth = Math.max(0.35, h * 0.07); c.lineJoin = 'miter';
+      c.beginPath();
+      for (var i = 0; i <= 5; i++) { var a = -Math.PI / 2 + i * 4 * Math.PI / 5; if (i) c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      c.closePath(); c.stroke();
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
@@ -430,9 +438,10 @@
       if (cup) {                                         // the other seven teams, drawn at random after you choose
         var mine = SKL.TEAMS[this.idx[0]];
         R.box(VW - 176, 32, 160, 160, '#141c40', '#606080');
-        R.text('7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
-        SKL.TEAMS.filter(function (tm) { return tm !== mine; }).forEach(function (tm, i) {
-          var ry = 56 + i * 16;
+        var pool = SKL.TEAMS.filter(function (tm) { return tm !== mine; }), rowH = Math.min(16, 118 / Math.max(1, pool.length - 1));
+        R.text(pool.length > 7 ? '7 OF THESE ' + pool.length : '7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
+        pool.forEach(function (tm, i) {
+          var ry = 54 + i * rowH;
           UI.flag(tm.id, VW - 152, ry - 0.5, 12, 8);
           R.text(tm.name, VW - 136, ry, '#ffffff');
           R.text(String(SKL.teamRating(tm).ovr), VW - 24, ry, ratingColor(SKL.teamRating(tm).ovr), { align: 'right' });
