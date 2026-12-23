@@ -371,8 +371,8 @@
         });
         // Turkey's signature shots: 30 shots each with two defenders in the lane; their own rules must fire
         out.checks.signature = {};
-        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'LION', 'BIGBEN', 'SWORD', 'FOG', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA', 'BALDEAGLE', 'TORCH', 'QUILT', 'RAPTOR'].forEach(function (id) {
-          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0, struck: 0, fogReveal: 0, sandwich: 0, tremor: 0, boosted: 0, gored: 0, whipped: 0, glints: 0, barIn: 0, slices: 0, climbed: 0, split: 0, warped: 0, bombs: 0, bombed: 0, grazed: 0, chest: 0, mauled: 0, spilled: 0, poured: 0, steamed: 0, splashed: 0, hooked: 0, slashes: 0, sheared: 0, geoBounce: 0, swooped: 0, wingtips: 0, ploughed: 0, carried: 0, burst: 0, ducked: 0, sickle: 0, clinks: 0, tails: 0, dipped: 0, tipped: 0, blown: 0, scalded: 0, loitered: 0, buzzed: 0, lively: 0, overdrive: 0, tugged: 0, slammed: 0, foamed: 0, armour: 0, fired: 0, skips: 0, slick: 0, bowled: 0, bounced: 0, ricochet: 0, heat: 0, prowled: 0, crowed: 0, pulsed: 0, chipped: 0, snapped2: 0, ringed: 0, dived: 0, gusted: 0, beacon: 0, glared: 0, frayed: 0, supersonic: 0, boomed: 0, blasted: 0 };
+        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'LION', 'BIGBEN', 'SWORD', 'FOG', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA', 'BALDEAGLE', 'TORCH', 'QUILT', 'RAPTOR', 'GOLDEAGLE', 'TALAVERA', 'SOMBRERO', 'MACUAHUITL'].forEach(function (id) {
+          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0, struck: 0, fogReveal: 0, sandwich: 0, tremor: 0, boosted: 0, gored: 0, whipped: 0, glints: 0, barIn: 0, slices: 0, climbed: 0, split: 0, warped: 0, bombs: 0, bombed: 0, grazed: 0, chest: 0, mauled: 0, spilled: 0, poured: 0, steamed: 0, splashed: 0, hooked: 0, slashes: 0, sheared: 0, geoBounce: 0, swooped: 0, wingtips: 0, ploughed: 0, carried: 0, burst: 0, ducked: 0, sickle: 0, clinks: 0, tails: 0, dipped: 0, tipped: 0, blown: 0, scalded: 0, loitered: 0, buzzed: 0, lively: 0, overdrive: 0, tugged: 0, slammed: 0, foamed: 0, armour: 0, fired: 0, skips: 0, slick: 0, bowled: 0, bounced: 0, ricochet: 0, heat: 0, prowled: 0, crowed: 0, pulsed: 0, chipped: 0, snapped2: 0, ringed: 0, dived: 0, gusted: 0, beacon: 0, glared: 0, frayed: 0, supersonic: 0, boomed: 0, blasted: 0, stooped: 0, dusted: 0, glazed: 0, ole: 0, brimmed: 0, cleaved: 0, chopped: 0 };
           for (var k = 0; k < 30; k++) {
             var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
             var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
@@ -470,6 +470,13 @@
             if (s.supersonic) r.supersonic++;
             if (s.boomed) r.boomed += s.boomed;
             if (s.blasted) r.blasted++;
+            if (s.stooped) r.stooped++;
+            if (s.dusted) r.dusted += s.dusted;
+            if (s.glazed) r.glazed += s.glazed;
+            if (s.ole) r.ole++;
+            if (s.brimmed) r.brimmed += s.brimmed;
+            if (s.cleaved) r.cleaved++;
+            if (s.chopped) r.chopped += s.chopped;
           }
           out.checks.signature[id] = r;
         });

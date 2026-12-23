@@ -310,6 +310,21 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Raptor Stealth Strike** (Balogun): a grey faceted stealth jet with twin afterburners, a contrail and a Mach cone. A
     flat straight drive that hits full speed halfway ("MACH 1!"); a shock cone just ahead of it staggers opponents in its
     lane ("BOOM!"). Quick keepers react in time and blast it out toward the wing; a centre-back planted in the lane stops it.
+- Mexico's forwards:
+  - **Golden Eagle Dive** (Vega): a golden eagle in umber, amber and obsidian tiles with a gilded nape and turquoise
+    talons, shedding desert dust. A fast diagonal from the flank that clears low lunges and plunges inside the far post
+    ("STOOP!"). Slides go under it; wingtip grazes are a light gust flinch. Beats keepers camped centrally or on the near
+    post; one who tracks the wing early, or a fast full-back on the far post, gets it.
+  - **Talavera Sun Disc** (Alvarado): a spinning glazed Talavera star in cobalt, marigold, terracotta and white. Grazing
+    tackles chip off glaze ("CLACK!") and it keeps going; a defender planted in its lane stops it. Stops ricochet off at
+    sharp angles. A keeper who holds the centre reads it.
+  - **Sombrero Lob** (Mora): a wide crimson charro sombrero with a gold braid and turning tassels. A steep lob that spins
+    at the top ("OLE!"), hangs, then drops into the far corner under the bar; defenders under the landing rim flinch.
+    Beats keepers off their line; tips pop back into the six-yard box. A fast full-back near the line can head it clear.
+  - **Macuahuitl Cleave** (Quiñones): a hardwood Aztec war club with jade inlays and obsidian blades along both edges.
+    A heavy angled drive with a slower start and a late inward snap ("CLEAVE!"); standing tackles are chopped aside
+    ("CHOP!"); a strong defender planted in the lane absorbs it. A tired keeper pops a lively rebound into the six-yard
+    box; a fresh keeper holding the centre absorbs it.
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -336,7 +351,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (30 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (32 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -392,7 +407,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Fifteen teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran, Germany, Greece, Portugal and the USA, with FM27 data from player
+- Sixteen teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran, Germany, Greece, Portugal, the USA and Mexico, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.

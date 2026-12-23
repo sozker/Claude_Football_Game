@@ -5,7 +5,7 @@
 //            cyclone (spinning swat out wide), wall (plants, shield stops the ball dead), glide (slow-motion
 //            full-stretch dive, fingertips it wide), header (head-first launch, heads it clear),
 //            blink (vanishes, reappears in the ball's path and catches it)
-//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak, meander, azulejo, spangled
+//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak, meander, azulejo, spangled, sunstone
 //   color / color2 - effect colours
 //   variant - the second keeper of each kind moves differently: pounce (low dive, rolls with it),
 //            heel (spinning heel kick on the ground), rebound (gate bounces it back out), lance (shoulder-first
@@ -45,7 +45,9 @@
     CARAVEL_GLIDE: { name: 'CARAVEL GLIDE',     kind: 'glide',   fx: 'azulejo', color: '#ffd040', color2: '#2850c0' },
     ARMILLARY_WALL: { name: 'ARMILLARY WALL',   kind: 'wall',    fx: 'azulejo', color: '#60a0ff', color2: '#e8b830' },
     LIBERTY_GRIP: { name: 'LIBERTY GRIP',       kind: 'grip',    fx: 'spangled', color: '#ffffff', color2: '#c8102e' },
-    STRIPES_WALL: { name: 'STARS AND STRIPES',  kind: 'wall',    fx: 'spangled', color: '#ff5060', color2: '#1c2c6c' }
+    STRIPES_WALL: { name: 'STARS AND STRIPES',  kind: 'wall',    fx: 'spangled', color: '#ff5060', color2: '#1c2c6c' },
+    SUNSTONE_GRIP: { name: 'SUN STONE GRIP',    kind: 'grip',    fx: 'sunstone', color: '#ffd040', color2: '#30b080' },
+    SERPENT_WALL: { name: 'FEATHERED SERPENT', kind: 'wall',    fx: 'sunstone', color: '#50e0a0', color2: '#e04030' }
   };
 
   // every keeper in the squads has his own move
@@ -64,7 +66,8 @@
     'Marc-Andr\u00e9 ter Stegen': 'RHINEGOLD_GLIDE', 'Oliver Baumann': 'BLACKFOREST_WALL',
     'Christos Mandas': 'OLYMPIAN_GRIP', 'Odysseas Vlachodimos': 'POSEIDON_FISTS',
     'Rui Silva': 'CARAVEL_GLIDE', 'Diogo Costa': 'ARMILLARY_WALL',
-    'Matt Freese': 'LIBERTY_GRIP', 'Matt Turner': 'STRIPES_WALL'
+    'Matt Freese': 'LIBERTY_GRIP', 'Matt Turner': 'STRIPES_WALL',
+    'Luis Malag\u00f3n': 'SUNSTONE_GRIP', 'Ra\u00fal Rangel': 'SERPENT_WALL'
   };
 
   // the move for a keeper (outfield players in goal or new keepers get one from their name)

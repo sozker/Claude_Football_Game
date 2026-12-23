@@ -282,8 +282,8 @@
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2;
       m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
-        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'azulejo' || d.fx === 'spangled' ? 1 : 2, float: true,
-        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'azulejo' || d.fx === 'spangled' || d.fx === 'sparks' });
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'azulejo' || d.fx === 'spangled' || d.fx === 'sunstone' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'azulejo' || d.fx === 'spangled' || d.fx === 'sunstone' || d.fx === 'sparks' });
     }
   }
   function smokePuff(m, gk, d) {
@@ -525,6 +525,31 @@
         ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, 7); ctx.stroke();
         for (i = 0; i < 13; i++) { a = i * Math.PI * 2 / 13 - t * 0.04; star(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, r * 0.08, r * 0.033, a, '#ffffff'); }
         if (!ring) star(0, 0, r * 0.4, r * 0.17, -Math.PI / 2 + Math.sin(t * 0.08) * 0.15, c1);
+        break;
+      case 'sunstone':                                  // an Aztec sun-stone: pointed rays, rings of glyph blocks, a carved face
+        for (i = 0; i < 8; i++) {
+          a = i * Math.PI / 4 + t * 0.02;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.22) * r * 0.86, Math.sin(a - 0.22) * r * 0.86);
+          ctx.lineTo(Math.cos(a) * r * 1.16, Math.sin(a) * r * 1.16); ctx.lineTo(Math.cos(a + 0.22) * r * 0.86, Math.sin(a + 0.22) * r * 0.86); ctx.closePath();
+          ctx.fillStyle = i % 2 ? c2 : c1; ctx.fill();
+        }
+        ctx.fillStyle = '#b89868'; ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#5a4428'; ctx.lineWidth = r * 0.03;
+        for (var rr = 0; rr < 2; rr++) {
+          var rad = r * (0.8 - rr * 0.22), nb = 20 - rr * 6;
+          ctx.beginPath(); ctx.arc(0, 0, rad, 0, 7); ctx.stroke();
+          for (i = 0; i < nb; i++) {                    // the glyph blocks
+            a = i * Math.PI * 2 / nb + (rr ? -1 : 1) * t * 0.015;
+            ctx.save(); ctx.translate(Math.cos(a) * (rad - r * 0.09), Math.sin(a) * (rad - r * 0.09)); ctx.rotate(a);
+            ctx.fillStyle = (i + rr) % 3 ? '#d8c090' : '#30a080'; ctx.fillRect(-r * 0.05, -r * 0.05, r * 0.1, r * 0.1);
+            ctx.strokeRect(-r * 0.05, -r * 0.05, r * 0.1, r * 0.1); ctx.restore();
+          }
+        }
+        if (!ring) {
+          ctx.fillStyle = '#e8c060'; ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#3a2814'; ctx.fillRect(-r * 0.14, -r * 0.08, r * 0.08, r * 0.06); ctx.fillRect(r * 0.06, -r * 0.08, r * 0.08, r * 0.06);   // eyes
+          ctx.fillStyle = '#c83020'; ctx.beginPath(); ctx.moveTo(-r * 0.06, r * 0.08); ctx.lineTo(r * 0.06, r * 0.08); ctx.lineTo(0, r * 0.24); ctx.closePath(); ctx.fill();   // tongue
+        }
         break;
       case 'steel':
         ctx.beginPath();

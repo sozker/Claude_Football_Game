@@ -229,6 +229,11 @@
       c.fillStyle = '#ffffff';
       for (var r = 0; r < 3; r++) for (var k = 0; k < 4; k++) c.fillRect(x + w * 0.04 + k * w * 0.1, y + h * 0.06 + r * h * 0.16, Math.max(0.3, w * 0.03), Math.max(0.3, w * 0.03));
     },
+    MEX: function (c, x, y, w, h) {                      // green, white, red; the eagle on its cactus in the middle
+      box(c, x, y, w / 3, h, '#006847'); box(c, x + w / 3, y, w / 3 + 0.05, h, '#ffffff'); box(c, x + w * 2 / 3, y, w / 3, h, '#ce1126');
+      c.fillStyle = '#8a5a20'; c.beginPath(); c.ellipse(x + w / 2, y + h * 0.45, w * 0.08, h * 0.17, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#3a8a30'; c.fillRect(x + w / 2 - w * 0.07, y + h * 0.66, w * 0.14, Math.max(0.3, h * 0.08));
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }

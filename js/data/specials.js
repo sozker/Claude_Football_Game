@@ -1976,6 +1976,146 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Mexico's signature shots (Vega, Alvarado, Mora, Quiñones)
+  // Mosaic morphs (drawings in specialfx.js).
+
+  // 1. The golden eagle: a fast diagonal from the flank, launched at mid height, that clears low lunges and plunges
+  //    inside the far post. Slides go under it; wingtip grazes are a light gust flinch (~0.15 s). Beats keepers camped
+  //    centrally or on the near post; one who tracks the wing early, or a fast full-back on the far post, gets it.
+  SKL.SPECIALS.GOLDEAGLE = {
+    name: 'GOLDEN EAGLE DIVE', speed: 8.2, power: 6, cost: 22, color: '#e0a030', trail: 'goldeagle', blockText: ' COVERS THE FAR POST!',
+    aim: function (s) {
+      s.far = s.y0 < goalMid() ? 1 : -1;
+      s.targetY = goalMid() + s.far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38;
+    },
+    path: function (p, t, side, s) {
+      var z = p < 0.45 ? 10 + 14 * snap01(p / 0.45) : p < 0.62 ? 24 : 24 - 18 * snap01((p - 0.62) / 0.38);
+      return { z: z };
+    },
+    fly: function (ball, s, match) {
+      if (s.stooped || prog(s) < 0.62) return;
+      s.stooped = true; textAt(match, ball, 'STOOP!', '#ffd060');
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide') { match.textPop(p, 'OVER IT!', '#ffd060'); return true; }
+      if (s.stooped && p.st.speed >= 14 && Math.abs(p.y - s.targetY) < 10 && boxDist(s, p.x) < 18 && U.chance(0.5)) return 'block';
+      p.hurt(match, 5, 0); p.flashT = 3; s.dusted = (s.dusted || 0) + 1;     // gust flinch
+      match.textPop(p, 'GUST!', '#ffd060');
+      for (var i = 0; i < 4; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.6, 0.6), vz: U.rand(0, 0.8),
+        life: 12, float: true, fade: true, size: 1.5, color: i % 2 ? '#e8c890' : '#5a3418' });   // desert dust and feathers
+      return true;
+    },
+    keeperMod: function (match, gk, s) {
+      var off = (gk.y - goalMid()) * s.far;
+      return off > 5 ? 0.18 : -0.18;
+    }
+  };
+
+  // 2. The Talavera sun: a spinning glazed star medallion at waist-to-chest height with a slight drift. Late edge
+  //    contacts shear off outer tiles (a clack) and it keeps going; only a defender planted in the core lane stops it.
+  //    Gloves and woodwork send it off on crisp geometric angles. A patient keeper holding the centre reads it.
+  SKL.SPECIALS.TALAVERA = {
+    name: 'TALAVERA SUN DISC', speed: 7.4, power: 6, cost: 22, color: '#2c5cd0', trail: 'talavera', reach: 12,
+    aim: function (s) { s.drift = U.pick([-1, 1]); },
+    path: function (p, t, side, s) { return { dy: Math.sin(p * Math.PI) * 6 * s.drift, z: 12 }; },
+    hitDefender: function (match, p, ball, s) {
+      var core = Math.abs(p.y - ball.y) < 2.5 && p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5;
+      if (core && U.chance(0.6)) return 'block';
+      s.glazed = (s.glazed || 0) + 1;
+      p.hurt(match, 4, s.dir * 0.2); p.flashT = 3; match.hitStop(2);
+      match.textPop(p, 'CLACK!', '#ffd040');
+      for (var i = 0; i < 6; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.4, 1.6),
+        life: 14, size: 1.5, color: ['#2c5cd0', '#f4b820', '#c8603a', '#f6f2e8'][i % 4] });   // glaze chips
+      return true;
+    },
+    keeperMod: function (match, gk) {
+      if (gk.dive > 0 || gk.state === 'dive') return -0.1;
+      return Math.abs(gk.y - match.ball.y) < 5 ? 0.15 : 0;
+    },
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * 1.9, U.pick([-1, 1]) * 1.9, 1.0);
+      if (D.s) D.s.geoBounce = true;
+      textAt(match, ball, 'RICOCHET!', '#ffd040');
+    }
+  };
+
+  // 3. The sombrero: a steep lob that clears presses and walls, spins at the top ("OLE!"), hangs, then drops into the far
+  //    corner under the bar; defenders under the landing rim flinch (~0.2 s). Punishes a keeper off his line; tips pop
+  //    back into the six-yard box. A fast full-back near the line can head it clear.
+  SKL.SPECIALS.SOMBRERO = {
+    name: 'SOMBRERO LOB', speed: 6.4, power: 6, cost: 22, color: '#e03030', trail: 'sombrero', blockText: ' HEADS IT OFF THE LINE!',
+    aim: function (s) { var far = s.y0 < goalMid() ? 1 : -1; s.targetY = goalMid() + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36; },
+    path: function (p, t, side, s) {
+      var g = kKeeper(s, 0);
+      var z = g < 0.42 ? 4 + 46 * Math.sin(g / 0.42 * Math.PI / 2) : g < 0.62 ? 50 : 50 - 38 * snap01((g - 0.62) / 0.33);
+      return { z: Math.max(8, z) };
+    },
+    speedMul: function (s) { var g = kKeeper(s, 0); return g > 0.4 && g < 0.64 ? 0.68 : 1; },
+    fly: function (ball, s, match) {
+      var g = kKeeper(s, 0);
+      if (!s.ole && g >= 0.42) { s.ole = true; textAt(match, ball, 'OLE!', '#ffd040');
+        match.particles.push({ blast: true, float: true, x: ball.x, y: ball.y, z: ball.z, r0: 3, r1: 16, life: 14, color: '#ffc040' }); }
+      if (s.rimmed || g < 0.9) return;
+      s.rimmed = true;
+      if (match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p) {
+        if (p.isGK || p.isDown() || p.state === 'hurt') return;
+        if (U.dist(p.x, p.y, ball.x, ball.y) > 14) return;
+        p.hurt(match, 6, 0); p.flashT = 4; s.brimmed = (s.brimmed || 0) + 1; match.textPop(p, 'FLINCH!', '#ffd040');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (kKeeper(s, 0) < 0.62) { match.textPop(p, 'OVER!', '#ffe090'); return true; }
+      if (p.st.speed >= 14 && Math.abs(p.x - goalLine(s)) < 40 && U.chance(0.5)) return 'block';
+      match.textPop(p, 'FLINCH!', '#ffe090'); return true;
+    },
+    keeperMod: function (match, gk, s) { return Math.abs(gk.x - goalLine(s)) > 14 ? -0.15 : 0.05; },
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 0.9), U.rand(-0.6, 0.6), 2.8);
+      if (D.s) D.s.tipped = true;
+    }
+  };
+
+  // 4. The macuahuitl: a heavy angled slash-drive across the box with a slight late inward snap and a slower start.
+  //    Standing tackles take an obsidian chop-stun (~0.3 s) and it keeps going; a strong defender planted in the lane
+  //    absorbs it. A tired keeper is knocked off balance and pops a lively rebound into the six-yard box; a braced keeper
+  //    holding the centre absorbs it.
+  SKL.SPECIALS.MACUAHUITL = {
+    name: 'MACUAHUITL CLEAVE', speed: 7.6, power: 9, cost: 24, color: '#30c080', trail: 'macuahuitl', heavy: true, reach: 6, blockText: ' ABSORBS THE CLEAVE!',
+    aim: function (s) {
+      s.hook = s.y0 < goalMid() ? -1 : 1;
+      s.targetY = goalMid() - s.hook * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.3;
+    },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 24);
+      var off = k < 0.7 ? 8 * Math.sin(k / 0.7 * Math.PI / 2) : 8 * (1 - snap01((k - 0.7) / 0.25));
+      return { dy: s.hook * off, z: 6 };
+    },
+    speedMul: function (s) { return Math.min(1, 0.7 + s.t * 0.03); },
+    fly: function (ball, s, match) {
+      if (s.cleaved || kKeeper(s, 24) < 0.7) return;
+      s.cleaved = true; textAt(match, ball, 'CLEAVE!', '#60f0a0');
+    },
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5 && Math.abs(p.y - ball.y) < 3;
+      if (planted && p.st.strength >= 13 && U.chance(0.55)) return 'block';
+      p.takeDamage(s.def.power); p.hurt(match, 9, s.dir * 0.3); p.flashT = 4; s.chopped = (s.chopped || 0) + 1;
+      match.textPop(p, 'CHOP!', '#60f0a0'); match.shake(2);
+      for (var i = 0; i < 6; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.4, 1.6),
+        life: 14, size: 1.5, color: i % 2 ? '#101014' : '#40d090' });   // obsidian and jade shards
+      return true;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - goalMid()) < 4 && gk.stamina >= gk.maxStamina * 0.5 ? 0.15 : -0.05; },
+    onStop: function (match, gk, ball, D) {
+      if (gk.stamina < gk.maxStamina * 0.5 || U.chance(0.4)) {
+        ball.kick(gk, -D.goalDir * U.rand(1.2, 1.7), U.rand(-1, 1), 1.6);   // a lively rebound into the six-yard box
+        if (D.s) D.s.lively = true;
+        textAt(match, ball, 'REBOUND!', '#60f0a0');
+      }
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

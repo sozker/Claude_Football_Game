@@ -357,6 +357,29 @@ TEAMS = {
    'Christian Pulisic': ('PULISIC', 10, L('short', '#3a2418', '#e8c0a0', beard='short', expr='calm', brow='thick'), 'BALDEAGLE'),
    'Haji Wright': ('WRIGHT', 19, L('short', '#141010', '#6a4028', expr='smile'), 'QUILT'),
    'Folarin Balogun': ('BALOGUN', 9, L('short', '#141010', '#5a3420', beard='goatee', expr='grin'), 'RAPTOR')}},
+ 'MEX': {'folder': 'Mexico', 'captain': 'Luis Romo', 'pos': {'Gilberto Mora': 'FW', 'Luis Romo': 'DF'}, 'header': """    id: 'MEX', name: 'MEXICO', shortName: 'MEX',
+    kit: { shirt: '#0e6038', shirtDark: '#083c22', shorts: '#0a3a22', socks: '#0e6038',
+           gkShirt: '#d4f53c', gkDark: '#8aa820', number: '#ffffff', hud: '#40b070',
+           emblem: 'disc', emblemColor: '#c8102e', cuff: '#c8102e', stripe: '#ffffff', sockBand: '#c8102e' },
+    away: { shirt: '#f1ece0', shirtDark: '#c4bca8', shorts: '#e2dccc', socks: '#f1ece0',
+            gkShirt: '#d4f53c', gkDark: '#8aa820', number: '#0e6038', hud: '#f6f2e8',
+            emblem: 'disc', emblemColor: '#0e6038', cuff: '#0e6038', stripe: '#c8102e', sockBand: '#0e6038' },
+    skin: ['#e8c0a0', '#c89068', '#4a2a18'],
+    hair: ['#1a1410', '#3a2418', '#6a4a30'],
+    defaultFormation: '2-1-2',
+    celebration: 'airplane',""", 'players': {
+   'Luis Malag\u00f3n': ('MALAGON', 1, L('short', '#1a1410', '#d0a07a', beard='stubble', expr='calm')),
+   'Ra\u00fal Rangel': ('RANGEL', 13, L('short', '#1a1410', '#c89068', expr='calm')),
+   'Israel Reyes': ('REYES', 2, L('short', '#2a1a12', '#e8c0a0', expr='grin')),
+   'Johan Felipe V\u00e1squez': ('VASQUEZ', 5, L('short', '#6a4a30', '#e8c0a0', beard='stubble', beard_color='#6a4a30', expr='calm')),
+   'Luis Romo': ('ROMO', 7, L('short', '#141010', '#b07850', expr='calm', brow='thick')),
+   'Jes\u00fas Gallardo': ('GALLARDO', 23, L('curlytop', '#141010', '#b07850', side='#141010', expr='calm')),
+   'Marcel Ruiz': ('RUIZ', 6, L('short', '#8a6a40', '#f0d0b8', beard='stubble', beard_color='#8a6a40', expr='calm')),
+   '\u00c1lvaro Fidalgo': ('FIDALGO', 8, L('short', '#1a1410', '#f0d0b8', expr='calm')),
+   'Gilberto Mora': ('MORA', 14, L('short', '#141010', '#c89068', expr='calm', brow='thick'), 'SOMBRERO'),
+   'Alexis Vega': ('VEGA', 10, L('buzz', '#1a1410', '#c89068', beard='short', expr='calm'), 'GOLDEAGLE'),
+   'Roberto Alvarado': ('ALVARADO', 25, L('buzz', '#1a1410', '#e0b890', expr='calm'), 'TALAVERA'),
+   'Juli\u00e1n Qui\u00f1ones': ('QUINONES', 11, L('curlytop', '#141010', '#4a2a18', side='#141010', beard='full', expr='grin'), 'MACUAHUITL')}},
 }
 
 def js(v):
@@ -365,7 +388,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA', 'BALDEAGLE', 'TORCH', 'QUILT', 'RAPTOR']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA', 'BALDEAGLE', 'TORCH', 'QUILT', 'RAPTOR', 'GOLDEAGLE', 'TALAVERA', 'SOMBRERO', 'MACUAHUITL']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

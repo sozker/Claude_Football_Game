@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE, POR, USA (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE, POR, USA, MEX (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -360,3 +360,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   toward the wing). Keeper super saves LIBERTY_GRIP (Freese), STRIPES_WALL 'STARS AND STRIPES' (Turner), new emblem fx
   'spangled' (red/white stripe rays, navy ring of 13 stars). Flag `FLAGS.USA`. Signature test (two runs): BALDEAGLE 14/9,
   TORCH 16/13, QUILT 7/15, RAPTOR 16/12 (low runs were mostly super saves).
+- 2026-12-23 Mexico (MEX, 16th team, 12 FM27 pages in `team manual scrap/Mexico/`, faces from `images/images.png`; Malagón had no
+  photo, generic look; Rangel's page has only 13 attributes). Captain Romo (my pick). Mora (AMC) moved to FW; Romo is DF (his
+  page says DM, the photo sheet DC). Kits: home Aztec Green #0e6038 with red trim, away Limestone #f1ece0, keeper lime #d4f53c.
+  Shots (my picks by style): GOLDEAGLE (Vega; BALDEAGLE pattern), TALAVERA (Alvarado; QUILT pattern), SOMBRERO (Mora; TORCH
+  pattern), MACUAHUITL (Quiñones; heavy, slower start, late snap at kKeeper(s, 24) 0.7, standing tackles chopped 9 ticks,
+  strong planted defender blocks 55%, tired keeper's stop pops a lively rebound). Keeper super saves SUNSTONE_GRIP (Malagón),
+  SERPENT_WALL 'FEATHERED SERPENT' (Rangel), new emblem fx 'sunstone' (Aztec sun-stone). Flag `FLAGS.MEX`. Signature test:
+  GOLDEAGLE 10 (14 super saves), TALAVERA 16, SOMBRERO 17, MACUAHUITL 15.

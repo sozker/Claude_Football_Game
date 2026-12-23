@@ -2551,6 +2551,142 @@
     }
   };
 
+  // ================================================================ Mexico: mosaic morphs
+  var MX = { umber: '#4a2c14', amber: '#c8701c', gold: '#f0b830', obsid: '#16141a', turq: '#30b8a8', jade: '#30a070',
+             cobalt: '#1c48b8', marigold: '#f4b820', terra: '#c8603a', chalk: '#f6f2e8', crimson: '#c01c28', ivory: '#f4ecd8', wood: '#7a4a24' };
+
+  // ------------------------------------------------------------ GOLDEN EAGLE DIVE: an eagle in umber, amber, obsidian and turquoise tiles
+  function goldEagleDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.lineJoin = 'round';
+    var f = Math.sin(ph) * 1.2;
+    ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(-6, -7.4 - f); ctx.lineTo(-10.8, -7 - f); ctx.lineTo(-8.2, -5 - f); ctx.lineTo(-10.4, -3.8 - f);
+    ctx.lineTo(-6.6, -2.6); ctx.lineTo(-3, 0); ctx.closePath();
+    tilePath(ctx, MX.umber, [MX.amber, MX.obsid], 1.3, -11, -8, 11, 9, 4);   // upper wing
+    ctx.beginPath(); ctx.moveTo(-6.4, 0.4); ctx.lineTo(-10.6, -0.2); ctx.lineTo(-11, 1.8); ctx.lineTo(-6.4, 1.8); ctx.closePath();
+    tilePath(ctx, MX.umber, [MX.obsid], 1.2, -11, -1, 5, 3, 8);           // dark tail
+    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, MX.umber, [MX.amber, '#6a3c1a'], 1.2, -7, -2, 11, 5, 2);   // body
+    ctx.beginPath(); ctx.moveTo(-1.4, 1.2); ctx.lineTo(-6.6, 6 + f); ctx.lineTo(-9.4, 5.6 + f); ctx.lineTo(-6.4, 3.8 + f); ctx.lineTo(-3.4, 2); ctx.closePath();
+    tilePath(ctx, MX.obsid, [MX.umber], 1.3, -10, 1, 9, 6, 7);             // far wing
+    ellPath(ctx, 4.4, -0.6, 2.6, 2.1); tilePath(ctx, MX.umber, [MX.gold, MX.amber], 1, 1.6, -3, 6, 5, 3);   // head with gilded nape
+    ctx.fillStyle = MX.gold; ctx.fillRect(2, -2.2, 2.2, 1);
+    ctx.fillStyle = '#e8c040'; ctx.beginPath(); ctx.moveTo(6.6, -1.4); ctx.lineTo(8.8, -0.4); ctx.lineTo(7.6, 0.6); ctx.lineTo(6.6, 0.2); ctx.closePath(); ctx.fill();   // hooked beak
+    ctx.fillStyle = '#1a1208'; ctx.fillRect(5.1, -1.4, 0.8, 0.7);
+    ctx.fillStyle = '#ffd860'; ctx.fillRect(5.3, -1.4, 0.3, 0.3);
+    ctx.strokeStyle = MX.turq; ctx.lineWidth = 0.75; ctx.lineCap = 'round';  // jade-turquoise talons
+    ctx.beginPath(); ctx.moveTo(1.4, 2.4); ctx.lineTo(4, 3.6); ctx.moveTo(4, 3.6); ctx.lineTo(5, 3.2); ctx.moveTo(4, 3.6); ctx.lineTo(4.8, 4.4); ctx.stroke();
+    ctx.restore();
+  }
+  FX.GOLDEAGLE = {
+    zoom: 2.4, tint: '#fff0c8', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 8, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-1, 3), vx: -s.dir * 0.4, vy: U.rand(-0.2, 0.2), vz: U.rand(-0.1, 0.2),
+        life: 10, float: true, fade: true, size: 1.2, color: s.t % 4 ? '#e8c890' : '#c8701c' });   // desert dust and feather pixels
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [MX.umber, MX.amber, MX.obsid, MX.turq]); return; }
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(s.stooped ? s.dir * 0.35 : 0);
+      goldEagleDraw(ctx, 0, 0, s.dir, m.tick * 0.9); ctx.restore();
+    }
+  };
+
+  // ------------------------------------------------------------ TALAVERA SUN DISC: a spinning glazed Talavera star medallion
+  function talaveraDraw(ctx, x, y, a, glazed) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.72); ctx.rotate(a);
+    var R = 9 - Math.min(2, glazed * 0.5), i, ang;
+    for (i = 0; i < 12; i++) {                            // twelve glazed outer points
+      ang = i * Math.PI / 6;
+      ctx.beginPath(); ctx.moveTo(Math.cos(ang - 0.26) * R * 0.66, Math.sin(ang - 0.26) * R * 0.66); ctx.lineTo(Math.cos(ang) * R, Math.sin(ang) * R);
+      ctx.lineTo(Math.cos(ang + 0.26) * R * 0.66, Math.sin(ang + 0.26) * R * 0.66); ctx.closePath();
+      ctx.fillStyle = [MX.cobalt, MX.marigold, MX.terra][i % 3]; ctx.fill(); ctx.strokeStyle = '#102a70'; ctx.lineWidth = 0.3; ctx.stroke();
+    }
+    ellPath(ctx, 0, 0, R * 0.7, R * 0.7); ctx.fillStyle = MX.chalk; ctx.fill(); ctx.strokeStyle = MX.cobalt; ctx.lineWidth = 0.6; ctx.stroke();
+    for (i = 0; i < 8; i++) {                             // cobalt petals
+      ang = i * Math.PI / 4;
+      ctx.beginPath(); ctx.ellipse(Math.cos(ang) * R * 0.38, Math.sin(ang) * R * 0.38, R * 0.2, R * 0.1, ang, 0, 7); ctx.fillStyle = MX.cobalt; ctx.fill();
+    }
+    ellPath(ctx, 0, 0, R * 0.2, R * 0.2); ctx.fillStyle = MX.marigold; ctx.fill();
+    ellPath(ctx, 0, 0, R * 0.08, R * 0.08); ctx.fillStyle = MX.terra; ctx.fill();
+    ctx.restore();
+  }
+  FX.TALAVERA = {
+    zoom: 2.2, tint: '#d8e4ff', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.4, vy: U.rand(-0.5, 0.5), vz: U.rand(0, 0.4),
+        life: 10, float: true, fade: true, size: 1.2, color: [MX.cobalt, MX.marigold, MX.chalk, MX.terra][s.t % 4] });   // glaze chips
+    },
+    behind: function (ctx, m, b, sx, sy) { ctx.globalAlpha = 0.16; disc(ctx, sx, sy, 7, '#a0b8ff'); ctx.globalAlpha = 1; },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [MX.cobalt, MX.marigold, MX.terra, MX.chalk]); return; }
+      talaveraDraw(ctx, sx, sy, m.tick * 0.7 * s.dir, s.glazed || 0);
+    }
+  };
+
+  // ------------------------------------------------------------ SOMBRERO LOB: a wide charro sombrero, spinning gently
+  function sombreroDraw(ctx, x, y, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.2, 1.2);
+    var sp = t * 0.25;
+    ellPath(ctx, 0, 1.6, 10, 3.2); tilePath(ctx, MX.crimson, ['#a01420', '#d83038'], 1.2, -11, -2, 22, 7, 3);   // wide brim
+    ctx.strokeStyle = MX.gold; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(0, 1.6, 9.4, 2.8, 0, 0, 7); ctx.stroke();   // gold braid
+    for (var i = 0; i < 10; i++) {                        // turning tassels on the rim
+      var a = i * Math.PI / 5 + sp, tx = Math.cos(a) * 10, ty = 1.6 + Math.sin(a) * 3.2;
+      ctx.fillStyle = i % 2 ? MX.gold : MX.ivory; ctx.fillRect(tx - 0.4, ty, 0.8, 1.4);
+    }
+    ctx.beginPath(); ctx.moveTo(-4.2, 1.4); ctx.quadraticCurveTo(-4.6, -5, -1.6, -7.2); ctx.quadraticCurveTo(0, -8, 1.6, -7.2);
+    ctx.quadraticCurveTo(4.6, -5, 4.2, 1.4); ctx.closePath();
+    tilePath(ctx, MX.crimson, ['#a01420', MX.cobalt], 1.2, -5, -8, 10, 10, 6);   // tall crown
+    ctx.fillStyle = MX.gold; ctx.fillRect(-4.3, -1.4, 8.6, 1.3);   // braided crown band
+    ctx.fillStyle = MX.cobalt; for (i = 0; i < 4; i++) ctx.fillRect(-3.6 + i * 2.2, -1.2, 0.9, 0.9);
+    ctx.fillStyle = MX.ivory; ctx.fillRect(-1, -5.4, 2, 0.6);
+    ctx.restore();
+  }
+  FX.SOMBRERO = {
+    zoom: 2.2, tint: '#ffe8c8', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 3 + U.rand(-2, 2), y: b.y, z: b.z + 8, vx: -s.dir * 0.3, vy: U.rand(-0.2, 0.2), vz: U.rand(-0.1, 0.2),
+        life: 12, float: true, fade: true, size: 1.3, color: s.t % 4 ? '#ffd040' : '#ff9030' });   // sunburst shimmer behind the crown
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      ctx.globalAlpha = 0.2;
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 + m.tick * 0.05; line(ctx, sx, sy - 6, sx + Math.cos(a) * 13, sy - 6 + Math.sin(a) * 9, '#ffd040', 1); }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [MX.crimson, MX.gold, MX.ivory, MX.cobalt]); return; }
+      sombreroDraw(ctx, sx, sy, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ MACUAHUITL CLEAVE: a hardwood war club edged with obsidian blades
+  function macuahuitlDraw(ctx, x, y, d, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(rot);
+    ctx.fillStyle = '#4a2c14'; ctx.fillRect(-9, -0.8, 4.4, 1.6);   // the grip with a cord wrap
+    ctx.fillStyle = MX.ivory; for (var k = 0; k < 3; k++) ctx.fillRect(-8.6 + k * 1.4, -0.8, 0.35, 1.6);
+    ctx.beginPath(); ctx.moveTo(-4.8, -1.4); ctx.lineTo(9, -2.6); ctx.quadraticCurveTo(11, 0, 9, 2.6); ctx.lineTo(-4.8, 1.4); ctx.closePath();
+    tilePath(ctx, MX.wood, ['#5a3418', '#9a6230'], 1.2, -5, -3, 16, 6, 4);   // flat hardwood paddle
+    ctx.fillStyle = MX.jade; for (k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-1 + k * 3.4, 0, 0.6, 0, 7); ctx.fill(); }   // jade inlay
+    for (var e = -1; e <= 1; e += 2) for (k = 0; k < 6; k++) {   // obsidian blades along both edges
+      var bx = -3 + k * 2.2, by = e * (1.5 + (bx + 4.8) / 13.8 * 1.1);
+      ctx.beginPath(); ctx.moveTo(bx - 0.9, by); ctx.lineTo(bx, by + e * 1.6); ctx.lineTo(bx + 0.9, by); ctx.closePath();
+      ctx.fillStyle = MX.obsid; ctx.fill(); ctx.fillStyle = '#6a7080'; ctx.fillRect(bx - 0.15, by + e * 0.4, 0.3, 0.5);
+    }
+    ctx.restore();
+  }
+  FX.MACUAHUITL = {
+    zoom: 2.4, tint: '#d8ffe8', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x + s.dir * 4, y: b.y + U.rand(-2, 2), z: b.z + U.rand(-1, 2), vx: -s.dir * 0.3, vy: U.rand(-0.4, 0.4), vz: U.rand(0, 0.4),
+        life: 10, float: true, fade: true, size: 1.2, color: s.t % 4 ? '#101014' : '#80f0b0' });   // jet-black glass sparks
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [MX.wood, MX.obsid, MX.jade]); return; }
+      macuahuitlDraw(ctx, sx, sy, s.dir, s.cleaved ? -0.4 : 0.15 + Math.sin(m.tick * 0.3) * 0.08);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

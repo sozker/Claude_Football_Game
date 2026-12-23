@@ -600,6 +600,45 @@ SKL.TEAMS = [
       { name: 'Haji Wright', short: 'WRIGHT', num: 19, pos: 'FW', stats: { speed: 12, shoot: 11, tackle: 2, pass: 8, strength: 10, stamina: 10 }, traits: { obey: 9, aggro: 8, selfish: 7 }, special: 'QUILT',
         look: { style: 'short', hair: '#141010', skin: '#6a4028', expr: 'smile' } }
     ]
+  },
+  {
+    id: 'MEX', name: 'MEXICO', shortName: 'MEX',
+    kit: { shirt: '#0e6038', shirtDark: '#083c22', shorts: '#0a3a22', socks: '#0e6038',
+           gkShirt: '#d4f53c', gkDark: '#8aa820', number: '#ffffff', hud: '#40b070',
+           emblem: 'disc', emblemColor: '#c8102e', cuff: '#c8102e', stripe: '#ffffff', sockBand: '#c8102e' },
+    away: { shirt: '#f1ece0', shirtDark: '#c4bca8', shorts: '#e2dccc', socks: '#f1ece0',
+            gkShirt: '#d4f53c', gkDark: '#8aa820', number: '#0e6038', hud: '#f6f2e8',
+            emblem: 'disc', emblemColor: '#0e6038', cuff: '#0e6038', stripe: '#c8102e', sockBand: '#0e6038' },
+    skin: ['#e8c0a0', '#c89068', '#4a2a18'],
+    hair: ['#1a1410', '#3a2418', '#6a4a30'],
+    defaultFormation: '2-1-2',
+    celebration: 'airplane',
+    players: [
+      { name: 'Luis Malag\u00f3n', short: 'MALAGON', num: 1, pos: 'GK', stats: { speed: 9, shoot: 9, tackle: 12, pass: 9, strength: 11, stamina: 9 }, traits: { obey: 9, aggro: 8, selfish: 5 }, special: '-', default: true,
+        look: { style: 'short', hair: '#1a1410', skin: '#d0a07a', beard: 'stubble', expr: 'calm' } },
+      { name: 'Johan Felipe V\u00e1squez', short: 'VASQUEZ', num: 5, pos: 'DF', stats: { speed: 11, shoot: 8, tackle: 12, pass: 9, strength: 11, stamina: 12 }, traits: { obey: 10, aggro: 14, selfish: 6 }, special: 'DRILL', default: true,
+        look: { style: 'short', hair: '#6a4a30', skin: '#e8c0a0', beard: 'stubble', beardColor: '#6a4a30', expr: 'calm' } },
+      { name: 'Luis Romo', short: 'ROMO', num: 7, pos: 'DF', stats: { speed: 11, shoot: 9, tackle: 9, pass: 11, strength: 10, stamina: 13 }, traits: { obey: 12, aggro: 8, selfish: 7 }, special: 'COMET', default: true, captain: true,
+        look: { style: 'short', hair: '#141010', skin: '#b07850', brow: 'thick', expr: 'calm' } },
+      { name: 'Marcel Ruiz', short: 'RUIZ', num: 6, pos: 'MF', stats: { speed: 10, shoot: 11, tackle: 8, pass: 13, strength: 7, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'VANISH', default: true,
+        look: { style: 'short', hair: '#8a6a40', skin: '#f0d0b8', beard: 'stubble', beardColor: '#8a6a40', expr: 'calm' } },
+      { name: 'Alexis Vega', short: 'VEGA', num: 10, pos: 'FW', stats: { speed: 10, shoot: 12, tackle: 6, pass: 10, strength: 11, stamina: 9 }, traits: { obey: 9, aggro: 10, selfish: 8 }, special: 'GOLDEAGLE', default: true,
+        look: { style: 'buzz', hair: '#1a1410', skin: '#c89068', beard: 'short', expr: 'calm' } },
+      { name: 'Juli\u00e1n Qui\u00f1ones', short: 'QUINONES', num: 11, pos: 'FW', stats: { speed: 10, shoot: 11, tackle: 5, pass: 10, strength: 10, stamina: 11 }, traits: { obey: 10, aggro: 11, selfish: 8 }, special: 'MACUAHUITL', default: true,
+        look: { style: 'curlytop', hair: '#141010', side: '#141010', skin: '#4a2a18', beard: 'full', expr: 'grin' } },
+      { name: 'Ra\u00fal Rangel', short: 'RANGEL', num: 13, pos: 'GK', stats: { speed: 8, shoot: 10, tackle: 11, pass: 10, strength: 10, stamina: 12 }, traits: { obey: 8, aggro: 9, selfish: 8 }, special: '-',
+        look: { style: 'short', hair: '#1a1410', skin: '#c89068', expr: 'calm' } },
+      { name: 'Israel Reyes', short: 'REYES', num: 2, pos: 'DF', stats: { speed: 10, shoot: 6, tackle: 12, pass: 10, strength: 9, stamina: 11 }, traits: { obey: 10, aggro: 12, selfish: 5 }, special: 'ZIGZAG',
+        look: { style: 'short', hair: '#2a1a12', skin: '#e8c0a0', expr: 'grin' } },
+      { name: 'Jes\u00fas Gallardo', short: 'GALLARDO', num: 23, pos: 'DF', stats: { speed: 11, shoot: 9, tackle: 11, pass: 10, strength: 7, stamina: 12 }, traits: { obey: 12, aggro: 11, selfish: 5 }, special: 'PHOENIX',
+        look: { style: 'curlytop', hair: '#141010', side: '#141010', skin: '#b07850', expr: 'calm' } },
+      { name: '\u00c1lvaro Fidalgo', short: 'FIDALGO', num: 8, pos: 'MF', stats: { speed: 9, shoot: 10, tackle: 6, pass: 13, strength: 8, stamina: 11 }, traits: { obey: 11, aggro: 9, selfish: 8 }, special: 'CANNON',
+        look: { style: 'short', hair: '#1a1410', skin: '#f0d0b8', expr: 'calm' } },
+      { name: 'Roberto Alvarado', short: 'ALVARADO', num: 25, pos: 'FW', stats: { speed: 11, shoot: 11, tackle: 5, pass: 11, strength: 8, stamina: 9 }, traits: { obey: 9, aggro: 10, selfish: 8 }, special: 'TALAVERA',
+        look: { style: 'buzz', hair: '#1a1410', skin: '#e0b890', expr: 'calm' } },
+      { name: 'Gilberto Mora', short: 'MORA', num: 14, pos: 'FW', stats: { speed: 10, shoot: 10, tackle: 3, pass: 13, strength: 6, stamina: 10 }, traits: { obey: 11, aggro: 7, selfish: 9 }, special: 'SOMBRERO',
+        look: { style: 'short', hair: '#141010', skin: '#c89068', brow: 'thick', expr: 'calm' } }
+    ]
   }
 ];
 
