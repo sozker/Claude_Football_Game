@@ -419,3 +419,8 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   branch chance x2 (x4 when the forwards are spent, cooldown halved), a new in-range MF super rule (like the FW one), and in
   `goAlone` a closer marker is accepted (32 -> 24 / 16) and the long-super choice is 0.75 / 0.9 (was 0.5). CPU MF supers
   ~+17% (49 vs 42 per 16 matches; most MF in-range carries go through goAlone).
+- 2026-12-23 (user): Diogo Costa added to Portugal (his FM27 page now in `team manual scrap/Portugal/`, look from the photo
+  sheet: fade, short dark beard, thick brows; #22, card name D.COSTA). FMInside rates him CA 80 vs Rui Silva 70, so he starts
+  (`'start': ['Diogo Costa']` in build_squads POR; the game formula gives 75 vs 76 because it weights aerial reach/strength).
+  Rui Silva is the bench keeper. Super saves: Diogo Costa ARMILLARY_WALL, Rui Silva CARAVEL_GLIDE (both via SKL.KEEPER_SAVE).
+  Portugal's team rating stays 80. Dev: `#special=ID&home=..&away=..` now picks the teams (the away keeper faces the shot).

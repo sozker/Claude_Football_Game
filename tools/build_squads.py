@@ -312,7 +312,7 @@ TEAMS = {
    'Konstantinos Karetsas': ('KARETSAS', 11, L('short', '#7a5a3a', '#f0c8a8', expr='calm'), 'SIPHON'),
    'Christos Tzolis': ('TZOLIS', 7, L('sidepart', '#7a5a3a', '#f0c8a8', expr='calm'), 'DOLPHIN'),
    'Vangelis Pavlidis': ('PAVLIDIS', 9, L('buzz', '#1a1410', '#d0a07a', beard='thick', expr='calm', brow='thick'), 'DORIC')}},
- 'POR': {'folder': 'Portugal', 'captain': 'Bruno Fernandes', 'pos': {'Bruno Fernandes': 'FW'}, 'header': """    id: 'POR', name: 'PORTUGAL', shortName: 'POR',
+ 'POR': {'folder': 'Portugal', 'captain': 'Bruno Fernandes', 'pos': {'Bruno Fernandes': 'FW'}, 'start': ['Diogo Costa'], 'header': """    id: 'POR', name: 'PORTUGAL', shortName: 'POR',
     kit: { shirt: '#7a142c', shirtDark: '#4c0c1c', shorts: '#14402a', socks: '#7a142c',
            gkShirt: '#c8643c', gkDark: '#8a3a1c', number: '#f0d060', hud: '#e07890',
            emblem: 'disc', emblemColor: '#1a7a3a', cuff: '#1a7a3a', stripe: '#e0b030', sockBand: '#1a7a3a' },
@@ -323,6 +323,7 @@ TEAMS = {
     hair: ['#1a1410', '#3a2418', '#5a3a22'],
     defaultFormation: '2-1-2',
     celebration: 'backflip',""", 'players': {
+   'Diogo Costa': ('D.COSTA', 22, L('fade', '#1a1410', '#e0b890', beard='short', expr='calm', brow='thick')),
    'Rui Silva': ('RUI SILVA', 12, L('short', '#1a1410', '#e0b890', beard='short', expr='calm')),
    'Matheus Nunes': ('NUNES', 2, L('curlytop', '#1a1410', '#d8a882', side='#1a1410', beard='short', expr='calm')),
    'R\u00faben Dias': ('DIAS', 4, L('swept', '#5a3a22', '#e8c0a0', beard='short', beard_color='#5a3a22', expr='grin')),

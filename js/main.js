@@ -41,6 +41,9 @@
   if (/[&#]stopTest/.test(h)) { SKL.SUPER_STOP_MIN = SKL.SUPER_STOP_MAX = 1; SKL.MAX_SUPER_SAVES = 0; }
   if (spId && SKL.SPECIALS[spId]) {
     SKL.session.mode = '1P'; SKL.session.humanTeam = 0;
+    var sh = (h.match(/home=(\w+)/) || [])[1], sa = (h.match(/away=(\w+)/) || [])[1];   // &home=..&away=.. (the away keeper faces it)
+    if (sh && SKL.teamById(sh)) SKL.session.homeId = sh;
+    if (sa && SKL.teamById(sa)) SKL.session.awayId = sa;
     SKL.scenes.match.start();
     SKL.devSpecial(spId);
   }
