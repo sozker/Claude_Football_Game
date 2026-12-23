@@ -392,4 +392,6 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-23 (user): lightning also in RAIN (WEATHERS.RAIN.lightning). A strike zaps every player within `SKL.BOLT_R` 72 px
   (was 18) and every player on the ground in any puddle (not in 'jump', z < 0.5); envStats zaps / puddleZaps (self-test env
   string 'bolts N zaps N wet N': ~15 + ~7 a match). Warning: tinted disc + turning dashed ring of radius BOLT_R, puddle rims glow.
-  CPU flee (ai.js): out of the zone; in a puddle, out of it or a jump at B.t <= 6. `SKL.Env.inPuddle(match, x, y)` exported.
+  `SKL.Env.inPuddle(match, x, y)` exported. Later the same day (user): strikes every 15-30 s of play (`boltT` 450-900 ticks,
+  first one too; the timer is not reset at half time), ~6 a half / 11-13 a match; CPU players no longer flee (the `flee` AI
+  and `p.ai.flee` are gone), so a strike now knocks out ~3 in the zone + ~1 in puddles (~50 knockdowns a match, ~10 goals).

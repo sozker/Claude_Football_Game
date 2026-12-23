@@ -33,7 +33,7 @@
       }
     }
     if (W.wind) newWind(env);
-    if (W.lightning) env.boltT = location.hash.indexOf('boltTest') >= 0 ? 60 : U.randInt(500, 900);   // #boltTest: first strike early
+    if (W.lightning) env.boltT = location.hash.indexOf('boltTest') >= 0 ? 60 : U.randInt(450, 900);   // first strike 15-30 s in; #boltTest: early
   }
 
   SKL.BOLT_R = 72;                    // a lightning strike zaps every player this close (and anyone on the ground in a puddle)
@@ -101,15 +101,10 @@
       return;
     }
     if (--env.boltT <= 0) {
-      env.boltT = U.randInt(600, 1200);               // every 20-40 real seconds
+      env.boltT = U.randInt(450, 900);                // every 15-30 real seconds of play (~6 a half)
       var b = match.ball;
       env.bolt = { x: U.clamp(b.x + U.rand(-50, 50), 20, FW - 20), y: U.clamp(b.y + U.rand(-30, 30), 10, FH - 10), t: 40 };
       match.notice('LIGHTNING! RUN!', '#ffff80', 50);
-      var B0 = env.bolt;                               // some players notice the shadow and run
-      match.allPlayers().forEach(function (p) {
-        var near = U.dist(p.x, p.y, B0.x, B0.y) < SKL.BOLT_R + 8, wet = !!inPuddle(env, p.x, p.y);
-        if ((near || wet) && U.chance(0.35 + p.st.speed * 0.025)) p.ai.flee = B0;
-      });
     }
   }
 
