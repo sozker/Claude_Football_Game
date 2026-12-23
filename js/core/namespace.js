@@ -19,6 +19,9 @@ window.SKL = {
   PK_SUPER_STOP_MAX: 0.4,
   SUPER_STOP_FALL: 30,   // ...and lies in his net for a second (30 sim ticks)
   KEEPER_SAVE_COOL: 45,  // after a parry he cannot save, catch or grab for 1.5 seconds: rebounds can be scored
+  SUPER_FULL_RANGE: 140,   // super shots keep full power from this close to the goal line (world px)...
+  SUPER_MAX_RANGE: 320,    // ...and their power is gone from this far (the halfway line): always stopped by the keeper
+  SUPER_FADE_SLOW: 0.35,   // a long super shot loses up to this much speed as it travels past SUPER_FULL_RANGE
   MAX_SUPERS_PER_HALF: 2,   // super shots each player may take per half (penalty shootouts don't count)
   STAMINA_DRAIN: 0.67,    // running/jump/slide/charge stamina cost multiplier (33% slower drain)
   SUPER_COST: 20,           // stamina a super shot costs (every one of them)

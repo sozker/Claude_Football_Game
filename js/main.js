@@ -249,7 +249,7 @@
           saves: m.saveStats, subsUsed: m.teams.map(function (t) { return t.human ? null : t.subsMade; }), benchLeft: m.teams.map(function (t) { return t.human || t.subsMade >= SKL.MAX_SUBS ? null : t.data.id + ':' + t.available().map(function (b) { return b.data.pos; }).join(',') + ' on:' + t.onField.map(function (p) { return p.data.pos + Math.round(p.staminaPct() * 100); }).join(','); }), alone: m.aloneStats, superStops: m.superStops, rebounds: stats.rebounds || 0, cmds: m.cmdStats, env: m.env.weather + '/' + m.env.pitch + (m.envStats ? ' bolts ' + m.envStats.bolts + ' zaps ' + (m.envStats.zaps || 0) + ' wet ' + (m.envStats.puddleZaps || 0) : ''), goalInfo: stats.goalInfo, specials: stats.specials, restarts: stats.restarts, knockdowns: stats.knockdowns,
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
-          superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null, uppercuts: m.uppercutStats || null });
+          superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null, uppercuts: m.uppercutStats || null, superRoles: m.superRoles || null, fade: m.fadeStats || null });
         if (m.uppercutStats) { var uo = out.uppercut = out.uppercut || { n: 0, landedHalf: 0, notDown: 0 }; uo.n += m.uppercutStats.n; uo.landedHalf += m.uppercutStats.landedHalf; uo.notDown += m.uppercutStats.n - m.uppercutStats.downAfter; uo.air = (uo.air || 0) + (m.uppercutStats.air || 0); }
         m.teams.forEach(function (t) { if ((t.superSaves || 0) > SKL.MAX_SUPER_SAVES) out.superSaveOverCap = (out.superSaveOverCap || 0) + 1; });
       }
@@ -480,6 +480,35 @@
             if (s.chopped) r.chopped += s.chopped;
           }
           out.checks.signature[id] = r;
+        });
+      })();
+      // super shots lose power with distance: 30 shots from each range, nobody in the lane, the keeper on his line
+      (function () {
+        var ids = ['COMET', 'WOLF', 'LION', 'TANK', 'SAMOVAR', 'GALO'];
+        out.checks.fadeRange = {};
+        [100, 180, 240, 330].forEach(function (range) {
+          var r = { n: 0, goals: 0, spent: 0, superSaves: 0 };
+          for (var k = 0; k < 30; k++) {
+            var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
+            var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
+            sh.data = Object.create(sh.data); sh.data.special = ids[k % ids.length];
+            sh.x = gx - dir * range; sh.y = 50 + (k % 5) * 12; sh.facing = dir;
+            sm.teams[0].onField.forEach(function (q) { if (!q.isGK) { q.x = gx - dir * (range + 60); q.vx = q.vy = 0; } });
+            sm.ball.setOwner(sh); sm.ball.y = sh.y; sh.setState('jump'); sh.z = 14; sh.vz = 0.5; sh.stamina = sh.maxStamina;
+            sh.specialShot(sm, 0);
+            var s = sm.ball.special; if (!s) continue;
+            r.n++;
+            var calm = 0;
+            for (var t = 0; t < 500 && sm.state === 'play'; t++) {
+              sm.update();
+              calm = !sm.ball.special && !sm.duel && !sm.superSave && !sm.cutin && !(sm.freezeT > 0) ? calm + 1 : 0;
+              if (calm > 30) break;
+            }
+            if (sm.state === 'goal') r.goals++;
+            if (s.spent) r.spent++;
+            if (sm.saveStats && sm.saveStats.superSaves) r.superSaves++;
+          }
+          out.checks.fadeRange[range] = r;
         });
       })();
       // pause + result screens

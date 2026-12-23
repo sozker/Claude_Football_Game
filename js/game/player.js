@@ -403,6 +403,14 @@
     this.kickCool = 20;
     this.setStateKeepAir();
     match.onSpecial(this, def);
+    if (match.state !== 'pk') {                            // self-test: who takes super shots, and from how far
+      var sr = match.superRoles = match.superRoles || { FW: 0, MF: 0, DF: 0, GK: 0, near: 0, mid: 0, far: 0 };
+      sr[this.team.role(this)]++;
+      if (!this.team.human) { var rl = this.team.role(this); sr['cpu' + rl] = (sr['cpu' + rl] || 0) + 1;
+        if (rl === 'MF' && SKL.AI.fwSupersSpent && SKL.AI.fwSupersSpent(match, this.team)) sr.mfAfterFw = (sr.mfAfterFw || 0) + 1; }
+      var fd = Math.abs(this.team.oppGoalX() - this.x);
+      sr[fd <= SKL.SUPER_FULL_RANGE ? 'near' : fd < SKL.SUPER_MAX_RANGE ? 'mid' : 'far']++;
+    }
     return true;
   };
 

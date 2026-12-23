@@ -23,6 +23,8 @@
     for (var i = 0; i < 2; i++) {
       var team = this.teams[i];
       if (b.shot.team === team) continue;
+      this.superFade(team);
+      if (b.special.spent) continue;                                     // out of power: he will hold it without one
       if (b.special.def.skipKeeper && b.special.def.skipKeeper(this, team.gk(), b.special)) continue;
       var gx = team.ownGoalX(), dist = Math.abs(gx - b.x);
       if ((gx - b.x) * b.vx <= 0 || dist > 72 || dist < 6) continue;

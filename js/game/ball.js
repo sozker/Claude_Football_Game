@@ -112,7 +112,9 @@
       s.t++;
       var prevX = this.x, prevY = this.y;
       var tg = s.tight;
-      s.dist = (s.dist || 0) + def.speed * (def.speedMul ? def.speedMul(s) : 1) * (tg ? tg.xs : 1);   // some shots start slow or lose pace
+      // power fades with distance: past SUPER_FULL_RANGE of travel the shot slows down, up to SUPER_FADE_SLOW at the halfway line
+      var fadeK = 1 - SKL.SUPER_FADE_SLOW * U.clamp(((s.dist || 0) - SKL.SUPER_FULL_RANGE) / (SKL.SUPER_MAX_RANGE - SKL.SUPER_FULL_RANGE), 0, 1);
+      s.dist = (s.dist || 0) + def.speed * (def.speedMul ? def.speedMul(s) : 1) * (tg ? tg.xs : 1) * fadeK;   // some shots start slow or lose pace
       this.x = s.x0 + s.dir * s.dist;
       s.cx = this.x;
       var prog = Math.min(1, s.dist / (def.speed * s.travel));

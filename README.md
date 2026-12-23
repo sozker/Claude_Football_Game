@@ -104,6 +104,11 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 ## Super shots
 - Each player may take at most **2 super shots per half** (`SKL.MAX_SUPERS_PER_HALF`); after that a jumping shot is a hard
   volley ("NO SUPERS LEFT") until half time, and the SP marker on the HUD goes out. Penalty shootouts don't count.
+- **Range**: a super shot has full power from up to 140 px out (`SKL.SUPER_FULL_RANGE`, about the attacking third). Further
+  out its power fades: it slows down as it travels and the keeper reads it better, and the further out it was struck the
+  more likely it is to run "OUT OF POWER!", when the keeper always holds it ("HELD!"). From the shooter's own half
+  (`SKL.SUPER_MAX_RANGE` 320) it always runs out: it can threaten the keeper but never scores. Penalties never fade.
+- CPU midfielders go for super shots more readily than before, and much more once their forwards have none left.
 - 10 shared super shots (Comet Blast, Lightning Zigzag, Rising Phoenix, Iron Cannon, Mirage Split, Dive Drill, Banana Bend,
   Ghost Shot, Rabbit Hop, Tornado Spiral). Within a team no two players have the same one; keepers have none (they have
   their own super saves instead).

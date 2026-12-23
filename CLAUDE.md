@@ -408,3 +408,14 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   keeper reached him during its 5-tick morph (`s.t < 5`); the duel / super save freeze the ball and so s.t, and the morph
   ball stayed on screen the whole time. `FX.drawFront/drawBehind` now draw with s.t = 5 while `m.duel || m.superSave` and
   restore it (drawing only). Dev: `#special=ID&near=N` fires the demo shot from N px out (default 130), e.g. `near=34&stopTest`.
+- 2026-12-23 (user): super shots fade with distance. `Match.superFade(team)` rolls once per shot (`s.fade` 0 inside
+  `SKL.SUPER_FULL_RANGE` 140 of the goal line, 1 at `SUPER_MAX_RANGE` 320 = halfway; `s.spent = chance(fade)`; 0 in shootouts).
+  keeperCheck: reach grows with fade (dy +26, dx +8, z +16), a spent shot skips skipKeeper and super saves (also in
+  `superSaveScan`) and goes to `startDuel(.., saved, spent=true)`: no heavy carry-over, ends with the keeper holding it
+  ('OUT OF POWER!' / 'HELD!'). ball.js: past 140 px of travel the shot slows, up to `SUPER_FADE_SLOW` 0.35 at 320.
+  Self-test `checks.fadeRange` (30 shots from 100/180/240/330 px): goals ~16 / ~10 / ~6 / 0, 330 all spent. Per-match
+  `fade` {shots, spent, far} and `superRoles` (FW/MF/DF, near/mid/far, cpuXX, mfAfterFw).
+  AI: `fwSupersSpent(match, team)` (exported on SKL.AI) = no forward on the pitch can still hit one. Midfielders: think
+  branch chance x2 (x4 when the forwards are spent, cooldown halved), a new in-range MF super rule (like the FW one), and in
+  `goAlone` a closer marker is accepted (32 -> 24 / 16) and the long-super choice is 0.75 / 0.9 (was 0.5). CPU MF supers
+  ~+17% (49 vs 42 per 16 matches; most MF in-range carries go through goAlone).

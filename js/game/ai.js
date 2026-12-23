@@ -54,6 +54,12 @@
   }
 
   // ------------------------------------------------------------- team level
+  // true when none of the team's forwards on the pitch can still hit a super shot (used up or too tired)
+  function fwSupersSpent(match, team) {
+    var fws = team.onField.filter(function (q) { return !q.isGK && team.role(q) === 'FW'; });
+    if (!fws.length) return true;
+    return fws.every(function (q) { var d = q.superDef(match); return !d || q.stamina < d.cost + 2; });
+  }
   function updateTeam(match, team) {
     team.tickOrders(match);
     if (!team.human) { cpuCaptainOrders(match, team); cpuFormation(match, team); }
@@ -276,13 +282,15 @@
     var marker = nearestOpponent(match, p, function (q) { return !q.isGK; });
     var gk = match.otherTeam(team).gk();
     var lane = defendersAhead(match, p, team);
+    // midfielders go for the super shot more readily, above all once their forwards have none left
+    var mfS = team.role(p) === 'MF' ? (fwSupersSpent(match, team) ? 2 : 1) : 0;
     match.aloneStats = match.aloneStats || { runs: 0, shots: 0, supers: 0, longSupers: 0, hops: 0 };
     if (ai.aloneRun !== match.tick - 1) { match.aloneStats.runs++; ai.aloneChoice = null; }
     ai.aloneRun = match.tick;
     var spot = dx < TUNE.shootRange && dy < 48;                 // a good shooting position
     var keeperClose = gk && !gk.isDown() && U.dist(p.x, p.y, gk.x, gk.y) < 36;
     if (spot || keeperClose) {
-      if (canSuper && marker.d > 32 && dx > 40 && p.jump(match)) {
+      if (canSuper && marker.d > [32, 24, 16][mfS] && dx > 40 && p.jump(match)) {
         ai.plan = 'special'; ai.lastSpecial = match.tick; match.aloneStats.supers++; return;
       }
       match.aloneStats.shots++;
@@ -292,7 +300,7 @@
     if (lane.length) {
       var d0 = lane[0], ax = (d0.x - p.x) * dir;
       // decide once per run: shoot over them with a super shot from distance, or take them on with a hop
-      if (!ai.aloneChoice) ai.aloneChoice = canSuper && U.chance(0.5) ? 'super' : 'hop';
+      if (!ai.aloneChoice) ai.aloneChoice = canSuper && U.chance([0.5, 0.75, 0.9][mfS]) ? 'super' : 'hop';
       if (ai.aloneChoice === 'super' && !canSuper) ai.aloneChoice = 'hop';
       if (ai.aloneChoice === 'super' && dx < TUNE.longShotRange && dy < 70 && p.jump(match)) {
         ai.plan = 'special'; ai.lastSpecial = match.tick; match.aloneStats.longSupers++; return;
@@ -376,12 +384,17 @@
       ai.thinkT = U.randInt(6, 12);
       // close range – shoot!
       if (dx < TUNE.shootRange + Math.min(0, styleRange) && Math.abs(p.y - gy) < 48) { p.shoot(match, 0); return; }
-      // special shot attempt
+      // special shot attempt (midfielders more keen, and much more once their forwards have no super shots left)
       var def = p.superDef(match);
-      if (def && p.stamina > def.cost + 15 && dx > 55 && dx < 180 && match.tick - (ai.lastSpecial || -9999) > TUNE.specialCooldown &&
-          U.chance((TUNE.specialChance + p.tr.selfish * 0.004) * (p.style === 'SHOOT' ? 1.5 : p.style === 'PASS' ? 0.5 : 1))) {
+      var mfK = team.role(p) === 'MF' ? (fwSupersSpent(match, team) ? 4 : 2) : 1;
+      if (def && p.stamina > def.cost + 15 && dx > 55 && dx < 180 && match.tick - (ai.lastSpecial || -9999) > TUNE.specialCooldown / (mfK > 2 ? 2 : 1) &&
+          U.chance((TUNE.specialChance + p.tr.selfish * 0.004) * (p.style === 'SHOOT' ? 1.5 : p.style === 'PASS' ? 0.5 : 1) * mfK)) {
         if (p.jump(match)) { ai.plan = 'special'; ai.lastSpecial = match.tick; return; }
       }
+      // midfielders in range: a jumping super shot now and then - much more often once their forwards have none left
+      if (mfK > 1 && def && dx > 55 && dx < TUNE.longShotRange + (mfK > 2 ? 25 : 0) && Math.abs(p.y - gy) < 64 && p.stamina > def.cost + (mfK > 2 ? 4 : 10) &&
+          match.tick - (ai.lastSpecial || -9999) > TUNE.specialCooldown * (mfK > 2 ? 0.4 : 0.6) &&
+          U.chance(TUNE.specialChance * (mfK > 2 ? 4 : 1.5)) && p.jump(match)) { ai.plan = 'special'; ai.lastSpecial = match.tick; return; }
       // forwards: shoot whenever the goal is in range (no passing back) - often with a jumping super shot
       if (isFW && dx < TUNE.longShotRange + Math.max(0, styleRange) && Math.abs(p.y - gy) < 64) {
         if (def && p.stamina > def.cost + 15 && dx > 55 && match.tick - (ai.lastSpecial || -9999) > TUNE.specialCooldown * 0.6 &&
@@ -547,6 +560,6 @@
     return bd;
   }
 
-  SKL.AI = { TUNE: TUNE, PRESETS: PRESETS, tuneFor: tuneFor, updateTeam: updateTeam, steer: steer, idle: idle, keeper: keeper,
+  SKL.AI = { TUNE: TUNE, fwSupersSpent: fwSupersSpent, PRESETS: PRESETS, tuneFor: tuneFor, updateTeam: updateTeam, steer: steer, idle: idle, keeper: keeper,
     startFormation: cpuStartFormation, lastManInRange: lastManInRange, aloneAhead: aloneAhead };
 })();

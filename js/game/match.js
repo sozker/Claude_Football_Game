@@ -559,6 +559,20 @@
     return Math.abs(x - ownX) < 76 && y > SKL.GOAL_TOP - 40 && y < SKL.GOAL_BOTTOM + 40;
   };
 
+  // A super shot's power fades with the distance it was struck from: full inside SUPER_FULL_RANGE of the defending
+  // team's goal line, gone at SUPER_MAX_RANGE (the halfway line). Rolled once per shot: a 'spent' shot is read early by
+  // the keeper (more reach), needs no super save and is always stopped in the duel. Penalties never fade.
+  Match.prototype.superFade = function (team) {
+    var b = this.ball, sp = b.special;
+    if (!sp) return 0;
+    if (sp.spent === undefined) {
+      sp.fade = this.state === 'pk' || !b.shot ? 0 :
+        U.clamp((Math.abs(b.shot.fromX - team.ownGoalX()) - SKL.SUPER_FULL_RANGE) / (SKL.SUPER_MAX_RANGE - SKL.SUPER_FULL_RANGE), 0, 1);
+      sp.spent = sp.fade >= 1 || U.chance(sp.fade);
+    }
+    return sp.fade;
+  };
+
   // Goalkeepers try to save shots aimed at their goal.
   Match.prototype.keeperCheck = function () {
     var ball = this.ball;
@@ -568,13 +582,18 @@
       if (ball.shot.team === team || ball.shot.checked === gk) continue;
       if (gk.isDown() || gk.state === 'hurt' || gk.saveCoolT > 0) continue;   // just saved: rebounds can be scored
       if (!this.inBox(team, ball.x, ball.y)) continue;
-      if (ball.special && ball.special.def.skipKeeper && ball.special.def.skipKeeper(this, gk, ball.special)) continue;
+      var pkKick = this.state === 'pk';
+      // a super shot's power fades with the distance it was struck from (full inside SUPER_FULL_RANGE, gone at the halfway
+      // line): rolled once per shot, a spent shot is read early (more reach) and always stopped in the duel
+      var sp = ball.special;
+      if (sp) this.superFade(team);
+      var fade = sp ? sp.fade : 0;
+      if (sp && !sp.spent && sp.def.skipKeeper && sp.def.skipKeeper(this, gk, sp)) continue;
       var dx = Math.abs(ball.x - gk.x), dy = Math.abs(ball.y - gk.y);
       var rel = ball.z - gk.z;
-      var pkKick = this.state === 'pk';
-      var reachY = pkKick ? (gk.dive > 0 ? 20 : 7) : 16;          // penalties: guess the side and dive!
+      var reachY = pkKick ? (gk.dive > 0 ? 20 : 7) : 16 + fade * 26;   // penalties: guess the side and dive!
       var tight = ball.special && ball.special.tight;                // a shot bending in along the byline: the keeper is on his line
-      if (dx > (tight ? 22 : 7) + Math.abs(ball.vx) * 0.6 || dy > reachY || rel > 32 || rel < -4) continue;
+      if (dx > (tight ? 22 : 7) + fade * 8 + Math.abs(ball.vx) * 0.6 || dy > reachY || rel > 32 + fade * 16 || rel < -4) continue;
       ball.shot.checked = gk;
       this.saveStats = this.saveStats || { checks: 0, saves: 0 };
       this.saveStats.checks++;
@@ -593,6 +612,16 @@
         if (pkKick) chanceSave += 0.15;                      // the keeper is set and waiting
         if (tight) chanceSave += 0.2;                         // from that angle he has the near post covered
         chanceSave = U.clamp(chanceSave, 0.03, 0.5);
+        this.fadeStats = this.fadeStats || { shots: 0, spent: 0, far: 0 };
+        this.fadeStats.shots++;
+        if (sp.fade >= 1) this.fadeStats.far++;
+        if (sp.spent) {                                       // struck from too far out: it has lost its power, he holds it
+          this.fadeStats.spent++;
+          this.notice('OUT OF POWER!', '#a0c8ff', 60);
+          this.superStops = this.superStops || { tries: 0, stops: 0 };
+          this.startDuel(gk, team, true, true);
+          return;
+        }
         var saved = U.chance(chanceSave);
         // a keeper with a super save left turns most of his saves into one (and finds a few more)
         if (this.canSuperSave(team) && (saved || U.chance(0.15))) { this.startSuperSave(gk, team); return; }
@@ -682,12 +711,12 @@
   };
 
   // ---------------------------------------------------- keeper vs super shot
-  Match.prototype.startDuel = function (gk, team, saved) {
+  Match.prototype.startDuel = function (gk, team, saved, spent) {   // spent: a shot out of power, he holds it
     var ball = this.ball;
     var goalDir = -team.attackDir;                           // towards the keeper's own net
     var lineX = team.ownGoalX(), heavy = ball.special && ball.special.def.heavy;
-    if (heavy && saved && gk.staminaPct() < 0.35) { saved = false; this.notice('CARRIED OVER THE LINE!', '#ff6070', 90); }   // a tired keeper is driven back into the net
-    this.duel = { gk: gk, team: team, saved: saved, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy, by: ball.special && ball.special.by, s: ball.special,
+    if (heavy && saved && !spent && gk.staminaPct() < 0.35) { saved = false; this.notice('CARRIED OVER THE LINE!', '#ff6070', 90); }   // a tired keeper is driven back into the net
+    this.duel = { gk: gk, team: team, saved: saved, spent: !!spent, t: 0, T: heavy ? 32 : 26, goalDir: goalDir, heavy: heavy, by: ball.special && ball.special.by, s: ball.special,
       startX: gk.x, endX: saved ? gk.x + goalDir * Math.max(4, Math.abs(lineX - gk.x) * (heavy ? 0.85 : 0.55)) : lineX + goalDir * 3,
       z: U.clamp(ball.z, 4, 20), y: U.clamp(U.clamp(ball.y, gk.y - 8, gk.y + 8), SKL.GOAL_TOP + 5, SKL.GOAL_BOTTOM - 5) };
     gk.setState('wait');
@@ -738,6 +767,14 @@
       this.saveStats.saves++;
       this.saveStats.duelSaves = (this.saveStats.duelSaves || 0) + 1;
       ball.special = null;
+      if (D.spent) {                                           // out of power: he gathers it in his arms
+        ball.vx = ball.vy = ball.vz = 0; ball.z = 0;
+        this.gainBall(gk); gk.mustPass = false;
+        this.notice('HELD! ' + gk.data.short, '#80ffff', 80);
+        this.duelShatter(D, def, false);
+        this.sfx('save');
+        return;
+      }
       ball.kick(gk, -D.goalDir * U.rand(0.6, 1.4), U.rand(-1.5, 1.5), 4.2);
       var pr = def && def.onParry && def.onParry(this, gk, ball, D), held = pr === 'held';   // some shots decide where the parry goes
       ball.lastTouch = gk;
