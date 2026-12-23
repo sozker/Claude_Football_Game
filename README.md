@@ -455,12 +455,13 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   about twice as high, which is perfect for a special shot.
 - **Keepers punch** high balls and crosses clear, and sometimes uppercut an attacker standing too close.
 - **Tournament (SKL CUP)**: START GAME asks TOURNAMENT or SINGLE MATCH. In a tournament you pick only your team;
-  7 rivals are drawn at random from the other teams into a knockout bracket (quarter-finals, semi-finals, final), your team in the top-left
-  slot. START MATCH lets you play (1 PLAYER VS CPU, with the lineup screen) or watch (CPU VS CPU) your match; every other
+  15 rivals are drawn at random from the other teams into a 16-team knockout bracket (round of 16, quarter-finals,
+  semi-finals, final), your team in the top-left slot. The bracket is two-sided: the round of 16 and quarter-finals on each
+  side, both semi-finals in the middle under the trophy, the final below them; a cyan P marks a win on penalties. START MATCH lets you play (1 PLAYER VS CPU, with the lineup screen) or watch (CPU VS CPU) your match; every other
   match is played out by the real match engine in the background ("RESULTS COMING IN..."). Draws go to penalties. Pitch and
   weather are random per match (grass and clear weather the most likely). Knocked out? CONTINUE plays the remaining rounds
   until a champion is crowned. The bracket shows each country's flag. TOP SCORERS lists the cup's 10 best scorers over
-  every match (yours and the simulated ones; own goals don't count). Dev: `#scene=tournament&tteam=JPN&tround=0..3`
+  every match (yours and the simulated ones; own goals don't count). Dev: `#scene=tournament&tteam=JPN&tround=0..4`
   (rounds already played), add `&tview=scorers` for the scorers page.
 - **Penalty shootout** for draws: best of 5, then sudden death. Every kick goes at the left goal. The ball starts in the
   middle of the left half and the kicker has 9 seconds to dribble in and shoot. A set keeper stops 30-40% of super shots

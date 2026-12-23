@@ -368,3 +368,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   strong planted defender blocks 55%, tired keeper's stop pops a lively rebound). Keeper super saves SUNSTONE_GRIP (Malagón),
   SERPENT_WALL 'FEATHERED SERPENT' (Rangel), new emblem fx 'sunstone' (Aztec sun-stone). Flag `FLAGS.MEX`. Signature test:
   GOLDEAGLE 10 (14 super saves), TALAVERA 16, SOMBRERO 17, MACUAHUITL 15.
+- 2026-12-23 (user: 16 teams now, make the cup 16 teams): `SKL.Tournament.SIZE` 16, rounds R16 (8) / QF (4) / SF (2) / F, `LAST` 3,
+  `ROUND_NAMES` + `ROUND_PLURAL`. R16 matches 0-3 = left half top to bottom, 4-7 right. Bracket: six 56x21 box columns
+  (`colX(c)`, gap 8): LAST 16 + QUARTERS per side, both SFs side by side in the centre at y 74 under the trophy (y 30), the
+  final at y 114 fed by `dropJoint`; the current round's header turns white. Scores only, a cyan P marks the penalty winner
+  (legend 'P = WON ON PENALTIES' at y 140 when any). Team select rivals panel: '15 RIVALS' (two columns of 8 / 7). Self-test
+  `tournament`: 15 matches a cup, every round paired from the one before; `flow.qfReady` replaces sfReady. Dev `tround=0..4`.

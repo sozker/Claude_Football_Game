@@ -1,10 +1,12 @@
-// Tournament mode: an 8-team knockout cup (quarter-finals, semi-finals, final).
+// Tournament mode: a 16-team knockout cup (round of 16, quarter-finals, semi-finals, final).
 // SKL.Tournament holds the draw and plays the CPU matches with the real match engine (silently, a slice per frame);
 // SKL.scenes.tournament is the two-sided bracket view with the START MATCH / CONTINUE buttons.
 (function () {
   var R = SKL.render, I = SKL.input, U = SKL.util, A = SKL.audio, UI = SKL.UI;
   var VW = SKL.VIEW_W, VH = SKL.VIEW_H;
-  var ROUND_NAMES = ['QUARTER-FINAL', 'SEMI-FINAL', 'FINAL'];
+  var ROUND_NAMES = ['ROUND OF 16', 'QUARTER-FINAL', 'SEMI-FINAL', 'FINAL'];
+  var ROUND_PLURAL = ['ROUND OF 16', 'QUARTER-FINALS', 'SEMI-FINALS', 'FINAL'];
+  var SIZE = 16, LAST = 3;      // teams in the draw; index of the final round
   var SIM_MS = 12;              // time a frame may spend on simulated matches
   var SIM_CAP = 60000;          // safety: a match that never ends is decided on ratings
 
@@ -21,7 +23,7 @@
 
   var T = SKL.Tournament = {
     state: null,
-    ROUND_NAMES: ROUND_NAMES,
+    ROUND_NAMES: ROUND_NAMES, ROUND_PLURAL: ROUND_PLURAL, LAST: LAST,
 
     // Random match conditions, grass and clear weather the most likely.
     rollConditions: function () {
@@ -36,14 +38,15 @@
       return { a: a, b: b, pitch: c.pitch, weather: c.weather, res: null, winner: null };
     },
 
-    // The user's team takes the top-left slot; the other seven are drawn at random.
+    // The user's team takes the top-left slot; 15 rivals are drawn at random from all the other teams.
+    // Round-of-16 matches 0-3 fill the left half of the bracket (top to bottom), 4-7 the right half.
+    SIZE: SIZE,
     create: function (userId) {
-      // 7 rivals drawn at random from all the other teams (there may be more than 7)
-      var others = shuffle(SKL.TEAMS.map(function (t) { return t.id; }).filter(function (id) { return id !== userId; })).slice(0, 7);
+      var others = shuffle(SKL.TEAMS.map(function (t) { return t.id; }).filter(function (id) { return id !== userId; })).slice(0, SIZE - 1);
       var slots = [userId].concat(others);
-      var qf = [];
-      for (var i = 0; i < 4; i++) qf.push(T.newMatch(slots[i * 2], slots[i * 2 + 1]));
-      T.state = { user: userId, slots: slots, rounds: [qf, [], []], round: 0, eliminated: false, champion: null, sim: null };
+      var r16 = [];
+      for (var i = 0; i < slots.length / 2; i++) r16.push(T.newMatch(slots[i * 2], slots[i * 2 + 1]));
+      T.state = { user: userId, slots: slots, rounds: [r16, [], [], []], round: 0, eliminated: false, champion: null, sim: null };
       return T.state;
     },
 
@@ -71,7 +74,7 @@
     advance: function () {
       var S = T.state, r = S.rounds[S.round];
       if (!r.every(function (m) { return !!m.winner; })) return false;
-      if (S.round === 2) { S.champion = r[0].winner; return true; }
+      if (S.round === LAST) { S.champion = r[0].winner; return true; }
       var nx = [];
       for (var i = 0; i < r.length; i += 2) nx.push(T.newMatch(r[i].winner, r[i + 1].winner));
       S.rounds[S.round + 1] = nx;
@@ -174,46 +177,53 @@
   };
 
   // ------------------------------------------------------------- bracket view
-  var BW = 66, BH = 23;
-  // Each QF match is one box (two team rows). Left side: QF0 at y 30, QF1 at y 98 (gap for the SF joint);
-  // right side mirrors it. SF boxes sit between, the final in the centre.
+  // Two-sided bracket, six columns of 56-wide boxes: round of 16 and quarter-finals on each side, the two semi-finals
+  // side by side in the middle under the trophy, the final below them.
+  var BW = 56, BH = 21, GAP = 8, X0 = 4;
+  function colX(c) { return X0 + c * (BW + GAP); }
+  var R16Y = [32, 60, 88, 116], QFY = [46, 102];
   var BOX = {
-    0: [{ x: 4, y: 34 }, { x: 4, y: 110 }, { x: VW - 4 - BW, y: 34 }, { x: VW - 4 - BW, y: 110 }],
-    1: [{ x: 76, y: 72 }, { x: VW - 76 - BW, y: 72 }],
-    2: [{ x: (VW - BW) / 2, y: 98 }]
+    0: [0, 1, 2, 3].map(function (i) { return { x: colX(0), y: R16Y[i] }; }).concat([0, 1, 2, 3].map(function (i) { return { x: colX(5), y: R16Y[i] }; })),
+    1: [{ x: colX(1), y: QFY[0] }, { x: colX(1), y: QFY[1] }, { x: colX(4), y: QFY[0] }, { x: colX(4), y: QFY[1] }],
+    2: [{ x: colX(2), y: 74 }, { x: colX(3), y: 74 }],
+    3: [{ x: (VW - BW) / 2, y: 114 }]
   };
 
-  function teamRow(id, x, y, score, state, isUser) {
-    var S = T.state, td = SKL.teamById(id);
+  function teamRow(id, x, y, score, state, isUser, pkWin) {
+    var td = SKL.teamById(id);
     if (!td) { R.text('?', x + 12, y, '#606080', { shadow: false }); return; }
     var dim = state === 'lost';
     UI.flag(id, x + 3, y - 0.5, 11, 7.5);
     if (dim) R.rect(x + 2.5, y - 1, 12, 8.5, 'rgba(10,14,40,0.55)');        // knocked out: the flag fades
     R.text(id, x + 17, y, dim ? '#707088' : isUser ? '#ffff80' : '#ffffff');
-    if (score != null) R.text(score, x + BW - 4, y, dim ? '#707088' : state === 'won' ? '#ffff60' : '#ffffff', { align: 'right' });
+    if (pkWin) R.text('P', x + 37, y, '#60e0ff');                            // won on penalties
+    if (score != null) R.text(score, x + BW - 2, y, dim ? '#707088' : state === 'won' ? '#ffff60' : '#ffffff', { align: 'right' });
   }
 
   function matchBox(mt, x, y, live) {
     var S = T.state, userIn = mt && (mt.a === S.user || mt.b === S.user);
     var border = userIn ? '#ffff40' : live ? '#a0a0ff' : '#606080';
     R.box(x, y, BW, BH, live ? '#203070' : '#141c40', border);
-    if (!mt) { R.text('?', x + BW / 2, y + 8, '#606080', { align: 'center', shadow: false }); return; }
+    if (!mt) { R.text('?', x + BW / 2, y + 7, '#606080', { align: 'center', shadow: false }); return; }
     var r = mt.res, sa = null, sb = null;
-    if (r) {
-      sa = String(r.homeScore) + (r.pk ? '(' + r.pk[0] + ')' : '');
-      sb = String(r.awayScore) + (r.pk ? '(' + r.pk[1] + ')' : '');
-    }
-    teamRow(mt.a, x, y + 4, sa, mt.winner ? (mt.winner === mt.a ? 'won' : 'lost') : null, mt.a === S.user);
-    teamRow(mt.b, x, y + 13, sb, mt.winner ? (mt.winner === mt.b ? 'won' : 'lost') : null, mt.b === S.user);
+    if (r) { sa = String(r.homeScore); sb = String(r.awayScore); }
+    var pk = r && r.pk;
+    teamRow(mt.a, x, y + 3, sa, mt.winner ? (mt.winner === mt.a ? 'won' : 'lost') : null, mt.a === S.user, pk && mt.winner === mt.a);
+    teamRow(mt.b, x, y + 12, sb, mt.winner ? (mt.winner === mt.b ? 'won' : 'lost') : null, mt.b === S.user, pk && mt.winner === mt.b);
   }
 
   function lineH(x0, x1, y, c) { R.rect(Math.min(x0, x1), y, Math.abs(x1 - x0) + 1, 1, c); }
   function lineV(x, y0, y1, c) { R.rect(x, Math.min(y0, y1), 1, Math.abs(y1 - y0) + 1, c); }
-  // join two boxes (from: QF/SF pair) into the next box
+  // join a pair of boxes into the next box (to the right on the left side, to the left on the right side)
   function joint(a, b, to, left, c) {
     var ax = left ? a.x + BW : a.x - 1, tx = left ? to.x - 1 : to.x + BW, mx = Math.round((ax + tx) / 2);
     var ay = a.y + BH / 2 | 0, by = b.y + BH / 2 | 0, ty = to.y + BH / 2 | 0;
     lineH(ax, mx, ay, c); lineH(ax, mx, by, c); lineV(mx, ay, by, c); lineH(mx, tx, ty, c);
+  }
+  // a semi-final drops into the side of the final below it
+  function dropJoint(sf, fin, left, c) {
+    var sx = left ? sf.x + 12 : sf.x + BW - 13, fy = fin.y + BH / 2 | 0;
+    lineV(sx, sf.y + BH, fy, c); lineH(sx, left ? fin.x - 1 : fin.x + BW, fy, c);
   }
 
   // A gold cup drawn with rectangles.
@@ -338,24 +348,31 @@
       if (this.view === 'scorers') { this.renderScorers(ctx); return; }
       UI.background(ctx, 'rgba(0,0,30,0.6)');
       UI.title('SKL CUP', 6);
-      R.text('QUARTER-FINALS', 4, 24, '#a0a0c0', { shadow: false });
-      R.text('QUARTER-FINALS', VW - 4, 24, '#a0a0c0', { align: 'right', shadow: false });
+      var hc = '#a0a0c0', hy = 23;
+      [[0, 'LAST 16'], [1, 'QUARTERS'], [4, 'QUARTERS'], [5, 'LAST 16']].forEach(function (h) {
+        R.text(h[1], colX(h[0]) + BW / 2, hy, S.round === (h[1] === 'LAST 16' ? 0 : 1) && !S.champion ? '#ffffff' : hc, { align: 'center', shadow: false });
+      });
       var line = '#8090c0';
-      joint(BOX[0][0], BOX[0][1], BOX[1][0], true, line);
-      joint(BOX[0][2], BOX[0][3], BOX[1][1], false, line);
-      joint(BOX[1][0], BOX[1][0], BOX[2][0], true, line);
-      joint(BOX[1][1], BOX[1][1], BOX[2][0], false, line);
+      for (var j = 0; j < 4; j++) joint(BOX[0][j * 2], BOX[0][j * 2 + 1], BOX[1][j], j < 2, line);
+      joint(BOX[1][0], BOX[1][1], BOX[2][0], true, line);
+      joint(BOX[1][2], BOX[1][3], BOX[2][1], false, line);
+      dropJoint(BOX[2][0], BOX[3][0], true, line);
+      dropJoint(BOX[2][1], BOX[3][0], false, line);
       var live = S.sim && S.sim.cur ? S.sim.cur.mt : (T.userMatch() || null);
-      for (var rd = 0; rd < 3; rd++) {
+      for (var rd = 0; rd <= LAST; rd++) {
         for (var i = 0; i < BOX[rd].length; i++) {
           var mt = S.rounds[rd][i] || null;
           matchBox(mt, BOX[rd][i].x, BOX[rd][i].y, mt && mt === live);
         }
       }
-      R.text('SEMI-FINAL', BOX[1][0].x + BW / 2, BOX[1][0].y - 9, '#a0a0c0', { align: 'center', shadow: false });
-      R.text('SEMI-FINAL', BOX[1][1].x + BW / 2, BOX[1][1].y - 9, '#a0a0c0', { align: 'center', shadow: false });
-      R.text('FINAL', VW / 2, BOX[2][0].y - 9, '#ffe060', { align: 'center', shadow: false });
-      trophy(VW / 2, 50, t);
+      R.text('SEMI-FINALS', VW / 2, BOX[2][0].y - 9, S.round === 2 && !S.champion ? '#ffffff' : hc, { align: 'center', shadow: false });
+      R.text('FINAL', VW / 2, BOX[3][0].y - 9, '#ffe060', { align: 'center', shadow: false });
+      var anyPk = S.rounds.some(function (r) { return r.some(function (m) { return m.res && m.res.pk; }); });
+      if (anyPk) {                                      // legend for the cyan P
+        R.text('P', VW / 2 - 56, 140, '#60e0ff', { shadow: false });
+        R.text('= WON ON PENALTIES', VW / 2 - 48, 140, '#8088a8', { shadow: false });
+      }
+      trophy(VW / 2, 30, t);
 
       // bottom panel
       var py = 150;
@@ -389,8 +406,8 @@
           R.text(rn + ': ' + SKL.teamById(um.a).name + ' VS ' + SKL.teamById(um.b).name, VW / 2, py + 4, '#ffffff', { align: 'center' });
           R.text(SKL.PITCHES[um.pitch].name + ' / ' + um.weather, VW / 2, py + 14, '#c0e0ff', { align: 'center' });
         } else {
-          R.text(S.eliminated ? SKL.teamById(S.user).name + ' ARE OUT' : rn + 'S', VW / 2, py + 4, S.eliminated ? '#ff8080' : '#ffffff', { align: 'center' });
-          R.text('CONTINUE TO PLAY THE ' + rn + (S.round < 2 ? 'S' : ''), VW / 2, py + 14, '#c0c0c0', { align: 'center' });
+          R.text(S.eliminated ? SKL.teamById(S.user).name + ' ARE OUT' : ROUND_PLURAL[S.round], VW / 2, py + 4, S.eliminated ? '#ff8080' : '#ffffff', { align: 'center' });
+          R.text('CONTINUE TO PLAY THE ' + ROUND_PLURAL[S.round], VW / 2, py + 14, '#c0c0c0', { align: 'center' });
         }
         this.menu.draw(VW / 2, py + (UI.touch() ? 34 : 28), 11);
       }

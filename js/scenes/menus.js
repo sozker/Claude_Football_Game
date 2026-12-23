@@ -395,7 +395,7 @@
       UI.background(ctx);
       UI.title('START GAME', 22);
       this.menu.draw(VW / 2, 74, 17);
-      R.text('TOURNAMENT: 8 TEAMS, KNOCKOUT, ONE CUP', VW / 2, 150, '#a0a0c0', { align: 'center' });
+      R.text('TOURNAMENT: 16 TEAMS, KNOCKOUT, ONE CUP', VW / 2, 150, '#a0a0c0', { align: 'center' });
       R.text('SINGLE MATCH: ANY TWO TEAMS', VW / 2, 162, '#a0a0c0', { align: 'center' });
       UI.hint('ARROWS: CHOOSE   S: OK   A / ESC: BACK', 'TAP TO CHOOSE');
     }
@@ -472,15 +472,16 @@
     render: function (ctx) {
       UI.background(ctx);
       var cpu = SKL.session.mode === 'CPU', cup = !!SKL.session.tournament;
-      var heads = cup ? ['YOUR TEAM', '7 RIVALS'] : cpu ? ['HOME TEAM', 'AWAY TEAM'] : ['YOUR TEAM', 'OPPONENT'];
+      var heads = cup ? ['YOUR TEAM', 'RIVALS'] : cpu ? ['HOME TEAM', 'AWAY TEAM'] : ['YOUR TEAM', 'OPPONENT'];
       UI.title(this.step === 0 ? 'CHOOSE ' + heads[0] : 'CHOOSE ' + heads[1], 8);
-      if (cup) {                                         // the other seven teams, drawn at random after you choose
+      if (cup) {                                         // the rivals, drawn at random after you choose
         var mine = SKL.TEAMS[this.idx[0]];
         R.box(VW - 176, 32, 160, 160, '#141c40', '#606080');
         var pool = SKL.TEAMS.filter(function (tm) { return tm !== mine; });
         var cols = pool.length > 12 ? 2 : 1, rows = Math.ceil(pool.length / cols);   // two columns of short names past 12 rivals
         var rowH = Math.min(16, 110 / Math.max(1, rows - 1));
-        R.text(pool.length > 7 ? '7 OF THESE ' + pool.length : '7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
+        var need = SKL.Tournament.SIZE - 1;
+        R.text(pool.length > need ? need + ' OF THESE ' + pool.length : need + ' RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
         pool.forEach(function (tm, i) {
           var c = Math.floor(i / rows), ry = 54 + (i % rows) * rowH, ovr = SKL.teamRating(tm).ovr;
           if (cols === 1) {

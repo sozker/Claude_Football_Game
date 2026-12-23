@@ -258,13 +258,14 @@
       out.tournament = { runs: [], bad: 0, pitch: {}, weather: {} };
       for (var tr = 0; tr < 3; tr++) {
         var TS = SKL.Tournament.create('JPN');
-        SKL.Tournament.simRoundsSync(3);
-        var all = TS.rounds[0].concat(TS.rounds[1], TS.rounds[2]);
+        SKL.Tournament.simRoundsSync(4);
+        var all = TS.rounds[0].concat(TS.rounds[1], TS.rounds[2], TS.rounds[3]), SZ = SKL.Tournament.SIZE;
         var qfIds = TS.rounds[0].reduce(function (a, m) { return a.concat([m.a, m.b]); }, []);
-        var ok = all.length === 7 && all.every(function (m) { return m.winner && (m.winner === m.a || m.winner === m.b) && m.res; }) &&
-          !!TS.champion && TS.champion === TS.rounds[2][0].winner && TS.slots[0] === 'JPN' && TS.rounds[0][0].a === 'JPN' &&
-          qfIds.filter(function (id, i) { return qfIds.indexOf(id) === i; }).length === 8 &&
-          TS.rounds[1].every(function (m, i) { return m.a === TS.rounds[0][i * 2].winner && m.b === TS.rounds[0][i * 2 + 1].winner; });
+        var ok = all.length === SZ - 1 && all.every(function (m) { return m.winner && (m.winner === m.a || m.winner === m.b) && m.res; }) &&
+          !!TS.champion && TS.champion === TS.rounds[3][0].winner && TS.slots[0] === 'JPN' && TS.rounds[0][0].a === 'JPN' &&
+          qfIds.filter(function (id, i) { return qfIds.indexOf(id) === i; }).length === SZ &&
+          [1, 2, 3].every(function (rd) { return TS.rounds[rd].length === SZ >> (rd + 1) &&
+            TS.rounds[rd].every(function (m, i) { return m.a === TS.rounds[rd - 1][i * 2].winner && m.b === TS.rounds[rd - 1][i * 2 + 1].winner; }); });
         if (!ok) out.tournament.bad++;
         all.forEach(function (m) { out.tournament.pitch[m.pitch] = (out.tournament.pitch[m.pitch] || 0) + 1; out.tournament.weather[m.weather] = (out.tournament.weather[m.weather] || 0) + 1; });
         // top scorers: every goal of the cup counted once (own goals left out), sorted, at most 10
@@ -287,9 +288,9 @@
         SKL.loop.setScene(SKL.scenes.tournament);
         var frames = 0;
         while (st.sim && frames < 5000) { SKL.scenes.tournament.update(); frames++; }
-        var sf = st.rounds[1];
-        out.tournament.flow = { onResult: onResult, frames: frames, round: st.round, sfReady: sf.length === 2 && sf[0].a === 'JPN',
-          nextIsUser: TT.userMatch() === sf[0], menu: SKL.scenes.tournament.menu.items[0].label };
+        var qf = st.rounds[1];
+        out.tournament.flow = { onResult: onResult, frames: frames, round: st.round, qfReady: qf.length === 4 && qf[0].a === 'JPN',
+          nextIsUser: TT.userMatch() === qf[0], menu: SKL.scenes.tournament.menu.items[0].label };
         TT.state = null; SKL.session.tournament = null; SKL.session.onMatchEnd = null;
       })();
       SKL.Tournament.state = null;
