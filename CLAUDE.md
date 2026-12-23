@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -332,3 +332,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   modern boxy tank with a black-and-white cross marking). Keeper super saves RHINEGOLD_GLIDE (ter Stegen), BLACKFOREST_WALL
   (Baumann), new emblem fx 'oak' (oak-leaf wreath with acorns round a black-red-gold disc). Flag `FLAGS.GER`. Signature test:
   ADLER 10 (20 super saves), AUTOBAHN 16, MASSKRUG 16, TANK 17.
+- 2026-12-23 Greece (GRE, 13th team, 12 FM27 pages in `team manual scrap/Greece/`, faces from `images/images.png`; Vlachodimos
+  had no photo, generic look; Mandas's page lacks 6 attributes incl. pace/anticipation/positioning). Captain Tsimikas (my pick).
+  FW = Konstantelias, Karetsas (AMC pages, the sheet says AMC/AMR), Tzolis, Pavlidis; Mantalos AMC on his page but MC on the
+  sheet, kept MF (`pos` override). Kits: home Aegean Blue #125cb8, away Cycladic White #ecf3fa, keeper coral #ff5a5a. Shots:
+  DOLPHIN (Tzolis; z by kKeeper(s, 0): skip, skip, leap), DORIC (Pavlidis), HOPLITE (Konstantelias), SIPHON (Karetsas; ember
+  points in s.embers, opponents crossing one younger than 45 ticks get a 5-tick flinch + slow, once each). Keeper saves
+  OLYMPIAN_GRIP (Mandas), POSEIDON_FISTS (Vlachodimos), new emblem fx 'meander' (Greek-key ring + laurel round a flag disc).
+  Flag `FLAGS.GRE`. Signature test: DOLPHIN 13, DORIC 16, HOPLITE 14, SIPHON 11. The team-select rivals list (12 rows at
+  13 teams, rowH 110/(n-1)) is about full: a 14th team needs two columns there.

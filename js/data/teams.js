@@ -485,6 +485,45 @@ SKL.TEAMS = [
       { name: 'Serge Gnabry', short: 'GNABRY', num: 20, pos: 'FW', stats: { speed: 11, shoot: 12, tackle: 6, pass: 11, strength: 10, stamina: 10 }, traits: { obey: 10, aggro: 7, selfish: 8 }, special: 'ADLER',
         look: { style: 'long', hair: '#1a1410', skin: '#8a5a3a', beard: 'short', expr: 'calm' } }
     ]
+  },
+  {
+    id: 'GRE', name: 'GREECE', shortName: 'GRE',
+    kit: { shirt: '#125cb8', shirtDark: '#0a3a78', shorts: '#0c2a58', socks: '#125cb8',
+           gkShirt: '#ff5a5a', gkDark: '#c02a3a', number: '#ffffff', hud: '#80b8f0',
+           emblem: 'disc', emblemColor: '#ffffff', cuff: '#ffffff', stripe: '#ffffff', sockBand: '#ffffff' },
+    away: { shirt: '#ecf3fa', shirtDark: '#b8c4d2', shorts: '#dce6f2', socks: '#ecf3fa',
+            gkShirt: '#ff5a5a', gkDark: '#c02a3a', number: '#125cb8', hud: '#f2f7fc',
+            emblem: 'disc', emblemColor: '#125cb8', cuff: '#125cb8', stripe: '#125cb8', sockBand: '#125cb8' },
+    skin: ['#f0c8a8', '#e8c0a0', '#e0b890'],
+    hair: ['#2a1a12', '#3a2418', '#7a5a3a'],
+    defaultFormation: '2-1-2',
+    celebration: 'airplane',
+    players: [
+      { name: 'Odysseas Vlachodimos', short: 'VLACHODIMOS', num: 1, pos: 'GK', stats: { speed: 10, shoot: 11, tackle: 13, pass: 10, strength: 11, stamina: 10 }, traits: { obey: 10, aggro: 7, selfish: 4 }, special: '-', default: true,
+        look: { style: 'short', hair: '#2a1a12', skin: '#e8c0a0', beard: 'stubble', face: {'stub': 0.08}, expr: 'calm' } },
+      { name: 'Konstantinos Mavropanos', short: 'MAVROPANOS', num: 4, pos: 'DF', stats: { speed: 12, shoot: 7, tackle: 11, pass: 10, strength: 13, stamina: 10 }, traits: { obey: 12, aggro: 12, selfish: 8 }, special: 'DRILL', default: true,
+        look: { style: 'quiff', hair: '#3a2418', skin: '#e8c0a0', beard: 'short', expr: 'grin' } },
+      { name: 'Kostas Tsimikas', short: 'TSIMIKAS', num: 21, pos: 'DF', stats: { speed: 12, shoot: 6, tackle: 10, pass: 11, strength: 10, stamina: 11 }, traits: { obey: 12, aggro: 11, selfish: 7 }, special: 'HOP', default: true, captain: true,
+        look: { style: 'receding', hair: '#2a1a12', skin: '#e8c0a0', beard: 'goatee', expr: 'grin' } },
+      { name: 'Christos Zafeiris', short: 'ZAFEIRIS', num: 8, pos: 'MF', stats: { speed: 10, shoot: 9, tackle: 7, pass: 12, strength: 9, stamina: 11 }, traits: { obey: 13, aggro: 9, selfish: 7 }, special: 'PHOENIX', default: true,
+        look: { style: 'wavy', hair: '#6a4a30', skin: '#e8c0a0', beard: 'short', beardColor: '#6a4a30', expr: 'smile' } },
+      { name: 'Vangelis Pavlidis', short: 'PAVLIDIS', num: 9, pos: 'FW', stats: { speed: 10, shoot: 11, tackle: 7, pass: 12, strength: 12, stamina: 14 }, traits: { obey: 14, aggro: 9, selfish: 6 }, special: 'DORIC', default: true,
+        look: { style: 'buzz', hair: '#1a1410', skin: '#d0a07a', beard: 'thick', brow: 'thick', expr: 'calm' } },
+      { name: 'Christos Tzolis', short: 'TZOLIS', num: 7, pos: 'FW', stats: { speed: 11, shoot: 11, tackle: 5, pass: 13, strength: 9, stamina: 10 }, traits: { obey: 11, aggro: 9, selfish: 9 }, special: 'DOLPHIN', default: true,
+        look: { style: 'sidepart', hair: '#7a5a3a', skin: '#f0c8a8', expr: 'calm' } },
+      { name: 'Christos Mandas', short: 'MANDAS', num: 12, pos: 'GK', stats: { speed: 11, shoot: 8, tackle: 13, pass: 7, strength: 10, stamina: 10 }, traits: { obey: 11, aggro: 11, selfish: 9 }, special: '-',
+        look: { style: 'short', hair: '#2a1a12', skin: '#e8c0a0', face: {'jaw': 1.0}, expr: 'calm' } },
+      { name: 'Kostas Koulierakis', short: 'KOULIERAKIS', num: 5, pos: 'DF', stats: { speed: 11, shoot: 7, tackle: 12, pass: 10, strength: 12, stamina: 10 }, traits: { obey: 12, aggro: 13, selfish: 6 }, special: 'COMET',
+        look: { style: 'fade', hair: '#1a1410', skin: '#e0b890', beard: 'stubble', brow: 'thick', face: {'stub': 0.12}, expr: 'calm' } },
+      { name: 'Lazaros Rota', short: 'ROTA', num: 2, pos: 'DF', stats: { speed: 12, shoot: 6, tackle: 10, pass: 9, strength: 9, stamina: 13 }, traits: { obey: 12, aggro: 12, selfish: 7 }, special: 'ZIGZAG',
+        look: { style: 'curlytop', hair: '#8a6a48', side: '#6a4a30', skin: '#e8c0a0', expr: 'grin' } },
+      { name: 'Petros Mantalos', short: 'MANTALOS', num: 20, pos: 'MF', stats: { speed: 7, shoot: 9, tackle: 5, pass: 13, strength: 7, stamina: 8 }, traits: { obey: 11, aggro: 9, selfish: 8 }, special: 'SPLIT',
+        look: { style: 'short', hair: '#1a1410', skin: '#e0b890', beard: 'chin', brow: 'thick', expr: 'calm' } },
+      { name: 'Giannis Konstantelias', short: 'KONSTANTELIAS', num: 10, pos: 'FW', stats: { speed: 11, shoot: 10, tackle: 5, pass: 13, strength: 7, stamina: 10 }, traits: { obey: 9, aggro: 6, selfish: 10 }, special: 'HOPLITE',
+        look: { style: 'short', hair: '#b89060', skin: '#f0c8a8', expr: 'smile' } },
+      { name: 'Konstantinos Karetsas', short: 'KARETSAS', num: 11, pos: 'FW', stats: { speed: 11, shoot: 10, tackle: 5, pass: 12, strength: 7, stamina: 9 }, traits: { obey: 10, aggro: 9, selfish: 9 }, special: 'SIPHON',
+        look: { style: 'short', hair: '#7a5a3a', skin: '#f0c8a8', expr: 'calm' } }
+    ]
   }
 ];
 

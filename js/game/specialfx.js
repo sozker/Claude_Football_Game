@@ -2122,6 +2122,136 @@
     }
   };
 
+  // ================================================================ Greece: tesserae mosaic morphs
+  var GR = { cobalt: '#1c58b8', sea: '#40c8c0', pearl: '#f4f6f8', ivory: '#f0e8d4', ochre: '#d8c08a', slate: '#7a8088',
+             bronze: '#c07a30', gold: '#e8c040', obsidian: '#18140f', crimson: '#c01828', brass: '#d0a040', amber: '#ff9020', soot: '#2a2420' };
+
+  // ------------------------------------------------------------ AEGEAN DOLPHIN LEAP: a leaping dolphin in cobalt, seafoam and pearl tiles
+  function dolphinDraw(ctx, x, y, d, pitch) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(pitch);
+    ctx.beginPath();                                       // body: rounded melon, short beak, tapering to the tail stock
+    ctx.moveTo(12, 0.6); ctx.lineTo(8.6, 0.2);             // the beak
+    ctx.quadraticCurveTo(8.4, -3.6, 4, -3.4);              // the rounded forehead
+    ctx.quadraticCurveTo(-3, -3.2, -9, -0.5);
+    ctx.lineTo(-9, 0.7); ctx.quadraticCurveTo(-3, 3, 4, 2.6);
+    ctx.quadraticCurveTo(8, 2.2, 8.8, 1.2); ctx.lineTo(12, 1.1); ctx.closePath();
+    tilePath(ctx, GR.cobalt, ['#2a6ad0', GR.sea], 1.4, -10, -4, 23, 8, 7);
+    ctx.beginPath(); ctx.moveTo(11.6, 1); ctx.lineTo(8.6, 1.3); ctx.quadraticCurveTo(3, 2.9, -5, 1.2); ctx.quadraticCurveTo(2, 1.2, 8.6, 0.6); ctx.closePath();
+    ctx.fillStyle = GR.pearl; ctx.fill();                  // pearly belly and lower jaw
+    ctx.beginPath(); ctx.moveTo(1, -3.2); ctx.quadraticCurveTo(-0.6, -5.6, -3.2, -6); ctx.quadraticCurveTo(-1.8, -4.6, -2.4, -3); ctx.closePath();
+    ctx.fillStyle = '#1448a0'; ctx.fill();                 // a small fin, swept back
+    ctx.beginPath(); ctx.moveTo(-8.6, 0.1); ctx.quadraticCurveTo(-10.5, -0.5, -12.4, -2.4); ctx.quadraticCurveTo(-11.2, 0.1, -12.4, 2.6); ctx.quadraticCurveTo(-10.5, 0.7, -8.6, 0.3); ctx.closePath();
+    ctx.fill();                                            // flukes
+    ctx.beginPath(); ctx.moveTo(3, 1.8); ctx.quadraticCurveTo(1.6, 3.8, 0.4, 4); ctx.lineTo(1.2, 1.9); ctx.closePath(); ctx.fill();   // flipper
+    ctx.fillStyle = GR.obsidian; ctx.fillRect(6.4, -1.2, 0.8, 0.8);   // eye
+    ctx.fillStyle = GR.pearl; ctx.fillRect(6.6, -1.2, 0.3, 0.3);
+    ctx.strokeStyle = '#0c3070'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(8.8, 0.7); ctx.quadraticCurveTo(7.6, 1.1, 6.8, 0.5); ctx.stroke();   // the smile line
+    ctx.restore();
+  }
+  FX.DOLPHIN = {
+    zoom: 2.3, tint: '#d0f4ff', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: b.z, vx: -s.dir * 0.3, vy: U.rand(-0.3, 0.3), vz: -0.2,
+        life: 10, float: true, fade: true, size: 1.2, star: true, color: U.chance(0.5) ? '#ffffff' : '#80e0f0' });   // drips
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [GR.cobalt, GR.sea, GR.pearl]); return; }
+      var vz = b.z - (s.lastZ === undefined ? b.z : s.lastZ); s.lastZ = b.z;
+      dolphinDraw(ctx, sx, sy, s.dir, U.clamp(-vz * 0.35, -0.6, 0.6));   // nose up on the rise, down on the fall
+    }
+  };
+
+  // ------------------------------------------------------------ DORIC COLUMN RAM: a fluted marble column drum with Greek-key bands
+  function doricDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y + 2);
+    var W = 4.6, top = -11, bot = 6;                       // an upright fluted shaft with a capital
+    var gr = ctx.createLinearGradient(-W, 0, W, 0); gr.addColorStop(0, '#c8bca0'); gr.addColorStop(0.45, '#fbf6ea'); gr.addColorStop(1, '#b8ac90');
+    ctx.fillStyle = gr; ctx.fillRect(-W, top + 2.6, 2 * W, bot - top - 2.6);
+    ctx.fillStyle = 'rgba(110,96,70,0.5)';                 // the fluting
+    for (var f = -3; f <= 3; f++) ctx.fillRect(f * 1.3 - 0.2, top + 3, 0.4, bot - top - 3.4);
+    ctx.fillStyle = GR.slate; ctx.fillRect(-W, -1.2, 2 * W, 1.8);   // a Greek-key band round the drum
+    ctx.fillStyle = GR.ivory;
+    for (var k = -W; k < W - 0.6; k += 2) { ctx.fillRect(k + 0.3, -0.9, 1.3, 0.3); ctx.fillRect(k + 1.3, -0.9, 0.3, 1.2); ctx.fillRect(k + 0.6, -0.0, 1, 0.3); }
+    ctx.beginPath(); ctx.moveTo(-W, top + 2.6); ctx.quadraticCurveTo(-W - 1.4, top + 1.6, -W - 1.6, top + 1); ctx.lineTo(W + 1.6, top + 1); ctx.quadraticCurveTo(W + 1.4, top + 1.6, W, top + 2.6); ctx.closePath();
+    ctx.fillStyle = '#ece2cc'; ctx.fill();                 // the echinus
+    ctx.fillStyle = '#f4ecd8'; ctx.fillRect(-W - 2, top - 0.6, 2 * W + 4, 1.8);   // the abacus slab
+    ctx.fillStyle = '#d8ccb0'; ctx.fillRect(-W - 1, bot - 0.6, 2 * W + 2, 1);       // the base
+    ctx.strokeStyle = 'rgba(70,60,40,0.6)'; ctx.lineWidth = 0.25; ctx.strokeRect(-W - 2, top - 0.6, 2 * W + 4, 1.8);
+    ctx.restore();
+  }
+  FX.DORIC = {
+    zoom: 2.2, tint: '#fff8e8', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * U.rand(4, 10), y: b.y + U.rand(-4, 4), z: 0.5, vx: U.rand(-0.5, 0.5) - s.dir * 0.3, vy: U.rand(-0.5, 0.5), vz: U.rand(0.5, 1.2),
+        life: 14, size: 2, float: true, fade: true, color: U.chance(0.8) ? '#e8e0d0' : '#ffd040' });   // marble dust, laurel sparks
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [GR.ivory, GR.ochre, GR.slate]); return; }
+      doricDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ HOPLITE SHIELD PHALANX: a round bronze aspis with a lambda and a spear glint
+  function hopliteDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+    ctx.fillStyle = '#e0e0e8'; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(8.6, -1); ctx.lineTo(8.6, 1); ctx.closePath(); ctx.fill();   // spear tip
+    ctx.fillStyle = '#8a6a30'; ctx.fillRect(5, -0.35, 3.8, 0.7);
+    ctx.scale(0.62, 1);                                    // the round shield, seen a little side-on
+    ellPath(ctx, 0, 0, 8, 8); ctx.fillStyle = GR.obsidian; ctx.fill();
+    ellPath(ctx, 0, 0, 7.4, 7.4); tilePath(ctx, GR.bronze, ['#d08a3a', GR.gold], 1.4, -8, -8, 16, 16, 5);   // hammered bronze
+    ctx.save(); ellPath(ctx, 0, 0, 7.4, 7.4); ctx.clip();  // the key border in gold
+    ctx.strokeStyle = GR.gold; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 0, 6.3, 0, 7); ctx.stroke();
+    for (var k = 0; k < 12; k++) { var a = k * Math.PI / 6; ctx.fillStyle = GR.obsidian; ctx.fillRect(Math.cos(a) * 6.3 - 0.3, Math.sin(a) * 6.3 - 0.3, 0.6, 0.6); }
+    ctx.restore();
+    ctx.strokeStyle = GR.crimson; ctx.lineWidth = 1.6; ctx.lineJoin = 'miter';   // the crimson lambda
+    ctx.beginPath(); ctx.moveTo(-3.2, 3.6); ctx.lineTo(0, -3.8); ctx.lineTo(3.2, 3.6); ctx.stroke();
+    var gl = (t % 30) / 30;                                // a telegraphed glint sweeping across
+    ctx.globalAlpha = 0.6; ctx.fillStyle = '#ffffff'; ctx.fillRect(-7 + gl * 14, -6, 1, 12); ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  FX.HOPLITE = {
+    zoom: 2.2, tint: '#ffe0b0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.3, vy: 0, vz: 0,
+        life: 8, float: true, fade: true, size: 1.2, star: true, color: '#ffe080' });   // bronze glints
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [GR.bronze, GR.gold, GR.obsidian, GR.crimson]); return; }
+      hopliteDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ GREEK FIRE SIPHON: a brass flame-nozzle in crimson, amber and soot tiles
+  function siphonDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+    var fl = 1 + 0.15 * Math.sin(t * 1.3);                 // the jet of liquid fire out of the mouth
+    ctx.beginPath(); ctx.moveTo(6, -1.6); ctx.quadraticCurveTo(10 + 3 * fl, -2.4, 14 * fl, 0); ctx.quadraticCurveTo(10 + 3 * fl, 2.4, 6, 1.6); ctx.closePath();
+    ctx.fillStyle = GR.amber; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(6, -0.8); ctx.quadraticCurveTo(9, -1, 11 * fl, 0); ctx.quadraticCurveTo(9, 1, 6, 0.8); ctx.closePath();
+    ctx.fillStyle = '#fff0a0'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-7, -2.4); ctx.lineTo(3, -1.8); ctx.lineTo(6.4, -2.6); ctx.lineTo(6.4, 2.6); ctx.lineTo(3, 1.8); ctx.lineTo(-7, 2.4); ctx.closePath();
+    tilePath(ctx, GR.crimson, [GR.soot, '#e05020'], 1.2, -8, -3, 15, 6, 9);   // the tiled tube
+    ctx.fillStyle = GR.brass; ctx.fillRect(-7.6, -2.8, 1.2, 5.6); ctx.fillRect(-2, -2.3, 0.9, 4.6); ctx.fillRect(2.6, -2, 0.9, 4);   // brass bands
+    ctx.fillRect(5.6, -2.8, 1, 5.6);                       // the flared brass mouth
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -1.9, 6, 0.4);
+    ctx.restore();
+  }
+  FX.SIPHON = {
+    zoom: 2.2, tint: '#ffd8a0', hidden: always,
+    update: function (m, b, s) {
+      particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-1, 1), z: b.z + U.rand(0, 2), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.2, 0.2), vz: U.rand(0.1, 0.5),
+        life: 10, float: true, fade: true, size: 1.4, color: U.chance(0.5) ? '#ffd040' : '#ff6010' });   // the gold fire ribbon
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [GR.crimson, GR.amber, GR.soot]); return; }
+      siphonDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

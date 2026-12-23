@@ -289,6 +289,29 @@ TEAMS = {
    'Jamal Musiala': ('MUSIALA', 10, L('fade', '#1a1410', '#c0905e', expr='calm'), 'AUTOBAHN'),
    'Serge Gnabry': ('GNABRY', 20, L('long', '#1a1410', '#8a5a3a', beard='short', expr='calm'), 'ADLER'),
    'Kai Havertz': ('HAVERTZ', 7, L('quiff', '#8a6a48', '#e8c0a0', beard='short', beard_color='#7a5a3a', expr='calm'), 'TANK')}},
+ 'GRE': {'folder': 'Greece', 'captain': 'Kostas Tsimikas', 'pos': {'Giannis Konstantelias': 'FW', 'Konstantinos Karetsas': 'FW', 'Petros Mantalos': 'MF'}, 'header': """    id: 'GRE', name: 'GREECE', shortName: 'GRE',
+    kit: { shirt: '#125cb8', shirtDark: '#0a3a78', shorts: '#0c2a58', socks: '#125cb8',
+           gkShirt: '#ff5a5a', gkDark: '#c02a3a', number: '#ffffff', hud: '#80b8f0',
+           emblem: 'disc', emblemColor: '#ffffff', cuff: '#ffffff', stripe: '#ffffff', sockBand: '#ffffff' },
+    away: { shirt: '#ecf3fa', shirtDark: '#b8c4d2', shorts: '#dce6f2', socks: '#ecf3fa',
+            gkShirt: '#ff5a5a', gkDark: '#c02a3a', number: '#125cb8', hud: '#f2f7fc',
+            emblem: 'disc', emblemColor: '#125cb8', cuff: '#125cb8', stripe: '#125cb8', sockBand: '#125cb8' },
+    skin: ['#f0c8a8', '#e8c0a0', '#e0b890'],
+    hair: ['#2a1a12', '#3a2418', '#7a5a3a'],
+    defaultFormation: '2-1-2',
+    celebration: 'airplane',""", 'players': {
+   'Odysseas Vlachodimos': ('VLACHODIMOS', 1, L('short', '#2a1a12', '#e8c0a0', beard='stubble', expr='calm', face={'stub': 0.08})),
+   'Christos Mandas': ('MANDAS', 12, L('short', '#2a1a12', '#e8c0a0', expr='calm', face={'jaw': 1.0})),
+   'Lazaros Rota': ('ROTA', 2, L('curlytop', '#8a6a48', '#e8c0a0', side='#6a4a30', expr='grin')),
+   'Kostas Koulierakis': ('KOULIERAKIS', 5, L('fade', '#1a1410', '#e0b890', beard='stubble', expr='calm', brow='thick', face={'stub': 0.12})),
+   'Konstantinos Mavropanos': ('MAVROPANOS', 4, L('quiff', '#3a2418', '#e8c0a0', beard='short', expr='grin')),
+   'Kostas Tsimikas': ('TSIMIKAS', 21, L('receding', '#2a1a12', '#e8c0a0', beard='goatee', expr='grin')),
+   'Christos Zafeiris': ('ZAFEIRIS', 8, L('wavy', '#6a4a30', '#e8c0a0', beard='short', beard_color='#6a4a30', expr='smile')),
+   'Petros Mantalos': ('MANTALOS', 20, L('short', '#1a1410', '#e0b890', beard='chin', expr='calm', brow='thick')),
+   'Giannis Konstantelias': ('KONSTANTELIAS', 10, L('short', '#b89060', '#f0c8a8', expr='smile'), 'HOPLITE'),
+   'Konstantinos Karetsas': ('KARETSAS', 11, L('short', '#7a5a3a', '#f0c8a8', expr='calm'), 'SIPHON'),
+   'Christos Tzolis': ('TZOLIS', 7, L('sidepart', '#7a5a3a', '#f0c8a8', expr='calm'), 'DOLPHIN'),
+   'Vangelis Pavlidis': ('PAVLIDIS', 9, L('buzz', '#1a1410', '#d0a07a', beard='thick', expr='calm', brow='thick'), 'DORIC')}},
 }
 
 def js(v):
@@ -297,7 +320,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

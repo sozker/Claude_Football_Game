@@ -282,8 +282,8 @@
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2;
       m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
-        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' ? 1 : 2, float: true,
-        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'sparks' });
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'sparks' });
     }
   }
   function smokePuff(m, gk, d) {
@@ -463,6 +463,33 @@
           ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, 7); ctx.strokeStyle = c1; ctx.lineWidth = r * 0.06; ctx.stroke();
         }
         for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.05, Math.sin(a) * r * 0.65, r * 0.1, r * 0.04, a, '#ffffff'); }
+        break;
+      case 'meander':                                   // a Greek-key band in a laurel wreath round a blue-and-white disc
+        for (i = 0; i < 20; i++) {                      // laurel leaves on the outside, gently turning
+          a = i * Math.PI / 10 + t * 0.02; var lr = r0 + r * 0.95;
+          ctx.save(); ctx.translate(Math.cos(a) * lr, Math.sin(a) * lr); ctx.rotate(a + Math.PI / 2 + 0.5);
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.06, r * 0.16, 0, 0, 7); ctx.fillStyle = i % 2 ? '#e8c040' : '#a8901c'; ctx.fill();
+          ctx.restore();
+        }
+        var kr = r0 + r * 0.7, kw = r * 0.16, n8 = 16;  // the key band: a ring of little square spirals
+        ctx.beginPath(); ctx.arc(0, 0, kr + kw * 0.6, 0, 7); ctx.arc(0, 0, kr - kw * 0.6, 0, 7, true); ctx.fillStyle = c2; ctx.fill('evenodd');
+        for (i = 0; i < n8; i++) {
+          a = i * Math.PI * 2 / n8 - t * 0.03;
+          ctx.save(); ctx.translate(Math.cos(a) * kr, Math.sin(a) * kr); ctx.rotate(a + Math.PI / 2);
+          var u = kw * 0.42;
+          ctx.beginPath(); ctx.moveTo(-u * 1.2, u); ctx.lineTo(-u * 1.2, -u); ctx.lineTo(u, -u); ctx.lineTo(u, u * 0.4); ctx.lineTo(-u * 0.4, u * 0.4); ctx.lineTo(-u * 0.4, -u * 0.2);
+          ctx.strokeStyle = c1; ctx.lineWidth = r * 0.03; ctx.stroke();
+          ctx.restore();
+        }
+        if (!ring) {
+          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, 7); ctx.clip();
+          for (var st9 = 0; st9 < 9; st9++) { ctx.fillStyle = st9 % 2 ? '#ffffff' : '#1460c0'; ctx.fillRect(-r, -r * 0.5 + st9 * r / 9, 2 * r, r / 9 + 0.5); }
+          ctx.fillStyle = '#1460c0'; ctx.fillRect(-r * 0.5, -r * 0.5, r * 0.5, r * 0.5);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * 0.5, -r * 0.3, r * 0.5, r * 0.1); ctx.fillRect(-r * 0.3, -r * 0.5, r * 0.1, r * 0.5);
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, 7); ctx.strokeStyle = c1; ctx.lineWidth = r * 0.05; ctx.stroke();
+        }
+        for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.7, r * 0.1, r * 0.04, a, '#ffffff'); }
         break;
       case 'steel':
         ctx.beginPath();

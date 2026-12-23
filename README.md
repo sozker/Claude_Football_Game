@@ -266,6 +266,20 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Tiger Tank Charge** (Havertz): a boxy grey-olive tank with churning tracks; its gun flashes at the arc ("BOOM!").
     The slowest of the four, an armoured ram down the middle: standing tackles bounce off and are shoved aside
     ("CLANK!"); agile defenders who step out of the lane before the box escape. A stop can carry a tired keeper back.
+- Greece's forwards:
+  - **Aegean Dolphin Leap** (Tzolis): a dolphin in cobalt, seafoam and pearl tiles, with diamond spray at each touch.
+    Two low skips just above the turf ("SKIP!"), then a leap over the keeper into the upper corner ("LEAP!"). Slides whiff
+    under it; a keeper who dives for the first skip is stranded; a tall centre-back timing a header at the top of the
+    second skip kills it.
+  - **Doric Column Ram** (Pavlidis): a fluted marble column with a Greek-key band, kicking up marble dust and laurel
+    sparks. The slowest Greek shot, a heavy ram down the middle: standing tackles are bowled aside ("BOWLED!"); an agile
+    defender who sidesteps before the box escapes. A stop can carry a tired keeper back.
+  - **Hoplite Shield Phalanx** (Konstantelias): a round bronze shield with a crimson lambda, a gold key border and a
+    spear glint. A flat drive at mid height down a tight diagonal with a wide hitbox: grazing tackles bounce off the
+    rim ("CLANG!"); a centre-back planted in the lane stops it. A solid parry kicks a lively, high rebound.
+  - **Greek Fire Siphon** (Karetsas): a brass flame-nozzle in crimson and soot tiles, jetting liquid fire. A fast
+    turf-skimmer that leaves a burning trail for about 1.5 s: defenders crossing it flinch and slow ("HOT!"). Slow
+    keepers are beaten under the gloves; a defender stepping into the lane early blocks it.
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -292,7 +306,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (24 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (26 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -348,7 +362,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Twelve teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran and Germany, with FM27 data from player
+- Thirteen teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran, Germany and Greece, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.

@@ -1586,6 +1586,133 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Greece's signature shots (Tzolis, Pavlidis, Konstantelias, Karetsas)
+  // Mosaic morphs in tesserae (drawings in specialfx.js).
+
+  // 1. The Aegean dolphin: two low, rhythmic skips just above the turf, then a final leap over the keeper's dive into
+  //    the upper corner. Slides whiff under it; flank grazes rarely matter. A keeper who dives for the first skip is
+  //    stranded; a tall centre-back timing a standing header at the top of the second skip kills it.
+  SKL.SPECIALS.DOLPHIN = {
+    name: 'AEGEAN DOLPHIN LEAP', speed: 7.0, power: 6, cost: 22, color: '#40c0e0', trail: 'dolphin', blockText: ' HEADS IT AT THE APEX!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.34; },
+    path: function (p, t, side, s) {                   // timed by distance to the goal line: skip, skip, leap
+      var g = kKeeper(s, 0), z;
+      if (g < 0.25) z = 1 + 9 * Math.sin(g / 0.25 * Math.PI);
+      else if (g < 0.52) z = 1 + 13 * Math.sin((g - 0.25) / 0.27 * Math.PI);
+      else { var f = (g - 0.52) / 0.48; z = 1 + 33 * Math.sin(f * Math.PI * 0.62) - (f > 0.8 ? (f - 0.8) * 10 : 0); }   // ends under the bar
+      return { z: Math.max(1, z) };
+    },
+    fly: function (ball, s, match) {
+      var g = kKeeper(s, 0), touch = g >= 0.25 ? (g >= 0.52 ? 2 : 1) : 0;
+      if (touch > (s.skips || 0)) {                     // a breach: spray, and does the keeper go for the low ball?
+        s.skips = touch; textAt(match, ball, touch === 1 ? 'SKIP!' : 'LEAP!', '#a0f0ff');
+        for (var i = 0; i < 8; i++) match.particles.push({ x: ball.x, y: ball.y + U.rand(-2, 2), z: 0.5, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.6, 0.6), vz: U.rand(0.8, 1.8),
+          life: 14, size: 1.5, star: i % 2 === 0, color: i % 2 ? '#ffffff' : '#80e0f0' });   // diamond spray
+        if (touch === 1) {
+          var gk = keeperOf(match, s);
+          if (U.chance(U.clamp(0.3 - (gk.st.tackle - 10) * 0.04, 0.08, 0.42))) { s.committed = true; gk.keeperDive(match, U.sign(s.targetY - gk.y) || 1, 'side', 1); }
+        }
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },     // stranded by the low skip
+    keeperMod: function () { return 0.04; },             // stayed up and read the leap
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide') { match.textPop(p, 'WHIFF!', '#a0f0ff'); return true; }
+      var g = kKeeper(s, 0);
+      if (g > 0.34 && g < 0.46 && p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5 && p.st.strength >= 12 && U.chance(0.6)) return 'block';
+      s.slick = (s.slick || 0) + 1; match.textPop(p, 'SLICK!', '#a0f0ff'); return true;
+    }
+  };
+
+  // 2. The Doric column: the heavyweight ram, the slowest of Greece's shots, dead straight down the spine of the box.
+  //    Standing tackles are bowled aside (~0.35 s); an agile defender who sidesteps before the box escapes. Even a stop
+  //    can carry a tired keeper back half a step and spill into the six-yard box.
+  SKL.SPECIALS.DORIC = {
+    name: 'DORIC COLUMN RAM', speed: 6.6, power: 10, cost: 24, color: '#e8dcc0', trail: 'doric', heavy: true, blockText: ' SIDESTEPS EARLY!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-4, 4); },
+    path: function () { return { z: 4 }; },
+    speedMul: function (s) { return Math.min(1, 0.5 + s.t * 0.025); },
+    hitDefender: function (match, p, ball, s) {
+      if (boxDist(s, ball.x) > 30 && p.st.speed >= 13 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 2) {
+        match.textPop(p, 'SIDESTEP!', '#f4ecd8'); return true;
+      }
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.4); p.vy = side * 2.6; p.flashT = 4;
+      s.bowled = (s.bowled || 0) + 1;
+      match.textPop(p, 'BOWLED!', '#f4ecd8'); match.shake(3);
+      for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: 2, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.3, 1.2),
+        life: 16, float: true, fade: true, size: 2.2, color: i % 3 ? '#e8e0d0' : '#ffd040' });   // marble dust, laurel sparks
+      return true;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) < 4 ? 0.05 : -0.05; },
+    onStop: function (match, gk, ball, D) {
+      if (gk.stamina < gk.maxStamina * 0.5 || U.chance(0.5)) {
+        gk.x += D.goalDir * 3;
+        ball.kick(gk, -D.goalDir * U.rand(1.1, 1.5), U.rand(-0.7, 0.7), 1.2);
+        if (D.s) D.s.carried = true;
+        match.notice('CARRIED BACK!', '#f4ecd8', 60);
+      }
+    }
+  };
+
+  // 3. The hoplite shield: a flat, brisk drive at mid height down a tight diagonal, with a wide round hitbox. Grazing
+  //    tackles bounce off the bronze rim (~0.25 s stumble) and it carries on; a centre-back planted dead in the lane
+  //    stops it cold. Its breadth beats a late one-handed lunge; a solid parry kicks a lively, high rebound into the box.
+  SKL.SPECIALS.HOPLITE = {
+    name: 'HOPLITE SHIELD PHALANX', speed: 7.6, power: 8, cost: 22, color: '#d89a40', trail: 'hoplite', reach: 9, blockText: ' PLANTED IN THE LANE!',
+    aim: function (s) { var far = s.y0 < goalMid() ? 1 : -1; s.targetY = goalMid() + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.32; },
+    path: function () { return { z: 9 }; },
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.4 && Math.abs(p.y - ball.y) < 2;
+      if (planted && U.chance(0.7)) return 'block';
+      p.hurt(match, 7, s.dir * 1.2); p.flashT = 4; s.bounced = (s.bounced || 0) + 1;   // bounced off the rim
+      match.textPop(p, 'CLANG!', '#ffd890');
+      return true;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) > 6 ? -0.15 : 0.05; },   // its breadth beats a late reach
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * U.rand(1.1, 1.5), U.pick([-1, 1]) * U.rand(1, 1.6), 2.8);
+      if (D.s) D.s.ricochet = true;
+      textAt(match, ball, 'RICOCHET!', '#ffd890');
+    }
+  };
+
+  // 4. Greek fire: a fast, turf-skimming flame laser that leaves a narrow ember trail (~1.5 s) along its path.
+  //    Defenders crossing the burning trail flinch and slow. Keepers a beat slow are beaten under their gloves into the
+  //    bottom corner. A defender stepping into the lane early blocks the nozzle before it reaches the box.
+  var FIRE_LIFE = 45;
+  SKL.SPECIALS.SIPHON = {
+    name: 'GREEK FIRE SIPHON', speed: 8.2, power: 6, cost: 22, color: '#ff8020', trail: 'siphon', reach: 5, blockText: ' STEPS IN EARLY!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36; },
+    path: function () { return { z: 1 }; },
+    fly: function (ball, s, match) {
+      s.embers = s.embers || []; s.burnt = s.burnt || {};
+      if (s.t % 2 === 0) {
+        s.embers.push({ x: ball.x, y: ball.y, t: s.t });
+        match.particles.push({ x: ball.x, y: ball.y, z: 0.2, vx: 0, vy: 0, vz: 0, life: FIRE_LIFE, fade: true, float: true, size: 1.6,
+          color: U.chance(0.5) ? '#ffc030' : '#ff6a10' });   // liquid fire that won't go out at once
+      }
+      if (match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p, i) {
+        if (p.isGK || s.burnt[i] || p.isDown() || p.state === 'hurt') return;
+        for (var k = s.embers.length - 1; k >= 0; k--) {
+          var e = s.embers[k]; if (s.t - e.t > FIRE_LIFE) break;
+          if (Math.abs(p.x - e.x) < 3 && Math.abs(p.y - e.y) < 2.5) {
+            s.burnt[i] = true; s.heat = (s.heat || 0) + 1;
+            p.hurt(match, 5, 0); p.vx *= 0.4; p.vy *= 0.4; p.flashT = 4;   // heat flinch
+            match.textPop(p, 'HOT!', '#ffa040'); break;
+          }
+        }
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (boxDist(s, ball.x) > 48 && p.state === 'normal' && Math.abs(p.y - ball.y) < 3 && U.chance(0.6)) return 'block';
+      match.textPop(p, 'SCORCHED!', '#ffa040'); return true;
+    },
+    keeperMod: function (match, gk) { return U.clamp((gk.st.tackle - 15) * 0.04, -0.2, 0); }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

@@ -212,6 +212,11 @@
       c.beginPath(); c.arc(cx + s * 0.6, cy, s * 0.75, -Math.PI * 0.5, Math.PI * 0.5); c.lineTo(cx + s * 0.35, cy + s * 0.6); c.lineTo(cx + s * 0.35, cy - s * 0.6); c.closePath(); c.fill();
     },
     GER: function (c, x, y, w, h) { box(c, x, y, w, h / 3, '#000000'); box(c, x, y + h / 3, w, h / 3, '#dd0000'); box(c, x, y + h * 2 / 3, w, h - h * 2 / 3, '#ffce00'); },
+    GRE: function (c, x, y, w, h) {                      // nine blue and white stripes, a white cross on blue in the corner
+      for (var i = 0; i < 9; i++) box(c, x, y + i * h / 9, w, h / 9 + 0.05, i % 2 ? '#ffffff' : '#0d5eaf');
+      var q = h * 5 / 9; box(c, x, y, q, q, '#0d5eaf');
+      box(c, x, y + q * 0.4, q, q * 0.2, '#ffffff'); box(c, x + q * 0.4, y, q * 0.2, q, '#ffffff');
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }

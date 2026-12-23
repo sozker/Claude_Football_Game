@@ -5,7 +5,7 @@
 //            cyclone (spinning swat out wide), wall (plants, shield stops the ball dead), glide (slow-motion
 //            full-stretch dive, fingertips it wide), header (head-first launch, heads it clear),
 //            blink (vanishes, reappears in the ball's path and catches it)
-//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak
+//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak, meander
 //   color / color2 - effect colours
 //   variant - the second keeper of each kind moves differently: pounce (low dive, rolls with it),
 //            heel (spinning heel kick on the ground), rebound (gate bounces it back out), lance (shoulder-first
@@ -39,7 +39,9 @@
     SHAMSEH_GRIP:  { name: 'SHAMSEH GRIP',      kind: 'grip',    fx: 'shamseh', color: '#e8b830', color2: '#30b8c0' },
     ZAGROS_FISTS:  { name: 'ZAGROS FISTS',      kind: 'fists',   fx: 'shamseh', color: '#30b8c0', color2: '#c02040', variant: 'giant' },
     RHINEGOLD_GLIDE: { name: 'RHINEGOLD GLIDE',  kind: 'glide',   fx: 'oak',   color: '#ffce00', color2: '#3a9a40' },
-    BLACKFOREST_WALL: { name: 'BLACK FOREST WALL', kind: 'wall',  fx: 'oak',   color: '#70d070', color2: '#dd0000' }
+    BLACKFOREST_WALL: { name: 'BLACK FOREST WALL', kind: 'wall',  fx: 'oak',   color: '#70d070', color2: '#dd0000' },
+    OLYMPIAN_GRIP: { name: 'OLYMPIAN LEAP',     kind: 'grip',    fx: 'meander', color: '#ffffff', color2: '#1460c0' },
+    POSEIDON_FISTS: { name: 'POSEIDON FISTS',   kind: 'fists',   fx: 'meander', color: '#60c8f0', color2: '#0c3c80' }
   };
 
   // every keeper in the squads has his own move
@@ -55,7 +57,8 @@
     'Yassine Bounou': 'ATLAS_WALL', 'Alaa Bellaarouch': 'SAHARA_SPIN',
     'Mohamed El Shenawy': 'WINGED_SUN', 'Oufa Shobeir': 'SPHINX_GUARD',
     'Alireza Beiranvand': 'SHAMSEH_GRIP', 'Payam Niazmand': 'ZAGROS_FISTS',
-    'Marc-Andr\u00e9 ter Stegen': 'RHINEGOLD_GLIDE', 'Oliver Baumann': 'BLACKFOREST_WALL'
+    'Marc-Andr\u00e9 ter Stegen': 'RHINEGOLD_GLIDE', 'Oliver Baumann': 'BLACKFOREST_WALL',
+    'Christos Mandas': 'OLYMPIAN_GRIP', 'Odysseas Vlachodimos': 'POSEIDON_FISTS'
   };
 
   // the move for a keeper (outfield players in goal or new keepers get one from their name)
