@@ -404,3 +404,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   Drawing only: update/behind (contrails, shadow lane) and the shot's rules unchanged.
   Then (user) redrawn again as in the photo: seen from below and the side (far wing up and back, short foreshortened near
   wing, tail panel above and below the booms, gear bay, camera ball), `FX.TB2.zoom` 2.5.
+- 2026-12-23 bug fix (user: close-range super shots showed a round image at the keeper): a shot fired within ~35 px of the
+  keeper reached him during its 5-tick morph (`s.t < 5`); the duel / super save freeze the ball and so s.t, and the morph
+  ball stayed on screen the whole time. `FX.drawFront/drawBehind` now draw with s.t = 5 while `m.duel || m.superSave` and
+  restore it (drawing only). Dev: `#special=ID&near=N` fires the demo shot from N px out (default 130), e.g. `near=34&stopTest`.

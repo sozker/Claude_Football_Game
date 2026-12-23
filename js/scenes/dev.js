@@ -176,7 +176,8 @@
     var team = m.teams[0], p = team.captain;
     p.data = Object.create(p.data); p.data.special = id;
     m.state = 'play'; m.banner = null;
-    p.x = team.oppGoalX() - team.attackDir * 130; p.y = SKL.FIELD_H / 2 + 10;
+    var near = parseInt((location.hash.match(/[&#]near=(\d+)/) || [])[1] || '130', 10);   // &near=N: shoot from N px out
+    p.x = team.oppGoalX() - team.attackDir * near; p.y = SKL.FIELD_H / 2 + 10;
     p.facing = team.attackDir;
     m.ball.setOwner(p);
     p.setState('jump'); p.z = 14; p.vz = 0.5;

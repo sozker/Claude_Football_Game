@@ -3101,10 +3101,25 @@
   // called by draw.js for every special in flight (behind the ball / in front of it)
   FX.drawBehind = function (ctx, m, b, fx, sx, sy, camX, ox, oy) {
     SNAP = R.RES || 2;
+    var s = b.special;
+    if (s && s.t < 5 && (m.duel || m.superSave)) {       // frozen while still morphing: draw the finished form (see drawFront)
+      var t0 = s.t; s.t = 5;
+      try { fx.behind(ctx, m, b, sx, sy, camX, ox, oy); } finally { s.t = t0; }
+      return;
+    }
     fx.behind(ctx, m, b, sx, sy, camX, ox, oy);
   };
   FX.drawFront = function (ctx, m, b, fx, sx, sy, camX, ox, oy, zoom) {
-    var s = b.special, z = zoom || fx.zoom || ZOOM;
+    var s = b.special;
+    // A shot fired very close to the keeper can reach him while it is still morphing (its first 5 ticks). A duel or a
+    // super save then freezes the ball and with it s.t, so the morph ball would stay on screen the whole time. Draw the
+    // finished form instead; s.t itself (which the flight path uses) is restored untouched.
+    if (s && s.t < 5 && (m.duel || m.superSave)) {
+      var t0 = s.t; s.t = 5;
+      try { FX.drawFront(ctx, m, b, fx, sx, sy, camX, ox, oy, zoom); } finally { s.t = t0; }
+      return;
+    }
+    var z = zoom || fx.zoom || ZOOM;
     if (!fx.hidden) { SNAP = R.RES || 2; fx.front(ctx, m, b, sx, sy, camX, ox, oy); return; }
     var settled = s.t >= 5;
     stamp(ctx, sx, sy, z, function (c, x, y) { fx.front(c, m, b, x, y, camX, ox, oy); },
