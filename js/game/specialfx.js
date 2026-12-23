@@ -2204,23 +2204,89 @@
     }
   };
 
-  // ------------------------------------------------------------ AUTOBAHN BLITZ: a white disc sign with black diagonal stripes, taillight streaks
+  // ------------------------------------------------------------ AUTOBAHN BLITZ: a sleek German sports sedan flat out, taillight streaks
+  // (a generic design: no maker's badge or grille shape)
+  function sedanWheel(ctx, x, y, r, t) {
+    ellPath(ctx, x, y, r, r); ctx.fillStyle = '#16171b'; ctx.fill();                 // tyre
+    ellPath(ctx, x, y, r * 0.92, r * 0.92); ctx.strokeStyle = '#2c2e34'; ctx.lineWidth = r * 0.12; ctx.stroke();
+    var g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.2, 0, x, y, r * 0.66);
+    g.addColorStop(0, '#f4f6fa'); g.addColorStop(0.7, '#a8aeb8'); g.addColorStop(1, '#5a606a');
+    ellPath(ctx, x, y, r * 0.66, r * 0.66); ctx.fillStyle = g; ctx.fill();            // alloy rim
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t);                                      // five double spokes, spinning
+    ctx.strokeStyle = '#3a3e46'; ctx.lineWidth = r * 0.1;
+    for (var k = 0; k < 5; k++) { ctx.rotate(Math.PI * 2 / 5);
+      ctx.beginPath(); ctx.moveTo(r * 0.14, -r * 0.08); ctx.lineTo(r * 0.6, -r * 0.16); ctx.moveTo(r * 0.14, r * 0.08); ctx.lineTo(r * 0.6, r * 0.16); ctx.stroke(); }
+    ctx.restore();
+    ellPath(ctx, x, y, r * 0.16, r * 0.16); ctx.fillStyle = '#2a2c32'; ctx.fill();     // hub
+    ctx.fillStyle = 'rgba(200,40,30,0.9)'; ctx.fillRect(x - r * 0.5, y + r * 0.1, r * 0.3, r * 0.28);   // brake calliper
+  }
   function autobahnDraw(ctx, x, y, d, over, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
-    var stretch = over ? 1.35 : 1.1;
-    ctx.save(); ctx.scale(stretch, 0.9);                   // the round sign, stretched by speed
-    var rim = ctx.createLinearGradient(-6, -6, 6, 6); rim.addColorStop(0, '#f4f6fa'); rim.addColorStop(0.5, '#8a909a'); rim.addColorStop(1, '#3a3e46');
-    ellPath(ctx, 0, 0, 6, 6); ctx.fillStyle = rim; ctx.fill();   // the pressed metal rim
-    ellPath(ctx, 0, 0, 5.2, 5.2); ctx.save(); ctx.clip();
-    var face = ctx.createLinearGradient(0, -5, 0, 5); face.addColorStop(0, '#ffffff'); face.addColorStop(1, '#d8dce4');
-    ctx.fillStyle = face; ctx.fillRect(-6, -6, 12, 12);   // the reflective white face
-    ctx.rotate(-0.78);                                     // five black diagonal stripes
-    ctx.fillStyle = '#26282e'; for (var k = -2; k <= 2; k++) ctx.fillRect(-7, k * 1.6 - 0.35, 14, 0.7);
+    if (over) ctx.rotate(-0.035);                          // overdrive: the nose lifts as it squats on the rear axle
+    ctx.translate(0, -1.5);
+    var wy = 2.6, wr = 2.4, fx = 6.2, rx = -6.4;
+    ellPath(ctx, 0, wy + wr - 0.2, 11, 1.1); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fill();   // shadow on the turf
+    if (over) {                                            // headlight beams ahead
+      var bg = ctx.createLinearGradient(10, 0, 22, 0); bg.addColorStop(0, 'rgba(230,245,255,0.55)'); bg.addColorStop(1, 'rgba(230,245,255,0)');
+      ctx.beginPath(); ctx.moveTo(10, -0.6); ctx.lineTo(22, -2.6); ctx.lineTo(22, 3.4); ctx.lineTo(10, 0.8); ctx.closePath(); ctx.fillStyle = bg; ctx.fill();
+    }
+    // the body: short boot, fast roofline, long bonnet
+    function body() {
+      ctx.beginPath();
+      ctx.moveTo(-10.6, 2.6);
+      ctx.lineTo(-10.8, 0.4); ctx.quadraticCurveTo(-10.6, -0.9, -9.2, -1.2);           // rear bumper up to the boot
+      ctx.lineTo(-7.4, -1.5);                                                           // boot lid with a small lip
+      ctx.quadraticCurveTo(-5.4, -3.7, -3.0, -4.05);                                     // rear window
+      ctx.lineTo(1.0, -4.15);                                                            // roof
+      ctx.quadraticCurveTo(3.0, -4.0, 5.4, -1.75);                                       // windscreen
+      ctx.quadraticCurveTo(8.2, -1.4, 10.1, -0.8);                                        // long bonnet
+      ctx.quadraticCurveTo(10.9, -0.4, 10.9, 0.8);                                      // nose
+      ctx.lineTo(10.6, 2.6);
+      ctx.lineTo(fx + wr + 0.5, 2.6); ctx.arc(fx, wy, wr + 0.5, 0, Math.PI, true);       // front wheel arch
+      ctx.lineTo(rx + wr + 0.5, 2.6); ctx.arc(rx, wy, wr + 0.5, 0, Math.PI, true);       // rear wheel arch
+      ctx.closePath();
+    }
+    body();
+    var paint = ctx.createLinearGradient(0, -4.2, 0, 2.8);   // deep metallic blue: bright shoulder, dark sills
+    paint.addColorStop(0, '#6aa0ff'); paint.addColorStop(0.28, '#2c64d8'); paint.addColorStop(0.5, '#1a46a8');
+    paint.addColorStop(0.62, '#3a74e0'); paint.addColorStop(1, '#0c2050');
+    ctx.fillStyle = paint; ctx.fill();
+    ctx.save(); body(); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';               // metallic flake
+    for (var f = 0; f < 40; f++) { var px = -10 + ((f * 37) % 21), py = -4.5 + ((f * 13) % 7); ctx.fillRect(px, py, 0.18, 0.18); }
+    var sh = ctx.createLinearGradient(-11, 0, 11, 0);        // a sky reflection sweeping along the side
+    var ph = ((t * 0.07) % 1.6) - 0.3;
+    sh.addColorStop(U.clamp(ph - 0.08, 0, 1), 'rgba(255,255,255,0)'); sh.addColorStop(U.clamp(ph, 0, 1), 'rgba(255,255,255,0.35)');
+    sh.addColorStop(U.clamp(ph + 0.08, 0, 1), 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh; ctx.fillRect(-11, -5, 22, 8);
+    ctx.fillStyle = 'rgba(0,0,20,0.35)'; ctx.fillRect(-11, 1.6, 22, 1.2);             // dark side skirt
     ctx.restore();
-    ctx.restore();
-    glaze(ctx, 0, 0, 6.6, 0.9);
-    var post = ctx.createLinearGradient(-1, 0, 1, 0); post.addColorStop(0, '#f0f2f6'); post.addColorStop(1, '#7a808a');
-    ctx.fillStyle = post; ctx.fillRect(-0.9, 5.3, 1.8, 1.4);   // a silver stub of the post, flicking back
+    ctx.strokeStyle = 'rgba(190,220,255,0.75)'; ctx.lineWidth = 0.22;                    // the shoulder line
+    ctx.beginPath(); ctx.moveTo(-9.8, -0.6); ctx.quadraticCurveTo(0, -1.25, 9.8, -0.4); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,10,40,0.6)'; ctx.lineWidth = 0.16;                          // door shut lines
+    ctx.beginPath(); ctx.moveTo(-1.2, -1.7); ctx.lineTo(-1.4, 2.4); ctx.moveTo(4.0, -1.7); ctx.quadraticCurveTo(4.2, 0.6, 3.6, 2.4); ctx.stroke();
+    ctx.fillStyle = '#c8d0dc'; ctx.fillRect(-3.4, -0.5, 0.9, 0.25); ctx.fillRect(1.8, -0.5, 0.9, 0.25);   // door handles
+    // glasshouse with chrome trim and the B-pillar
+    ctx.beginPath(); ctx.moveTo(-6.5, -1.65); ctx.quadraticCurveTo(-5.0, -3.4, -2.9, -3.65); ctx.lineTo(0.9, -3.7);
+    ctx.quadraticCurveTo(2.6, -3.5, 4.7, -1.85); ctx.closePath();
+    var gl = ctx.createLinearGradient(0, -3.7, 0, -1.6); gl.addColorStop(0, '#8ab4d8'); gl.addColorStop(0.5, '#1c2838'); gl.addColorStop(1, '#0a1018');
+    ctx.fillStyle = gl; ctx.fill();
+    ctx.strokeStyle = '#d8dee8'; ctx.lineWidth = 0.28; ctx.stroke();
+    ctx.fillStyle = '#0c1424'; ctx.beginPath(); ctx.moveTo(-1.3, -3.7); ctx.lineTo(-0.5, -3.7); ctx.lineTo(-0.7, -1.7); ctx.lineTo(-1.5, -1.7); ctx.fill();   // B-pillar
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 0.3;                       // glass glare
+    ctx.beginPath(); ctx.moveTo(1.9, -3.4); ctx.lineTo(1.0, -2.1); ctx.moveTo(-3.4, -3.4); ctx.lineTo(-4.2, -2.3); ctx.stroke();
+    ctx.fillStyle = '#122a6a'; ctx.beginPath(); ctx.moveTo(4.1, -2.0); ctx.lineTo(5.2, -2.2); ctx.lineTo(5.0, -1.6); ctx.lineTo(4.2, -1.6); ctx.fill();   // wing mirror
+    // lights, intake, exhausts
+    ctx.fillStyle = over ? '#ffffff' : '#e8f4ff';                                         // slim LED headlight
+    ctx.beginPath(); ctx.moveTo(8.6, -0.55); ctx.lineTo(10.6, -0.3); ctx.lineTo(10.4, 0.35); ctx.lineTo(8.9, 0.1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7ad0ff'; ctx.fillRect(9, -0.2, 1.3, 0.14);                          // its blue running-light strip
+    ctx.fillStyle = '#14161c'; ctx.fillRect(9.3, 1.1, 1.5, 0.7);                         // a plain lower air intake
+    ctx.fillStyle = '#ff2a2a'; ctx.beginPath(); ctx.moveTo(-10.7, -0.9); ctx.lineTo(-9.2, -1.15); ctx.lineTo(-9.4, -0.1); ctx.lineTo(-10.75, 0.1); ctx.closePath(); ctx.fill();   // taillight
+    ctx.fillStyle = 'rgba(255,120,120,0.9)'; ctx.fillRect(-10.4, -0.75, 0.9, 0.18);
+    ctx.fillStyle = '#9aa0aa'; ellPath(ctx, -10.3, 2.3, 0.45, 0.3); ctx.fill(); ellPath(ctx, -9.3, 2.35, 0.45, 0.3); ctx.fill();   // twin exhausts
+    if (over && (t & 1)) { ellPath(ctx, -11.4, 2.3, 1, 0.45); ctx.fillStyle = 'rgba(120,180,255,0.85)'; ctx.fill(); }   // exhaust pops
+    sedanWheel(ctx, rx, wy, wr, -t * (over ? 0.9 : 0.6));
+    sedanWheel(ctx, fx, wy, wr, -t * (over ? 0.9 : 0.6) + 1);
     ctx.restore();
   }
   FX.AUTOBAHN = {
@@ -2242,7 +2308,7 @@
     },
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
-      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [DE.white, DE.black, DE.silver]); return; }
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, ['#2c64d8', DE.silver, '#0c2050']); return; }
       autobahnDraw(ctx, sx, sy, s.dir, !!s.overdrive, m.tick);
     }
   };

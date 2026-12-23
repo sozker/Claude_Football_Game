@@ -395,3 +395,6 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `SKL.Env.inPuddle(match, x, y)` exported. Later the same day (user): strikes every 15-30 s of play (`boltT` 450-900 ticks,
   first one too; the timer is not reset at half time), ~6 a half / 11-13 a match; CPU players no longer flee (the `flee` AI
   and `p.ai.flee` are gone), so a strike now knocks out ~3 in the zone + ~1 in puddles (~50 knockdowns a match, ~10 goals).
+- 2026-12-23 (user: "make it a BMW sedan"): AUTOBAHN is drawn as a generic German sports sedan (`autobahnDraw` + `sedanWheel`
+  in specialfx.js: metallic blue, chrome trim, LED lights, spinning alloys; overdrive lifts the nose, beams + exhaust pops).
+  No BMW roundel or kidney grille on purpose (trademarks, the game is public). Drawing only.

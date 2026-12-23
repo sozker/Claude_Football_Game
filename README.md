@@ -257,7 +257,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     gold feather shards. A fast diagonal that climbs over slides and plunges inside the far post ("PLUNGE!"); wingtip
     grazes are a gust flinch. Beats keepers camped centrally or on the near post; one who tracked the wing early, or a
     quick full-back on the far post, gets to it.
-  - **Autobahn Blitz** (Musiala): a white round sign with black diagonal stripes, trailing red and white taillights. A
+  - **Autobahn Blitz** (Musiala): a sleek metallic-blue German sports sedan (no maker badge), trailing red and white taillights. A
     dead-straight laser that hits a second-gear surge halfway ("OVERDRIVE!"); runners beside its lane are tugged aside
     by the slipstream. Keepers who go on the first speed are a beat late; a centre-back planted in the lane kills it.
   - **Masskrug Slam** (Wirtz): a dimpled glass beer stein with a foaming head. A heavy lob that climbs over everyone,
