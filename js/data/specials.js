@@ -1713,6 +1713,136 @@ SKL.SPECIALS = {
     keeperMod: function (match, gk) { return U.clamp((gk.st.tackle - 15) * 0.04, -0.2, 0); }
   };
 
+
+  // ---------------------------------------------------------------- Portugal's signature shots (Ramos, Bruno, Guedes, Trincão)
+  // Azulejo-tile mosaic morphs (drawings in specialfx.js).
+
+  // 1. The Iberian wolf: a ground-hugging pack ram straight down the spine of the box, with a moderate start and no
+  //    curve. Standing tackles are shoved aside (~0.35 s); an early sidestepper escapes, and a strong defender covering
+  //    the line, or a braced keeper, absorbs it. A stop carries a tired keeper back and spills into the six-yard box.
+  SKL.SPECIALS.IBWOLF = {
+    name: 'IBERIAN WOLF PROWL', speed: 7.0, power: 9, cost: 24, color: '#4a70c0', trail: 'ibwolf', heavy: true, blockText: ' ABSORBS THE WOLF!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-4, 4); },
+    path: function () { return { z: 3 }; },
+    speedMul: function (s) { return Math.min(1, 0.62 + s.t * 0.03); },   // a moderate start
+    hitDefender: function (match, p, ball, s) {
+      if (p.st.speed >= 13 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 3) { match.textPop(p, 'SIDESTEP!', '#c0d0ff'); return true; }
+      if (boxDist(s, ball.x) < 22 && p.st.strength >= 13 && U.chance(0.5)) return 'block';
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.4); p.vy = side * 2.6; p.flashT = 4;
+      s.prowled = (s.prowled || 0) + 1;
+      match.textPop(p, 'SHOVED!', '#c0d0ff'); match.shake(3);
+      for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: 4, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.3, 1.4),
+        life: 16, float: true, fade: true, size: 2, color: i % 2 ? '#e8eef8' : '#4a70c0' });   // mist and blue ceramic dust
+      return true;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) < 4 && gk.st.strength >= 13 ? 0.1 : -0.05; },
+    onStop: function (match, gk, ball, D) {
+      if (gk.stamina < gk.maxStamina * 0.5 || U.chance(0.5)) {
+        gk.x += D.goalDir * 3;
+        ball.kick(gk, -D.goalDir * U.rand(1.1, 1.6), U.rand(-0.8, 0.8), 1.3);
+        if (D.s) D.s.carried = true;
+        match.notice('HEAVY SPILL!', '#c0d0ff', 60);
+      }
+    }
+  };
+
+  // 2. The Barcelos rooster: a steep lob that climbs over presses and walls (crowing at the top), hangs, then drops
+  //    inside the far corner under the bar; the landing pulse makes defenders underneath flinch (~0.2 s). Punishes a
+  //    keeper off his line; an awkward tip pops into the six-yard box. A fast full-back can head it off the line.
+  SKL.SPECIALS.GALO = {
+    name: 'GALO CROW LOB', speed: 6.4, power: 6, cost: 22, color: '#e8b020', trail: 'galo', blockText: ' HEADS IT OFF THE LINE!',
+    aim: function (s) { var far = s.y0 < goalMid() ? 1 : -1; s.targetY = goalMid() + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36; },
+    path: function (p, t, side, s) {
+      var g = kKeeper(s, 0);
+      var z = g < 0.42 ? 4 + 46 * Math.sin(g / 0.42 * Math.PI / 2) : g < 0.62 ? 50 : 50 - 38 * snap01((g - 0.62) / 0.33);
+      return { z: Math.max(8, z) };
+    },
+    speedMul: function (s) { var g = kKeeper(s, 0); return g > 0.4 && g < 0.64 ? 0.68 : 1; },
+    fly: function (ball, s, match) {
+      var g = kKeeper(s, 0);
+      if (!s.crowed && g >= 0.42) { s.crowed = true; textAt(match, ball, 'COCK-A-DOODLE!', '#ffd860');
+        match.particles.push({ blast: true, float: true, x: ball.x, y: ball.y, z: ball.z, r0: 3, r1: 16, life: 14, color: '#ffd860' }); }
+      if (s.landed || g < 0.9) return;
+      s.landed = true;
+      if (match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p) {
+        if (p.isGK || p.isDown() || p.state === 'hurt') return;
+        if (U.dist(p.x, p.y, ball.x, ball.y) > 14) return;
+        p.hurt(match, 6, 0); p.flashT = 4; s.pulsed = (s.pulsed || 0) + 1; match.textPop(p, 'PULSE!', '#ffd860');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (kKeeper(s, 0) < 0.62) { match.textPop(p, 'OVER!', '#ffe090'); return true; }
+      if (p.st.speed >= 14 && Math.abs(p.x - goalLine(s)) < 40 && U.chance(0.5)) return 'block';
+      match.textPop(p, 'FLINCH!', '#ffe090'); return true;
+    },
+    keeperMod: function (match, gk, s) { return Math.abs(gk.x - goalLine(s)) > 14 ? -0.15 : 0.05; },   // rushed off his line
+    onStop: function (match, gk, ball, D) {             // an awkward backpedalling tip, straight back into the six-yard box
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 0.9), U.rand(-0.6, 0.6), 2.8);
+      if (D.s) D.s.tipped = true;
+    }
+  };
+
+  // 3. The azulejo star: a spinning tile medallion at waist-to-chest height with a slight drift. Late edge contacts shear
+  //    off tiles (a clack) and it keeps going; only a defender planted in the core lane stops it. Stops and woodwork send
+  //    it off on crisp geometric angles. A patient keeper holding the centre reads it; one who dives early is beaten.
+  SKL.SPECIALS.AZULEJO = {
+    name: 'AZULEJO STAR DISC', speed: 7.4, power: 7, cost: 22, color: '#3060d0', trail: 'azulejo', reach: 12,
+    aim: function (s) { s.drift = U.pick([-1, 1]); },
+    path: function (p, t, side, s) { return { dy: Math.sin(p * Math.PI) * 6 * s.drift, z: 12 }; },
+    hitDefender: function (match, p, ball, s) {
+      var core = Math.abs(p.y - ball.y) < 2.5 && p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5;
+      if (core && U.chance(0.6)) return 'block';
+      s.chipped = (s.chipped || 0) + 1;
+      p.hurt(match, 5, s.dir * 0.3); p.flashT = 3; match.hitStop(2);
+      match.textPop(p, 'CLACK!', '#a0c0ff');
+      for (var i = 0; i < 6; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.4, 1.6),
+        life: 14, size: 1.5, color: i % 2 ? '#2848b0' : '#f4f6f8' });   // blue-and-white chips
+      return true;
+    },
+    keeperMod: function (match, gk) {
+      if (gk.dive > 0 || gk.state === 'dive') return -0.1;
+      return Math.abs(gk.y - match.ball.y) < 5 ? 0.15 : 0;
+    },
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * 1.9, U.pick([-1, 1]) * 1.9, 1.0);
+      if (D.s) D.s.geoBounce = true;
+      textAt(match, ball, 'RICOCHET!', '#a0c0ff');
+    }
+  };
+
+  // 4. The espada preta: a fast, flat diagonal from the wing that snaps inward past the spot toward the inside corner.
+  //    Threads tight gaps; grazing tackles get caught in the guard rings for a brief stumble (~0.25 s) without stalling
+  //    it. A keeper who dives early for the first line is beaten; a calm one holding the centre smothers it.
+  SKL.SPECIALS.ESPADA = {
+    name: 'ESPADA PRETA SLASH', speed: 8.4, power: 7, cost: 22, color: '#a0a8b0', trail: 'espada', reach: 6,
+    aim: function (s) {
+      s.hook = s.y0 < goalMid() ? -1 : 1;
+      s.targetY = goalMid() - s.hook * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.3;
+    },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 24);
+      var off = k < 0.55 ? 18 * Math.sin(k / 0.55 * Math.PI / 2) : 18 * (1 - snap01((k - 0.55) / 0.3));
+      return { dy: s.hook * off, z: 4 };
+    },
+    fly: function (ball, s, match) {
+      if (s.snapped2 || kKeeper(s, 24) < 0.55) return;
+      s.snapped2 = true; textAt(match, ball, 'SNAP INSIDE!', '#d0d8e0');
+      var gk = keeperOf(match, s);
+      gk.heldCentre = Math.abs(gk.y - goalMid()) < 4;
+      if (!gk.heldCentre && U.chance(U.clamp(0.28 - (gk.st.tackle - 10) * 0.04, 0.08, 0.4))) {
+        s.committed = true; gk.keeperDive(match, s.hook, 'side', 1);
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function (match, gk) { return gk.heldCentre ? 0.3 : 0.1; },
+    hitDefender: function (match, p, ball, s) {
+      p.hurt(match, 7, 0); p.flashT = 4; s.ringed = (s.ringed || 0) + 1;    // caught in the guard rings
+      match.textPop(p, 'TRAPPED!', '#d0d8e0'); return true;
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

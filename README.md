@@ -280,6 +280,21 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Greek Fire Siphon** (Karetsas): a brass flame-nozzle in crimson and soot tiles, jetting liquid fire. A fast
     turf-skimmer that leaves a burning trail for about 1.5 s: defenders crossing it flinch and slow ("HOT!"). Slow
     keepers are beaten under the gloves; a defender stepping into the lane early blocks it.
+- Portugal's forwards:
+  - **Iberian Wolf Prowl** (Ramos): a low-slung wolf in slate, cobalt and ivory tiles with dark shoulder marks and
+    amber eyes, trailing mist and ceramic dust. A ground-hugging ram straight down the middle with a slower start and no
+    curve: standing tackles are shoved sideways ("SHOVED!"); a quick defender who sidesteps early escapes, and a strong
+    defender covering the goal line, or a keeper square to it, absorbs it. A tired keeper can spill it ("HEAVY SPILL!").
+  - **Galo Crow Lob** (Bruno Fernandes): a black Barcelos rooster with painted hearts and cobalt, crimson and saffron
+    plumes. A steep lob that crows at the top ("COCK-A-DOODLE!"), hangs, then drops into the far corner under the bar;
+    defenders under the landing flinch ("PULSE!"). Beats keepers off their line; awkward tips pop back into the six-yard
+    box. A fast full-back near the line can head it clear.
+  - **Azulejo Star Disc** (Guedes): a spinning blue-and-white tile medallion at waist height with a slight drift. Grazing
+    tackles chip a tile ("CLACK!") and it keeps going; a defender planted in its lane stops it. Stops ricochet off at
+    sharp angles. A keeper who holds the centre reads it; one who dives early is beaten.
+  - **Espada Preta Slash** (Trincão): a dark iron sword with brass guard rings, throwing salt-spray sparks. A fast flat
+    hook from the wing that snaps inside past the spot ("SNAP INSIDE!"); tacklers get caught in the guard rings for a
+    short stumble ("TRAPPED!"). Keepers who dive early are beaten; a calm keeper holding the centre smothers it.
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -306,7 +321,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (26 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (28 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -362,7 +377,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Thirteen teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran, Germany and Greece, with FM27 data from player
+- Fourteen teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran, Germany, Greece and Portugal, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.

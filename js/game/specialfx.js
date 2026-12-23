@@ -2252,6 +2252,155 @@
     }
   };
 
+  // ================================================================ Portugal: azulejo mosaic morphs
+  var PT2 = { slate: '#6a7488', cobalt: '#2850c0', indigo: '#1c2a78', cerulean: '#4a90e0', ivory: '#f4f2ea', white: '#f8f8f8',
+              crimson: '#c81830', saffron: '#f0b820', black: '#16161a', iron: '#3a3e44', brass: '#c8a040', amber: '#f0a020' };
+
+  // ------------------------------------------------------------ IBERIAN WOLF PROWL: a low-slung wolf in slate, cobalt and ivory tiles
+  function ibwolfDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.2, 1.2); ctx.lineCap = 'round';
+    var g = Math.sin(ph) * 1.8;
+    function leg(x0, x1, c) { ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x0, 1.4); ctx.lineTo(x1, 5.6); ctx.stroke(); }
+    leg(-5, -6.5 + g, PT2.slate); leg(3.5, 5 - g, PT2.slate);
+    ctx.beginPath(); ctx.moveTo(-7, -0.6); ctx.quadraticCurveTo(-11, -0.5, -12.5, 1.5 + g * 0.3); ctx.quadraticCurveTo(-10, 1.2, -7, 1); ctx.closePath();
+    ctx.fillStyle = PT2.slate; ctx.fill();                 // bushy tail
+    ellPath(ctx, -1, 0.4, 7.2, 3); tilePath(ctx, PT2.slate, [PT2.cobalt, '#8a94a8'], 1.4, -9, -3, 16, 7, 3);   // tiled body
+    ellPath(ctx, -0.4, 2.6, 4.2, 0.7); ctx.fillStyle = '#c8d0dc'; ctx.fill();   // pale belly
+    ctx.fillStyle = PT2.black; ctx.fillRect(2.4, -2.6, 2, 3.2); ctx.fillRect(-0.6, -2.8, 1.4, 1.2);   // dark shoulder markings
+    leg(-3, -4 - g, '#8a94a8'); leg(5, 6.6 + g, '#8a94a8');
+    ctx.beginPath(); ctx.moveTo(5.4, -2.2); ctx.lineTo(9.6, -1.6); ctx.lineTo(11.6, 0.4); ctx.lineTo(8.8, 1.4); ctx.lineTo(5.6, 1); ctx.closePath();
+    ctx.fillStyle = '#8a94a8'; ctx.fill();                 // head and long muzzle
+    ctx.fillStyle = PT2.ivory; ctx.fillRect(8.6, 0.2, 2.6, 0.9);   // pale lips
+    ctx.beginPath(); ctx.moveTo(6.4, -2); ctx.lineTo(6.8, -4.6); ctx.lineTo(7.8, -2); ctx.closePath(); ctx.fillStyle = PT2.slate; ctx.fill();   // alert ears
+    ctx.beginPath(); ctx.moveTo(7.6, -1.9); ctx.lineTo(8.2, -4.2); ctx.lineTo(9, -1.7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffb020'; ctx.fillRect(8.4, -1.1, 0.9, 0.6);   // amber eye
+    ctx.fillStyle = PT2.black; ctx.fillRect(11.2, -0.1, 0.7, 0.6);  // nose
+    ctx.restore();
+  }
+  FX.IBWOLF = {
+    zoom: 2.4, tint: '#d8e4ff', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 7, y: b.y + U.rand(-2, 2), z: U.rand(2, 6), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.3, 0.3), vz: U.rand(0, 0.3),
+        life: 14, float: true, fade: true, size: 1.8, color: U.chance(0.6) ? '#e8eef8' : '#4a70c0' });   // northern mist, ceramic dust
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [PT2.slate, PT2.cobalt, PT2.ivory]); return; }
+      ibwolfDraw(ctx, sx, sy, s.dir, m.tick * 1.1);
+    }
+  };
+
+  // ------------------------------------------------------------ GALO CROW LOB: a folk-art Barcelos rooster in glazed tiles
+  function galoDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15);
+    for (var i = 0; i < 4; i++) {                          // tall folk-art tail plumes
+      var a = -2.2 + i * 0.32;
+      ctx.beginPath(); ctx.ellipse(-4 + Math.cos(a) * 3.5, -1 + Math.sin(a) * 3.5, 1.3, 4, a + Math.PI / 2, 0, 7);
+      ctx.fillStyle = [PT2.cobalt, PT2.crimson, PT2.saffron, PT2.cobalt][i]; ctx.fill();
+    }
+    ellPath(ctx, 0, 0.8, 5.4, 4.2); ctx.fillStyle = PT2.black; ctx.fill();   // the glossy black body
+    ctx.fillStyle = PT2.crimson;                          // painted hearts and dots
+    [[-1.6, -0.4], [1.4, 1.6], [-2.4, 2.4]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0] - 0.4, q[1], 0.55, 0, 7); ctx.arc(q[0] + 0.4, q[1], 0.55, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(q[0] - 0.9, q[1] + 0.2); ctx.lineTo(q[0], q[1] + 1.2); ctx.lineTo(q[0] + 0.9, q[1] + 0.2); ctx.fill(); });
+    ctx.fillStyle = PT2.saffron; [[0.2, 2.8], [2.8, -0.2], [-0.4, 1]].forEach(function (q) { ctx.fillRect(q[0], q[1], 0.7, 0.7); });
+    ctx.fillStyle = PT2.white; ctx.fillRect(-3.6, 1.2, 0.6, 0.6); ctx.fillRect(2, 0.4, 0.6, 0.6);
+    ctx.beginPath(); ctx.moveTo(3.4, -1.6); ctx.lineTo(5.2, -6.4); ctx.lineTo(7, -5.4); ctx.lineTo(5.6, -0.6); ctx.closePath(); ctx.fillStyle = PT2.black; ctx.fill();   // neck
+    ellPath(ctx, 6.2, -6.4, 1.6, 1.4); ctx.fill();         // head
+    ctx.fillStyle = PT2.crimson;                           // big comb and wattle
+    for (var c = 0; c < 3; c++) { ctx.beginPath(); ctx.arc(5.2 + c * 1.1, -8 - (c === 1 ? 0.4 : 0), 0.8, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(7.2, -4.8, 0.6, 1, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = PT2.saffron; ctx.beginPath(); ctx.moveTo(7.6, -6.6); ctx.lineTo(9.2, -6.1); ctx.lineTo(7.6, -5.6); ctx.closePath(); ctx.fill();   // beak
+    ctx.fillStyle = PT2.white; ctx.fillRect(6.4, -6.9, 0.6, 0.6);
+    ctx.strokeStyle = PT2.saffron; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-0.6, 4.6); ctx.lineTo(-1, 6.4); ctx.moveTo(1.4, 4.6); ctx.lineTo(1.8, 6.4); ctx.stroke();   // legs
+    ctx.restore();
+  }
+  FX.GALO = {
+    zoom: 2.3, tint: '#fff0c0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 4 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-2, 2), z: b.z + 4, vx: -s.dir * 0.3, vy: U.rand(-0.2, 0.2), vz: -0.1,
+        life: 12, float: true, fade: true, size: 1.4, color: [PT2.cobalt, PT2.crimson, PT2.saffron][s.t % 3] });   // glazed flecks
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [PT2.cobalt, PT2.crimson, PT2.saffron, PT2.white]); return; }
+      galoDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ AZULEJO STAR DISC: a spinning blue-and-white tile medallion
+  function azulejoDraw(ctx, x, y, a, chipped) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, 0.72);
+    function star(r1, r2, c) {
+      ctx.beginPath();
+      for (var i = 0; i < 16; i++) { var ang = i * Math.PI / 8, r = i % 2 ? r2 : r1; if (i) ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); else ctx.moveTo(r, 0); }
+      ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+    }
+    var R0 = 8.2 - chipped * 0.6;
+    star(R0 + 0.7, 5.4, '#141c40');
+    star(R0, 4.9, PT2.indigo);
+    for (var i = 0; i < 8; i++) {
+      var ang = i * Math.PI / 4;
+      ctx.fillStyle = i % 2 ? PT2.white : PT2.cerulean;
+      ctx.beginPath(); ctx.moveTo(Math.cos(ang) * (R0 - 1.2), Math.sin(ang) * (R0 - 1.2));
+      ctx.lineTo(Math.cos(ang + 0.24) * 4.6, Math.sin(ang + 0.24) * 4.6); ctx.lineTo(Math.cos(ang - 0.24) * 4.6, Math.sin(ang - 0.24) * 4.6);
+      ctx.closePath(); ctx.fill();
+    }
+    ellPath(ctx, 0, 0, 4.2, 4.2); ctx.fillStyle = PT2.white; ctx.fill();
+    for (var q = 0; q < 4; q++) { var qa = q * Math.PI / 2 + Math.PI / 4; ellPath(ctx, Math.cos(qa) * 1.7, Math.sin(qa) * 1.7, 1.3, 1.3); ctx.fillStyle = PT2.cobalt; ctx.fill(); }
+    ellPath(ctx, 0, 0, 0.9, 0.9); ctx.fillStyle = PT2.indigo; ctx.fill();
+    ctx.restore();
+  }
+  FX.AZULEJO = {
+    zoom: 2.2, tint: '#c8d8ff', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.4, vy: U.rand(-0.5, 0.5), vz: U.rand(0, 0.4),
+        life: 10, float: true, fade: true, size: 1.2, color: ['#ffffff', '#80a8ff', '#2848b0'][s.t % 3] });   // glaze glints
+    },
+    behind: function (ctx, m, b, sx, sy) { ctx.globalAlpha = 0.18; disc(ctx, sx, sy, 7, '#80a0ff'); ctx.globalAlpha = 1; },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [PT2.indigo, PT2.cerulean, PT2.white]); return; }
+      azulejoDraw(ctx, sx, sy, m.tick * 0.8 * s.dir, Math.min(3, s.chipped || 0));
+    }
+  };
+
+  // ------------------------------------------------------------ ESPADA PRETA SLASH: a sea-darkened iron sword with brass guard rings
+  function espadaDraw(ctx, x, y, d, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(rot);
+    ctx.beginPath(); ctx.moveTo(-1, -0.9); ctx.lineTo(10.5, -0.6); ctx.lineTo(12.6, 0); ctx.lineTo(10.5, 0.6); ctx.lineTo(-1, 0.9); ctx.closePath();
+    tilePath(ctx, PT2.iron, ['#2a2e34', '#50565e'], 1.1, -1, -1, 14, 2, 3);   // the dark faceted blade
+    ctx.fillStyle = '#9aa2ac'; ctx.fillRect(0, -0.25, 10.5, 0.3);   // the fuller's glint
+    ctx.strokeStyle = PT2.brass; ctx.lineWidth = 0.5;      // the swept guard rings
+    ctx.beginPath(); ctx.ellipse(-1.4, -1.8, 1.4, 1.1, 0, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-1.4, 1.8, 1.4, 1.1, 0, 0, 7); ctx.stroke();
+    ctx.fillStyle = PT2.brass; ctx.fillRect(-2, -3.4, 1.2, 6.8);   // cross guard
+    ctx.fillStyle = '#2a2420'; ctx.fillRect(-6.4, -0.8, 4.4, 1.6);  // grip
+    ctx.fillStyle = PT2.brass; for (var k = 0; k < 3; k++) ctx.fillRect(-6 + k * 1.4, -0.8, 0.35, 1.6);
+    ellPath(ctx, -7.2, 0, 1.1, 1.2); ctx.fillStyle = PT2.brass; ctx.fill();   // pommel
+    ctx.restore();
+  }
+  FX.ESPADA = {
+    zoom: 2.4, tint: '#e0e8f0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-1.5, 1.5), z: b.z + U.rand(-1, 2), vx: -s.dir * 0.3, vy: U.rand(-0.4, 0.4), vz: U.rand(-0.1, 0.3),
+        life: 10, float: true, fade: true, size: 1.2, color: s.t % 4 ? '#e0f4ff' : '#c8a040' });   // salt-spray sparks
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail, n = tr.length; if (n < 6) return;
+      for (var i = Math.max(1, n - 10); i < n; i++) {
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy);
+        ctx.globalAlpha = 0.15 + 0.5 * (i - n + 10) / 10;
+        line(ctx, p0[0], p0[1], p1[0], p1[1], '#d0e0f0', 0.8);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [PT2.iron, PT2.brass, '#50565e']); return; }
+      espadaDraw(ctx, sx, sy, s.dir, s.snapped2 ? -0.35 : 0.12);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

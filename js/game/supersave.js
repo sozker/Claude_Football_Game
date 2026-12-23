@@ -282,8 +282,8 @@
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2;
       m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
-        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' ? 1 : 2, float: true,
-        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'sparks' });
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'azulejo' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'meander' || d.fx === 'azulejo' || d.fx === 'sparks' });
     }
   }
   function smokePuff(m, gk, d) {
@@ -488,6 +488,28 @@
           ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * 0.5, -r * 0.3, r * 0.5, r * 0.1); ctx.fillRect(-r * 0.3, -r * 0.5, r * 0.1, r * 0.5);
           ctx.restore();
           ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, 7); ctx.strokeStyle = c1; ctx.lineWidth = r * 0.05; ctx.stroke();
+        }
+        for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.7, r * 0.1, r * 0.04, a, '#ffffff'); }
+        break;
+      case 'azulejo':                                   // a ring of blue-and-white tiles round a gold armillary sphere
+        var tn = 14, tr0 = r0 + r * 0.82, ts = r * 0.26;
+        for (i = 0; i < tn; i++) {
+          a = i * Math.PI * 2 / tn + t * 0.02;
+          ctx.save(); ctx.translate(Math.cos(a) * tr0, Math.sin(a) * tr0); ctx.rotate(a);
+          ctx.fillStyle = '#f4f6f8'; ctx.fillRect(-ts / 2, -ts / 2, ts, ts);
+          ctx.fillStyle = i % 2 ? c1 : c2;            // a little quatrefoil on each tile
+          for (var q = 0; q < 4; q++) { var qa = q * Math.PI / 2; ctx.beginPath(); ctx.arc(Math.cos(qa) * ts * 0.18, Math.sin(qa) * ts * 0.18, ts * 0.16, 0, 7); ctx.fill(); }
+          ctx.fillRect(-ts / 2, -ts / 2, ts, ts * 0.08); ctx.fillRect(-ts / 2, ts * 0.42, ts, ts * 0.08);
+          ctx.strokeStyle = '#1a2a60'; ctx.lineWidth = r * 0.012; ctx.strokeRect(-ts / 2, -ts / 2, ts, ts);
+          ctx.restore();
+        }
+        if (!ring) {
+          ctx.strokeStyle = '#e8b830'; ctx.lineWidth = r * 0.045;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r * 0.14, 0.4, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.14 + r * 0.28 * Math.abs(Math.cos(t * 0.06)), r * 0.42, 0, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.5, r * 0.32); ctx.lineTo(r * 0.5, -r * 0.32); ctx.stroke();   // the ecliptic band
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.07, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill();
         }
         for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.7, r * 0.1, r * 0.04, a, '#ffffff'); }
         break;

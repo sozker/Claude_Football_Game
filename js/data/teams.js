@@ -524,6 +524,43 @@ SKL.TEAMS = [
       { name: 'Konstantinos Karetsas', short: 'KARETSAS', num: 11, pos: 'FW', stats: { speed: 11, shoot: 10, tackle: 5, pass: 12, strength: 7, stamina: 9 }, traits: { obey: 10, aggro: 9, selfish: 9 }, special: 'SIPHON',
         look: { style: 'short', hair: '#7a5a3a', skin: '#f0c8a8', expr: 'calm' } }
     ]
+  },
+  {
+    id: 'POR', name: 'PORTUGAL', shortName: 'POR',
+    kit: { shirt: '#7a142c', shirtDark: '#4c0c1c', shorts: '#14402a', socks: '#7a142c',
+           gkShirt: '#c8643c', gkDark: '#8a3a1c', number: '#f0d060', hud: '#e07890',
+           emblem: 'disc', emblemColor: '#1a7a3a', cuff: '#1a7a3a', stripe: '#e0b030', sockBand: '#1a7a3a' },
+    away: { shirt: '#e8f2ef', shirtDark: '#b4c6c0', shorts: '#d6e6e2', socks: '#e8f2ef',
+            gkShirt: '#c8643c', gkDark: '#8a3a1c', number: '#7a142c', hud: '#f0f7f5',
+            emblem: 'disc', emblemColor: '#7a142c', cuff: '#7a142c', stripe: '#1a7a3a', sockBand: '#7a142c' },
+    skin: ['#e8c0a0', '#d8a882', '#5a3420'],
+    hair: ['#1a1410', '#3a2418', '#5a3a22'],
+    defaultFormation: '2-1-2',
+    celebration: 'backflip',
+    players: [
+      { name: 'Rui Silva', short: 'RUI SILVA', num: 12, pos: 'GK', stats: { speed: 8, shoot: 9, tackle: 12, pass: 9, strength: 12, stamina: 10 }, traits: { obey: 10, aggro: 8, selfish: 8 }, special: '-', default: true,
+        look: { style: 'short', hair: '#1a1410', skin: '#e0b890', beard: 'short', expr: 'calm' } },
+      { name: 'R\u00faben Dias', short: 'DIAS', num: 4, pos: 'DF', stats: { speed: 10, shoot: 4, tackle: 14, pass: 10, strength: 13, stamina: 15 }, traits: { obey: 14, aggro: 14, selfish: 4 }, special: 'DRILL', default: true,
+        look: { style: 'swept', hair: '#5a3a22', skin: '#e8c0a0', beard: 'short', beardColor: '#5a3a22', expr: 'grin' } },
+      { name: 'Nuno Mendes', short: 'MENDES', num: 19, pos: 'DF', stats: { speed: 15, shoot: 8, tackle: 11, pass: 11, strength: 10, stamina: 12 }, traits: { obey: 11, aggro: 11, selfish: 8 }, special: 'ZIGZAG', default: true,
+        look: { style: 'buzz', hair: '#141010', skin: '#5a3420', expr: 'grin' } },
+      { name: 'Vitinha', short: 'VITINHA', num: 23, pos: 'MF', stats: { speed: 10, shoot: 11, tackle: 12, pass: 14, strength: 10, stamina: 14 }, traits: { obey: 13, aggro: 12, selfish: 8 }, special: 'BANANA', default: true,
+        look: { style: 'curlytop', hair: '#3a2418', side: '#3a2418', skin: '#e8c0a0', beard: 'goatee', expr: 'calm' } },
+      { name: 'Bruno Fernandes', short: 'BRUNO', num: 8, pos: 'FW', stats: { speed: 10, shoot: 13, tackle: 5, pass: 15, strength: 9, stamina: 16 }, traits: { obey: 14, aggro: 14, selfish: 9 }, special: 'GALO', default: true, captain: true,
+        look: { style: 'quiff', hair: '#3a2418', skin: '#e8c0a0', beard: 'thick', brow: 'thick', expr: 'calm' } },
+      { name: 'Francisco Trinc\u00e3o', short: 'TRINCAO', num: 17, pos: 'FW', stats: { speed: 11, shoot: 13, tackle: 5, pass: 14, strength: 9, stamina: 12 }, traits: { obey: 9, aggro: 8, selfish: 9 }, special: 'ESPADA', default: true,
+        look: { style: 'longwavy', hair: '#6a4a30', skin: '#f0c8a8', beard: 'moustache', beardColor: '#6a4a30', expr: 'calm' } },
+      { name: 'Renato Veiga', short: 'VEIGA', num: 3, pos: 'DF', stats: { speed: 12, shoot: 7, tackle: 12, pass: 10, strength: 12, stamina: 11 }, traits: { obey: 10, aggro: 13, selfish: 9 }, special: 'HOP',
+        look: { style: 'curly', hair: '#1a1410', skin: '#b07850', beard: 'goatee', expr: 'calm' } },
+      { name: 'Matheus Nunes', short: 'NUNES', num: 2, pos: 'DF', stats: { speed: 12, shoot: 10, tackle: 8, pass: 11, strength: 11, stamina: 13 }, traits: { obey: 13, aggro: 13, selfish: 8 }, special: 'VANISH',
+        look: { style: 'curlytop', hair: '#1a1410', side: '#1a1410', skin: '#d8a882', beard: 'short', expr: 'calm' } },
+      { name: 'Bernardo Silva', short: 'BERNARDO', num: 10, pos: 'MF', stats: { speed: 9, shoot: 12, tackle: 8, pass: 14, strength: 8, stamina: 13 }, traits: { obey: 15, aggro: 11, selfish: 8 }, special: 'COMET',
+        look: { style: 'short', hair: '#5a3a22', skin: '#e0b890', beard: 'short', beardColor: '#5a3a22', expr: 'grin' } },
+      { name: 'Gon\u00e7alo Ramos', short: 'RAMOS', num: 9, pos: 'FW', stats: { speed: 10, shoot: 12, tackle: 5, pass: 11, strength: 11, stamina: 14 }, traits: { obey: 13, aggro: 12, selfish: 7 }, special: 'IBWOLF',
+        look: { style: 'quiff', hair: '#1a1410', skin: '#d8a882', beard: 'short', expr: 'calm' } },
+      { name: 'Gon\u00e7alo Guedes', short: 'GUEDES', num: 11, pos: 'FW', stats: { speed: 11, shoot: 11, tackle: 5, pass: 11, strength: 10, stamina: 12 }, traits: { obey: 11, aggro: 10, selfish: 8 }, special: 'AZULEJO',
+        look: { style: 'wavy', hair: '#2a1a12', skin: '#e0b890', beard: 'short', expr: 'calm' } }
+    ]
   }
 ];
 

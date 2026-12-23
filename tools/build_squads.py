@@ -312,6 +312,28 @@ TEAMS = {
    'Konstantinos Karetsas': ('KARETSAS', 11, L('short', '#7a5a3a', '#f0c8a8', expr='calm'), 'SIPHON'),
    'Christos Tzolis': ('TZOLIS', 7, L('sidepart', '#7a5a3a', '#f0c8a8', expr='calm'), 'DOLPHIN'),
    'Vangelis Pavlidis': ('PAVLIDIS', 9, L('buzz', '#1a1410', '#d0a07a', beard='thick', expr='calm', brow='thick'), 'DORIC')}},
+ 'POR': {'folder': 'Portugal', 'captain': 'Bruno Fernandes', 'pos': {'Bruno Fernandes': 'FW'}, 'header': """    id: 'POR', name: 'PORTUGAL', shortName: 'POR',
+    kit: { shirt: '#7a142c', shirtDark: '#4c0c1c', shorts: '#14402a', socks: '#7a142c',
+           gkShirt: '#c8643c', gkDark: '#8a3a1c', number: '#f0d060', hud: '#e07890',
+           emblem: 'disc', emblemColor: '#1a7a3a', cuff: '#1a7a3a', stripe: '#e0b030', sockBand: '#1a7a3a' },
+    away: { shirt: '#e8f2ef', shirtDark: '#b4c6c0', shorts: '#d6e6e2', socks: '#e8f2ef',
+            gkShirt: '#c8643c', gkDark: '#8a3a1c', number: '#7a142c', hud: '#f0f7f5',
+            emblem: 'disc', emblemColor: '#7a142c', cuff: '#7a142c', stripe: '#1a7a3a', sockBand: '#7a142c' },
+    skin: ['#e8c0a0', '#d8a882', '#5a3420'],
+    hair: ['#1a1410', '#3a2418', '#5a3a22'],
+    defaultFormation: '2-1-2',
+    celebration: 'backflip',""", 'players': {
+   'Rui Silva': ('RUI SILVA', 12, L('short', '#1a1410', '#e0b890', beard='short', expr='calm')),
+   'Matheus Nunes': ('NUNES', 2, L('curlytop', '#1a1410', '#d8a882', side='#1a1410', beard='short', expr='calm')),
+   'R\u00faben Dias': ('DIAS', 4, L('swept', '#5a3a22', '#e8c0a0', beard='short', beard_color='#5a3a22', expr='grin')),
+   'Renato Veiga': ('VEIGA', 3, L('curly', '#1a1410', '#b07850', beard='goatee', expr='calm')),
+   'Nuno Mendes': ('MENDES', 19, L('buzz', '#141010', '#5a3420', expr='grin')),
+   'Vitinha': ('VITINHA', 23, L('curlytop', '#3a2418', '#e8c0a0', side='#3a2418', beard='goatee', expr='calm')),
+   'Bernardo Silva': ('BERNARDO', 10, L('short', '#5a3a22', '#e0b890', beard='short', beard_color='#5a3a22', expr='grin')),
+   'Bruno Fernandes': ('BRUNO', 8, L('quiff', '#3a2418', '#e8c0a0', beard='thick', expr='calm', brow='thick'), 'GALO'),
+   'Francisco Trinc\u00e3o': ('TRINCAO', 17, L('longwavy', '#6a4a30', '#f0c8a8', beard='moustache', beard_color='#6a4a30', expr='calm'), 'ESPADA'),
+   'Gon\u00e7alo Guedes': ('GUEDES', 11, L('wavy', '#2a1a12', '#e0b890', beard='short', expr='calm'), 'AZULEJO'),
+   'Gon\u00e7alo Ramos': ('RAMOS', 9, L('quiff', '#1a1410', '#d8a882', beard='short', expr='calm'), 'IBWOLF')}},
 }
 
 def js(v):
@@ -320,7 +342,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

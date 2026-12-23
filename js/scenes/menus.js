@@ -217,6 +217,12 @@
       var q = h * 5 / 9; box(c, x, y, q, q, '#0d5eaf');
       box(c, x, y + q * 0.4, q, q * 0.2, '#ffffff'); box(c, x + q * 0.4, y, q * 0.2, q, '#ffffff');
     },
+    POR: function (c, x, y, w, h) {                      // green and red, the gold armillary sphere on the border
+      box(c, x, y, w * 0.4, h, '#046a38'); box(c, x + w * 0.4, y, w * 0.6, h, '#da291c');
+      c.strokeStyle = '#ffe000'; c.lineWidth = Math.max(0.35, h * 0.08);
+      c.beginPath(); c.arc(x + w * 0.4, y + h / 2, h * 0.24, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#ffffff'; c.fillRect(x + w * 0.4 - h * 0.09, y + h / 2 - h * 0.12, h * 0.18, h * 0.22);
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
@@ -460,13 +466,22 @@
       if (cup) {                                         // the other seven teams, drawn at random after you choose
         var mine = SKL.TEAMS[this.idx[0]];
         R.box(VW - 176, 32, 160, 160, '#141c40', '#606080');
-        var pool = SKL.TEAMS.filter(function (tm) { return tm !== mine; }), rowH = Math.min(16, 110 / Math.max(1, pool.length - 1));
+        var pool = SKL.TEAMS.filter(function (tm) { return tm !== mine; });
+        var cols = pool.length > 12 ? 2 : 1, rows = Math.ceil(pool.length / cols);   // two columns of short names past 12 rivals
+        var rowH = Math.min(16, 110 / Math.max(1, rows - 1));
         R.text(pool.length > 7 ? '7 OF THESE ' + pool.length : '7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
         pool.forEach(function (tm, i) {
-          var ry = 54 + i * rowH;
-          UI.flag(tm.id, VW - 152, ry - 0.5, 12, 8);
-          R.text(tm.name, VW - 136, ry, '#ffffff');
-          R.text(String(SKL.teamRating(tm).ovr), VW - 24, ry, ratingColor(SKL.teamRating(tm).ovr), { align: 'right' });
+          var c = Math.floor(i / rows), ry = 54 + (i % rows) * rowH, ovr = SKL.teamRating(tm).ovr;
+          if (cols === 1) {
+            UI.flag(tm.id, VW - 152, ry - 0.5, 12, 8);
+            R.text(tm.name, VW - 136, ry, '#ffffff');
+            R.text(String(ovr), VW - 24, ry, ratingColor(ovr), { align: 'right' });
+          } else {
+            var cx = VW - 166 + c * 76;
+            UI.flag(tm.id, cx, ry - 0.5, 12, 8);
+            R.text(tm.shortName || tm.id, cx + 16, ry, '#ffffff');
+            R.text(String(ovr), cx + 66, ry, ratingColor(ovr), { align: 'right' });
+          }
         });
         R.text('RANDOM DRAW', VW - 96, 183, '#808080', { align: 'center' });
       }

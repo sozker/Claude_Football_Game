@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE, POR (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -340,4 +340,14 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   points in s.embers, opponents crossing one younger than 45 ticks get a 5-tick flinch + slow, once each). Keeper saves
   OLYMPIAN_GRIP (Mandas), POSEIDON_FISTS (Vlachodimos), new emblem fx 'meander' (Greek-key ring + laurel round a flag disc).
   Flag `FLAGS.GRE`. Signature test: DOLPHIN 13, DORIC 16, HOPLITE 14, SIPHON 11. The team-select rivals list (12 rows at
-  13 teams, rowH 110/(n-1)) is about full: a 14th team needs two columns there.
+  13 teams, rowH 110/(n-1)) is about full; past 12 rivals it now uses two columns of short names (menus.js).
+- 2026-12-23 Portugal (POR, 14th team, only 11 FM27 pages in `team manual scrap/Portugal/`: Diogo Costa, on the photo sheet,
+  has no page, so Rui Silva is the only keeper (bench of 5 outfield) and has a generic look (no photo). Faces from
+  `images/images.png`. Captain Bruno Fernandes (my pick); Bruno (AMC), Trincão, Guedes = FW. Kits: home Garnet #7a142c with
+  dark green shorts, away Atlantic Chalk #e8f2ef, keeper terracotta #c8643c. Shots (my picks by style): IBWOLF (Ramos; ram,
+  standing tackles shoved sideways 11 ticks, strong defender near the line may block), GALO (Bruno; kKeeper-timed lob,
+  crows at the apex, landing pulse stuns within 14 px for 6 ticks, -0.15 for a keeper off his line, stops tip into the
+  six-yard box), AZULEJO (Guedes; z 12 disc, edge clips 'CLACK' + 2-tick hit-stop, planted core-lane defender blocks 60%),
+  ESPADA (Trincão; Koummya-style hook, snaps inside at kKeeper(s, 24) 0.55, tacklers stumble 7 ticks). Keeper super saves
+  CARAVEL_GLIDE (Rui Silva) and ARMILLARY_WALL (mapped to Diogo Costa for when his page arrives), new emblem fx 'azulejo'
+  (tile ring round a gold armillary sphere). Flag `FLAGS.POR`. Signature test: IBWOLF 13, GALO 18, AZULEJO 17, ESPADA 19.
