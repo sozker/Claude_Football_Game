@@ -5,7 +5,7 @@
 //            cyclone (spinning swat out wide), wall (plants, shield stops the ball dead), glide (slow-motion
 //            full-stretch dive, fingertips it wide), header (head-first launch, heads it clear),
 //            blink (vanishes, reappears in the ball's path and catches it)
-//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak, meander, azulejo
+//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak, meander, azulejo, spangled
 //   color / color2 - effect colours
 //   variant - the second keeper of each kind moves differently: pounce (low dive, rolls with it),
 //            heel (spinning heel kick on the ground), rebound (gate bounces it back out), lance (shoulder-first
@@ -43,7 +43,9 @@
     OLYMPIAN_GRIP: { name: 'OLYMPIAN LEAP',     kind: 'grip',    fx: 'meander', color: '#ffffff', color2: '#1460c0' },
     POSEIDON_FISTS: { name: 'POSEIDON FISTS',   kind: 'fists',   fx: 'meander', color: '#60c8f0', color2: '#0c3c80' },
     CARAVEL_GLIDE: { name: 'CARAVEL GLIDE',     kind: 'glide',   fx: 'azulejo', color: '#ffd040', color2: '#2850c0' },
-    ARMILLARY_WALL: { name: 'ARMILLARY WALL',   kind: 'wall',    fx: 'azulejo', color: '#60a0ff', color2: '#e8b830' }
+    ARMILLARY_WALL: { name: 'ARMILLARY WALL',   kind: 'wall',    fx: 'azulejo', color: '#60a0ff', color2: '#e8b830' },
+    LIBERTY_GRIP: { name: 'LIBERTY GRIP',       kind: 'grip',    fx: 'spangled', color: '#ffffff', color2: '#c8102e' },
+    STRIPES_WALL: { name: 'STARS AND STRIPES',  kind: 'wall',    fx: 'spangled', color: '#ff5060', color2: '#1c2c6c' }
   };
 
   // every keeper in the squads has his own move
@@ -61,7 +63,8 @@
     'Alireza Beiranvand': 'SHAMSEH_GRIP', 'Payam Niazmand': 'ZAGROS_FISTS',
     'Marc-Andr\u00e9 ter Stegen': 'RHINEGOLD_GLIDE', 'Oliver Baumann': 'BLACKFOREST_WALL',
     'Christos Mandas': 'OLYMPIAN_GRIP', 'Odysseas Vlachodimos': 'POSEIDON_FISTS',
-    'Rui Silva': 'CARAVEL_GLIDE', 'Diogo Costa': 'ARMILLARY_WALL'
+    'Rui Silva': 'CARAVEL_GLIDE', 'Diogo Costa': 'ARMILLARY_WALL',
+    'Matt Freese': 'LIBERTY_GRIP', 'Matt Turner': 'STRIPES_WALL'
   };
 
   // the move for a keeper (outfield players in goal or new keepers get one from their name)

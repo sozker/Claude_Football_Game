@@ -2401,6 +2401,156 @@
     }
   };
 
+  // ================================================================ USA: mosaic morphs
+  var US = { umber: '#4a2e18', brown: '#6a4426', pearl: '#f4f0e4', amber: '#f0b020', verd: '#58b89a', verdD: '#2e7a66', bronze: '#a8783c',
+             crimson: '#c8202e', navy: '#1c2c6c', cream: '#f4ecd4', ochre: '#d89a30', stealth: '#8a929c', gun: '#5a626c', slate: '#3c444e' };
+
+  // ------------------------------------------------------------ BALD EAGLE DIVE: a diving eagle in umber, pearl and amber tiles
+  function baldEagleDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.lineJoin = 'round';
+    var f = Math.sin(ph) * 1.2;
+    ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(-7, -7 - f); ctx.lineTo(-10.5, -6.4 - f); ctx.lineTo(-8, -4.6 - f); ctx.lineTo(-10, -3.6 - f);
+    ctx.lineTo(-6.6, -2.6); ctx.lineTo(-3, 0); ctx.closePath();
+    tilePath(ctx, US.umber, [US.brown, '#3a2412'], 1.3, -11, -8, 11, 9, 5);   // upper wing, swept back
+    ctx.beginPath(); ctx.moveTo(-6.4, 0.4); ctx.lineTo(-10.6, 0); ctx.lineTo(-11, 2); ctx.lineTo(-6.4, 1.8); ctx.closePath(); ctx.fillStyle = US.pearl; ctx.fill();   // white tail
+    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, US.brown, [US.umber, '#7a5232'], 1.2, -7, -2, 11, 5, 2);   // body
+    ctx.beginPath(); ctx.moveTo(-1.4, 1.2); ctx.lineTo(-6.6, 6 + f); ctx.lineTo(-9.4, 5.6 + f); ctx.lineTo(-6.4, 3.8 + f); ctx.lineTo(-3.4, 2); ctx.closePath();
+    tilePath(ctx, '#3a2412', [US.umber], 1.3, -10, 1, 9, 6, 7);   // far wing below
+    ellPath(ctx, 4.6, -0.6, 2.6, 2.2); ctx.fillStyle = US.pearl; ctx.fill();   // white head
+    ctx.fillStyle = '#d8d0c0'; ctx.fillRect(2.4, 0.4, 1.6, 0.6);
+    ctx.fillStyle = US.amber; ctx.beginPath(); ctx.moveTo(6.8, -1.4); ctx.lineTo(8.8, -0.4); ctx.lineTo(7.6, 0.6); ctx.lineTo(6.8, 0.2); ctx.closePath(); ctx.fill();   // hooked beak
+    ctx.fillStyle = '#1a1208'; ctx.fillRect(5.2, -1.4, 0.8, 0.7);   // fierce eye
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(5.4, -1.4, 0.3, 0.3);
+    ctx.strokeStyle = US.amber; ctx.lineWidth = 0.7; ctx.lineCap = 'round';   // golden talons thrust forward
+    ctx.beginPath(); ctx.moveTo(1.4, 2.4); ctx.lineTo(4, 3.6); ctx.moveTo(4, 3.6); ctx.lineTo(5, 3.2); ctx.moveTo(4, 3.6); ctx.lineTo(4.8, 4.4); ctx.stroke();
+    ctx.restore();
+  }
+  FX.BALDEAGLE = {
+    zoom: 2.4, tint: '#fff4d0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) for (var k = -1; k <= 1; k += 2) particle(m, { x: b.x - s.dir * 9, y: b.y + k * 3, z: b.z + 2, vx: -s.dir * 0.5, vy: 0, vz: 0,
+        life: 8, float: true, fade: true, size: 1, color: '#ffffff' });   // contrail glints off the wingtips
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [US.umber, US.pearl, US.amber]); return; }
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(s.dived ? s.dir * 0.35 : 0);
+      baldEagleDraw(ctx, 0, 0, s.dir, m.tick * 0.9); ctx.restore();
+    }
+  };
+
+  // ------------------------------------------------------------ LIBERTY TORCH LOB: a verdigris torch with a stained-glass flame
+  function torchDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.15, 1.15);
+    var fl = Math.sin(t * 0.5) * 0.6;
+    ctx.beginPath(); ctx.moveTo(-1.2, 9); ctx.lineTo(1.2, 9); ctx.lineTo(2.2, 1); ctx.lineTo(-2.2, 1); ctx.closePath();
+    tilePath(ctx, US.verd, [US.verdD, '#78d0b4'], 1.1, -3, 0, 6, 10, 4);   // the tapering handle
+    ctx.fillStyle = US.verdD; ctx.fillRect(-2.6, 4.2, 5.2, 0.8);
+    ctx.beginPath(); ctx.moveTo(-4.4, -1); ctx.lineTo(4.4, -1); ctx.lineTo(3, 1.6); ctx.lineTo(-3, 1.6); ctx.closePath();
+    tilePath(ctx, US.bronze, [US.verd, '#d0a050'], 1.1, -5, -2, 10, 4, 2);   // the cup and balcony rim
+    ctx.fillStyle = '#d8b060'; ctx.fillRect(-4.4, -1.2, 8.8, 0.6);
+    function flame(k, col) {                              // nested flame panes, outer to inner
+      ctx.beginPath(); ctx.moveTo(-3.6 * k, -1); ctx.quadraticCurveTo(-4.6 * k, -6 * k, (-1 + fl) * k, -1 - 10 * k);
+      ctx.quadraticCurveTo(0, -1 - 6 * k, (1.4 - fl) * k, -1 - 11.4 * k); ctx.quadraticCurveTo(4.6 * k, -6 * k, 3.6 * k, -1); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill();
+    }
+    flame(1, '#f06020'); flame(0.78, '#f0a020'); flame(0.55, '#ffd040'); flame(0.3, '#fff4b0');
+    ctx.strokeStyle = '#5a2a08'; ctx.lineWidth = 0.4;       // the dark leading between the glass panes
+    ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(-2.2, -5.4); ctx.lineTo(-1 + fl, -11); ctx.moveTo(0, -1); ctx.lineTo(2.2, -6);
+    ctx.lineTo(1.4 - fl, -12.4); ctx.moveTo(-2.2, -5.4); ctx.lineTo(2.2, -6); ctx.moveTo(-3.2, -2.6); ctx.lineTo(3.2, -2.6); ctx.stroke();
+    ctx.restore();
+  }
+  FX.TORCH = {
+    zoom: 2.3, tint: '#e0fff0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 3 + U.rand(-1, 1), y: b.y, z: b.z + 10, vx: -s.dir * 0.3, vy: U.rand(-0.2, 0.2), vz: U.rand(-0.1, 0.2),
+        life: 14, float: true, fade: true, size: 1.4, color: s.t % 4 ? '#ffd860' : '#60e0b0' });   // gold-and-verdigris beacon flare
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      var s = b.special; if (!s.beacon) return;
+      ctx.globalAlpha = 0.22 + 0.1 * Math.sin(m.tick * 0.4); disc(ctx, sx, sy - 10, 9, '#ffe890'); ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [US.verd, US.bronze, US.amber]); return; }
+      torchDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ STAR QUILT DISC: a spinning Lone Star quilt medallion
+  function quiltDraw(ctx, x, y, a, frayed) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.72); ctx.rotate(a);
+    var cols = [US.crimson, US.navy, US.ochre, US.crimson, US.navy, US.ochre, US.crimson, US.navy], R = 9 - Math.min(2, frayed * 0.5);
+    ellPath(ctx, 0, 0, R * 0.92, R * 0.92); ctx.fillStyle = US.cream; ctx.fill();   // cream background
+    for (var i = 0; i < 8; i++) {                         // eight diamond points, each split into four smaller diamonds
+      var ang = i * Math.PI / 4, ca = Math.cos(ang), sa = Math.sin(ang), cb = Math.cos(ang + Math.PI / 4), sb = Math.sin(ang + Math.PI / 4);
+      for (var r = 0; r < 2; r++) for (var q = 0; q < 2; q++) {
+        var u = R / 2, ox = (r * ca + q * cb) * u * 0.76, oy = (r * sa + q * sb) * u * 0.76;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + ca * u * 0.76, oy + sa * u * 0.76);
+        ctx.lineTo(ox + (ca + cb) * u * 0.76, oy + (sa + sb) * u * 0.76); ctx.lineTo(ox + cb * u * 0.76, oy + sb * u * 0.76); ctx.closePath();
+        ctx.fillStyle = (r + q) % 2 ? US.cream : cols[(i + r + q) % 8]; ctx.fill();
+        ctx.strokeStyle = '#3a2a20'; ctx.lineWidth = 0.25; ctx.stroke();   // the stitched seams
+      }
+    }
+    for (i = 0; i < 16; i++) {                            // the sawtooth border
+      var a0 = i * Math.PI / 8;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a0) * R * 0.92, Math.sin(a0) * R * 0.92); ctx.lineTo(Math.cos(a0 + 0.2) * R * 1.08, Math.sin(a0 + 0.2) * R * 1.08);
+      ctx.lineTo(Math.cos(a0 + 0.39) * R * 0.92, Math.sin(a0 + 0.39) * R * 0.92); ctx.closePath(); ctx.fillStyle = i % 2 ? US.navy : US.crimson; ctx.fill();
+    }
+    ctx.restore();
+  }
+  FX.QUILT = {
+    zoom: 2.2, tint: '#fff0e0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 4, y: b.y + U.rand(-3, 3), z: b.z + U.rand(-2, 2), vx: -s.dir * 0.4, vy: U.rand(-0.5, 0.5), vz: U.rand(0, 0.4),
+        life: 10, float: true, fade: true, size: 1.2, color: [US.crimson, US.cream, US.navy, US.ochre][s.t % 4] });   // fabric chips
+    },
+    behind: function (ctx, m, b, sx, sy) { ctx.globalAlpha = 0.16; disc(ctx, sx, sy, 7, '#ffd0a0'); ctx.globalAlpha = 1; },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [US.crimson, US.navy, US.cream, US.ochre]); return; }
+      quiltDraw(ctx, sx, sy, m.tick * 0.7 * s.dir, s.frayed || 0);
+    }
+  };
+
+  // ------------------------------------------------------------ RAPTOR STEALTH STRIKE: a faceted stealth jet seen from above
+  function raptorDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.1, 1.1);
+    var P = [[10, 0], [5, -1.2], [2, -1.6], [-1, -6.6], [-4, -6.6], [-4.4, -2.2], [-6.4, -3.8], [-8.4, -3.8], [-7.6, -1.2],
+             [-7.6, 1.2], [-8.4, 3.8], [-6.4, 3.8], [-4.4, 2.2], [-4, 6.6], [-1, 6.6], [2, 1.6], [5, 1.2]];
+    ctx.beginPath(); P.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath();
+    tilePath(ctx, US.stealth, [US.gun, '#9aa2ac', US.slate], 1.2, -9, -7, 20, 14, 6);   // faceted grey planform
+    ctx.strokeStyle = US.slate; ctx.lineWidth = 0.3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, 0); ctx.stroke();               // the spine chine
+    ctx.fillStyle = '#c8a040'; ellPath(ctx, 4.2, 0, 1.8, 0.6); ctx.fill();           // gold-tinted canopy
+    ctx.fillStyle = US.slate; ctx.fillRect(-6.8, -2.6, 2.4, 0.5); ctx.fillRect(-6.8, 2.1, 2.4, 0.5);   // canted twin tails
+    var fl = 0.7 + 0.3 * Math.sin(t * 0.9);                // twin amber afterburners
+    ctx.fillStyle = '#ffb020'; ctx.fillRect(-7.6 - 3.4 * fl, -1, 3.4 * fl, 0.7); ctx.fillRect(-7.6 - 3.4 * fl, 0.3, 3.4 * fl, 0.7);
+    ctx.fillStyle = '#fff0b0'; ctx.fillRect(-7.6 - 1.4 * fl, -0.85, 1.4 * fl, 0.4); ctx.fillRect(-7.6 - 1.4 * fl, 0.45, 1.4 * fl, 0.4);
+    ctx.restore();
+  }
+  FX.RAPTOR = {
+    zoom: 2.4, tint: '#e8eef4', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 9, y: b.y + U.rand(-0.8, 0.8), z: b.z, vx: -s.dir * 0.2, vy: 0, vz: 0,
+        life: 16, float: true, fade: true, size: 1.2, color: '#f0f4f8' });   // the telegraphed contrail
+    },
+    behind: function (ctx, m, b, sx, sy) {
+      var s = b.special; if (!s.supersonic) return;      // the white Mach cone
+      ctx.globalAlpha = 0.55;
+      for (var k = 0; k < 2; k++) {
+        var tx = sx - s.dir * (2 + k * 5), w = 6 + k * 3;
+        line(ctx, sx + s.dir * 9, sy, tx, sy - w, '#ffffff', 0.6); line(ctx, sx + s.dir * 9, sy, tx, sy + w, '#ffffff', 0.6);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [US.stealth, US.gun, US.slate]); return; }
+      raptorDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

@@ -561,6 +561,45 @@ SKL.TEAMS = [
       { name: 'Gon\u00e7alo Guedes', short: 'GUEDES', num: 11, pos: 'FW', stats: { speed: 11, shoot: 11, tackle: 5, pass: 11, strength: 10, stamina: 12 }, traits: { obey: 11, aggro: 10, selfish: 8 }, special: 'AZULEJO',
         look: { style: 'wavy', hair: '#2a1a12', skin: '#e0b890', beard: 'short', expr: 'calm' } }
     ]
+  },
+  {
+    id: 'USA', name: 'USA', shortName: 'USA',
+    kit: { shirt: '#142a60', shirtDark: '#0a1838', shorts: '#0e1c44', socks: '#142a60',
+           gkShirt: '#ff9ccc', gkDark: '#c0608c', number: '#ffffff', hud: '#6080d0',
+           emblem: 'disc', emblemColor: '#c8102e', cuff: '#c8102e', stripe: '#c8102e', sockBand: '#ffffff' },
+    away: { shirt: '#f0f3f8', shirtDark: '#bcc4d4', shorts: '#dce2ee', socks: '#f0f3f8',
+            gkShirt: '#ff9ccc', gkDark: '#c0608c', number: '#142a60', hud: '#f4f6fa',
+            emblem: 'disc', emblemColor: '#142a60', cuff: '#c8102e', stripe: '#142a60', sockBand: '#c8102e' },
+    skin: ['#e8c0a0', '#a06a48', '#5a3420'],
+    hair: ['#1a1410', '#3a2418', '#e0dcc8'],
+    defaultFormation: '2-1-2',
+    celebration: 'kneeslide',
+    players: [
+      { name: 'Matt Freese', short: 'FREESE', num: 1, pos: 'GK', stats: { speed: 8, shoot: 8, tackle: 11, pass: 8, strength: 11, stamina: 10 }, traits: { obey: 9, aggro: 11, selfish: 8 }, special: '-', default: true,
+        look: { style: 'short', hair: '#3a2418', skin: '#ecc8a8', expr: 'calm' } },
+      { name: 'Antonee Robinson', short: 'ROBINSON', num: 5, pos: 'DF', stats: { speed: 14, shoot: 6, tackle: 11, pass: 10, strength: 11, stamina: 13 }, traits: { obey: 12, aggro: 11, selfish: 7 }, special: 'HOP', default: true,
+        look: { style: 'curlytop', hair: '#e0dcc8', side: '#2a1a12', skin: '#a06a48', beardColor: '#2a1a12', browColor: '#2a1a12', expr: 'grin' } },
+      { name: 'Cameron Carter-Vickers', short: 'C.VICKERS', num: 20, pos: 'DF', stats: { speed: 9, shoot: 4, tackle: 13, pass: 9, strength: 13, stamina: 11 }, traits: { obey: 11, aggro: 12, selfish: 4 }, special: 'DRILL', default: true,
+        look: { style: 'buzz', hair: '#1a1410', skin: '#c08a60', beard: 'full', brow: 'thick', expr: 'calm' } },
+      { name: 'Weston McKennie', short: 'MCKENNIE', num: 8, pos: 'MF', stats: { speed: 10, shoot: 10, tackle: 11, pass: 10, strength: 13, stamina: 15 }, traits: { obey: 13, aggro: 13, selfish: 6 }, special: 'COMET', default: true,
+        look: { style: 'curlytop', hair: '#1a1410', side: '#1a1410', skin: '#b07850', beard: 'stubble', expr: 'calm' } },
+      { name: 'Christian Pulisic', short: 'PULISIC', num: 10, pos: 'FW', stats: { speed: 12, shoot: 12, tackle: 3, pass: 12, strength: 9, stamina: 10 }, traits: { obey: 10, aggro: 9, selfish: 9 }, special: 'BALDEAGLE', default: true, captain: true,
+        look: { style: 'short', hair: '#3a2418', skin: '#e8c0a0', beard: 'short', brow: 'thick', expr: 'calm' } },
+      { name: 'Folarin Balogun', short: 'BALOGUN', num: 9, pos: 'FW', stats: { speed: 13, shoot: 11, tackle: 4, pass: 9, strength: 10, stamina: 10 }, traits: { obey: 11, aggro: 8, selfish: 8 }, special: 'RAPTOR', default: true,
+        look: { style: 'short', hair: '#141010', skin: '#5a3420', beard: 'goatee', expr: 'grin' } },
+      { name: 'Matt Turner', short: 'TURNER', num: 12, pos: 'GK', stats: { speed: 9, shoot: 8, tackle: 11, pass: 7, strength: 11, stamina: 7 }, traits: { obey: 9, aggro: 6, selfish: 6 }, special: '-',
+        look: { style: 'short', hair: '#5a3a22', skin: '#e8c0a0', beard: 'stubble', expr: 'calm' } },
+      { name: 'Chris Richards', short: 'RICHARDS', num: 3, pos: 'DF', stats: { speed: 11, shoot: 5, tackle: 11, pass: 9, strength: 12, stamina: 11 }, traits: { obey: 11, aggro: 13, selfish: 6 }, special: 'ZIGZAG',
+        look: { style: 'curly', hair: '#2a1a12', skin: '#a06a48', beard: 'moustache', expr: 'grin' } },
+      { name: 'Timothy Weah', short: 'WEAH', num: 21, pos: 'DF', stats: { speed: 13, shoot: 10, tackle: 9, pass: 9, strength: 9, stamina: 10 }, traits: { obey: 9, aggro: 8, selfish: 9 }, special: 'CANNON',
+        look: { style: 'buzz', hair: '#141010', skin: '#5a3420', expr: 'smile' } },
+      { name: 'Tyler Adams', short: 'ADAMS', num: 4, pos: 'MF', stats: { speed: 11, shoot: 6, tackle: 13, pass: 11, strength: 11, stamina: 14 }, traits: { obey: 13, aggro: 13, selfish: 5 }, special: 'PHOENIX',
+        look: { style: 'short', hair: '#1a1410', skin: '#a06a48', expr: 'grin' } },
+      { name: 'Malik Tillman', short: 'TILLMAN', num: 17, pos: 'FW', stats: { speed: 11, shoot: 11, tackle: 8, pass: 11, strength: 10, stamina: 11 }, traits: { obey: 10, aggro: 9, selfish: 9 }, special: 'TORCH',
+        look: { style: 'short', hair: '#1a1410', skin: '#b07850', beard: 'goatee', expr: 'smile' } },
+      { name: 'Haji Wright', short: 'WRIGHT', num: 19, pos: 'FW', stats: { speed: 12, shoot: 11, tackle: 2, pass: 8, strength: 10, stamina: 10 }, traits: { obey: 9, aggro: 8, selfish: 7 }, special: 'QUILT',
+        look: { style: 'short', hair: '#141010', skin: '#6a4028', expr: 'smile' } }
+    ]
   }
 ];
 

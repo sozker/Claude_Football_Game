@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE, POR (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER, GRE, POR, USA (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -351,3 +351,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   ESPADA (Trincão; Koummya-style hook, snaps inside at kKeeper(s, 24) 0.55, tacklers stumble 7 ticks). Keeper super saves
   CARAVEL_GLIDE (Rui Silva) and ARMILLARY_WALL (mapped to Diogo Costa for when his page arrives), new emblem fx 'azulejo'
   (tile ring round a gold armillary sphere). Flag `FLAGS.POR`. Signature test: IBWOLF 13, GALO 18, AZULEJO 17, ESPADA 19.
+- 2026-12-23 USA (USA, 15th team, 12 FM27 pages in `team manual scrap/USA/`, faces from `images/images.png`; Matt Turner had no
+  photo, generic look; Freese's page lacks 13 attributes). Captain Pulisic (my pick); Tillman (AMC) moved to FW, Weah (WBR) is DF.
+  Card name C.VICKERS (CARTER-VICKERS was cut off). Kits: home Liberty Navy #142a60 with red trim, away Starlight Off-White
+  #f0f3f8, keeper pink #ff9ccc. Shots (my picks by style): BALDEAGLE (Pulisic; ADLER-like far-post plunge), TORCH (Tillman;
+  GALO-like lob, glare stun within 14 px for 6 ticks), QUILT (Wright; AZULEJO-like disc), RAPTOR (Balogun; flat drive, 0.9x ->
+  1.25x by halfway, shock cone 3-16 px ahead staggers runners 7 ticks once each, keeperMod by keeper speed, stops blasted
+  toward the wing). Keeper super saves LIBERTY_GRIP (Freese), STRIPES_WALL 'STARS AND STRIPES' (Turner), new emblem fx
+  'spangled' (red/white stripe rays, navy ring of 13 stars). Flag `FLAGS.USA`. Signature test (two runs): BALDEAGLE 14/9,
+  TORCH 16/13, QUILT 7/15, RAPTOR 16/12 (low runs were mostly super saves).

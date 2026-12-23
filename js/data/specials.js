@@ -1843,6 +1843,139 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- USA's signature shots (Pulisic, Tillman, Wright, Balogun)
+  // Mosaic morphs (drawings in specialfx.js).
+
+  // 1. The bald eagle: a fast diagonal from the flank that launches at mid height, climbs over late lunges, then
+  //    plunges inside the far post. Slides go under it; wingtip grazes are a light gust flinch (~0.15 s). Beats keepers
+  //    camped in the centre or on the near post; one who tracks the wing early, or a fast full-back on the far post, gets it.
+  SKL.SPECIALS.BALDEAGLE = {
+    name: 'BALD EAGLE DIVE', speed: 8.2, power: 6, cost: 22, color: '#f0c040', trail: 'baldeagle', blockText: ' COVERS THE FAR POST!',
+    aim: function (s) {
+      s.far = s.y0 < goalMid() ? 1 : -1;
+      s.targetY = goalMid() + s.far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38;
+    },
+    path: function (p, t, side, s) {
+      var z = p < 0.45 ? 10 + 14 * snap01(p / 0.45) : p < 0.62 ? 24 : 24 - 18 * snap01((p - 0.62) / 0.38);
+      return { z: z };
+    },
+    fly: function (ball, s, match) {
+      if (s.dived || prog(s) < 0.62) return;
+      s.dived = true; textAt(match, ball, 'TALONS OUT!', '#ffe070');
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide') { match.textPop(p, 'OVER IT!', '#ffe070'); return true; }
+      if (s.dived && p.st.speed >= 14 && Math.abs(p.y - s.targetY) < 10 && boxDist(s, p.x) < 18 && U.chance(0.5)) return 'block';
+      p.hurt(match, 5, 0); p.flashT = 3; s.gusted = (s.gusted || 0) + 1;     // gust flinch
+      match.textPop(p, 'GUST!', '#ffe070');
+      for (var i = 0; i < 4; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.6, 0.6), vz: U.rand(0, 0.8),
+        life: 12, float: true, fade: true, size: 1.5, color: i % 2 ? '#f4f0e4' : '#5a3a20' });   // ivory and umber feathers
+      return true;
+    },
+    keeperMod: function (match, gk, s) {
+      var off = (gk.y - goalMid()) * s.far;
+      return off > 5 ? 0.18 : -0.18;                     // tracked the wing / camped centrally or on the near post
+    }
+  };
+
+  // 2. The Liberty torch: a steep lob that clears presses and walls, flares at the top ("BEACON!"), hangs, then drops
+  //    into the far corner under the bar; defenders under the landing flare are dazzled (~0.2 s). Punishes a keeper off
+  //    his line; a backpedalling tip pops into the six-yard box. A fast full-back near the line can head it clear.
+  SKL.SPECIALS.TORCH = {
+    name: 'LIBERTY TORCH LOB', speed: 6.4, power: 6, cost: 22, color: '#60d0a8', trail: 'torch', blockText: ' HEADS IT OFF THE LINE!',
+    aim: function (s) { var far = s.y0 < goalMid() ? 1 : -1; s.targetY = goalMid() + far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36; },
+    path: function (p, t, side, s) {
+      var g = kKeeper(s, 0);
+      var z = g < 0.42 ? 4 + 46 * Math.sin(g / 0.42 * Math.PI / 2) : g < 0.62 ? 50 : 50 - 38 * snap01((g - 0.62) / 0.33);
+      return { z: Math.max(8, z) };
+    },
+    speedMul: function (s) { var g = kKeeper(s, 0); return g > 0.4 && g < 0.64 ? 0.68 : 1; },
+    fly: function (ball, s, match) {
+      var g = kKeeper(s, 0);
+      if (!s.beacon && g >= 0.42) { s.beacon = true; textAt(match, ball, 'BEACON!', '#ffe070');
+        match.particles.push({ blast: true, float: true, x: ball.x, y: ball.y, z: ball.z, r0: 3, r1: 16, life: 14, color: '#80f0c0' }); }
+      if (s.flared || g < 0.9) return;
+      s.flared = true;
+      if (match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p) {
+        if (p.isGK || p.isDown() || p.state === 'hurt') return;
+        if (U.dist(p.x, p.y, ball.x, ball.y) > 14) return;
+        p.hurt(match, 6, 0); p.flashT = 4; s.glared = (s.glared || 0) + 1; match.textPop(p, 'GLARE!', '#ffe070');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (kKeeper(s, 0) < 0.62) { match.textPop(p, 'OVER!', '#a0f0d0'); return true; }
+      if (p.st.speed >= 14 && Math.abs(p.x - goalLine(s)) < 40 && U.chance(0.5)) return 'block';
+      match.textPop(p, 'DAZZLED!', '#ffe070'); return true;
+    },
+    keeperMod: function (match, gk, s) { return Math.abs(gk.x - goalLine(s)) > 14 ? -0.15 : 0.05; },
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 0.9), U.rand(-0.6, 0.6), 2.8);
+      if (D.s) D.s.tipped = true;
+    }
+  };
+
+  // 3. The star quilt: a spinning sawtooth quilt medallion at waist-to-chest height with a slight drift. Late edge
+  //    contacts shear off a couple of fabric tiles (a clack) and it keeps going; only a defender planted in the core lane
+  //    stops it. Gloves and woodwork send it off on crisp geometric angles. A patient keeper holding the centre reads it.
+  SKL.SPECIALS.QUILT = {
+    name: 'STAR QUILT DISC', speed: 7.4, power: 6, cost: 22, color: '#c83040', trail: 'quilt', reach: 12,
+    aim: function (s) { s.drift = U.pick([-1, 1]); },
+    path: function (p, t, side, s) { return { dy: Math.sin(p * Math.PI) * 6 * s.drift, z: 12 }; },
+    hitDefender: function (match, p, ball, s) {
+      var core = Math.abs(p.y - ball.y) < 2.5 && p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5;
+      if (core && U.chance(0.6)) return 'block';
+      s.frayed = (s.frayed || 0) + 1;
+      p.hurt(match, 4, s.dir * 0.2); p.flashT = 3; match.hitStop(2);
+      match.textPop(p, 'CLACK!', '#f0d8a0');
+      for (var i = 0; i < 6; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-1.2, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.4, 1.6),
+        life: 14, size: 1.5, color: ['#c83040', '#1c2c6c', '#f4ecd4', '#d89a30'][i % 4] });   // fabric diamonds
+      return true;
+    },
+    keeperMod: function (match, gk) {
+      if (gk.dive > 0 || gk.state === 'dive') return -0.1;
+      return Math.abs(gk.y - match.ball.y) < 5 ? 0.15 : 0;
+    },
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * 1.9, U.pick([-1, 1]) * 1.9, 1.0);
+      if (D.s) D.s.geoBounce = true;
+      textAt(match, ball, 'RICOCHET!', '#f0d8a0');
+    }
+  };
+
+  // 4. The Raptor: a flat, dead-straight supersonic drive with almost no wind-up that hits full speed halfway across.
+  //    A shock cone just ahead of the nose staggers opponents in its lane (~0.25 s) without touching them. Tests the
+  //    keeper's reactions; a solid parry blasts out toward the wing. A centre-back planted in the lane early stops it.
+  SKL.SPECIALS.RAPTOR = {
+    name: 'RAPTOR STEALTH STRIKE', speed: 7.4, power: 7, cost: 22, color: '#c0c8d0', trail: 'raptor', reach: 4, blockText: ' HOLDS THE LANE!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38; },
+    path: function () { return { z: 6 }; },
+    speedMul: function (s) { var p = prog(s); return p < 0.5 ? 0.9 + p * 0.7 : 1.25; },
+    fly: function (ball, s, match) {
+      if (!s.supersonic && prog(s) >= 0.5) { s.supersonic = true; textAt(match, ball, 'MACH 1!', '#ffffff'); match.sfx('kick'); }
+      if (match.state !== 'play') return;
+      s.boomIds = s.boomIds || {};
+      match.otherTeam(s.by.team).onField.forEach(function (p, i) {   // the shock cone ahead of the nose
+        if (p.isGK || s.boomIds[i] || p.state !== 'normal') return;
+        var ahead = (p.x - ball.x) * s.dir;
+        if (ahead < 3 || ahead > 16 || Math.abs(p.y - ball.y) > 2 + ahead * 0.3) return;
+        s.boomIds[i] = true; s.boomed = (s.boomed || 0) + 1;
+        p.hurt(match, 7, s.dir * 0.3); p.flashT = 3; match.textPop(p, 'BOOM!', '#ffffff');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5 && Math.abs(p.y - ball.y) < 3;
+      if (planted && U.chance(0.6)) return 'block';
+      p.hurt(match, 7, s.dir * 0.3); p.flashT = 3; match.textPop(p, 'STAGGER!', '#ffffff'); return true;
+    },
+    keeperMod: function (match, gk) { return U.clamp((gk.st.speed - 13) * 0.03, -0.15, 0.1); },   // quick feet react in time
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * 1.2, (ball.y < goalMid() ? -1 : 1) * 2.6, 0.8);   // blasted off the gloves toward the wing
+      if (D.s) D.s.blasted = true;
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

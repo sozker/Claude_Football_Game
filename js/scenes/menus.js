@@ -223,6 +223,12 @@
       c.beginPath(); c.arc(x + w * 0.4, y + h / 2, h * 0.24, 0, Math.PI * 2); c.stroke();
       c.fillStyle = '#ffffff'; c.fillRect(x + w * 0.4 - h * 0.09, y + h / 2 - h * 0.12, h * 0.18, h * 0.22);
     },
+    USA: function (c, x, y, w, h) {                      // 13 stripes, a blue canton with a few stars
+      for (var i = 0; i < 13; i++) box(c, x, y + h * i / 13, w, h / 13 + 0.05, i % 2 ? '#ffffff' : '#b22234');
+      box(c, x, y, w * 0.42, h * 7 / 13, '#3c3b6e');
+      c.fillStyle = '#ffffff';
+      for (var r = 0; r < 3; r++) for (var k = 0; k < 4; k++) c.fillRect(x + w * 0.04 + k * w * 0.1, y + h * 0.06 + r * h * 0.16, Math.max(0.3, w * 0.03), Math.max(0.3, w * 0.03));
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
