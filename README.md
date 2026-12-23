@@ -476,8 +476,10 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   player's overall rating (0-100), and so does his stats card.
 - **Match conditions** (after choosing teams):
   - Pitch: GRASS / BEACH SAND (slow, the ball stops quickly) / STREET COURT (fast, lively bounce, hard falls).
-  - Weather: CLEAR / RAIN (puddles slow players and stop the ball) / WIND (high balls drift) /
-    STORM (rain + wind + lightning that knocks out anyone under it) / RANDOM.
+  - Weather: CLEAR / RAIN (puddles slow players and stop the ball; lightning) / WIND (high balls drift) /
+    STORM (rain + wind) / RANDOM. Lightning (rain and storm) strikes near the ball every 20-40 s after a
+    "LIGHTNING! RUN!" warning with a dashed danger ring: it knocks out everyone within 72 px, and anyone standing in
+    a puddle anywhere on the pitch (jump to stay safe).
 - Readability: notices have a dark backing, an arrow shows where your player is when he's off-screen, and a buzz
   tells you when an order is ignored because you pressed it too soon after the last one.
 

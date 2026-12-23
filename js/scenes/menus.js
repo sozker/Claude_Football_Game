@@ -582,7 +582,7 @@
           R.rect(rx, ry, 1, 4, 'rgba(190,210,255,0.6)');
         }
       }
-      if (s.weather === 'STORM' && (this.t % 90) < 4) R.rect(px, py, pw, ph, 'rgba(255,255,255,0.6)');
+      if ((s.weather === 'STORM' || s.weather === 'RAIN') && (this.t % 90) < 4) R.rect(px, py, pw, ph, 'rgba(255,255,255,0.6)');
       if (s.weather === 'WIND' || s.weather === 'STORM') {
         for (var w = 0; w < 5; w++) R.rect(px + ((w * 50 + this.t * 3) % pw), py + 8 + w * 11, 16, 1, 'rgba(255,255,255,0.7)');
       }

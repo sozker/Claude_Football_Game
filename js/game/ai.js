@@ -54,14 +54,24 @@
   }
 
   // ------------------------------------------------------------- team level
-  // running away from a lightning warning (STORM weather)
+  // running away from a lightning warning (RAIN and STORM): out of the strike zone and out of the puddles
   function flee(match, p) {
     var B = p.ai.flee;
     if (!B || B.t <= 0 || !match.env || match.env.bolt !== B) { p.ai.flee = null; return false; }
     if (!p.free()) return true;
     var dx = p.x - B.x, dy = p.y - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-    if (d > 30) { idle(p); return true; }
-    steer(p, p.x + dx / d * 40, U.clamp(p.y + dy / d * 40, 4, SKL.FIELD_H - 4), true, 1, match);
+    if (d <= SKL.BOLT_R + 6) {                                 // inside the strike zone: run straight out of it
+      steer(p, p.x + dx / d * 40, U.clamp(p.y + dy / d * 40, 4, SKL.FIELD_H - 4), true, 1, match);
+      return true;
+    }
+    var q = SKL.Env.inPuddle(match, p.x, p.y);                // standing in water: get out, or jump just before it hits
+    if (q) {
+      if (B.t <= 6 && p.jump(match)) return true;
+      var qx = p.x - q.x, qy = (p.y - q.y) * 2, ql = Math.sqrt(qx * qx + qy * qy) || 1;
+      steer(p, p.x + qx / ql * 30, U.clamp(p.y + qy / ql * 30, 4, SKL.FIELD_H - 4), true, 1, match);
+      return true;
+    }
+    idle(p);
     return true;
   }
 

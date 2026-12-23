@@ -1,6 +1,6 @@
 // Match conditions: pitch surface and weather.
 //   pitch:   GRASS (normal) | SAND (slow, ball stops quickly, dead bounce) | STREET (fast, lively bounce)
-//   weather: CLEAR | RAIN (puddles: players slow down and slip, the ball stops dead)
+//   weather: CLEAR | RAIN (puddles: players slow down and slip, the ball stops dead; lightning, which also hits anyone in a puddle)
 //            WIND (airborne balls drift) | STORM (rain + wind + lightning strikes)
 // The match calls SKL.Env.* hooks; nothing here is needed for a CLEAR / GRASS match.
 (function () {
@@ -13,7 +13,7 @@
   };
   var WEATHERS = {
     CLEAR: { name: 'CLEAR', rain: false, wind: false, lightning: false, forecast: 'SUNNY. PERFECT FOR FOOTBALL.' },
-    RAIN: { name: 'RAIN', rain: true, wind: false, lightning: false, forecast: 'PUDDLES! PLAYERS SLIP, THE BALL STOPS DEAD.' },
+    RAIN: { name: 'RAIN', rain: true, wind: false, lightning: true, forecast: 'PUDDLES! LIGHTNING HITS ANYONE IN THEM.' },
     WIND: { name: 'WIND', rain: false, wind: true, lightning: false, forecast: 'STRONG WIND. HIGH BALLS DRIFT.' },
     STORM: { name: 'STORM', rain: true, wind: true, lightning: true, forecast: 'THUNDERSTORM! LIGHTNING STRIKES THE PITCH.' }
   };
@@ -36,6 +36,7 @@
     if (W.lightning) env.boltT = location.hash.indexOf('boltTest') >= 0 ? 60 : U.randInt(500, 900);   // #boltTest: first strike early
   }
 
+  SKL.BOLT_R = 72;                    // a lightning strike zaps every player this close (and anyone on the ground in a puddle)
   SKL.PUDDLE_SCALE = Math.SQRT2;       // puddle size (length and depth); sqrt(2) = twice the old area (2026-12-23)
 
   function newWind(env) {
@@ -106,7 +107,8 @@
       match.notice('LIGHTNING! RUN!', '#ffff80', 50);
       var B0 = env.bolt;                               // some players notice the shadow and run
       match.allPlayers().forEach(function (p) {
-        if (U.dist(p.x, p.y, B0.x, B0.y) < 40 && U.chance(0.35 + p.st.speed * 0.025)) p.ai.flee = B0;
+        var near = U.dist(p.x, p.y, B0.x, B0.y) < SKL.BOLT_R + 8, wet = !!inPuddle(env, p.x, p.y);
+        if ((near || wet) && U.chance(0.35 + p.st.speed * 0.025)) p.ai.flee = B0;
       });
     }
   }
@@ -116,10 +118,20 @@
     match.shake(8);
     match.sfx('knock');
     match.sfx('special');
-    match.particles.push({ ring: true, x: B.x, y: B.y, z: 0, r: 4, dr: 2.2, life: 16, color: '#ffff80' });
+    match.particles.push({ ring: true, x: B.x, y: B.y, z: 0, r: 4, dr: (SKL.BOLT_R - 4) / 16, life: 16, color: '#ffff80' });
     match.burst(B.x, B.y, 2, '#ffff60', 18);
+    var env = match.env;
+    if (!match.silent) env.puddles.forEach(function (q) {   // the current runs through every puddle
+      match.particles.push({ ring: true, x: q.x, y: q.y, z: 0, r: 3, dr: q.rx / 14, life: 14, color: '#ffff80' });
+      match.burst(q.x, q.y, 1, '#ffff60', 6);
+    });
+    var st = match.envStats = match.envStats || { bolts: 0 };
     match.allPlayers().forEach(function (p) {
-      if (p.isDown() || U.dist(p.x, p.y, B.x, B.y) > 18) return;
+      if (p.isDown()) return;
+      var near = U.dist(p.x, p.y, B.x, B.y) <= SKL.BOLT_R;
+      var wet = !near && p.state !== 'jump' && p.z < 0.5 && inPuddle(env, p.x, p.y);   // a jump over the water saves him
+      if (!near && !wet) return;
+      if (wet) st.puddleZaps = (st.puddleZaps || 0) + 1; else st.zaps = (st.zaps || 0) + 1;
       p.takeDamage(12);
       p.flashT = 6;
       p.knockDown(match, 80, (p.x >= B.x ? 1 : -1) * 2.5);
@@ -131,8 +143,7 @@
       b.kick(null, U.rand(-2.5, 2.5), U.rand(-1.5, 1.5), 4.5);
       b.charged = 90;                                    // crackles for a while
     }
-    match.envStats = match.envStats || { bolts: 0 };
-    match.envStats.bolts++;
+    st.bolts++;
   }
 
   // ---- drawing
@@ -183,7 +194,19 @@
     if (env.bolt) {
       var B = env.bolt, bx = B.x - camX + ox, by = PT + B.y + oy;
       if (B.t > 0) {                                   // warning: shadow on the ground
-        if ((B.t >> 2) % 2) {
+        var R0 = SKL.BOLT_R, blink = (B.t >> 2) % 2;
+        ctx.save();                                    // the danger zone: a tinted disc with a turning dashed ring
+        ctx.beginPath(); ctx.arc(bx, by, R0, 0, Math.PI * 2);
+        ctx.fillStyle = blink ? 'rgba(255,255,120,0.14)' : 'rgba(255,255,120,0.07)'; ctx.fill();
+        ctx.setLineDash([6, 4]); ctx.lineDashOffset = -B.t * 0.6;
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = blink || B.t < 12 ? '#ffff80' : '#e0b020'; ctx.stroke();
+        ctx.restore();
+        if (blink) env.puddles.forEach(function (q) {  // the water glows: standing in it is not safe either
+          var qx = q.x - camX + ox, qy = PT + q.y + oy;
+          for (var a2 = 0; a2 < 40; a2++) { var an2 = a2 / 40 * Math.PI * 2; rect(Math.round(qx + Math.cos(an2) * q.rx), Math.round(qy + Math.sin(an2) * q.ry), 1, 1, '#ffff80'); }
+        });
+        if (blink) {
           for (var yy = -5; yy <= 5; yy++) {
             var w = 16 * Math.sqrt(1 - yy * yy / 25);
             rect(bx - w, by + yy, w * 2, 1, 'rgba(0,0,0,0.35)');
@@ -222,6 +245,7 @@
 
   SKL.PITCHES = PITCHES;
   SKL.WEATHERS = WEATHERS;
-  SKL.Env = { init: init, tick: tick, playerSpeedMul: playerSpeedMul, slideGrip: slideGrip, ballFriction: ballFriction,
+  SKL.Env = { inPuddle: function (match, x, y) { return match.env && match.env.puddles.length ? inPuddle(match.env, x, y) : null; },
+    init: init, tick: tick, playerSpeedMul: playerSpeedMul, slideGrip: slideGrip, ballFriction: ballFriction,
     ballBounce: ballBounce, windOn: windOn, damageMul: damageMul, drawGround: drawGround, drawSky: drawSky, drawHud: drawHud };
 })();

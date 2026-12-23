@@ -389,3 +389,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   ends the uppercut at the whistle as before, so `landedHalf` can be a little below `n`.
 - 2026-12-23 (user): puddles (RAIN/STORM) are twice the area: `SKL.PUDDLE_SCALE` = sqrt(2) scales rx (18-34) and ry (7-12);
   centres at x in [26 + rx, FW - 26 - rx] so no puddle reaches a six-yard box. Coverage ~11% of the pitch (Street ~8%), was ~5.6%.
+- 2026-12-23 (user): lightning also in RAIN (WEATHERS.RAIN.lightning). A strike zaps every player within `SKL.BOLT_R` 72 px
+  (was 18) and every player on the ground in any puddle (not in 'jump', z < 0.5); envStats zaps / puddleZaps (self-test env
+  string 'bolts N zaps N wet N': ~15 + ~7 a match). Warning: tinted disc + turning dashed ring of radius BOLT_R, puddle rims glow.
+  CPU flee (ai.js): out of the zone; in a puddle, out of it or a jump at B.t <= 6. `SKL.Env.inPuddle(match, x, y)` exported.
