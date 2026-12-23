@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY, IRN, GER (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -324,3 +324,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   SAMOVAR (Torabi; steam ring stuns opponents within 18 px for 8 ticks), SHAHED (Taremi; 12-tick hover, then reline dive).
   Keeper super saves SHAMSEH_GRIP (Beiranvand, grip) and ZAGROS_FISTS (Niazmand, fists/giant), new emblem fx 'shamseh'.
   Flag `FLAGS.IRN`. Signature test (30 each): CHEETAH 16, CARPET 14, SAMOVAR 15, SHAHED 13.
+- 2026-12-23 Germany (GER, 12th team, 12 FM27 pages in `team manual scrap/Germany/`, faces from `images/images.png`; ter Stegen
+  had no photo, generic look; the sheet lists Kimmich DR, his FM page DM, kept MF). Captain Kimmich (my pick); Wirtz, Musiala,
+  Gnabry (AMC) moved to FW. Kits: home Carbon #1c1e22 with red/gold trim, away Chalk #f0f2f5, keeper mint #7ef0b8. Shots (my
+  picks by style): ADLER (Gnabry), AUTOBAHN (Musiala; slipstream nudges runners' vy once), MASSKRUG (Wirtz; z and the slam are
+  timed by kKeeper(s, 0), i.e. distance to the goal line, foam ring stuns within 16 px for 8 ticks), TANK (Havertz; drawn as a
+  modern boxy tank with a black-and-white cross marking). Keeper super saves RHINEGOLD_GLIDE (ter Stegen), BLACKFOREST_WALL
+  (Baumann), new emblem fx 'oak' (oak-leaf wreath with acorns round a black-red-gold disc). Flag `FLAGS.GER`. Signature test:
+  ADLER 10 (20 super saves), AUTOBAHN 16, MASSKRUG 16, TANK 17.

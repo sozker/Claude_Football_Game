@@ -1438,6 +1438,154 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Germany's signature shots (Gnabry, Musiala, Wirtz, Havertz)
+  // Mosaic morphs (drawings in specialfx.js).
+
+  // 1. The Bundesadler: a diagonal swoop into the far corner. Climbs over late slides, then plunges inside the far post.
+  //    Wingtip grazes are a brief gust flinch. Beats keepers camped centrally or on the near post; a keeper who tracked
+  //    the wing early, or a quick full-back covering the far post, gets to it.
+  SKL.SPECIALS.ADLER = {
+    name: 'BUNDESADLER DIVE', speed: 8.0, power: 6, cost: 22, color: '#e8c030', trail: 'adler', blockText: ' COVERS THE FAR POST!',
+    aim: function (s) {
+      s.far = s.y0 < goalMid() ? 1 : -1;
+      s.targetY = goalMid() + s.far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38;
+      s.high = U.chance(0.5);
+    },
+    path: function (p, t, side, s) {
+      var top = s.high ? 22 : 20, end = s.high ? 20 : 3;
+      var z = p < 0.4 ? 6 + (top - 6) * snap01(p / 0.4) : p < 0.6 ? top : top + (end - top) * snap01((p - 0.6) / 0.4);
+      return { z: z };
+    },
+    fly: function (ball, s, match) {
+      if (s.swooped || prog(s) < 0.6) return;
+      s.swooped = true; textAt(match, ball, 'PLUNGE!', '#ffe070');
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide') { match.textPop(p, 'OVER IT!', '#ffe070'); return true; }
+      if (s.swooped && p.st.speed >= 14 && Math.abs(p.y - s.targetY) < 10 && boxDist(s, p.x) < 18 && U.chance(0.5)) return 'block';
+      p.hurt(match, 5, 0); p.flashT = 3; s.wingtips = (s.wingtips || 0) + 1;    // gust flinch, ~0.15 s
+      match.textPop(p, 'GUST!', '#ffe070');
+      for (var i = 0; i < 4; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.6, 0.6), vz: U.rand(0, 0.8),
+        life: 12, float: true, fade: true, size: 1.5, color: i % 2 ? '#ffd040' : '#d8dce4' });   // gold and silver feather shards
+      return true;
+    },
+    keeperMod: function (match, gk, s) {
+      var off = (gk.y - goalMid()) * s.far;
+      return off > 5 ? 0.15 : -0.2;                      // tracked the wing / camped in the centre or near post
+    }
+  };
+
+  // 2. The Autobahn: a brisk, dead-straight laser that hits a second-gear overdrive halfway. Defenders sprinting just
+  //    outside the lane are tugged sideways by its slipstream. Keepers who dive on the first speed are a beat late; a
+  //    centre-back planted squarely in the lane early kills it.
+  SKL.SPECIALS.AUTOBAHN = {
+    name: 'AUTOBAHN BLITZ', speed: 7.2, power: 6, cost: 22, color: '#f0f0f0', trail: 'autobahn', reach: 5, blockText: ' PLANTED IN THE LANE!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.36; },
+    path: function () { return { z: 5 }; },
+    speedMul: function (s) { return s.overdrive ? 1.3 : 0.95; },
+    fly: function (ball, s, match) {
+      if (!s.overdrive && prog(s) >= 0.5) { s.overdrive = true; textAt(match, ball, 'OVERDRIVE!', '#ff4040'); match.sfx('kick'); }
+      if (match.state !== 'play') return;
+      s.tugIds = s.tugIds || {};
+      match.otherTeam(s.by.team).onField.forEach(function (p, i) {   // slipstream: runners beside the lane get tugged aside
+        if (p.isGK || s.tugIds[i] || p.state !== 'normal') return;
+        var dy = p.y - ball.y;
+        if (Math.abs(p.x - ball.x) > 8 || Math.abs(dy) < 4 || Math.abs(dy) > 14 || Math.abs(p.vx) + Math.abs(p.vy) < 0.8) return;
+        s.tugIds[i] = true; p.vy += U.sign(dy) * 1.2; s.tugged = (s.tugged || 0) + 1;
+        match.textPop(p, 'SLIPSTREAM!', '#e0e0e0');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.4 && Math.abs(p.y - ball.y) < 2.2;
+      if (planted && U.chance(0.7)) return 'block';
+      p.flashT = 2; match.textPop(p, 'TOO LATE!', '#e0e0e0'); return true;
+    },
+    keeperMod: function (match, gk, s) {
+      if (!s.overdrive) return 0;
+      return U.clamp((gk.st.tackle - 15) * 0.04, -0.2, 0);   // the late surge tests his reactions
+    }
+  };
+
+  // 3. The Masskrug: a heavy lob that climbs over presses and walls, hangs at the top, then slams down just in front of
+  //    the goal line, its foam splash ring stumbling defenders close by (~0.25 s). Punishes keepers glued to their line or
+  //    rushing out; a stop spills softly into the six-yard box. The hang time lets a fast full-back head it clear.
+  var KRUG_RING = 16, KRUG_STUN = 8;
+  SKL.SPECIALS.MASSKRUG = {
+    name: 'MASSKRUG SLAM', speed: 6.4, power: 8, cost: 22, color: '#f0b030', trail: 'masskrug', heavy: true, blockText: ' HEADS IT CLEAR!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-0.3, 0.3) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP); },
+    path: function (p, t, side, s) {                   // timed by distance to the goal line, so the slam lands just in front of it
+      var g = kKeeper(s, 0);
+      var z = g < 0.42 ? 4 + 44 * Math.sin(g / 0.42 * Math.PI / 2) : g < 0.62 ? 48 : 48 - 44 * Math.pow(U.clamp((g - 0.62) / 0.3, 0, 1), 1.6);
+      return { z: Math.max(4, z) };                      // a heavy, accelerating slam at the end
+    },
+    speedMul: function (s) { var g = kKeeper(s, 0); return g > 0.4 && g < 0.64 ? 0.65 : 1; },
+    fly: function (ball, s, match) {
+      if (s.slammed || kKeeper(s, 0) < 0.9) return;
+      s.slammed = true; textAt(match, ball, 'SLAM!', '#fff4d0'); match.shake(2); match.sfx('knock');
+      match.particles.push({ blast: true, float: true, x: ball.x, y: ball.y, z: 0, r0: 4, r1: KRUG_RING + 2, life: 16, color: '#fffaf0' });
+      for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2;
+        match.particles.push({ x: ball.x, y: ball.y, z: 2, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 0.8, vz: U.rand(0.4, 1.2),
+          life: 16, float: true, fade: true, size: 2.5, color: i % 3 ? '#ffffff' : '#f0c040' }); }   // the foam splash
+      if (match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p) {
+        if (p.isGK || p.isDown() || p.state === 'hurt') return;
+        if (U.dist(p.x, p.y, ball.x, ball.y) > KRUG_RING) return;
+        p.hurt(match, KRUG_STUN, U.sign(p.x - ball.x) * 0.6); p.flashT = 4;
+        s.foamed = (s.foamed || 0) + 1; match.textPop(p, 'FOAMED!', '#ffffff');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (kKeeper(s, 0) < 0.62) { match.textPop(p, 'OVER!', '#fff0c0'); return true; }
+      if (p.st.speed >= 14 && Math.abs(p.x - goalLine(s)) < 40 && U.chance(0.5)) return 'block';   // sprinted back in time
+      match.textPop(p, 'SPLASH!', '#fff0c0'); return true;
+    },
+    keeperMod: function (match, gk, s) {
+      var d = Math.abs(gk.x - goalLine(s));
+      return d < 6 || d > 18 ? -0.15 : 0.05;             // glued to his line, or rushed out
+    },
+    onStop: function (match, gk, ball, D) {
+      ball.kick(gk, -D.goalDir * U.rand(0.5, 0.8), U.rand(-0.6, 0.6), 1.6);
+      if (D.s) D.s.spilled = true;
+    }
+  };
+
+  // 4. The tank: a ground-hugging armoured ram down the spine of the box, the slowest of Germany's four. Standing
+  //    tackles bounce off its armour and are shoved aside (~0.35 s); agile defenders who step out of the lane before the
+  //    box escape. Its gun flashes at the arc. Even a stop can carry a tired keeper back and spill into the danger zone.
+  SKL.SPECIALS.TANK = {
+    name: 'TIGER TANK CHARGE', speed: 6.6, power: 10, cost: 24, color: '#8a9080', trail: 'tank', heavy: true, blockText: ' SIDESTEPS EARLY!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-4, 4); },
+    path: function () { return { z: 4 }; },
+    speedMul: function (s) { return Math.min(1, 0.45 + s.t * 0.025); },   // the slowest start
+    fly: function (ball, s, match) {
+      if (s.fired || boxDist(s, ball.x) > 60) return;
+      s.fired = true; textAt(match, ball, 'BOOM!', '#ffa040'); match.shake(2);   // the gun flash at the arc (a look only)
+      match.particles.push({ impact: true, float: true, x: ball.x + s.dir * 10, y: ball.y, z: ball.z + 4, life: 8, color: '#ffa040', size: 7 });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (boxDist(s, ball.x) > 30 && p.st.speed >= 13 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 2) {
+        match.textPop(p, 'SIDESTEP!', '#d0d8c0'); return true;
+      }
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.4); p.vy = side * 2.6; p.flashT = 4;   // bounced off the armour
+      s.armour = (s.armour || 0) + 1;
+      match.textPop(p, 'CLANK!', '#d0d8c0'); match.shake(3);
+      for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: 2, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.3, 1.2),
+        life: 14, size: 2, color: i % 3 ? '#7a6a50' : '#ffd060' });   // dirt and sparks
+      return true;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) < 4 ? 0.05 : -0.05; },
+    onStop: function (match, gk, ball, D) {
+      if (gk.stamina < gk.maxStamina * 0.5 || U.chance(0.5)) {
+        gk.x += D.goalDir * 3;
+        ball.kick(gk, -D.goalDir * U.rand(1.1, 1.5), U.rand(-0.7, 0.7), 1.2);
+        if (D.s) D.s.carried = true;
+        match.notice('CARRIED BACK!', '#d0d8c0', 60);
+      }
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

@@ -446,6 +446,45 @@ SKL.TEAMS = [
       { name: 'Mehdi Ghayedi', short: 'GHAYEDI', num: 11, pos: 'FW', stats: { speed: 8, shoot: 10, tackle: 4, pass: 11, strength: 5, stamina: 9 }, traits: { obey: 8, aggro: 6, selfish: 11 }, special: 'CHEETAH',
         look: { style: 'short', hair: '#b8b8b8', skin: '#b88058', beard: 'short', beardColor: '#1a1410', browColor: '#1a1410', expr: 'calm' } }
     ]
+  },
+  {
+    id: 'GER', name: 'GERMANY', shortName: 'GER',
+    kit: { shirt: '#1c1e22', shirtDark: '#0c0d10', shorts: '#141518', socks: '#1c1e22',
+           gkShirt: '#7ef0b8', gkDark: '#3aa878', number: '#ffce00', hud: '#f0d040',
+           emblem: 'disc', emblemColor: '#ffce00', cuff: '#dd0000', stripe: '#ffce00', sockBand: '#dd0000' },
+    away: { shirt: '#f0f2f5', shirtDark: '#c0c4cc', shorts: '#e2e5ea', socks: '#f0f2f5',
+            gkShirt: '#7ef0b8', gkDark: '#3aa878', number: '#1c1e22', hud: '#f6f7f9',
+            emblem: 'disc', emblemColor: '#1c1e22', cuff: '#1c1e22', stripe: '#dd0000', sockBand: '#1c1e22' },
+    skin: ['#f0c8a8', '#e8c0a0', '#8a5a3a'],
+    hair: ['#6a4a30', '#c8a060', '#141010'],
+    defaultFormation: '2-1-2',
+    celebration: 'kneeslide',
+    players: [
+      { name: 'Oliver Baumann', short: 'BAUMANN', num: 12, pos: 'GK', stats: { speed: 8, shoot: 10, tackle: 13, pass: 10, strength: 10, stamina: 12 }, traits: { obey: 12, aggro: 9, selfish: 3 }, special: '-', default: true,
+        look: { style: 'swept', hair: '#8a6a48', skin: '#e8c0a0', beard: 'short', beardColor: '#8a6a48', expr: 'calm' } },
+      { name: 'Nico Schlotterbeck', short: 'SCHLOTTERBECK', num: 15, pos: 'DF', stats: { speed: 11, shoot: 8, tackle: 13, pass: 13, strength: 13, stamina: 11 }, traits: { obey: 14, aggro: 13, selfish: 6 }, special: 'DRILL', default: true,
+        look: { style: 'sidepart', hair: '#7a5a3a', skin: '#f0ccb0', expr: 'calm' } },
+      { name: 'Jonathan Tah', short: 'TAH', num: 4, pos: 'DF', stats: { speed: 10, shoot: 6, tackle: 12, pass: 11, strength: 15, stamina: 11 }, traits: { obey: 13, aggro: 13, selfish: 4 }, special: 'COMET', default: true,
+        look: { style: 'buzz', hair: '#141010', skin: '#8a5a3a', beard: 'short', brow: 'thick', expr: 'calm' } },
+      { name: 'Joshua Kimmich', short: 'KIMMICH', num: 6, pos: 'MF', stats: { speed: 9, shoot: 10, tackle: 10, pass: 15, strength: 10, stamina: 16 }, traits: { obey: 16, aggro: 12, selfish: 5 }, special: 'TORNADO', default: true, captain: true,
+        look: { style: 'short', hair: '#c8a060', skin: '#f0c8a8', expr: 'calm' } },
+      { name: 'Jamal Musiala', short: 'MUSIALA', num: 10, pos: 'FW', stats: { speed: 12, shoot: 12, tackle: 8, pass: 13, strength: 9, stamina: 9 }, traits: { obey: 10, aggro: 9, selfish: 10 }, special: 'AUTOBAHN', default: true,
+        look: { style: 'fade', hair: '#1a1410', skin: '#c0905e', expr: 'calm' } },
+      { name: 'Kai Havertz', short: 'HAVERTZ', num: 7, pos: 'FW', stats: { speed: 12, shoot: 11, tackle: 7, pass: 13, strength: 11, stamina: 12 }, traits: { obey: 12, aggro: 8, selfish: 8 }, special: 'TANK', default: true,
+        look: { style: 'quiff', hair: '#8a6a48', skin: '#e8c0a0', beard: 'short', beardColor: '#7a5a3a', expr: 'calm' } },
+      { name: 'Marc-Andr\u00e9 ter Stegen', short: 'TER STEGEN', num: 1, pos: 'GK', stats: { speed: 8, shoot: 14, tackle: 12, pass: 12, strength: 10, stamina: 9 }, traits: { obey: 11, aggro: 9, selfish: 4 }, special: '-',
+        look: { style: 'short', hair: '#b08a5a', skin: '#f0c8a8', beard: 'stubble', face: {'stub': 0.08}, expr: 'calm' } },
+      { name: 'David Raum', short: 'RAUM', num: 3, pos: 'DF', stats: { speed: 13, shoot: 8, tackle: 10, pass: 10, strength: 11, stamina: 14 }, traits: { obey: 14, aggro: 13, selfish: 6 }, special: 'HOP',
+        look: { style: 'receding', hair: '#a08060', skin: '#f0c8a8', beard: 'stubble', beardColor: '#a08060', face: {'stub': 0.15}, expr: 'calm' } },
+      { name: 'Felix Nmecha', short: 'NMECHA', num: 8, pos: 'MF', stats: { speed: 12, shoot: 11, tackle: 9, pass: 13, strength: 14, stamina: 11 }, traits: { obey: 10, aggro: 10, selfish: 9 }, special: 'CANNON',
+        look: { style: 'fade', hair: '#141010', skin: '#6a4228', beard: 'goatee', expr: 'grin' } },
+      { name: 'Pascal Gro\u00df', short: 'GROSS', num: 13, pos: 'MF', stats: { speed: 7, shoot: 10, tackle: 9, pass: 13, strength: 9, stamina: 15 }, traits: { obey: 14, aggro: 10, selfish: 6 }, special: 'SPLIT',
+        look: { style: 'sidepart', hair: '#4a3220', skin: '#e8c0a0', expr: 'smile' } },
+      { name: 'Florian Wirtz', short: 'WIRTZ', num: 17, pos: 'FW', stats: { speed: 12, shoot: 10, tackle: 7, pass: 15, strength: 8, stamina: 13 }, traits: { obey: 13, aggro: 9, selfish: 9 }, special: 'MASSKRUG',
+        look: { style: 'wavy', hair: '#6a4a30', skin: '#f0c8a8', beard: 'moustache', beardColor: '#6a4a30', expr: 'smile' } },
+      { name: 'Serge Gnabry', short: 'GNABRY', num: 20, pos: 'FW', stats: { speed: 11, shoot: 12, tackle: 6, pass: 11, strength: 10, stamina: 10 }, traits: { obey: 10, aggro: 7, selfish: 8 }, special: 'ADLER',
+        look: { style: 'long', hair: '#1a1410', skin: '#8a5a3a', beard: 'short', expr: 'calm' } }
+    ]
   }
 ];
 

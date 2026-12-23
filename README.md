@@ -252,6 +252,20 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Shahed Swarm Strike** (Taremi): a tiled delta-wing drone flanked by two wing-nodes. An elevated launch, a short
     buzzing hover over the edge of the box ("BZZ"), then a steep dive into the lower far corner ("DIVE!"). Late jumpers
     get buzzed; a firm block on the nose stops it. Keepers who dive at the launch are beaten; one holding the centre reads it.
+- Germany's forwards:
+  - **Bundesadler Dive** (Gnabry): an angular black eagle with slate and gold tiles and a red beak, shedding silver and
+    gold feather shards. A fast diagonal that climbs over slides and plunges inside the far post ("PLUNGE!"); wingtip
+    grazes are a gust flinch. Beats keepers camped centrally or on the near post; one who tracked the wing early, or a
+    quick full-back on the far post, gets to it.
+  - **Autobahn Blitz** (Musiala): a white round sign with black diagonal stripes, trailing red and white taillights. A
+    dead-straight laser that hits a second-gear surge halfway ("OVERDRIVE!"); runners beside its lane are tugged aside
+    by the slipstream. Keepers who go on the first speed are a beat late; a centre-back planted in the lane kills it.
+  - **Masskrug Slam** (Wirtz): a dimpled glass beer stein with a foaming head. A heavy lob that climbs over everyone,
+    hangs, then slams down just in front of the goal line ("SLAM!") with a foam splash that stumbles defenders close by.
+    Punishes keepers glued to their line or rushing out; a fast full-back can head it clear during the hang.
+  - **Tiger Tank Charge** (Havertz): a boxy grey-olive tank with churning tracks; its gun flashes at the arc ("BOOM!").
+    The slowest of the four, an armoured ram down the middle: standing tackles bounce off and are shoved aside
+    ("CLANK!"); agile defenders who step out of the lane before the box escape. A stop can carry a tired keeper back.
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -278,7 +292,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (22 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (24 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -334,7 +348,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Eleven teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt and Iran, with FM27 data from player
+- Twelve teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco, Egypt, Iran and Germany, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.

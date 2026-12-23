@@ -5,7 +5,7 @@
 //            cyclone (spinning swat out wide), wall (plants, shield stops the ball dead), glide (slow-motion
 //            full-stretch dive, fingertips it wide), header (head-first launch, heads it clear),
 //            blink (vanishes, reappears in the ball's path and catches it)
-//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh
+//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun, shamseh, oak
 //   color / color2 - effect colours
 //   variant - the second keeper of each kind moves differently: pounce (low dive, rolls with it),
 //            heel (spinning heel kick on the ground), rebound (gate bounces it back out), lance (shoulder-first
@@ -37,7 +37,9 @@
     WINGED_SUN:    { name: 'WINGED SUN',        kind: 'glide',   fx: 'sun',   color: '#f0b828', color2: '#20b0b8' },
     SPHINX_GUARD:  { name: 'SPHINX GUARD',      kind: 'wall',    fx: 'sun',   color: '#e0c070', color2: '#2858c8', variant: 'rebound' },
     SHAMSEH_GRIP:  { name: 'SHAMSEH GRIP',      kind: 'grip',    fx: 'shamseh', color: '#e8b830', color2: '#30b8c0' },
-    ZAGROS_FISTS:  { name: 'ZAGROS FISTS',      kind: 'fists',   fx: 'shamseh', color: '#30b8c0', color2: '#c02040', variant: 'giant' }
+    ZAGROS_FISTS:  { name: 'ZAGROS FISTS',      kind: 'fists',   fx: 'shamseh', color: '#30b8c0', color2: '#c02040', variant: 'giant' },
+    RHINEGOLD_GLIDE: { name: 'RHINEGOLD GLIDE',  kind: 'glide',   fx: 'oak',   color: '#ffce00', color2: '#3a9a40' },
+    BLACKFOREST_WALL: { name: 'BLACK FOREST WALL', kind: 'wall',  fx: 'oak',   color: '#70d070', color2: '#dd0000' }
   };
 
   // every keeper in the squads has his own move
@@ -52,7 +54,8 @@
     'David Raya': 'CAPE_GLIDE', 'Unai Sim\u00f3n': 'SHADOW_BLINK',
     'Yassine Bounou': 'ATLAS_WALL', 'Alaa Bellaarouch': 'SAHARA_SPIN',
     'Mohamed El Shenawy': 'WINGED_SUN', 'Oufa Shobeir': 'SPHINX_GUARD',
-    'Alireza Beiranvand': 'SHAMSEH_GRIP', 'Payam Niazmand': 'ZAGROS_FISTS'
+    'Alireza Beiranvand': 'SHAMSEH_GRIP', 'Payam Niazmand': 'ZAGROS_FISTS',
+    'Marc-Andr\u00e9 ter Stegen': 'RHINEGOLD_GLIDE', 'Oliver Baumann': 'BLACKFOREST_WALL'
   };
 
   // the move for a keeper (outfield players in goal or new keepers get one from their name)

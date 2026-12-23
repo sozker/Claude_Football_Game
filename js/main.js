@@ -371,8 +371,8 @@
         });
         // Turkey's signature shots: 30 shots each with two defenders in the lane; their own rules must fire
         out.checks.signature = {};
-        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'LION', 'BIGBEN', 'SWORD', 'FOG', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED'].forEach(function (id) {
-          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0, struck: 0, fogReveal: 0, sandwich: 0, tremor: 0, boosted: 0, gored: 0, whipped: 0, glints: 0, barIn: 0, slices: 0, climbed: 0, split: 0, warped: 0, bombs: 0, bombed: 0, grazed: 0, chest: 0, mauled: 0, spilled: 0, poured: 0, steamed: 0, splashed: 0, hooked: 0, slashes: 0, sheared: 0, geoBounce: 0, swooped: 0, wingtips: 0, ploughed: 0, carried: 0, burst: 0, ducked: 0, sickle: 0, clinks: 0, tails: 0, dipped: 0, tipped: 0, blown: 0, scalded: 0, loitered: 0, buzzed: 0, lively: 0 };
+        ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'LION', 'BIGBEN', 'SWORD', 'FOG', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK'].forEach(function (id) {
+          var r = { n: 0, goals: 0, superSaves: 0, pierced: 0, shoved: 0, snapped: 0, popped: 0, spiked: 0, orbited: 0, stalled: 0, bit: 0, cuts: 0, hops: 0, struck: 0, fogReveal: 0, sandwich: 0, tremor: 0, boosted: 0, gored: 0, whipped: 0, glints: 0, barIn: 0, slices: 0, climbed: 0, split: 0, warped: 0, bombs: 0, bombed: 0, grazed: 0, chest: 0, mauled: 0, spilled: 0, poured: 0, steamed: 0, splashed: 0, hooked: 0, slashes: 0, sheared: 0, geoBounce: 0, swooped: 0, wingtips: 0, ploughed: 0, carried: 0, burst: 0, ducked: 0, sickle: 0, clinks: 0, tails: 0, dipped: 0, tipped: 0, blown: 0, scalded: 0, loitered: 0, buzzed: 0, lively: 0, overdrive: 0, tugged: 0, slammed: 0, foamed: 0, armour: 0, fired: 0 };
           for (var k = 0; k < 30; k++) {
             var sm = new SKL.Match({ home: 'JPN', away: 'TUR', humanTeam: null, silent: true }); sm.state = 'play';
             var tt = sm.teams[1], sh = tt.onField[4], dir = tt.attackDir, gx = tt.oppGoalX();
@@ -444,6 +444,12 @@
             if (s.loitered) r.loitered++;
             if (s.buzzed) r.buzzed += s.buzzed;
             if (s.lively) r.lively++;
+            if (s.overdrive) r.overdrive++;
+            if (s.tugged) r.tugged += s.tugged;
+            if (s.slammed) r.slammed++;
+            if (s.foamed) r.foamed += s.foamed;
+            if (s.armour) r.armour += s.armour;
+            if (s.fired) r.fired++;
           }
           out.checks.signature[id] = r;
         });

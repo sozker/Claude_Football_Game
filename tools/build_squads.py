@@ -266,6 +266,29 @@ TEAMS = {
    'Mehdi Torabi': ('TORABI', 14, L('short', '#141010', '#c8946a', beard='stubble', expr='calm', brow='thick', face={'stub': 0.12}), 'SAMOVAR'),
    'Mehdi Ghayedi': ('GHAYEDI', 11, L('short', '#b8b8b8', '#b88058', beard='short', beard_color='#1a1410', brow_color='#1a1410', expr='calm'), 'CHEETAH'),
    'Mehdi Taremi': ('TAREMI', 9, L('quiff', '#141010', '#d8a882', beard='short', expr='grin', brow='thick'), 'SHAHED')}},
+ 'GER': {'folder': 'Germany', 'captain': 'Joshua Kimmich', 'pos': {'Florian Wirtz': 'FW', 'Jamal Musiala': 'FW', 'Serge Gnabry': 'FW'}, 'header': """    id: 'GER', name: 'GERMANY', shortName: 'GER',
+    kit: { shirt: '#1c1e22', shirtDark: '#0c0d10', shorts: '#141518', socks: '#1c1e22',
+           gkShirt: '#7ef0b8', gkDark: '#3aa878', number: '#ffce00', hud: '#f0d040',
+           emblem: 'disc', emblemColor: '#ffce00', cuff: '#dd0000', stripe: '#ffce00', sockBand: '#dd0000' },
+    away: { shirt: '#f0f2f5', shirtDark: '#c0c4cc', shorts: '#e2e5ea', socks: '#f0f2f5',
+            gkShirt: '#7ef0b8', gkDark: '#3aa878', number: '#1c1e22', hud: '#f6f7f9',
+            emblem: 'disc', emblemColor: '#1c1e22', cuff: '#1c1e22', stripe: '#dd0000', sockBand: '#1c1e22' },
+    skin: ['#f0c8a8', '#e8c0a0', '#8a5a3a'],
+    hair: ['#6a4a30', '#c8a060', '#141010'],
+    defaultFormation: '2-1-2',
+    celebration: 'kneeslide',""", 'players': {
+   'Marc-Andr\u00e9 ter Stegen': ('TER STEGEN', 1, L('short', '#b08a5a', '#f0c8a8', beard='stubble', expr='calm', face={'stub': 0.08})),
+   'Oliver Baumann': ('BAUMANN', 12, L('swept', '#8a6a48', '#e8c0a0', beard='short', beard_color='#8a6a48', expr='calm')),
+   'Joshua Kimmich': ('KIMMICH', 6, L('short', '#c8a060', '#f0c8a8', expr='calm')),
+   'Jonathan Tah': ('TAH', 4, L('buzz', '#141010', '#8a5a3a', beard='short', expr='calm', brow='thick')),
+   'Nico Schlotterbeck': ('SCHLOTTERBECK', 15, L('sidepart', '#7a5a3a', '#f0ccb0', expr='calm')),
+   'David Raum': ('RAUM', 3, L('receding', '#a08060', '#f0c8a8', beard='stubble', beard_color='#a08060', expr='calm', face={'stub': 0.15})),
+   'Felix Nmecha': ('NMECHA', 8, L('fade', '#141010', '#6a4228', beard='goatee', expr='grin')),
+   'Pascal Gro\u00df': ('GROSS', 13, L('sidepart', '#4a3220', '#e8c0a0', expr='smile')),
+   'Florian Wirtz': ('WIRTZ', 17, L('wavy', '#6a4a30', '#f0c8a8', beard='moustache', beard_color='#6a4a30', expr='smile'), 'MASSKRUG'),
+   'Jamal Musiala': ('MUSIALA', 10, L('fade', '#1a1410', '#c0905e', expr='calm'), 'AUTOBAHN'),
+   'Serge Gnabry': ('GNABRY', 20, L('long', '#1a1410', '#8a5a3a', beard='short', expr='calm'), 'ADLER'),
+   'Kai Havertz': ('HAVERTZ', 7, L('quiff', '#8a6a48', '#e8c0a0', beard='short', beard_color='#7a5a3a', expr='calm'), 'TANK')}},
 }
 
 def js(v):
@@ -274,7 +297,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

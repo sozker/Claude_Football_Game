@@ -1983,6 +1983,145 @@
     }
   };
 
+  // ================================================================ Germany: mosaic morphs
+  var DE = { black: '#16161a', slate: '#5a6070', gold: '#e8b820', rgold: '#c89818', red: '#d01818', silver: '#d0d4dc', white: '#f4f4f0',
+             amber: '#f0a820', frost: '#eef6ff', cobalt: '#2850c0', grey: '#6a7068', olive: '#5a6040', dgrey: '#3a3e38' };
+
+  // ------------------------------------------------------------ BUNDESADLER DIVE: an angular black eagle with gold and slate tiles, red beak
+  function adlerDraw(ctx, x, y, d, rot, flap) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(rot); ctx.lineJoin = 'miter';
+    function wing(up, c, tile) {                           // sharp, angular wing with stepped feather ends
+      ctx.beginPath(); ctx.moveTo(-3, -0.5); ctx.lineTo(-4, -6 - up); ctx.lineTo(-10, -10 - up);
+      for (var i = 0; i < 5; i++) { ctx.lineTo(-10 + i * 1.7, -8.4 - up + i * 0.4); ctx.lineTo(-9.2 + i * 1.7, -10.4 - up + i * 0.9); }
+      ctx.lineTo(2.5, -0.8); ctx.closePath();
+      tilePath(ctx, c, tile, 1.3, -11, -13 - up, 15, 14, 3);
+    }
+    wing(flap * 0.6 - 1, DE.slate, [DE.black]);            // far wing
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-11.5, -1.2); ctx.lineTo(-11, 1); ctx.lineTo(-11.5, 3); ctx.closePath();
+    ctx.fillStyle = DE.black; ctx.fill();                  // squared tail
+    ctx.beginPath(); ctx.moveTo(-8, 0.5); ctx.lineTo(-2, -2.4); ctx.lineTo(6, -2.2); ctx.lineTo(5, 2); ctx.lineTo(-6, 2.8); ctx.closePath();
+    tilePath(ctx, DE.black, [DE.slate, DE.rgold], 1.3, -9, -3, 16, 7, 6);   // the angular body
+    ctx.beginPath(); ctx.moveTo(5, -2); ctx.lineTo(8.4, -3.6); ctx.lineTo(9, -1.2); ctx.lineTo(6, 0.6); ctx.closePath();
+    ctx.fillStyle = DE.black; ctx.fill();                  // head
+    ctx.beginPath(); ctx.moveTo(8.6, -3.2); ctx.lineTo(11, -2.4); ctx.lineTo(9.4, -1); ctx.closePath(); ctx.fillStyle = DE.red; ctx.fill();   // red beak
+    ctx.fillStyle = DE.gold; ctx.fillRect(7.4, -2.8, 0.7, 0.6);   // eye
+    ctx.fillStyle = DE.red; ctx.fillRect(-2.5, 2.6, 0.8, 1.8); ctx.fillRect(0.5, 2.6, 0.8, 1.8);   // red talons
+    wing(-flap, DE.black, [DE.slate, DE.gold, DE.rgold]);   // near wing
+    ctx.restore();
+  }
+  FX.ADLER = {
+    zoom: 2.4, tint: '#fff0a0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) [-1, 1].forEach(function (k) {     // silver and gold feather shards off the wingtips
+        particle(m, { x: b.x - s.dir * 8, y: b.y + k * 5, z: b.z + 6, vx: -s.dir * U.rand(0.2, 0.5), vy: k * 0.15, vz: U.rand(-0.1, 0.1),
+          life: 12, float: true, fade: true, size: 1.2, color: U.chance(0.5) ? '#ffd840' : '#d8dce8' });
+      });
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [DE.black, DE.slate, DE.gold, DE.red]); return; }
+      adlerDraw(ctx, sx, sy, s.dir, s.swooped ? 0.38 : -0.12, s.swooped ? -1.5 : Math.sin(m.tick * 0.5) * 1.6);
+    }
+  };
+
+  // ------------------------------------------------------------ AUTOBAHN BLITZ: a white disc sign with black diagonal stripes, taillight streaks
+  function autobahnDraw(ctx, x, y, d, over, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+    var stretch = over ? 1.35 : 1.1;
+    ctx.save(); ctx.scale(stretch, 0.9);                   // the round sign, stretched by speed
+    ellPath(ctx, 0, 0, 6, 6); ctx.fillStyle = DE.dgrey; ctx.fill();
+    ellPath(ctx, 0, 0, 5.2, 5.2); ctx.save(); ctx.clip();
+    ctx.fillStyle = DE.white; ctx.fillRect(-6, -6, 12, 12);
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (var g = -6; g < 6; g += 1.6) ctx.fillRect(g, -6, 0.3, 12);   // matte tile seams
+    ctx.rotate(-0.78);                                     // five black diagonal stripes
+    ctx.fillStyle = DE.black; for (var k = -2; k <= 2; k++) ctx.fillRect(-7, k * 1.6 - 0.35, 14, 0.7);
+    ctx.restore();
+    ctx.restore();
+    ctx.fillStyle = DE.silver; ctx.fillRect(-1, 5.4, 2, 1.2);   // a silver stub of the post, flicking back
+    ctx.restore();
+  }
+  FX.AUTOBAHN = {
+    zoom: 2.3, tint: '#ffffff', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) [-1, 1].forEach(function (k) {     // red and white taillight streaks
+        particle(m, { x: b.x - s.dir * 6, y: b.y + k * 2.5, z: b.z, vx: -s.dir * U.rand(0.6, 1.2), vy: 0, vz: 0,
+          life: s.overdrive ? 10 : 6, float: true, fade: true, size: 1.2, color: k < 0 ? '#ff3030' : '#ffffff' });
+      });
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail, n = tr.length; if (n < 4) return;
+      for (var i = Math.max(1, n - 10); i < n; i++) {
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy);
+        ctx.globalAlpha = 0.1 + 0.45 * (i - n + 10) / 10;
+        line(ctx, p0[0], p0[1] - 1.5, p1[0], p1[1] - 1.5, '#ff4040', 0.6); line(ctx, p0[0], p0[1] + 1.5, p1[0], p1[1] + 1.5, '#ffffff', 0.6);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [DE.white, DE.black, DE.silver]); return; }
+      autobahnDraw(ctx, sx, sy, s.dir, !!s.overdrive, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ MASSKRUG SLAM: a dimpled glass beer stein with a foaming head
+  function krugDraw(ctx, x, y, d, t, tilt) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(tilt);
+    ctx.strokeStyle = DE.frost; ctx.lineWidth = 1.3;       // the thick handle
+    ctx.beginPath(); ctx.moveTo(-4, -3); ctx.quadraticCurveTo(-8.5, -2.5, -8, 1); ctx.quadraticCurveTo(-7.6, 3.6, -4, 3.4); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-4.4, -5, 8.8, 10);          // the glass body: amber beer behind dimpled frosted tiles
+    tilePath(ctx, DE.amber, ['#f8c040', '#e09018'], 1.6, -5, -6, 10, 12, 4);
+    ctx.fillStyle = 'rgba(238,246,255,0.55)';
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) { ellPath(ctx, -2.8 + c * 2.8, -2.4 + r * 2.8, 0.9, 0.9); ctx.fill(); }   // dimples
+    ctx.fillStyle = DE.cobalt; ctx.fillRect(-4.4, 3.6, 8.8, 0.9);   // cobalt band at the base
+    ctx.fillStyle = DE.frost; ctx.fillRect(-4.6, 4.5, 9.2, 0.8);
+    for (var f = 0; f < 5; f++) { ellPath(ctx, -3.6 + f * 1.8, -5.4 - (f % 2) * 0.6, 1.4, 1.2); ctx.fillStyle = '#ffffff'; ctx.fill(); }   // the foam head
+    ellPath(ctx, 4.2, -4.2 + Math.sin(t * 0.4) * 0.3, 1, 1.4); ctx.fill();   // foam spilling over the rim
+    ctx.restore();
+  }
+  FX.MASSKRUG = {
+    zoom: 2.3, tint: '#fff4d0', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 3, y: b.y + U.rand(-2, 2), z: b.z + 5, vx: -s.dir * U.rand(0.2, 0.5), vy: U.rand(-0.2, 0.2), vz: U.rand(-0.4, 0),
+        life: 14, float: true, fade: true, size: 2, color: '#ffffff' });   // thick foam puffs trailing
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [DE.amber, DE.frost, DE.cobalt]); return; }
+      krugDraw(ctx, sx, sy, s.dir, m.tick, b.z < 40 && s.t > 20 && s.hung ? 0.5 : (s.hung = s.hung || b.z > 44) ? Math.sin(m.tick * 0.2) * 0.1 : -0.25);
+    }
+  };
+
+  // ------------------------------------------------------------ TIGER TANK CHARGE: a boxy grey-olive tank with a cross marking
+  function tankDraw(ctx, x, y, d, t, flash) {
+    ctx.save(); ctx.translate(x, y + 2); ctx.scale(d * 1.1, 1.1);
+    ctx.fillStyle = DE.dgrey; ctx.fillRect(-9, 1.4, 17, 3.6);   // the tracks
+    ctx.fillStyle = '#22241f'; for (var w = 0; w < 6; w++) { ellPath(ctx, -7.4 + w * 2.8, 3.2, 1.1, 1.1); ctx.fill(); }
+    ctx.fillStyle = '#8a8a80'; for (var k = 0; k < 9; k++) ctx.fillRect(-9 + ((k * 2 + t) % 17), 1.4, 0.5, 0.5);   // tread links running
+    ctx.beginPath(); ctx.moveTo(-9.5, 1.6); ctx.lineTo(-8.5, -1.6); ctx.lineTo(7.5, -1.6); ctx.lineTo(9.5, 1.6); ctx.closePath();
+    tilePath(ctx, DE.grey, [DE.olive, '#7a8070'], 1.3, -10, -2, 20, 4, 2);   // sloped hull
+    ctx.beginPath(); ctx.moveTo(-5, -1.6); ctx.lineTo(-4.4, -4.6); ctx.lineTo(3.4, -4.6); ctx.lineTo(4.4, -1.6); ctx.closePath();
+    tilePath(ctx, DE.olive, [DE.grey], 1.2, -6, -5, 11, 4, 5);   // boxy turret
+    ctx.fillStyle = DE.dgrey; ctx.fillRect(4, -3.6, 9, 1);       // the long gun
+    ctx.fillRect(12.4, -3.9, 1.2, 1.6);
+    ctx.fillStyle = '#16161a'; ctx.fillRect(-3, -0.9, 2.6, 0.6); ctx.fillRect(-2, -1.6, 0.6, 2);   // cross marking: black on white
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-3.2, -1.1, 0.2, 1); ctx.fillRect(-0.4, -1.1, 0.2, 1);
+    if (flash) { ellPath(ctx, 15, -3.1, 2.4, 1.6); ctx.fillStyle = '#ffb040'; ctx.fill(); ellPath(ctx, 15, -3.1, 1.2, 0.8); ctx.fillStyle = '#fff4c0'; ctx.fill(); }
+    ctx.restore();
+  }
+  FX.TANK = {
+    zoom: 2.2, tint: '#e0e4d8', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * U.rand(4, 10), y: b.y + U.rand(-4, 4), z: 0.5, vx: U.rand(-0.6, 0.6) - s.dir * 0.3, vy: U.rand(-0.6, 0.6), vz: U.rand(0.5, 1.3),
+        life: 14, size: 2, color: U.chance(0.75) ? '#7a6a50' : '#ffd060' });   // dirt and sparks off the tracks
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [DE.grey, DE.olive, DE.dgrey]); return; }
+      tankDraw(ctx, sx, sy, s.dir, m.tick, s.fired && (s.flashT = (s.flashT || 0) + 1) < 8);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

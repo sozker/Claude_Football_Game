@@ -282,8 +282,8 @@
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2;
       m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
-        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' ? 1 : 2, float: true,
-        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'sparks' });
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'shamseh' || d.fx === 'oak' || d.fx === 'sparks' });
     }
   }
   function smokePuff(m, gk, d) {
@@ -434,6 +434,35 @@
           ctx.beginPath(); ctx.arc(0, 0, r * 0.07, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill();
         }
         for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.0, Math.sin(a) * r * 0.65, r * 0.1, r * 0.04, a, '#ffffff'); }
+        break;
+      case 'oak':                                       // an oak-leaf wreath round a black, red and gold medallion
+        for (i = 0; i < 14; i++) {                      // lobed oak leaves round the ring, with acorns between
+          a = i * Math.PI * 2 / 14 + t * 0.02; var lr = r0 + r * 0.78;
+          ctx.save(); ctx.translate(Math.cos(a) * lr, Math.sin(a) * lr); ctx.rotate(a + Math.PI / 2);
+          ctx.fillStyle = i % 2 ? c2 : c1;               // a rounded, lobed oak leaf: pairs of lobes along a midrib
+          for (var lb = 0; lb < 3; lb++) {
+            var ly = -r * 0.15 + lb * r * 0.1, lr2 = r * (0.075 - lb * 0.008);
+            ctx.beginPath(); ctx.arc(-r * 0.055, ly, lr2, 0, 7); ctx.arc(r * 0.055, ly, lr2, 0, 7); ctx.fill();
+          }
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.05, r * 0.07, r * 0.2, 0, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(30,20,0,0.45)'; ctx.lineWidth = r * 0.015;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.22); ctx.lineTo(0, r * 0.14); ctx.stroke();   // midrib and stem
+          ctx.restore();
+          if (i % 2) {                                  // an acorn
+            var ax = Math.cos(a + 0.22) * (lr - r * 0.06), ay = Math.sin(a + 0.22) * (lr - r * 0.06);
+            ctx.beginPath(); ctx.ellipse(ax, ay, r * 0.05, r * 0.07, a, 0, 7); ctx.fillStyle = '#a06a28'; ctx.fill();
+            ctx.beginPath(); ctx.ellipse(ax - Math.cos(a) * r * 0.04, ay - Math.sin(a) * r * 0.04, r * 0.06, r * 0.035, a + Math.PI / 2, 0, 7); ctx.fillStyle = '#5a3a18'; ctx.fill();
+          }
+        }
+        if (!ring) {
+          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, 7); ctx.clip();
+          ctx.fillStyle = '#16161a'; ctx.fillRect(-r, -r * 0.5, 2 * r, r / 3);
+          ctx.fillStyle = '#dd0000'; ctx.fillRect(-r, -r * 0.5 + r / 3, 2 * r, r / 3);
+          ctx.fillStyle = '#ffce00'; ctx.fillRect(-r, -r * 0.5 + 2 * r / 3, 2 * r, r / 3);
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, 7); ctx.strokeStyle = c1; ctx.lineWidth = r * 0.06; ctx.stroke();
+        }
+        for (i = 0; i < 4; i++) { a = t * 0.1 + i * 1.57; star(Math.cos(a) * r * 1.05, Math.sin(a) * r * 0.65, r * 0.1, r * 0.04, a, '#ffffff'); }
         break;
       case 'steel':
         ctx.beginPath();
