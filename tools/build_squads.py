@@ -220,6 +220,29 @@ TEAMS = {
    'Brahim D\u00edaz': ('BRAHIM', 10, L('short', '#2a1a12', '#e8c0a0', expr='smile', brow='thick', face={'jaw': 0.95, 'chin': 0.35}), 'BERRAD'),
    'Ez Abde': ('EZ ABDE', 16, L('curlytop', '#2a1a12', '#d8a882', side='#2a1a12', beard='short', expr='calm'), 'KOUMMYA'),
    'Soufiane Rahimi': ('RAHIMI', 9, L('buzz', '#141010', '#a06c48', expr='smile', face={'jaw': 0.9, 'chin': 0.4}), 'ATLAS')}},
+ 'EGY': {'folder': 'Egypt', 'captain': 'Mohamed Salah', 'header': """    id: 'EGY', name: 'EGYPT', shortName: 'EGY',
+    kit: { shirt: '#bc1620', shirtDark: '#7c0e15', shorts: '#161414', socks: '#161414',
+           gkShirt: '#6ccaf6', gkDark: '#2e86b4', number: '#ffffff', hud: '#f06a70',
+           emblem: 'disc', emblemColor: '#e0b020', cuff: '#161414', stripe: '#f4f0e6', sockBand: '#bc1620' },
+    away: { shirt: '#f5edd6', shirtDark: '#c8bea0', shorts: '#e8dcc0', socks: '#f5edd6',
+            gkShirt: '#6ccaf6', gkDark: '#2e86b4', number: '#bc1620', hud: '#fbf6e8',
+            emblem: 'disc', emblemColor: '#e0b020', cuff: '#bc1620', stripe: '#161414', sockBand: '#bc1620' },
+    skin: ['#d8a880', '#c08a62', '#9a6844'],
+    hair: ['#141010', '#1a1410', '#2a1a12'],
+    defaultFormation: '2-1-2',
+    celebration: 'airplane',""", 'players': {
+   'Mohamed El Shenawy': ('EL SHENAWY', 1, L('short', '#1a1410', '#c89a74', beard='stubble', expr='calm', face={'stub': 0.08})),
+   'Oufa Shobeir': ('SHOBEIR', 16, L('curlytop', '#141010', '#c89470', side='#141010', beard='short', expr='smile', face={'jaw': 0.95})),
+   'Mohamed Hany': ('HANY', 3, L('curly', '#141010', '#c8946a', beard='goatee', expr='calm', face={'chin': 0.4})),
+   'Mohamed Abdelmonem': ('ABDELMONEM', 4, L('fade', '#141010', '#e0b088', beard='chin', expr='grin', brow='thick')),
+   'Hossam Abdelmaguid': ('ABDELMAGUID', 6, L('short', '#141010', '#9a6844', beard='goatee', expr='smile', face={'jaw': 0.95})),
+   'Ahmed Fatouh': ('FATOUH', 13, L('receding', '#2a1a12', '#c89878', beard='stubble', expr='calm', face={'stub': 0.1})),
+   'Hamdi Fathy': ('FATHY', 8, L('curlytop', '#141010', '#c08a62', side='#141010', beard='chin', expr='grin')),
+   'Abdallah El Said': ('EL SAID', 19, L('sidepart', '#1a1410', '#d0a07a', beard='thick', expr='calm', brow='thick')),
+   'Emam Ashour': ('ASHOUR', 21, L('curly', '#141010', '#c08a62', expr='grin'), 'SCARAB'),
+   'Mohamed Salah': ('SALAH', 10, L('short', '#1a1410', '#c8946a', beard='full', expr='smile', brow='thick'), 'KHOPESH'),
+   'Omar Marmoush': ('MARMOUSH', 7, L('short', '#141010', '#c08a62', beard='goatee', expr='calm', brow='thick'), 'EAGLE'),
+   'Mostafa Mohamed': ('MOSTAFA', 9, L('buzz', '#141010', '#a87048', expr='grin', face={'jaw': 1.0}), 'PYRAMID')}},
 }
 
 def js(v):
@@ -228,7 +251,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

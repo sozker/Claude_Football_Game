@@ -1176,6 +1176,133 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Egypt's signature shots (Salah, Marmoush, Mostafa, Ashour)
+  // Mosaic morphs like Morocco's: the ball breaks along tile lines and locks into a shape (drawings in specialfx.js).
+
+  // 1. The Eagle of Saladin: a diagonal swoop into the far corner. Climbs just above the boots (slides pass under it),
+  //    then plunges inside the far post. Wingtip grazes are a light wind flinch. Beats keepers camped centrally or on the
+  //    near post; a keeper who tracked the far side, or a quick full-back covering the far post, gets to it.
+  SKL.SPECIALS.EAGLE = {
+    name: 'EAGLE OF SALADIN DIVE', speed: 8.0, power: 6, cost: 22, color: '#e0b020', trail: 'eagle', blockText: ' COVERS THE FAR POST!',
+    aim: function (s) {
+      s.far = s.y0 < goalMid() ? 1 : -1;
+      s.targetY = goalMid() + s.far * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.38;   // inside the far woodwork
+      s.high = U.chance(0.5);                            // top or bottom corner
+    },
+    path: function (p, t, side, s) {
+      var top = s.high ? 22 : 20, end = s.high ? 20 : 3;
+      var z = p < 0.4 ? 6 + (top - 6) * snap01(p / 0.4) : p < 0.6 ? top : top + (end - top) * snap01((p - 0.6) / 0.4);
+      return { z: z };
+    },
+    fly: function (ball, s, match) {
+      if (s.swooped || prog(s) < 0.6) return;
+      s.swooped = true; textAt(match, ball, 'SWOOP!', '#ffe080');
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (p.state === 'slide') { match.textPop(p, 'UNDER IT!', '#ffe080'); return true; }   // the slide passes underneath
+      if (s.swooped && p.st.speed >= 14 && Math.abs(p.y - s.targetY) < 10 && boxDist(s, p.x) < 18 && U.chance(0.5)) return 'block';
+      p.hurt(match, 5, 0); p.flashT = 3; s.wingtips = (s.wingtips || 0) + 1;    // wingtip wind flinch, ~0.15 s
+      match.textPop(p, 'WINGTIP!', '#ffe080');
+      for (var i = 0; i < 4; i++) match.particles.push({ x: ball.x, y: ball.y, z: ball.z, vx: U.rand(-0.8, 0.8), vy: U.rand(-0.6, 0.6), vz: U.rand(0, 0.8),
+        life: 12, float: true, fade: true, size: 1.5, color: i % 2 ? '#ffd040' : '#e8d8a8' });   // gold feathers, sand
+      return true;
+    },
+    keeperMod: function (match, gk, s) {
+      var off = (gk.y - goalMid()) * s.far;               // > 0: he has shifted toward the far post
+      if (off > 5) return 0.15;                          // tracked the wing angle early
+      return -0.2;                                      // camped in the centre or on the near post
+    }
+  };
+
+  // 2. The Great Pyramid: the heavyweight ram, slower than any other Egyptian shot, dead straight down the spine of the
+  //    box. Standing tackles and chest blocks are ploughed aside (~0.35 s); an agile defender who sidesteps the lane
+  //    early escapes. Even a stop is carried back half a step for a tired keeper, spilling into the six-yard box.
+  SKL.SPECIALS.PYRAMID = {
+    name: 'GREAT PYRAMID RAM', speed: 6.6, power: 10, cost: 24, color: '#e0c068', trail: 'pyramid', heavy: true, blockText: ' SIDESTEPS EARLY!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-4, 4); },
+    path: function () { return { z: 4 }; },
+    speedMul: function (s) { return Math.min(1, 0.5 + s.t * 0.025); },   // the slowest, most deliberate start
+    hitDefender: function (match, p, ball, s) {
+      if (boxDist(s, ball.x) > 30 && p.st.speed >= 13 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 2) {
+        match.textPop(p, 'SIDESTEP!', '#fff0c0'); return true;            // out of the lane before it reached the box
+      }
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.4); p.vy = side * 2.6; p.flashT = 4;   // ploughed sideways
+      s.ploughed = (s.ploughed || 0) + 1;
+      match.textPop(p, 'PLOUGHED!', '#f0d070'); match.shake(3);
+      for (var i = 0; i < 9; i++) match.particles.push({ x: p.x, y: p.y, z: 2, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1), vz: U.rand(0.3, 1.2),
+        life: 18, float: true, fade: true, size: 2.5, color: i % 3 ? '#d8b878' : '#a88848' });   // chunky desert dust
+      return true;
+    },
+    keeperMod: function (match, gk) { return Math.abs(gk.y - match.ball.y) < 4 ? 0.05 : -0.05; },
+    onStop: function (match, gk, ball, D) {
+      if (gk.stamina < gk.maxStamina * 0.5 || U.chance(0.5)) {   // carried back toward the line, a heavy spill
+        gk.x += D.goalDir * 3;
+        ball.kick(gk, -D.goalDir * U.rand(1.1, 1.5), U.rand(-0.7, 0.7), 1.2);
+        if (D.s) D.s.carried = true;
+        match.notice('CARRIED BACK!', '#f0d070', 60);
+      }
+    }
+  };
+
+  // 3. The golden scarab: a calm ankle-high roll, then its wing-cases open at the edge of the box for a low burst under
+  //    the keeper's dive. Ducks under standing blocks, and early slides whiff over its shell; only a defender planted
+  //    flat-footed in the central lane before the burst stops it. Keepers caught upright are beaten in the bottom corner.
+  SKL.SPECIALS.SCARAB = {
+    name: 'GOLDEN SCARAB ROLL', speed: 7.4, power: 6, cost: 22, color: '#2a58c8', trail: 'scarab', blockText: ' STANDS IN ITS PATH!',
+    aim: function (s) { s.targetY = goalMid() + U.pick([-1, 1]) * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.34; },   // a bottom corner
+    path: function () { return { z: 1 }; },
+    speedMul: function (s) { return s.burst ? 1.45 : 0.72; },
+    fly: function (ball, s, match) {
+      if (s.burst || boxDist(s, ball.x) > 48) return;
+      s.burst = true; textAt(match, ball, 'WING BURST!', '#80c8ff'); match.sfx('kick');
+      for (var i = 0; i < 6; i++) match.particles.push({ x: ball.x, y: ball.y, z: 2, vx: -s.dir * U.rand(0.4, 1.2), vy: U.rand(-0.8, 0.8), vz: U.rand(0.2, 0.9),
+        life: 12, star: true, color: i % 2 ? '#ffd040' : '#40c8d0' });
+    },
+    hitDefender: function (match, p, ball, s) {
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.4 && Math.abs(p.y - ball.y) < 3 && Math.abs(p.y - goalMid()) < 12;
+      if (!s.burst && planted && U.chance(0.7)) return 'block';
+      s.ducked = (s.ducked || 0) + 1;
+      match.textPop(p, p.state === 'slide' ? 'WHIFF!' : 'DUCKED!', '#80c8ff'); return true;   // under the high block, past the slide
+    },
+    keeperMod: function (match, gk, s) {
+      if (!s.burst) return 0;
+      return gk.state === 'dive' || gk.dive > 0 ? 0.05 : -0.15;      // caught upright by the burst
+    }
+  };
+
+  // 4. The khopesh: a brisk line at the near post that whips inward along the blade's sickle curve as it clears the
+  //    arc, toward the inside of the far post. Slices between shoulders (a tiny clink, no stall, low knockback). A keeper
+  //    who commits to the near post is beaten; a patient one holding the centre smothers it.
+  SKL.SPECIALS.KHOPESH = {
+    name: 'KHOPESH HOOK', speed: 8.2, power: 5, cost: 22, color: '#d89040', trail: 'khopesh', reach: 6,
+    aim: function (s) {
+      s.near = s.y0 < goalMid() ? -1 : 1;                // the shooter's side = the near post
+      s.targetY = goalMid() - s.near * (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.32;   // finishes inside the far post
+    },
+    path: function (p, t, side, s) {
+      var k = kKeeper(s, 22), nearOff = Math.abs(s.targetY - goalMid()) + (SKL.GOAL_BOTTOM - SKL.GOAL_TOP) * 0.3;
+      var off = k < 0.6 ? nearOff * k / 0.6 * (1 - k * 0.3) : nearOff * 0.82 * (1 - snap01((k - 0.6) / 0.28));
+      return { dy: s.near * off * 0.55, z: 6 };          // looks bound for the near post, then the sickle whip
+    },
+    fly: function (ball, s, match) {
+      if (s.sickle || kKeeper(s, 22) < 0.6) return;
+      s.sickle = true; textAt(match, ball, 'SICKLE WHIP!', '#ffc060');
+      var gk = keeperOf(match, s);
+      gk.heldCentre = Math.abs(gk.y - goalMid()) < 4;
+      if (!gk.heldCentre && U.chance(U.clamp(0.28 - (gk.st.tackle - 10) * 0.04, 0.08, 0.4))) {
+        s.committed = true; gk.keeperDive(match, s.near, 'side', 1);       // went for the near post
+      }
+    },
+    skipKeeper: function (match, gk, s) { return !!s.committed; },
+    keeperMod: function (match, gk) { return gk.heldCentre ? 0.22 : 0.02; },
+    hitDefender: function (match, p, ball, s) {
+      p.hurt(match, 3, 0); p.flashT = 3; s.clinks = (s.clinks || 0) + 1;   // a tiny clink flinch, no hit-stop
+      match.textPop(p, 'CLINK!', '#ffd890'); return true;
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

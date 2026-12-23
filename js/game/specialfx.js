@@ -1646,6 +1646,174 @@
     }
   };
 
+  // ================================================================ Egypt: mosaic morphs in gold, limestone, lapis and turquoise
+  var EG = { gold: '#e8b828', dgold: '#a87810', obsidian: '#18120e', crimson: '#c8161f', white: '#f4f0e6', lime: '#e8dcb8',
+             sand: '#d8b878', ochre: '#b88838', lapis: '#2448a8', turq: '#30c0c0', bronze: '#c07a30', electrum: '#e8d890' };
+
+  // ------------------------------------------------------------ EAGLE OF SALADIN DIVE: a heraldic gold eagle, the flag's shield on its breast
+  function eagleDraw(ctx, x, y, d, rot, flap) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(rot); ctx.lineJoin = 'round';
+    function wing(up, c, tile) {                           // a spread wing, long primaries tipped in obsidian
+      ctx.beginPath(); ctx.moveTo(-3, -1); ctx.quadraticCurveTo(-2, -6 - up, -9, -10 - up);
+      for (var i = 0; i < 5; i++) ctx.lineTo(-9.5 + i * 1.6, -10 - up + i * 0.5 + (i % 2 ? 1.6 : 0));
+      ctx.quadraticCurveTo(2, -3, 2.5, -0.5); ctx.closePath();
+      tilePath(ctx, c, tile, 1.3, -11, -13 - up, 15, 14, 9);
+      ctx.fillStyle = EG.obsidian; for (var j = 0; j < 4; j++) ctx.fillRect(-9.6 + j * 1.6, -10 - up + j * 0.5, 0.9, 1.3);
+    }
+    wing(flap * 0.6 - 1, EG.dgold, [EG.ochre]);           // far wing
+    ctx.beginPath(); ctx.moveTo(-8.5, 0.6); ctx.lineTo(-11.5, -0.6); ctx.lineTo(-11.5, 2.6); ctx.closePath();
+    ctx.fillStyle = EG.dgold; ctx.fill();                  // tail fan
+    ellPath(ctx, -1, 0.8, 7.2, 3); tilePath(ctx, EG.gold, ['#f4cc40', EG.dgold], 1.3, -9, -3, 16, 8, 4);   // tiled body
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(3.4, -1.4); ctx.lineTo(3.4, 1.4); ctx.quadraticCurveTo(1.7, 3.6, 0, 1.4); ctx.closePath();
+    ctx.clip(); ctx.fillStyle = EG.crimson; ctx.fillRect(0, -1.4, 3.4, 1); ctx.fillStyle = EG.white; ctx.fillRect(0, -0.4, 3.4, 1);
+    ctx.fillStyle = EG.obsidian; ctx.fillRect(0, 0.6, 3.4, 2.4); ctx.restore();   // the shield: red, white, black
+    ctx.strokeStyle = EG.dgold; ctx.lineWidth = 0.35; ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(3.4, -1.4); ctx.lineTo(3.4, 1.4); ctx.quadraticCurveTo(1.7, 3.6, 0, 1.4); ctx.closePath(); ctx.stroke();
+    ellPath(ctx, 6.8, -2, 2.2, 1.9); ctx.fillStyle = EG.gold; ctx.fill();   // head
+    ctx.beginPath(); ctx.moveTo(8.4, -2.8); ctx.quadraticCurveTo(11.2, -2.6, 10.6, -0.6); ctx.lineTo(9.2, -1.4); ctx.closePath();
+    ctx.fillStyle = EG.obsidian; ctx.fill();               // hooked beak
+    ctx.fillStyle = '#fff4a0'; ctx.fillRect(7.3, -2.8, 0.9, 0.8); ctx.fillStyle = EG.obsidian; ctx.fillRect(7.7, -2.7, 0.4, 0.5);
+    ctx.fillStyle = EG.dgold; ctx.fillRect(-3, 3.4, 1, 1.6); ctx.fillRect(0, 3.4, 1, 1.6);   // talons
+    wing(-flap, EG.gold, ['#f4cc40', EG.dgold, EG.white]);  // near wing
+    ctx.restore();
+  }
+  FX.EAGLE = {
+    zoom: 2.4,
+    tint: '#fff0b0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) [-1, 1].forEach(function (k) {     // sand contrails off both wingtips
+        particle(m, { x: b.x - s.dir * 8, y: b.y + k * 5, z: b.z + 6, vx: -s.dir * U.rand(0.2, 0.5), vy: k * 0.15, vz: U.rand(-0.1, 0.1),
+          life: 12, float: true, fade: true, size: 1.2, color: U.chance(0.4) ? '#ffd860' : '#e8d8a8' });
+      });
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [EG.gold, EG.obsidian, EG.crimson, EG.white]); return; }
+      var rot = s.swooped ? 0.38 : -0.12, flap = s.swooped ? -1.5 : Math.sin(m.tick * 0.5) * 1.6;
+      eagleDraw(ctx, sx, sy, s.dir, rot, flap);
+    }
+  };
+
+  // ------------------------------------------------------------ GREAT PYRAMID RAM: a faceted limestone pyramid with a blazing gold cap
+  function pyramidDraw(ctx, x, y, d, t) {
+    ctx.save(); ctx.translate(x, y + 4); ctx.scale(d, 1);
+    var H = 15, W = 11;
+    ctx.beginPath(); ctx.moveTo(-W, 0); ctx.lineTo(1.5, -H); ctx.lineTo(1.5, 2.4); ctx.lineTo(-W + 2, 2.4); ctx.closePath();
+    ctx.fillStyle = EG.lime; ctx.fill();                   // the lit face
+    ctx.beginPath(); ctx.moveTo(1.5, -H); ctx.lineTo(W, 0); ctx.lineTo(W - 2, 2.4); ctx.lineTo(1.5, 2.4); ctx.closePath();
+    ctx.fillStyle = EG.ochre; ctx.fill();                  // the shaded face
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-W, 0); ctx.lineTo(1.5, -H); ctx.lineTo(W, 0); ctx.lineTo(W - 2, 2.4); ctx.lineTo(-W + 2, 2.4); ctx.closePath(); ctx.clip();
+    for (var r = 0; r < 7; r++) {                          // stepped courses and block joints
+      var yy = 2.4 - r * 2.4; ctx.fillStyle = 'rgba(80,50,10,0.45)'; ctx.fillRect(-W, yy - 0.3, 2 * W, 0.35);
+      for (var c = -W + (r % 2) * 1.5; c < W; c += 3) ctx.fillRect(c, yy - 2.4, 0.25, 2.1);
+    }
+    for (var h = 0; h < 6; h++) {                          // turquoise hieroglyph inlays, glowing
+      var hx = -6 + (h % 3) * 2.6 + (h > 2 ? 1.3 : 0), hy = -3 - (h > 2 ? 3.6 : 0);
+      ctx.fillStyle = (h + (t >> 3)) % 3 ? EG.turq : '#a0fff4';
+      ctx.fillRect(hx, hy, 0.9, 1.6); ctx.fillRect(hx - 0.3, hy, 1.5, 0.4);
+    }
+    ctx.restore();
+    var glow = 0.55 + 0.3 * Math.sin(t * 0.4);
+    ctx.globalAlpha = glow * 0.5; ellPath(ctx, 1.5, -H + 1.5, 4.2, 4.2); ctx.fillStyle = '#ffe680'; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(-1.6, -H + 3.6); ctx.lineTo(1.5, -H); ctx.lineTo(4.4, -H + 3.6); ctx.closePath();
+    ctx.fillStyle = EG.gold; ctx.fill();                   // the golden pyramidion
+    ctx.beginPath(); ctx.moveTo(1.5, -H); ctx.lineTo(4.4, -H + 3.6); ctx.lineTo(1.5, -H + 3.6); ctx.closePath(); ctx.fillStyle = EG.dgold; ctx.fill();
+    ctx.restore();
+  }
+  FX.PYRAMID = {
+    zoom: 2.3,
+    tint: '#fff0c8',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * U.rand(2, 9), y: b.y + U.rand(-5, 5), z: 0.5, vx: U.rand(-0.6, 0.6) - s.dir * 0.3, vy: U.rand(-0.7, 0.7), vz: U.rand(0.5, 1.4),
+        life: 16, size: 2, color: U.chance(0.5) ? '#d8b878' : '#a88848' });   // chunky desert dust under the base
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [EG.lime, EG.ochre, EG.gold, EG.turq]); return; }
+      pyramidDraw(ctx, sx, sy, s.dir, m.tick);
+    }
+  };
+
+  // ------------------------------------------------------------ GOLDEN SCARAB ROLL: a lapis, turquoise and gold scarab with a sun disc
+  function scarabDraw(ctx, x, y, d, t, open) {
+    ctx.save(); ctx.translate(x, y + 1); ctx.scale(d, 1); ctx.lineCap = 'round';
+    ctx.strokeStyle = EG.obsidian; ctx.lineWidth = 0.7;    // six legs, blurring
+    for (var i = 0; i < 3; i++) {
+      var lx = -3 + i * 3, sw = Math.sin(t * 1.6 + i * 2) * 1.3;
+      ctx.beginPath(); ctx.moveTo(lx, 1.5); ctx.lineTo(lx + sw, 4.2); ctx.stroke();
+    }
+    if (open) {                                            // wings out: translucent membranes behind lifted wing-cases
+      ctx.globalAlpha = 0.55; ellPath(ctx, -6, -4.5, 5.5, 2.2, -0.5); ctx.fillStyle = '#c0f4ff'; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.save(); ctx.translate(-1, -2); ctx.rotate(-0.55); ellPath(ctx, -3, 0, 4.6, 2); tilePath(ctx, EG.lapis, [EG.turq, EG.gold], 1.2, -8, -2.5, 10, 5, 6); ctx.restore();
+    }
+    ellPath(ctx, -0.5, 0, 6, 3.4); tilePath(ctx, EG.lapis, [EG.turq, '#1a3480'], 1.2, -7, -4, 13, 8, 2);   // shell
+    if (!open) { ctx.fillStyle = EG.gold; ctx.fillRect(-6.2, -0.2, 11.4, 0.5); }   // the gold seam between the wing-cases
+    ellPath(ctx, 5.8, 0.2, 2, 1.9); ctx.fillStyle = EG.gold; ctx.fill();   // head
+    ctx.fillStyle = EG.dgold; ctx.fillRect(5.4, -1.4, 0.4, 3.2);
+    ctx.strokeStyle = EG.gold; ctx.lineWidth = 0.6;        // front claws holding the sun disc
+    ctx.beginPath(); ctx.moveTo(7, -1); ctx.lineTo(8.6, -2.6); ctx.moveTo(7, 1.4); ctx.lineTo(8.6, 2.4); ctx.stroke();
+    var g = 0.6 + 0.4 * Math.sin(t * 0.6);
+    ctx.globalAlpha = g * 0.6; ellPath(ctx, 9.6, 0, 2.6, 2.6); ctx.fillStyle = '#ffe070'; ctx.fill(); ctx.globalAlpha = 1;
+    ellPath(ctx, 9.6, 0, 1.5, 1.5); ctx.fillStyle = '#ffd030'; ctx.fill();
+    ctx.restore();
+  }
+  FX.SCARAB = {
+    zoom: 2.4,
+    tint: '#c0d8ff',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % (s.burst ? 1 : 3) === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: 0.6, vx: -s.dir * U.rand(0.2, s.burst ? 1.2 : 0.5), vy: U.rand(-0.3, 0.3), vz: U.rand(0.1, 0.5),
+        life: 10, float: true, fade: true, size: 1.2, color: s.burst ? (U.chance(0.5) ? '#ffd040' : '#40c8d0') : '#e8d070' });   // golden sparkles
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [EG.lapis, EG.turq, EG.gold]); return; }
+      scarabDraw(ctx, sx, sy, s.dir, m.tick, !!s.burst);
+    }
+  };
+
+  // ------------------------------------------------------------ KHOPESH HOOK: a bronze sickle-sword with lapis inlay, spinning flat
+  function khopeshDraw(ctx, x, y, a) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.75); ctx.rotate(a); ctx.lineJoin = 'round';
+    ctx.fillStyle = EG.lapis; ctx.fillRect(-9, -0.9, 4.2, 1.8);   // lapis grip with gold bands
+    ctx.fillStyle = EG.gold; ctx.fillRect(-9.4, -1.1, 0.8, 2.2); ctx.fillRect(-7.2, -1.1, 0.5, 2.2); ctx.fillRect(-5, -1.3, 0.8, 2.6);
+    ctx.fillStyle = EG.bronze; ctx.fillRect(-4.2, -0.8, 4.4, 1.6);   // the straight neck
+    ctx.beginPath();                                      // the great sickle: outer edge sweeps round, inner edge hollow
+    ctx.moveTo(0, -0.9); ctx.bezierCurveTo(4, -6.2, 11, -5.6, 10.4, 1.4);
+    ctx.quadraticCurveTo(9.6, 4.6, 6.6, 4.4);
+    ctx.bezierCurveTo(8.4, 1.6, 6.8, -2.4, 2.2, 0.9); ctx.closePath();
+    ctx.fillStyle = EG.bronze; ctx.fill();
+    ctx.strokeStyle = EG.electrum; ctx.lineWidth = 0.6;   // the bright electrum edge
+    ctx.beginPath(); ctx.moveTo(0.4, -1.2); ctx.bezierCurveTo(4, -6.2, 11, -5.6, 10.4, 1.4); ctx.stroke();
+    ctx.fillStyle = EG.lapis; ctx.fillRect(4.6, -3, 2.4, 0.7); ctx.fillStyle = EG.turq; ctx.fillRect(7.2, -2.6, 1.2, 0.7);   // inlay
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(8.8, -2.2, 0.6, 0.6);
+    ctx.restore();
+  }
+  FX.KHOPESH = {
+    zoom: 2.3,
+    tint: '#ffe0b0',
+    hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x + U.rand(-4, 4), y: b.y + U.rand(-3, 3), z: b.z + U.rand(-1, 2), vx: -s.dir * 0.3, vy: U.rand(-0.3, 0.3), vz: U.rand(0, 0.3),
+        life: 9, float: true, fade: true, size: 1.1, star: s.t % 4 === 0, color: s.t % 4 ? '#ffd860' : '#ffffff' });   // gold edge sparks
+    },
+    behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
+      var tr = b.trail, n = tr.length; if (n < 6) return;
+      for (var i = Math.max(1, n - 10); i < n; i++) {     // the hooked arc traced in gold
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy);
+        ctx.globalAlpha = 0.15 + 0.5 * (i - n + 10) / 10;
+        line(ctx, p0[0], p0[1], p1[0], p1[1], '#ffd070', 0.8);
+      }
+      ctx.globalAlpha = 1;
+    },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [EG.bronze, EG.electrum, EG.lapis]); return; }
+      khopeshDraw(ctx, sx, sy, m.tick * 0.7 * s.dir);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

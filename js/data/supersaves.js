@@ -5,7 +5,7 @@
 //            cyclone (spinning swat out wide), wall (plants, shield stops the ball dead), glide (slow-motion
 //            full-stretch dive, fingertips it wide), header (head-first launch, heads it clear),
 //            blink (vanishes, reappears in the ball's path and catches it)
-//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold
+//   fx     - the look of the effects: flame, water, wind, sparks, leaf, steel, bolt, smoke, star, lava, cape, gold, sun
 //   color / color2 - effect colours
 //   variant - the second keeper of each kind moves differently: pounce (low dive, rolls with it),
 //            heel (spinning heel kick on the ground), rebound (gate bounces it back out), lance (shoulder-first
@@ -33,7 +33,9 @@
     CAPE_GLIDE:    { name: 'MATADOR GLIDE',     kind: 'glide',   fx: 'cape',  color: '#e02030', color2: '#ffd040', variant: 'matador' },
     SHADOW_BLINK:  { name: 'SHADOW STEP',       kind: 'blink',   fx: 'smoke', color: '#404060', color2: '#a0a0ff', variant: 'clones' },
     ATLAS_WALL:    { name: 'ATLAS WALL',        kind: 'wall',    fx: 'gold',  color: '#9a122a', color2: '#ffd060' },
-    SAHARA_SPIN:   { name: 'SAHARA WHIRL',      kind: 'cyclone', fx: 'wind',  color: '#e0a848', color2: '#1e8a46' }
+    SAHARA_SPIN:   { name: 'SAHARA WHIRL',      kind: 'cyclone', fx: 'wind',  color: '#e0a848', color2: '#1e8a46' },
+    WINGED_SUN:    { name: 'WINGED SUN',        kind: 'glide',   fx: 'sun',   color: '#f0b828', color2: '#20b0b8' },
+    SPHINX_GUARD:  { name: 'SPHINX GUARD',      kind: 'wall',    fx: 'sun',   color: '#e0c070', color2: '#2858c8', variant: 'rebound' }
   };
 
   // every keeper in the squads has his own move
@@ -46,7 +48,8 @@
     'Mike Maignan': 'THUNDER_HEAD', 'Lucas Chevalier': 'KNIGHT_LANCE',
     'Gianluigi Donnarumma': 'GIANT_FISTS', 'Marco Carnesecchi': 'LAVA_SCISSOR',
     'David Raya': 'CAPE_GLIDE', 'Unai Sim\u00f3n': 'SHADOW_BLINK',
-    'Yassine Bounou': 'ATLAS_WALL', 'Alaa Bellaarouch': 'SAHARA_SPIN'
+    'Yassine Bounou': 'ATLAS_WALL', 'Alaa Bellaarouch': 'SAHARA_SPIN',
+    'Mohamed El Shenawy': 'WINGED_SUN', 'Oufa Shobeir': 'SPHINX_GUARD'
   };
 
   // the move for a keeper (outfield players in goal or new keepers get one from their name)

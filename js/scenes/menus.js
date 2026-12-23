@@ -195,6 +195,14 @@
       for (var i = 0; i <= 5; i++) { var a = -Math.PI / 2 + i * 4 * Math.PI / 5; if (i) c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
       c.closePath(); c.stroke();
     },
+    EGY: function (c, x, y, w, h) {                      // red, white, black bands; the gold eagle in the middle
+      box(c, x, y, w, h / 3, '#ce1126'); box(c, x, y + h / 3, w, h / 3, '#ffffff'); box(c, x, y + h * 2 / 3, w, h - h * 2 / 3, '#000000');
+      var cx = x + w / 2, cy = y + h / 2, s = h * 0.16;
+      c.fillStyle = '#c09300';
+      c.beginPath(); c.moveTo(cx - s * 1.6, cy - s * 0.5); c.lineTo(cx, cy + s * 0.3); c.lineTo(cx + s * 1.6, cy - s * 0.5);
+      c.lineTo(cx + s * 0.6, cy + s * 0.9); c.lineTo(cx - s * 0.6, cy + s * 0.9); c.closePath(); c.fill();   // spread wings
+      c.fillRect(cx - s * 0.45, cy - s * 0.9, s * 0.9, s * 1.9);   // body and head
+    },
     ESP: function (c, x, y, w, h) { box(c, x, y, w, h, '#aa151b'); box(c, x, y + h / 4, w, h / 2, '#f1bf00'); box(c, x + w * 0.24, y + h * 0.38, w * 0.12, h * 0.24, '#aa151b'); }
   };
   function box(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
@@ -438,7 +446,7 @@
       if (cup) {                                         // the other seven teams, drawn at random after you choose
         var mine = SKL.TEAMS[this.idx[0]];
         R.box(VW - 176, 32, 160, 160, '#141c40', '#606080');
-        var pool = SKL.TEAMS.filter(function (tm) { return tm !== mine; }), rowH = Math.min(16, 118 / Math.max(1, pool.length - 1));
+        var pool = SKL.TEAMS.filter(function (tm) { return tm !== mine; }), rowH = Math.min(16, 110 / Math.max(1, pool.length - 1));
         R.text(pool.length > 7 ? '7 OF THESE ' + pool.length : '7 RIVALS', VW - 96, 38, '#a0a0a0', { align: 'center' });
         pool.forEach(function (tm, i) {
           var ry = 54 + i * rowH;
@@ -446,7 +454,7 @@
           R.text(tm.name, VW - 136, ry, '#ffffff');
           R.text(String(SKL.teamRating(tm).ovr), VW - 24, ry, ratingColor(SKL.teamRating(tm).ovr), { align: 'right' });
         });
-        R.text('RANDOM DRAW', VW - 96, 180, '#808080', { align: 'center' });
+        R.text('RANDOM DRAW', VW - 96, 183, '#808080', { align: 'center' });
       }
       for (var side = 0; side < (cup ? 1 : 2); side++) {
         var team = SKL.TEAMS[this.idx[side]];

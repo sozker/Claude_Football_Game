@@ -368,6 +368,45 @@ SKL.TEAMS = [
       { name: 'Brahim D\u00edaz', short: 'BRAHIM', num: 10, pos: 'FW', stats: { speed: 12, shoot: 10, tackle: 6, pass: 12, strength: 6, stamina: 10 }, traits: { obey: 11, aggro: 7, selfish: 9 }, special: 'BERRAD',
         look: { style: 'short', hair: '#2a1a12', skin: '#e8c0a0', brow: 'thick', face: {'jaw': 0.95, 'chin': 0.35}, expr: 'smile' } }
     ]
+  },
+  {
+    id: 'EGY', name: 'EGYPT', shortName: 'EGY',
+    kit: { shirt: '#bc1620', shirtDark: '#7c0e15', shorts: '#161414', socks: '#161414',
+           gkShirt: '#6ccaf6', gkDark: '#2e86b4', number: '#ffffff', hud: '#f06a70',
+           emblem: 'disc', emblemColor: '#e0b020', cuff: '#161414', stripe: '#f4f0e6', sockBand: '#bc1620' },
+    away: { shirt: '#f5edd6', shirtDark: '#c8bea0', shorts: '#e8dcc0', socks: '#f5edd6',
+            gkShirt: '#6ccaf6', gkDark: '#2e86b4', number: '#bc1620', hud: '#fbf6e8',
+            emblem: 'disc', emblemColor: '#e0b020', cuff: '#bc1620', stripe: '#161414', sockBand: '#bc1620' },
+    skin: ['#d8a880', '#c08a62', '#9a6844'],
+    hair: ['#141010', '#1a1410', '#2a1a12'],
+    defaultFormation: '2-1-2',
+    celebration: 'airplane',
+    players: [
+      { name: 'Mohamed El Shenawy', short: 'EL SHENAWY', num: 1, pos: 'GK', stats: { speed: 8, shoot: 9, tackle: 12, pass: 9, strength: 10, stamina: 10 }, traits: { obey: 7, aggro: 8, selfish: 12 }, special: '-', default: true,
+        look: { style: 'short', hair: '#1a1410', skin: '#c89a74', beard: 'stubble', face: {'stub': 0.08}, expr: 'calm' } },
+      { name: 'Hossam Abdelmaguid', short: 'ABDELMAGUID', num: 6, pos: 'DF', stats: { speed: 10, shoot: 5, tackle: 11, pass: 10, strength: 10, stamina: 11 }, traits: { obey: 12, aggro: 11, selfish: 4 }, special: 'DRILL', default: true,
+        look: { style: 'short', hair: '#141010', skin: '#9a6844', beard: 'goatee', face: {'jaw': 0.95}, expr: 'smile' } },
+      { name: 'Mohamed Abdelmonem', short: 'ABDELMONEM', num: 4, pos: 'DF', stats: { speed: 11, shoot: 4, tackle: 11, pass: 10, strength: 10, stamina: 11 }, traits: { obey: 12, aggro: 10, selfish: 4 }, special: 'COMET', default: true,
+        look: { style: 'fade', hair: '#141010', skin: '#e0b088', beard: 'chin', brow: 'thick', expr: 'grin' } },
+      { name: 'Emam Ashour', short: 'ASHOUR', num: 21, pos: 'MF', stats: { speed: 10, shoot: 11, tackle: 8, pass: 11, strength: 10, stamina: 11 }, traits: { obey: 10, aggro: 11, selfish: 9 }, special: 'SCARAB', default: true,
+        look: { style: 'curly', hair: '#141010', skin: '#c08a62', expr: 'grin' } },
+      { name: 'Mohamed Salah', short: 'SALAH', num: 10, pos: 'FW', stats: { speed: 11, shoot: 13, tackle: 5, pass: 14, strength: 10, stamina: 11 }, traits: { obey: 12, aggro: 7, selfish: 8 }, special: 'KHOPESH', default: true, captain: true,
+        look: { style: 'short', hair: '#1a1410', skin: '#c8946a', beard: 'full', brow: 'thick', expr: 'smile' } },
+      { name: 'Omar Marmoush', short: 'MARMOUSH', num: 7, pos: 'FW', stats: { speed: 13, shoot: 11, tackle: 5, pass: 11, strength: 10, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 9 }, special: 'EAGLE', default: true,
+        look: { style: 'short', hair: '#141010', skin: '#c08a62', beard: 'goatee', brow: 'thick', expr: 'calm' } },
+      { name: 'Oufa Shobeir', short: 'SHOBEIR', num: 16, pos: 'GK', stats: { speed: 11, shoot: 9, tackle: 11, pass: 9, strength: 9, stamina: 8 }, traits: { obey: 8, aggro: 6, selfish: 9 }, special: '-',
+        look: { style: 'curlytop', hair: '#141010', side: '#141010', skin: '#c89470', beard: 'short', face: {'jaw': 0.95}, expr: 'smile' } },
+      { name: 'Mohamed Hany', short: 'HANY', num: 3, pos: 'DF', stats: { speed: 11, shoot: 7, tackle: 10, pass: 10, strength: 10, stamina: 10 }, traits: { obey: 9, aggro: 10, selfish: 8 }, special: 'ZIGZAG',
+        look: { style: 'curly', hair: '#141010', skin: '#c8946a', beard: 'goatee', face: {'chin': 0.4}, expr: 'calm' } },
+      { name: 'Ahmed Fatouh', short: 'FATOUH', num: 13, pos: 'DF', stats: { speed: 12, shoot: 7, tackle: 10, pass: 9, strength: 8, stamina: 11 }, traits: { obey: 11, aggro: 10, selfish: 8 }, special: 'HOP',
+        look: { style: 'receding', hair: '#2a1a12', skin: '#c89878', beard: 'stubble', face: {'stub': 0.1}, expr: 'calm' } },
+      { name: 'Hamdi Fathy', short: 'FATHY', num: 8, pos: 'MF', stats: { speed: 9, shoot: 8, tackle: 12, pass: 10, strength: 11, stamina: 11 }, traits: { obey: 12, aggro: 13, selfish: 4 }, special: 'PHOENIX',
+        look: { style: 'curlytop', hair: '#141010', side: '#141010', skin: '#c08a62', beard: 'chin', expr: 'grin' } },
+      { name: 'Abdallah El Said', short: 'EL SAID', num: 19, pos: 'MF', stats: { speed: 7, shoot: 10, tackle: 5, pass: 12, strength: 7, stamina: 8 }, traits: { obey: 11, aggro: 5, selfish: 6 }, special: 'CANNON',
+        look: { style: 'sidepart', hair: '#1a1410', skin: '#d0a07a', beard: 'thick', brow: 'thick', expr: 'calm' } },
+      { name: 'Mostafa Mohamed', short: 'MOSTAFA', num: 9, pos: 'FW', stats: { speed: 9, shoot: 10, tackle: 4, pass: 8, strength: 13, stamina: 11 }, traits: { obey: 10, aggro: 11, selfish: 7 }, special: 'PYRAMID',
+        look: { style: 'buzz', hair: '#141010', skin: '#a87048', face: {'jaw': 1.0}, expr: 'grin' } }
+    ]
   }
 ];
 

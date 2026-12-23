@@ -28,7 +28,7 @@ An original 6-a-side brawler football game in the spirit of Goal 3 (Kunio-kun no
     (Z = draw scale for close-ups, so cut-ins and cards are real detail, not blown-up pixels). Heads: `HAIR`
     styles, `BEARD` regions, `pixelFace` (in game) / `detailFace` (close-ups). `buildFront` + `CARD_POSES` draw the
     front-facing roster-card figure. `appearance(pData, team)` reads each player's `look` from teams.js.
-  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
+  - `teams.js`: JPN, TUR, ENG, ARG, BRA, FRA, ITA, ESP, MAR, EGY (all FM27). Rebuild with `python tools/build_squads.py [IDs]`
     (kits, captains, numbers, looks live in that script; it picks the starting six by overall rating).
   - `ratings.js`: `SKL.playerOverall` (0-100, position-weighted), `SKL.groupRating`, `SKL.teamRating`,
     `SKL.displayName` (in-game mixed-case names, e.g. Kane, H.Ito, Kadıoğlu).
@@ -310,3 +310,11 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   Flag `FLAGS.MAR`. The tournament draws 7 rivals from all other teams (`shuffle().slice(0, 7)`); the team-select rivals
   list reads '7 OF THESE N'. Signature test (30 each): ATLAS 16 goals, BERRAD 20, KOUMMYA 19 (early keeper commits made
   rarer), ZELLIGE 14. BERRAD's steam flinch rarely fires (needs a defender under the drop near goal).
+- 2026-12-23 Egypt (EGY, 10th team, 12 FM27 pages in `team manual scrap/Egypt/`, faces from `images/images.png`; El Shenawy
+  had no photo, generic look; Shobeir's page lacks 8 attributes (pace, acceleration, reflexes...), fm_to_game uses defaults).
+  Captain Salah; AMR/AML/ST = FW (Salah, Marmoush, Mostafa). Kits: home Pharaoh Crimson #bc1620, away Papyrus #f5edd6,
+  keeper sky blue #6ccaf6. Shots: EAGLE (Marmoush), PYRAMID (Mostafa), KHOPESH (Salah), SCARAB (Ashour, MF, user's choice).
+  Keeper super saves WINGED_SUN (El Shenawy, glide) and SPHINX_GUARD (Shobeir, wall/rebound) with a new emblem fx 'sun'
+  (winged sun disc) in supersave.js. Flag `FLAGS.EGY`. Rivals list rows fit 9 (rowH 110/(n-1)). Signature test (30 each):
+  EAGLE 10 goals (20 super saves), PYRAMID 18, SCARAB 12, KHOPESH 16. The photo sheet lists El Said as AMC, his FM page MC
+  (kept MF).

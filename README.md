@@ -222,6 +222,22 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   - **Zellige Star Disc** (Saibari): a spinning eight-pointed star of cobalt, emerald, ochre and ivory tiles. A
     waist-high saw-drive with a slight drift: grazes shear off tiles ("CLACK!") and it carries on; only a defender
     planted squarely in its lane stops it. Stops ricochet off at sharp angles ("RICOCHET!").
+- Egypt's forwards (and Ashour):
+  - **Eagle of Saladin Dive** (Marmoush): a heraldic golden eagle of gold, obsidian and flag-shield tiles, trailing
+    sand contrails. A fast diagonal that climbs just above the boots (slides pass under it), then swoops into the far
+    corner ("SWOOP!"). Defenders clipped by a wingtip only flinch. Keepers camped centrally or on the near post are
+    beaten; one who tracked the wing early, or a quick full-back covering the far post, gets to it.
+  - **Great Pyramid Ram** (Mostafa): a faceted limestone pyramid with turquoise hieroglyphs and a blazing gold cap,
+    kicking up desert dust. The slowest Egyptian shot, dead straight down the middle: anyone in its lane is ploughed
+    aside ("PLOUGHED!"); a quick defender who sidesteps before the box escapes. A stop can carry a tired keeper back
+    toward his line and spill into the six-yard box ("CARRIED BACK!").
+  - **Golden Scarab Roll** (Ashour, MF): a lapis, turquoise and gold scarab pushing a little sun disc. A calm,
+    ankle-high roll that bursts forward at the edge of the box ("WING BURST!"), under the keeper's dive. It ducks under
+    standing blocks and slides ("DUCKED!", "WHIFF!"); only a defender planted in the central lane before the burst
+    stops it. Keepers caught upright are beaten.
+  - **Khopesh Hook** (Salah): a bronze sickle-sword with lapis inlay, spinning flat. It heads for the near post, then
+    whips inward toward the far post ("SICKLE WHIP!"). Defenders only get a clink. A keeper who commits to the near post
+    is beaten; a patient one holding the centre smothers it.
 - Japan's forwards (and Kubo):
   - **Katana Flash** (Mitoma): a drawn katana with a cobalt wave pattern on the edge, a cyan crescent slash, cherry
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
@@ -248,7 +264,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Keepers dive toward the side the ball is heading: a stretch up toward the far post, a flat dive toward the near
   post, a leap straight up for high balls, or standing big for shots straight at them. They land on the turf and get up.
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
-- **Super saves**: every keeper has his own signature move for stopping a special shot (18 different ones, e.g.
+- **Super saves**: every keeper has his own signature move for stopping a special shot (20 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
   clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
@@ -304,7 +320,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Pose gallery: `#scene=gallery`.
 
 ## Teams and ratings
-- Nine teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain and Morocco, with FM27 data from player
+- Ten teams: Japan, Turkey, England, Argentina, Brazil, France, Italy, Spain, Morocco and Egypt, with FM27 data from player
   pages saved into `team manual scrap/<Country>/` (kept out of git). `python tools/build_squads.py` rebuilds them.
 - Every player has an overall rating (0-100, weighted by position). Team select shows each team's overall,
   attack, defence and speed; the substitutions screen shows every player's rating and both teams' strength.

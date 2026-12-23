@@ -282,8 +282,8 @@
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2;
       m.particles.push({ x: x, y: y, z: z, vx: Math.cos(a) * U.rand(0.8, 2.2), vy: Math.sin(a) * U.rand(0.3, 0.9), vz: U.rand(-0.6, 1.8),
-        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' ? 1 : 2, float: true,
-        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sparks' });
+        life: U.randInt(14, 26), color: i % 2 ? d.color : d.color2, size: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' ? 1 : 2, float: true,
+        star: d.fx === 'star' || d.fx === 'gold' || d.fx === 'sun' || d.fx === 'sparks' });
     }
   }
   function smokePuff(m, gk, d) {
@@ -377,6 +377,41 @@
         }
         if (!ring) star(0, 0, r * 0.55, r * 0.24, -Math.PI / 2 + t * 0.04, c1);
         for (i = 0; i < 5; i++) { a = t * 0.15 + i * 1.26; star(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.7, r * 0.12, r * 0.05, a, '#ffffff'); }
+        break;
+      case 'sun':                                       // a winged sun disc: gold disc, spread turquoise-and-gold wings
+        for (i = 0; i < 16; i++) {                      // thin sun rays turning slowly
+          a = i * Math.PI / 8 + t * 0.03;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.05) * (r0 + r * 0.35), Math.sin(a - 0.05) * (r0 + r * 0.35));
+          ctx.lineTo(Math.cos(a) * r * (i % 2 ? 0.95 : 1.2), Math.sin(a) * r * (i % 2 ? 0.95 : 1.2));
+          ctx.lineTo(Math.cos(a + 0.05) * (r0 + r * 0.35), Math.sin(a + 0.05) * (r0 + r * 0.35)); ctx.closePath();
+          ctx.globalAlpha *= 0.7; ctx.fillStyle = '#ffe9a0'; ctx.fill(); ctx.globalAlpha /= 0.7;
+        }
+        var flap = 0.08 * Math.sin(t * 0.35);
+        [-1, 1].forEach(function (sd) {                 // three rows of feathers per wing, long on the outside
+          for (var row = 0; row < 3; row++) {
+            var wl = r * (1.35 - row * 0.28), wy = -r * 0.12 + row * r * 0.13, n = 7 - row;
+            for (var q = 0; q < n; q++) {
+              var f = (q + 1) / n, fx = sd * (r0 + r * 0.32 + (wl - r * 0.32) * f), fy = wy - Math.sin(f * Math.PI * 0.55) * r * (0.32 + flap) + f * r * 0.06;
+              ctx.beginPath(); ctx.moveTo(fx - sd * r * 0.1, fy - r * 0.04); ctx.lineTo(fx + sd * r * 0.06, fy - r * 0.02);
+              ctx.lineTo(fx + sd * r * 0.02, fy + r * (0.2 - row * 0.03) * (1 - f * 0.4)); ctx.lineTo(fx - sd * r * 0.12, fy + r * 0.1);
+              ctx.closePath(); ctx.fillStyle = (q + row) % 2 ? c2 : c1; ctx.fill();
+              ctx.strokeStyle = 'rgba(40,20,0,0.55)'; ctx.lineWidth = r * 0.015; ctx.stroke();
+            }
+          }
+        });
+        if (!ring) {
+          ctx.beginPath(); ctx.arc(0, -r * 0.08, r * 0.34, 0, 7); ctx.fillStyle = c1; ctx.fill();          // the disc
+          ctx.strokeStyle = '#7a4a08'; ctx.lineWidth = r * 0.04; ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -r * 0.08, r * 0.22, 0, 7); ctx.fillStyle = '#d02a20'; ctx.fill();
+          ctx.beginPath(); ctx.arc(-r * 0.06, -r * 0.15, r * 0.07, 0, 7); ctx.fillStyle = '#ffe9a0'; ctx.fill();
+          [-1, 1].forEach(function (sd) {               // two rearing cobras either side of the disc
+            ctx.beginPath(); ctx.moveTo(sd * r * 0.3, r * 0.22);
+            ctx.quadraticCurveTo(sd * r * 0.5, r * 0.05, sd * r * 0.38, -r * 0.28);
+            ctx.strokeStyle = c2; ctx.lineWidth = r * 0.07; ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(sd * r * 0.38, -r * 0.32, r * 0.07, r * 0.1, 0, 0, 7); ctx.fillStyle = c2; ctx.fill();
+          });
+        }
+        for (i = 0; i < 4; i++) { a = t * 0.12 + i * 1.57; star(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.6, r * 0.1, r * 0.04, a, '#ffffff'); }
         break;
       case 'steel':
         ctx.beginPath();
