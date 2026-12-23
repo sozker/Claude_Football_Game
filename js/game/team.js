@@ -174,7 +174,9 @@
     this.applyLineup();
     this.subsMade++;
     if (match) {
-      match.notice('SUB: ' + benchPlayer.data.short + ' IN, ' + out.data.short + ' OUT', '#ffff80', 120);
+      var inRole = this.role(benchPlayer), inPos = benchPlayer.data.pos;
+      match.notice('SUB: ' + benchPlayer.data.short + ' (' + (inRole !== inPos ? inPos + ' AS ' + inRole : inPos) + ') IN, ' +
+        out.data.short + ' (' + out.data.pos + ') OUT', '#ffff80', 120);
       if (match.queueSubShow) match.queueSubShow(this, out, benchPlayer);
     }
     return true;

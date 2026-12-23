@@ -7,12 +7,13 @@
   SKL.Match.prototype.queueSubShow = function (team, out, inn) {
     if (this.silent) return;          // self-test matches skip the scene
     this.subQueue = this.subQueue || [];
-    this.subQueue.push({ team: team, out: out, inn: inn });
+    // positions: each man's own, and the role the substitute takes (his slot in the formation, e.g. an MF for a FW)
+    this.subQueue.push({ team: team, out: out, inn: inn, outPos: out.data.pos, inPos: inn.data.pos, inRole: team.role(inn) });
     if (!this.subShow) this.nextSubShow();
   };
   SKL.Match.prototype.nextSubShow = function () {
     var q = this.subQueue && this.subQueue.shift();
-    this.subShow = q ? { team: q.team, out: q.out, inn: q.inn, t: 0 } : null;
+    this.subShow = q ? { team: q.team, out: q.out, inn: q.inn, outPos: q.outPos, inPos: q.inPos, inRole: q.inRole, t: 0 } : null;
     if (q) this.sfx('whistle');
   };
   // returns true while the scene is running (the match is frozen)
@@ -24,6 +25,19 @@
     if (s.t >= LEN) { this.nextSubShow(); return !!this.subShow; }
     return true;
   };
+
+  var POS_COL = { GK: '#ffd040', DF: '#60a0ff', MF: '#60e060', FW: '#ff7060' };
+  // a small position badge (as on the squad cards); with a role, e.g. MF > FW, when he plays out of position
+  function posBadge(x, y, pos, role) {
+    var txt = role && role !== pos ? pos + '\u25B6' + role : pos;
+    var w = R.textWidth(txt) + 5;
+    R.rect(x, y - 2, w, 11, '#fcfcfc'); R.rect(x + 1, y - 1, w - 2, 9, '#000000');
+    if (role && role !== pos) {
+      R.text(pos, x + 3, y, POS_COL[pos] || '#ffffff', { shadow: false });
+      R.text('\u25B6' + role, x + 3 + R.textWidth(pos), y, POS_COL[role] || '#ffffff', { shadow: false });
+    } else R.text(pos, x + 3, y, POS_COL[pos] || '#ffffff', { shadow: false });
+    return w;
+  }
 
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - (1 - x) * (1 - x); }
 
@@ -74,11 +88,15 @@
       ctx.restore();
 
       // names
+      // names, each with his position badge
       if (t > 10) {
-        R.text('OUT', 130 - R.nameWidth(SKL.displayName(s.out.data)) / 2 - 22, top + H - 13, '#ff6060');
-        R.nameText(SKL.displayName(s.out.data), 130, top + H - 13, '#ff8080', { align: 'center' });
-        R.text('IN', 270 - R.nameWidth(SKL.displayName(s.inn.data)) / 2 - 16, top + H - 13, '#70ff80');
-        R.nameText(SKL.displayName(s.inn.data), 270, top + H - 13, '#90ff98', { align: 'center' });
+        var ny = top + H - 13, ow = R.nameWidth(SKL.displayName(s.out.data)), iw = R.nameWidth(SKL.displayName(s.inn.data));
+        R.text('OUT', 130 - ow / 2 - 22, ny, '#ff6060');
+        R.nameText(SKL.displayName(s.out.data), 130, ny, '#ff8080', { align: 'center' });
+        posBadge(Math.round(130 + ow / 2 + 4), ny, s.outPos || s.out.data.pos);
+        R.text('IN', 270 - iw / 2 - 16, ny, '#70ff80');
+        R.nameText(SKL.displayName(s.inn.data), 270, ny, '#90ff98', { align: 'center' });
+        posBadge(Math.round(270 + iw / 2 + 4), ny, s.inPos || s.inn.data.pos, s.inRole);
       }
     }
   };

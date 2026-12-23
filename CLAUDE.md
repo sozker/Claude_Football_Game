@@ -424,3 +424,7 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   (`'start': ['Diogo Costa']` in build_squads POR; the game formula gives 75 vs 76 because it weights aerial reach/strength).
   Rui Silva is the bench keeper. Super saves: Diogo Costa ARMILLARY_WALL, Rui Silva CARAVEL_GLIDE (both via SKL.KEEPER_SAVE).
   Portugal's team rating stays 80. Dev: `#special=ID&home=..&away=..` now picks the teams (the away keeper faces the shot).
+- 2026-12-23 (user): the substitution scene shows positions. `queueSubShow` stores outPos / inPos / inRole (= `team.role(inn)`,
+  the formation slot he takes); `posBadge` in subshow.js draws a framed GK/DF/MF/FW badge after each name in the squad-card
+  colours, 'MF▶FW' when the sub plays out of position. The match notice reads 'SUB: X (MF AS FW) IN, Y (FW) OUT'.
+  Dev: `#watch&subTest&subPos=MF` brings on a bench man of that position.

@@ -27,7 +27,8 @@
   // #watch&subTest : play the substitution scene for the away team's #2 player right away
   if (h.indexOf('subTest') >= 0 && SKL.scenes.match.match) {
     var sm = SKL.scenes.match.match, st = sm.teams[1], outP = st.onField[1];
-    var inP = st.bench().filter(function (b) { return b.data.pos === outP.data.pos; })[0] || st.bench()[0];
+    var subPos = (h.match(/subPos=(\w+)/) || [])[1] || outP.data.pos;   // &subPos=MF: bring on a man of that position
+    var inP = st.bench().filter(function (b) { return b.data.pos === subPos; })[0] || st.bench()[0];
     st.substitute(1, inP, sm);
   }
   var gkt = (h.match(/gkTest=(\w+)/) || [])[1];
