@@ -267,18 +267,20 @@
     if (c.charAt(0) === '#') { var n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
     var m = c.match(/\d+/g); return [+m[0], +m[1], +m[2]];
   }
-  function nameCanvas(str, color, outline) {
+  // k: size factor (1 = the usual name size; 1.5 gives capitals as tall as the 7-px bitmap font)
+  function nameCanvas(str, color, outline, k) {
+    k = k || 1;
     var NR = RES, f = NR / 2;                 // built at the buffer's resolution (f = 2 on the 4x buffer)
-    var key = str + '|' + color + '|' + outline + '|' + NR;
+    var key = str + '|' + color + '|' + outline + '|' + NR + (k !== 1 ? '|' + k : '');
     if (nameCache[key]) return nameCache[key];
-    var font = NAME_FONT.replace('13px', (13 * f) + 'px');
+    var font = NAME_FONT.replace('13px', Math.round(13 * f * k) + 'px');
     var m = document.createElement('canvas').getContext('2d');
     m.font = font;
-    var w = Math.ceil(m.measureText(str).width) + 6 * f, h = 18 * f;
+    var w = Math.ceil(m.measureText(str).width) + 6 * f, h = Math.ceil(18 * f * k);
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     var g = cv.getContext('2d');
     g.font = font; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
-    g.fillText(str, 3 * f, 13 * f);
+    g.fillText(str, 3 * f, Math.round(13 * f * k));
     var img = g.getImageData(0, 0, w, h), d = img.data, on = new Uint8Array(w * h);
     for (var i = 0; i < w * h; i++) on[i] = d[i * 4 + 3] >= 120 ? 1 : 0;
     var col = hexToRgb(color), oc = outline ? hexToRgb(outline) : null;
@@ -299,11 +301,11 @@
     g.putImageData(img, 0, 0);
     return (nameCache[key] = cv);
   }
-  function nameWidth(str) { return (nameCanvas(str, '#ffffff', '#000000').width - 3 * RES) / RES; }
+  function nameWidth(str, k) { return (nameCanvas(str, '#ffffff', '#000000', k).width - 3 * RES) / RES; }
   // y = top of the text in logical pixels (same convention as text())
   function nameText(str, x, y, color, opts) {
     opts = opts || {};
-    var cv = nameCanvas(String(str), color || '#ffffff', opts.outline === false ? null : (opts.outline || '#101018'));
+    var cv = nameCanvas(String(str), color || '#ffffff', opts.outline === false ? null : (opts.outline || '#101018'), opts.size);
     var NR = RES, pad = 1.5, w = cv.width / NR, tw = (cv.width - 3 * NR) / NR;   // 1.5 logical px of padding each side
     var lx = opts.align === 'center' ? x - tw / 2 : opts.align === 'right' ? x - tw : x;
     ctx.drawImage(cv, Math.round((lx - pad) * NR) / NR, Math.round((y - pad) * NR) / NR, w, cv.height / NR);

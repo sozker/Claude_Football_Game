@@ -428,3 +428,5 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   the formation slot he takes); `posBadge` in subshow.js draws a framed GK/DF/MF/FW badge after each name in the squad-card
   colours, 'MF▶FW' when the sub plays out of position. The match notice reads 'SUB: X (MF AS FW) IN, Y (FW) OUT'.
   Dev: `#watch&subTest&subPos=MF` brings on a bench man of that position.
+- 2026-12-23 (user): in the substitution scene the names are as tall as OUT/IN and the badges: `R.nameText(.., { size: k })`
+  / `R.nameWidth(str, k)` build the name canvas at k times the font size (crisp, cached per k); subshow uses k 1.5, y - 1.25.

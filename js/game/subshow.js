@@ -90,12 +90,13 @@
       // names
       // names, each with his position badge
       if (t > 10) {
-        var ny = top + H - 13, ow = R.nameWidth(SKL.displayName(s.out.data)), iw = R.nameWidth(SKL.displayName(s.inn.data));
+        // names at size 1.5: their capitals are as tall as the OUT / IN labels and the badges (7 px)
+        var NS = 1.5, ny = top + H - 13, ow = R.nameWidth(SKL.displayName(s.out.data), NS), iw = R.nameWidth(SKL.displayName(s.inn.data), NS);
         R.text('OUT', 130 - ow / 2 - 22, ny, '#ff6060');
-        R.nameText(SKL.displayName(s.out.data), 130, ny, '#ff8080', { align: 'center' });
+        R.nameText(SKL.displayName(s.out.data), 130, ny - 1.25, '#ff8080', { align: 'center', size: NS });
         posBadge(Math.round(130 + ow / 2 + 4), ny, s.outPos || s.out.data.pos);
         R.text('IN', 270 - iw / 2 - 16, ny, '#70ff80');
-        R.nameText(SKL.displayName(s.inn.data), 270, ny, '#90ff98', { align: 'center' });
+        R.nameText(SKL.displayName(s.inn.data), 270, ny - 1.25, '#90ff98', { align: 'center', size: NS });
         posBadge(Math.round(270 + iw / 2 + 4), ny, s.inPos || s.inn.data.pos, s.inRole);
       }
     }
