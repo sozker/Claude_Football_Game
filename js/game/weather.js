@@ -28,12 +28,15 @@
     if (W.rain) {
       var n = pitch === 'STREET' ? 5 : 7;
       for (var i = 0; i < n; i++) {
-        env.puddles.push({ x: U.rand(60, FW - 60), y: U.rand(14, FH - 14), rx: U.rand(18, 34), ry: U.rand(7, 12) });
+        var K = SKL.PUDDLE_SCALE, rx = U.rand(18, 34) * K, ry = U.rand(7, 12) * K;   // K = sqrt(2): twice the area
+        env.puddles.push({ x: U.rand(26 + rx, FW - 26 - rx), y: U.rand(14, FH - 14), rx: rx, ry: ry });   // edges stay out of the six-yard boxes
       }
     }
     if (W.wind) newWind(env);
     if (W.lightning) env.boltT = location.hash.indexOf('boltTest') >= 0 ? 60 : U.randInt(500, 900);   // #boltTest: first strike early
   }
+
+  SKL.PUDDLE_SCALE = Math.SQRT2;       // puddle size (length and depth); sqrt(2) = twice the old area (2026-12-23)
 
   function newWind(env) {
     var s = U.rand(0.012, 0.03), a = U.chance(0.5) ? 0 : Math.PI;

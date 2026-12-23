@@ -387,3 +387,5 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   false): the ball is not scripted, it plays on through ball.update/resolveBall in Match.update (the keeper and the victim are
   on its ignore list meanwhile). Self-test `uppercut.air` counts them (~9 of 18 in 16 matches); a ball that goes out mid-move
   ends the uppercut at the whistle as before, so `landedHalf` can be a little below `n`.
+- 2026-12-23 (user): puddles (RAIN/STORM) are twice the area: `SKL.PUDDLE_SCALE` = sqrt(2) scales rx (18-34) and ry (7-12);
+  centres at x in [26 + rx, FW - 26 - rx] so no puddle reaches a six-yard box. Coverage ~11% of the pitch (Street ~8%), was ~5.6%.
