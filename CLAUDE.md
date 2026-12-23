@@ -381,3 +381,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   `mosaicMorph` = glossy shards. Lion, cheetah, wolf, rooster, the four eagles, carpet, pyramid, sombrero and the Autobahn sign
   were redrawn. Drawing only, no gameplay change. Dev sheet: `#scene=fxsheet&ids=A,B,C,D` (big + in-play size, `&t=N`;
   `&bench` times drawFront into `<pre id="bench">`). In-play cost unchanged (~10-17 ms per 200 draws headless, same as before).
+- 2026-12-23 (user): RISING FIST also hits attackers in the air. `uppercutCheck`: the carrier (ground or air) as before, or,
+  when the ball is loose and no shot/special is flying, any opponent outfield player in the 'jump'/'kick' state, airborne, in
+  the six-yard box within REACH (`uppercutReady(gk)` holds the keeper conditions). Such a victim has no ball (`S.hasBall`
+  false): the ball is not scripted, it plays on through ball.update/resolveBall in Match.update (the keeper and the victim are
+  on its ignore list meanwhile). Self-test `uppercut.air` counts them (~9 of 18 in 16 matches); a ball that goes out mid-move
+  ends the uppercut at the whistle as before, so `landedHalf` can be a little below `n`.

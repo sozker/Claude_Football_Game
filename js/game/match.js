@@ -277,7 +277,17 @@
     this.separate();
     this.teams.forEach(function (t) { if (t.user && t.user.isGK && self.state !== 'pk') self.clampKeeper(t.user); });
     SKL.Env.tick(this);
-    if (this.uppercut) this.uppercutTick();             // also places the ball while it flies
+    if (this.uppercut) {
+      var uc = this.uppercut;
+      this.uppercutTick();                              // places the ball while it flies, if he had it
+      if (!uc.hasBall) {                                // hit in the air without the ball: it plays on, but not for these two
+        this.ball.ignore[uc.gk.id] = Math.max(this.ball.ignore[uc.gk.id] || 0, 2);
+        this.ball.ignore[uc.vic.id] = Math.max(this.ball.ignore[uc.vic.id] || 0, 2);
+        if (this.uppercut) uc.gk.saveCoolT = Math.max(uc.gk.saveCoolT || 0, 2);
+        this.ball.update(this);
+        this.resolveBall();
+      }
+    }
     else if (this.duel) this.duelTick();
     else {
       this.ball.update(this);

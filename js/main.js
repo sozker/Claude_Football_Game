@@ -250,7 +250,7 @@
           maxStillTicks: stats.maxStill, states: stats.states, endState: m.state, half: m.half,
           form: m.teams.map(function (t) { return t.data.id + ':' + (t.human ? 'human' : t.startFormation); }).join(' ') + (m.formLog ? ' | ' + m.formLog.join(', ') : ''),
           superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null, uppercuts: m.uppercutStats || null });
-        if (m.uppercutStats) { var uo = out.uppercut = out.uppercut || { n: 0, landedHalf: 0, notDown: 0 }; uo.n += m.uppercutStats.n; uo.landedHalf += m.uppercutStats.landedHalf; uo.notDown += m.uppercutStats.n - m.uppercutStats.downAfter; }
+        if (m.uppercutStats) { var uo = out.uppercut = out.uppercut || { n: 0, landedHalf: 0, notDown: 0 }; uo.n += m.uppercutStats.n; uo.landedHalf += m.uppercutStats.landedHalf; uo.notDown += m.uppercutStats.n - m.uppercutStats.downAfter; uo.air = (uo.air || 0) + (m.uppercutStats.air || 0); }
         m.teams.forEach(function (t) { if ((t.superSaves || 0) > SKL.MAX_SUPER_SAVES) out.superSaveOverCap = (out.superSaveOverCap || 0) + 1; });
       }
       // penalty shootouts (CPU vs CPU and with a human team that gives no input)

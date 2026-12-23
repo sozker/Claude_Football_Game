@@ -1,4 +1,5 @@
-// Keeper's RISING FIST: an attacker who carries the ball into the six-yard box is met by the keeper's
+// Keeper's RISING FIST: an attacker who carries the ball into the six-yard box (on the ground or in the air), or who
+// leaps in it for a loose ball, is met by the keeper's
 // rising uppercut before he can shoot. It happens in live play (no pause, no close-up): the keeper dashes in
 // from a crouch, drives his fist up through the attacker and rises with it; the attacker and the ball fly
 // out to the middle of the keeper's half, where the attacker lands knocked down. Everyone else plays on.
@@ -27,14 +28,32 @@
   M.uppercutCheck = function () {
     if (this.state !== 'play' || this.uppercut || this.superSave || this.duel || this.cutin || this.subShow) return false;
     var b = this.ball, c = b.owner;
-    if (!c || c.isGK || c.isDown()) return false;
-    var def = this.otherTeam(c.team), gk = def.gk();
-    if (!gk || gk.isDown() || gk.state === 'hurt' || gk.saveCoolT > 0) return false;
-    if ((gk.upNext || 0) > this.tick) return false;
-    if (!this.inSixYard(def, c.x, c.y)) return false;
-    if (U.dist(gk.x, gk.y, c.x, c.y) > REACH) return false;
-    this.startUppercut(gk, def, c);
-    return true;
+    if (c && !c.isGK && !c.isDown()) {                       // the carrier, on the ground or in the air
+      var def = this.otherTeam(c.team), gk = def.gk();
+      if (this.uppercutReady(gk) && this.inSixYard(def, c.x, c.y) && U.dist(gk.x, gk.y, c.x, c.y) <= REACH) {
+        this.startUppercut(gk, def, c);
+        return true;
+      }
+    }
+    // an attacker in the air in the six-yard box without the ball (leaping for a cross or a loose ball)
+    if (c || b.shot || b.special) return false;              // only for a loose ball: not while someone has it or a shot is on its way
+    for (var i = 0; i < 2; i++) {
+      var dt = this.teams[i], at = this.otherTeam(dt), k = dt.gk();
+      if (!this.uppercutReady(k)) continue;
+      for (var j = 0; j < at.onField.length; j++) {
+        var q = at.onField[j];
+        if (q === c || q.isGK || q.isDown() || q.ssPose || !q.airborne()) continue;
+        if (q.state !== 'jump' && q.state !== 'kick') continue;
+        if (!this.inSixYard(dt, q.x, q.y) || U.dist(k.x, k.y, q.x, q.y) > REACH) continue;
+        this.startUppercut(k, dt, q);
+        return true;
+      }
+    }
+    return false;
+  };
+
+  M.uppercutReady = function (gk) {
+    return !!gk && !gk.isDown() && gk.state !== 'hurt' && !(gk.saveCoolT > 0) && !((gk.upNext || 0) > this.tick) && this.ball.owner !== gk;
   };
 
   M.startUppercut = function (gk, team, vic) {
@@ -43,7 +62,7 @@
     var lx = team.ownGoalX() + out * FW / 4;                 // the middle of the keeper's half
     var ly = U.clamp(U.lerp(vic.y, FH / 2, 0.4), 16, FH - 16);
     this.uppercut = {
-      gk: gk, team: team, vic: vic, t: 0, out: out,
+      gk: gk, team: team, vic: vic, t: 0, out: out, hasBall: b.owner === vic,   // false: he was hit in the air without it
       g0: { x: gk.x, y: gk.y }, k: { x: vic.x - out * 8, y: vic.y },     // where he strikes from: just goal-side of the attacker
       v0: { x: vic.x, y: vic.y, z: vic.z }, vl: { x: lx, y: ly },
       bl: { x: lx + out * 14, y: U.clamp(ly + 6, 8, FH - 8) }, trail: []
@@ -54,6 +73,7 @@
     gk.upNext = this.tick + COOL;
     this.uppercutStats = this.uppercutStats || { n: 0, landedHalf: 0, downAfter: 0 };
     this.uppercutStats.n++;
+    if (!this.uppercut.hasBall) this.uppercutStats.air = (this.uppercutStats.air || 0) + 1;
     if (!this.silent) { this.sfx('ting'); if (SKL.touch) SKL.touch.buzz(30); }
   };
 
@@ -64,7 +84,7 @@
     var S = this.uppercut, gk = S.gk, vic = S.vic, b = this.ball, out = S.out;
     if (this.state !== 'play') { this.finishUppercut(); return; }      // the whistle went (half/full time): end it now
     var t = ++S.t;
-    if (t < HIT) { b.x = vic.x + vic.facing * 5; b.y = vic.y + 0.5; b.z = 0; }   // still at his feet until the fist lands
+    if (t < HIT && S.hasBall) { b.x = vic.x + vic.facing * 5; b.y = vic.y + 0.5; b.z = 0; }   // still at his feet until the fist lands
     if (t < HIT) {                                           // crouch, then a low dash in
       var e = ease(t / DASH);
       gk.x = U.lerp(S.g0.x, S.k.x, e); gk.y = U.lerp(S.g0.y, S.k.y, e); gk.z = 0;
@@ -72,8 +92,7 @@
       vic.ssPose = null;
       if (!this.silent && t % 2 === 0) this.particles.push({ x: gk.x - out * 3, y: gk.y, z: 0.5, vx: -out * 0.4, vy: 0, vz: U.rand(0.3, 0.7), life: 10, color: this.dustColor(), size: 2 });
     } else if (t === HIT) {
-      b.owner = null; b.special = null; b.shot = null; b.passTo = null;
-      b.lastTouch = gk;
+      if (S.hasBall) { b.owner = null; b.special = null; b.shot = null; b.passTo = null; b.lastTouch = gk; }
       vic.ssPose = ['hurt', 0];
       gk.ssPose = ['uppercut', 1];
       this.shake(6);
@@ -107,11 +126,13 @@
       vic.x = U.lerp(S.v0.x, S.vl.x, f); vic.y = U.lerp(S.v0.y, S.vl.y, f);
       vic.z = Math.max(0, S.v0.z * (1 - f) + 4 * 48 * f * (1 - f));
       vic.ssPose = k < 5 ? ['hurt', 0] : f < 0.85 ? ['flip', (k >> 2) & 3] : ['tumble', 1];
-      // the ball: knocked loose and higher, landing a little beyond him
+      // the ball: knocked loose and higher, landing a little beyond him (if he had it; else it plays on)
+      if (S.hasBall) {
       var fb = Math.min(1, k / (FLY + 4));
       b.x = U.lerp(S.v0.x, S.bl.x, fb); b.y = U.lerp(S.v0.y, S.bl.y, fb);
       b.z = Math.max(0, 4 * 58 * fb * (1 - fb) + 4 * (1 - fb));
       b.vx = 0; b.vy = 0; b.vz = 0; b.spin += 0.9;
+      }
       if (!this.silent && k < FLY - 6 && k % 2 === 0) this.particles.push({ x: vic.x, y: vic.y, z: vic.z + 10, vx: -out * 0.3, vy: 0, vz: 0, life: 10, color: '#ffe070', size: 2, float: true });
       if (k === FLY) {                                       // he lands: knocked down
         vic.ssPose = null; vic.z = 0;
@@ -132,9 +153,11 @@
     gk.setState('normal'); gk.facing = S.out;
     vic.ssPose = null;
     if (vic.state !== 'down') { vic.z = 0; vic.knockDown(this, SKL.KO_TICKS, S.out * 0.6); }
-    b.x = S.bl.x; b.y = S.bl.y; b.z = Math.max(b.z, 2);
-    b.vx = S.out * 0.9; b.vy = U.rand(-0.4, 0.4); b.vz = 1.6;          // a last bounce, then it is loose
-    b.lastTouch = gk;
+    if (S.hasBall) {
+      b.x = S.bl.x; b.y = S.bl.y; b.z = Math.max(b.z, 2);
+      b.vx = S.out * 0.9; b.vy = U.rand(-0.4, 0.4); b.vz = 1.6;        // a last bounce, then it is loose
+      b.lastTouch = gk;
+    }
     b.ignore[vic.id] = 30;
     var st = this.uppercutStats;
     if (Math.abs(vic.x - S.team.ownGoalX()) > FW / 4 - 20 && Math.abs(vic.x - S.team.ownGoalX()) < FW / 4 + 20) st.landedHalf++;
