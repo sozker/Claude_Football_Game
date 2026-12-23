@@ -402,3 +402,5 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   specialfx.js, top-down): twin tail booms with red/white prop-warning bands, a tail panel on each boom end (flag on one),
   straight tapered wings with a dark leading edge, red-white-red roundels, bulbous nose + probe, pusher prop between the booms.
   Drawing only: update/behind (contrails, shadow lane) and the shot's rules unchanged.
+  Then (user) redrawn again as in the photo: seen from below and the side (far wing up and back, short foreshortened near
+  wing, tail panel above and below the booms, gear bay, camera ball), `FX.TB2.zoom` 2.5.

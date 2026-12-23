@@ -510,100 +510,136 @@
     }
   };
 
-  // ------------------------------------------------------------ BAYRAKTAR TB2: a grey drone seen from above, drawn after a photo
-  // of the real aircraft: long straight wings with a dark leading edge, twin tail booms, a tail panel on each boom end,
-  // a pusher propeller between the booms, a bulbous nose with a probe, red-white-red roundels, a Turkish flag on the
-  // tail and red propeller-warning bands. Wingtip contrails and its shadow on the turf mark the bombing lane.
-  function tb2Roundel(ctx, x, y, r) {
-    ellPath(ctx, x, y, r, r); ctx.fillStyle = '#d8202c'; ctx.fill();
-    ellPath(ctx, x, y, r * 0.66, r * 0.66); ctx.fillStyle = '#ffffff'; ctx.fill();
-    ellPath(ctx, x, y, r * 0.36, r * 0.36); ctx.fillStyle = '#d8202c'; ctx.fill();
-  }
+  // ------------------------------------------------------------ BAYRAKTAR TB2: a grey drone seen from below and the side, drawn
+  // after a photo of the real aircraft: the far wing reaching up and back, the near wing short and foreshortened, both
+  // with a dark leading edge; twin booms with red-white propeller-warning bands, a tail panel above and below with the
+  // Turkish flag, a pusher propeller between them, red-white-red roundels, landing-gear bay, a camera ball and a nose
+  // probe. Wingtip contrails and its shadow on the turf mark the bombing lane.
   function tb2Draw(ctx, x, y, d, t) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
-    var LE = 2.2, TE = -0.6, SPAN = 10.6, BY = 3.3, TAILX = -9.6;
-    function grey(y0, y1) {                                   // cylindrical/plank shading across y
-      var g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, '#d4d9df'); g.addColorStop(0.45, '#a9b0b9'); g.addColorStop(1, '#6e7680'); return g;
+    ctx.save(); ctx.translate(x, y + 1.2); ctx.scale(d, 1);
+    function poly(pts, fill) {
+      ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+      for (var q = 2; q < pts.length; q += 2) ctx.lineTo(pts[q], pts[q + 1]);
+      ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     }
-    // --- tail booms (thin tubes from the wing back to the tail) with red warning bands by the propeller
-    for (var k = -1; k <= 1; k += 2) {
-      ctx.beginPath(); ctx.moveTo(TE + 0.4, k * BY - 0.32); ctx.lineTo(TAILX + 0.6, k * BY - 0.28);
-      ctx.lineTo(TAILX + 0.6, k * BY + 0.28); ctx.lineTo(TE + 0.4, k * BY + 0.32); ctx.closePath();
-      ctx.fillStyle = grey(k * BY - 0.32, k * BY + 0.32); ctx.fill();
-      ctx.fillStyle = '#d8202c'; ctx.fillRect(-3.0, k * BY - 0.33, 0.28, 0.66); ctx.fillRect(-4.6, k * BY - 0.31, 0.28, 0.62);
-      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-4.32, k * BY - 0.31, 1.32, 0.62);   // the white warning panel between them
-      // tail panel on the boom end: a trapezoid swept out and back, dark leading edge
-      var o = k * 2.6;
-      ctx.beginPath(); ctx.moveTo(TAILX + 1.9, k * BY); ctx.lineTo(TAILX + 0.9, k * BY + o); ctx.lineTo(TAILX - 0.7, k * BY + o);
-      ctx.lineTo(TAILX - 0.6, k * BY); ctx.closePath();
-      var tg = ctx.createLinearGradient(TAILX + 1.9, 0, TAILX - 0.7, 0); tg.addColorStop(0, '#aeb5be'); tg.addColorStop(1, '#d6dbe1');
-      ctx.fillStyle = tg; ctx.fill();
-      ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 0.32; ctx.beginPath(); ctx.moveTo(TAILX + 1.9, k * BY); ctx.lineTo(TAILX + 0.9, k * BY + o); ctx.stroke();
-      ctx.strokeStyle = 'rgba(60,66,74,0.6)'; ctx.lineWidth = 0.08;   // elevator hinge line
-      ctx.beginPath(); ctx.moveTo(TAILX - 0.05, k * BY); ctx.lineTo(TAILX - 0.1, k * BY + o); ctx.stroke();
-      ellPath(ctx, TAILX - 0.5, k * BY, 0.5, 0.36); ctx.fillStyle = '#8e959e'; ctx.fill();   // boom end cap
+    function lin(x0, y0, x1, y1, stops) {
+      var g = ctx.createLinearGradient(x0, y0, x1, y1);
+      for (var q = 0; q < stops.length; q += 2) g.addColorStop(stops[q], stops[q + 1]); return g;
     }
-    // the Turkish flag on the upper tail panel
-    var fx0 = TAILX - 0.35, fy0 = -BY - 1.95;
-    ctx.fillStyle = '#d8202c'; ctx.fillRect(fx0, fy0, 1.5, 1);
-    ellPath(ctx, fx0 + 0.6, fy0 + 0.5, 0.32, 0.32); ctx.fillStyle = '#ffffff'; ctx.fill();
-    ellPath(ctx, fx0 + 0.7, fy0 + 0.5, 0.26, 0.26); ctx.fillStyle = '#d8202c'; ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(fx0 + 0.98, fy0 + 0.42, 0.16, 0.16);
-    // --- pusher propeller between the booms: a blur disc and the spinning two-blade prop
-    var PX = -3.7;
-    ctx.globalAlpha = 0.3; ellPath(ctx, PX, 0, 0.5, 2.9); ctx.fillStyle = '#e8ecf0'; ctx.fill(); ctx.globalAlpha = 1;
-    var c = Math.cos(t * 1.1), w = 0.35 + Math.abs(c) * 2.55;
-    ctx.strokeStyle = '#1c2026'; ctx.lineWidth = 0.42; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(PX, -w); ctx.lineTo(PX, w); ctx.stroke(); ctx.lineCap = 'butt';
-    ellPath(ctx, PX + 0.1, 0, 0.45, 0.45); ctx.fillStyle = '#dfe3e8'; ctx.fill();   // spinner
-    // --- wings: straight, slightly tapered, dark leading edge, flap fairings on the trailing edge
-    function wing(k) {
-      ctx.beginPath(); ctx.moveTo(LE, 0); ctx.lineTo(LE - 0.35, k * SPAN); ctx.lineTo(TE + 0.45, k * SPAN); ctx.lineTo(TE, 0); ctx.closePath();
-    }
-    for (k = -1; k <= 1; k += 2) {
-      wing(k);
-      var wg = ctx.createLinearGradient(LE, 0, TE, 0); wg.addColorStop(0, '#9aa2ac'); wg.addColorStop(0.35, '#c9cfd6'); wg.addColorStop(1, '#b0b7c0');
-      ctx.fillStyle = wg; ctx.fill();
-      ctx.save(); wing(k); ctx.clip();
-      ctx.fillStyle = '#262a30';                                // the dark leading-edge strip
-      ctx.beginPath(); ctx.moveTo(LE, 0); ctx.lineTo(LE - 0.35, k * SPAN); ctx.lineTo(LE - 0.95, k * SPAN); ctx.lineTo(LE - 0.62, 0); ctx.fill();
-      ctx.strokeStyle = 'rgba(70,76,86,0.55)'; ctx.lineWidth = 0.07;   // flap / aileron hinge and panel lines
-      ctx.beginPath(); ctx.moveTo(TE + 0.75, k * 1.6); ctx.lineTo(TE + 1.05, k * SPAN);
-      ctx.moveTo(TE, k * 6.2); ctx.lineTo(TE + 1.0, k * 6.2); ctx.stroke();
+    function stroke(col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); }
+    function roundel(cx, cy, rx, ry, rot) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+      ellPath(ctx, 0, 0, rx, ry); ctx.fillStyle = '#d8202c'; ctx.fill();
+      ellPath(ctx, 0, 0, rx * 0.66, ry * 0.66); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ellPath(ctx, 0, 0, rx * 0.34, ry * 0.34); ctx.fillStyle = '#d8202c'; ctx.fill();
       ctx.restore();
-      for (var f = 0; f < 5; f++) {                             // flap-actuator fairings along the trailing edge
-        var fy = k * (2.4 + f * 1.75);
-        ctx.fillStyle = '#8e969f'; ctx.fillRect(TE - 0.08, fy - 0.1, 0.6, 0.2);
-      }
-      ctx.fillStyle = '#7e8690'; ctx.fillRect(TE + 0.4, k * SPAN - (k > 0 ? 0.22 : 0), LE - TE - 0.8, 0.22);   // wingtip cap
-      ctx.strokeStyle = '#30343a'; ctx.lineWidth = 0.1;          // wingtip pitot probes
-      ctx.beginPath(); ctx.moveTo(LE - 0.4, k * (SPAN - 0.25)); ctx.lineTo(LE + 0.7, k * (SPAN - 0.25)); ctx.stroke();
-      tb2Roundel(ctx, 0.75, k * 6.9, 0.7);
     }
-    // --- fuselage: rear fairing behind the wing, smooth body, bulbous nose
+    function flag(fx0, fy0, w, h) {
+      ctx.fillStyle = '#d8202c'; ctx.fillRect(fx0, fy0, w, h);
+      ellPath(ctx, fx0 + w * 0.4, fy0 + h / 2, h * 0.32, h * 0.32); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ellPath(ctx, fx0 + w * 0.46, fy0 + h / 2, h * 0.26, h * 0.26); ctx.fillStyle = '#d8202c'; ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(fx0 + w * 0.62, fy0 + h * 0.42, h * 0.16, h * 0.16);
+    }
+    var skin = ['#dfe3e8', '#b4bbc4', '#8a929c'];
+
+    // --- the far wing, reaching up and back (drawn first: the fuselage overlaps its root)
+    poly([-0.35, -0.9, 1.6, -0.9, -0.65, -7.35, -2.15, -7.45]);
+    ctx.fillStyle = lin(0, -7.4, 0, -0.9, [0, '#c9cfd6', 1, '#a7aeb7']); ctx.fill();
+    poly([1.6, -0.9, 1.05, -0.9, -1.12, -7.38, -0.65, -7.35], '#25292f');               // dark leading edge
+    ctx.fillStyle = '#c2c8cf'; poly([-0.65, -7.35, -2.15, -7.45, -2.05, -7.7, -0.6, -7.6]); ctx.fill();   // wingtip cap
+    ctx.strokeStyle = '#2c3036'; ctx.lineWidth = 0.09;                                   // wingtip pitot probe
+    ctx.beginPath(); ctx.moveTo(-1.0, -7.55); ctx.lineTo(0.35, -7.6); ctx.moveTo(0.2, -7.75); ctx.lineTo(0.35, -7.6); ctx.lineTo(0.2, -7.45); ctx.stroke();
+    for (var f = 0; f < 6; f++) {                                                       // flap-actuator fairings under the wing
+      var fk = 0.12 + f * 0.15, fx = -0.35 + (-2.15 + 0.35) * fk + 0.25, fy = -0.9 + (-7.45 + 0.9) * fk;
+      poly([fx, fy - 0.08, fx + 0.75, fy - 0.08, fx + 0.75, fy + 0.1, fx, fy + 0.12], '#8d959f');
+    }
+    ctx.strokeStyle = 'rgba(70,76,86,0.55)'; ctx.lineWidth = 0.06;                       // aileron hinge line
+    ctx.beginPath(); ctx.moveTo(-0.15, -1.4); ctx.lineTo(-1.75, -7.3); ctx.stroke();
+    roundel(-0.25, -3.75, 0.42, 0.2, -0.25);
+
+    // --- twin booms with the red-white "danger propeller" bands, tail panels above and below
+    function boom(y0, x0, x1, th) {
+      poly([x0, y0 - th, x1, y0 - th * 0.9, x1, y0 + th * 0.9, x0, y0 + th]);
+      ctx.fillStyle = lin(0, y0 - th, 0, y0 + th, [0, skin[0], 0.5, skin[1], 1, skin[2]]); ctx.fill();
+    }
+    // upper tail panel (behind the upper boom)
+    poly([-10.35, -2.95, -8.15, -2.95, -7.65, -0.95, -10.95, -0.9]);
+    ctx.fillStyle = lin(-10.5, 0, -7.7, 0, [0, '#d2d7dd', 1, '#aab1ba']); ctx.fill();
+    poly([-8.15, -2.95, -8.65, -2.95, -8.2, -0.95, -7.65, -0.95], '#24282e');
+    ctx.fillStyle = '#c4cad1'; poly([-10.35, -2.95, -8.15, -2.95, -8.1, -3.15, -10.3, -3.15]); ctx.fill();
+    flag(-10.0, -2.65, 0.8, 0.42);
+    ctx.strokeStyle = 'rgba(70,76,86,0.5)'; ctx.lineWidth = 0.06; ctx.beginPath(); ctx.moveTo(-9.6, -2.9); ctx.lineTo(-10.0, -1.0); ctx.stroke();
+    boom(-0.98, -10.9, -0.2, 0.24);                                                      // upper boom
+    boom(1.0, -10.7, -0.6, 0.22);                                                        // lower boom
+    // lower tail panel
+    poly([-10.35, -0.55, -8.1, -0.55, -7.5, 1.1, -10.4, 1.15]);
+    ctx.fillStyle = lin(-10.4, 0, -7.5, 0, [0, '#c6ccd3', 1, '#9aa2ab']); ctx.fill();
+    poly([-8.1, -0.55, -8.6, -0.55, -8.0, 1.1, -7.5, 1.1], '#24282e');
+    ctx.strokeStyle = 'rgba(70,76,86,0.5)'; ctx.lineWidth = 0.06; ctx.beginPath(); ctx.moveTo(-9.6, -0.5); ctx.lineTo(-9.9, 1.1); ctx.stroke();
+    ellPath(ctx, -10.95, -0.98, 0.32, 0.22); ctx.fillStyle = '#9aa2ab'; ctx.fill();      // boom end caps
+    ellPath(ctx, -10.75, 1.0, 0.3, 0.2); ctx.fill();
+    ctx.strokeStyle = '#2c3036'; ctx.lineWidth = 0.07; ctx.beginPath(); ctx.moveTo(-11.2, -0.98); ctx.lineTo(-11.8, -0.98); ctx.stroke();   // tail aerial
+    ctx.fillStyle = '#d8202c'; ctx.fillRect(-4.1, -1.23, 0.2, 0.5); ctx.fillRect(-2.25, -1.22, 0.2, 0.5);   // warning bands
+    ctx.fillStyle = '#f6f6f6'; ctx.fillRect(-3.9, -1.2, 1.65, 0.44);
+    ctx.fillStyle = '#d8202c'; ctx.fillRect(-3.4, 0.78, 0.2, 0.45); ctx.fillRect(-1.7, 0.79, 0.2, 0.43);
+
+    // --- the pusher propeller between the booms: blur disc + a spinning blade
+    var PX = -2.15, PY = -0.4;
+    ctx.globalAlpha = 0.28; ellPath(ctx, PX, PY, 0.35, 2.1); ctx.fillStyle = '#eef1f4'; ctx.fill(); ctx.globalAlpha = 1;
+    var c = Math.cos(t * 1.1), w = 0.3 + Math.abs(c) * 1.85, sgn = c >= 0 ? 1 : -1;
+    ctx.strokeStyle = '#1c2026'; ctx.lineWidth = 0.26; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(PX + 0.06 * sgn, PY - w); ctx.lineTo(PX - 0.06 * sgn, PY + w); ctx.stroke(); ctx.lineCap = 'butt';
+
+    // --- fuselage: engine section behind the wing, the long smooth body with its dorsal fairing, rounded nose
     ctx.beginPath();
-    ctx.moveTo(-3.2, 0); ctx.quadraticCurveTo(-3.1, -0.7, -1.6, -1.25);
-    ctx.lineTo(4.4, -1.45); ctx.quadraticCurveTo(7.8, -1.35, 8.4, 0);
-    ctx.quadraticCurveTo(7.8, 1.35, 4.4, 1.45); ctx.lineTo(-1.6, 1.25); ctx.quadraticCurveTo(-3.1, 0.7, -3.2, 0);
+    ctx.moveTo(-2.0, -0.35);                                                             // propeller spinner end
+    ctx.quadraticCurveTo(-1.6, -0.85, -0.6, -0.8);
+    ctx.lineTo(1.3, -0.75);
+    ctx.quadraticCurveTo(2.0, -1.12, 3.4, -1.15);                                         // up onto the dorsal fairing
+    ctx.lineTo(6.0, -1.1);
+    ctx.quadraticCurveTo(8.6, -0.95, 9.35, 0.4);                                          // the rounded nose
+    ctx.quadraticCurveTo(9.4, 0.9, 8.7, 1.0);
+    ctx.lineTo(1.2, 1.05);
+    ctx.quadraticCurveTo(-0.6, 1.15, -1.2, 0.7);                                          // the belly up to the engine
+    ctx.quadraticCurveTo(-1.95, 0.3, -2.0, -0.35);
     ctx.closePath();
-    ctx.fillStyle = grey(-1.45, 1.45); ctx.fill();
-    ctx.strokeStyle = 'rgba(40,44,50,0.55)'; ctx.lineWidth = 0.1; ctx.stroke();
-    var hg = ctx.createLinearGradient(0, -1.2, 0, 0.4);         // the smooth dorsal fairing, lit from above
-    hg.addColorStop(0, 'rgba(255,255,255,0.0)'); hg.addColorStop(0.5, 'rgba(255,255,255,0.45)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.beginPath(); ctx.moveTo(0.4, -0.2); ctx.quadraticCurveTo(3, -1.15, 6.6, -0.35); ctx.quadraticCurveTo(3, -0.05, 0.4, -0.2);
-    ctx.fillStyle = hg; ctx.fill();
-    ctx.strokeStyle = 'rgba(60,66,74,0.5)'; ctx.lineWidth = 0.07;   // panel lines and access hatches
-    ctx.beginPath(); ctx.moveTo(2.6, -1.4); ctx.lineTo(2.6, 1.4); ctx.moveTo(5.6, -1.3); ctx.lineTo(5.6, 1.3); ctx.moveTo(-1.6, -1.2); ctx.lineTo(-1.6, 1.2); ctx.stroke();
-    ctx.strokeRect(3.2, 0.55, 1.4, 0.45); ctx.strokeRect(0.2, 0.6, 1.2, 0.4);
-    ctx.fillStyle = '#3a3e44'; ctx.fillRect(6.4, 0.75, 1.2, 0.16);   // a dark sensor window on the nose
-    ellPath(ctx, -3.0, 0, 0.5, 0.75); ctx.fillStyle = '#7a828c'; ctx.fill();   // engine exhaust fairing
-    ctx.strokeStyle = '#2e3238'; ctx.lineWidth = 0.12;           // the nose probe with its little vanes
-    ctx.beginPath(); ctx.moveTo(8.35, 0); ctx.lineTo(10.2, 0); ctx.moveTo(9.7, -0.3); ctx.lineTo(9.9, 0); ctx.lineTo(9.7, 0.3); ctx.stroke();
+    ctx.fillStyle = lin(0, -1.15, 0, 1.05, [0, '#e3e7eb', 0.35, '#c6ccd3', 0.75, '#a3aab3', 1, '#868e98']); ctx.fill();
+    stroke('rgba(40,44,50,0.5)', 0.08);
+    ctx.strokeStyle = 'rgba(60,66,74,0.45)'; ctx.lineWidth = 0.06;                        // the fairing seam and panel lines
+    ctx.beginPath(); ctx.moveTo(1.6, -0.55); ctx.quadraticCurveTo(5, -0.62, 8.2, -0.35);
+    ctx.moveTo(3.4, 0.3); ctx.lineTo(3.4, 1.0); ctx.moveTo(6.0, 0.2); ctx.lineTo(6.0, 1.0); ctx.stroke();
+    ctx.strokeRect(1.9, 0.35, 1.1, 0.3); ctx.strokeRect(3.8, 0.35, 1.5, 0.3); ctx.strokeRect(5.6, 0.35, 1.3, 0.3);
+    ctx.fillStyle = '#3a3e44'; ctx.fillRect(6.4, 0.78, 2.0, 0.13);                       // the long dark sensor strip under the nose
+    ellPath(ctx, -1.5, 0.35, 0.55, 0.42); ctx.fillStyle = '#a2a9b2'; ctx.fill();         // engine air intake bulge
+    ellPath(ctx, -1.5, 0.45, 0.3, 0.18); ctx.fillStyle = '#4a5058'; ctx.fill();
+    roundel(-0.95, -0.4, 0.26, 0.24, 0);
+    ellPath(ctx, -1.98, -0.35, 0.26, 0.3); ctx.fillStyle = '#d8dce1'; ctx.fill();        // spinner
+    // landing-gear bay with the wheel, and the camera ball
+    poly([0.35, -0.35, 1.25, -0.35, 1.15, 0.9, 0.45, 0.9], '#3c4148');
+    ellPath(ctx, 0.8, 0.62, 0.38, 0.38); ctx.fillStyle = '#1a1d22'; ctx.fill();
+    ellPath(ctx, 0.8, 0.62, 0.18, 0.18); ctx.fillStyle = '#b8bec6'; ctx.fill();
+    ellPath(ctx, 3.0, 1.25, 0.24, 0.24); ctx.fillStyle = '#4a5058'; ctx.fill();
+    ellPath(ctx, 3.05, 1.28, 0.1, 0.1); ctx.fillStyle = '#9ad0ff'; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';                                            // a highlight along the top
+    ctx.beginPath(); ctx.moveTo(3.2, -1.0); ctx.quadraticCurveTo(6.5, -1.02, 8.4, -0.55); ctx.quadraticCurveTo(6.4, -0.85, 3.2, -0.86); ctx.fill();
+    // nose probe with its vanes
+    ctx.strokeStyle = '#2c3036'; ctx.lineWidth = 0.09;
+    ctx.beginPath(); ctx.moveTo(9.35, 0.55); ctx.lineTo(11.0, 0.55); ctx.moveTo(10.5, 0.35); ctx.lineTo(10.7, 0.55); ctx.lineTo(10.5, 0.75); ctx.stroke();
+
+    // --- the near wing, short and foreshortened, in front of the fuselage
+    poly([-0.15, 0.95, 1.4, 0.95, 2.3, 4.15, 0.85, 4.2]);
+    ctx.fillStyle = lin(0, 0.95, 0, 4.2, [0, '#aab1ba', 1, '#c4cad1']); ctx.fill();
+    poly([1.4, 0.95, 0.95, 0.95, 1.85, 4.16, 2.3, 4.15], '#25292f');
+    for (f = 0; f < 3; f++) {
+      var gk = 0.25 + f * 0.25, gx = -0.15 + (0.85 + 0.15) * gk, gy = 0.95 + (4.2 - 0.95) * gk;
+      poly([gx, gy - 0.07, gx + 0.6, gy - 0.07, gx + 0.6, gy + 0.09, gx, gy + 0.1], '#8d959f');
+    }
+    ctx.fillStyle = '#c2c8cf'; poly([0.85, 4.2, 2.3, 4.15, 2.32, 4.35, 0.88, 4.4]); ctx.fill();
+    ctx.strokeStyle = '#2c3036'; ctx.lineWidth = 0.09; ctx.beginPath(); ctx.moveTo(1.6, 4.3); ctx.lineTo(2.9, 4.3); ctx.stroke();
     ctx.restore();
   }
   FX.TB2 = {
-    zoom: 2,
+    zoom: 2.5,
     tint: '#8a949e',
     hidden: always,
     update: function (m, b, s) {
