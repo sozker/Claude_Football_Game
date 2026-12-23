@@ -496,6 +496,7 @@
 
   // ---------------------------------------------------------------- damage
   Player.prototype.knockDown = function (match, ticks, pushX, short) {   // short: a quick fall (no 5 s knockout)
+    if (match.pst && match.state !== 'pk' && !short) match.pst(this).downs++;
     if (match.ball.owner === this) match.looseBall(this, pushX * 0.6, U.rand(-1, 1), 1.5);
     this.setState('down', short ? ticks : Math.max(ticks, SKL.KO_TICKS));
     this.vx = pushX; this.vy = 0;

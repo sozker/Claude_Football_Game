@@ -56,7 +56,7 @@
     });   // CPU picks its shape for this opponent
     this.lastOwner = null;
     this.difficulty = cfg.difficulty || (SKL.session && SKL.session.difficulty) || 'NORMAL';
-    this.teams.forEach(function (t) { t.shots = 0; });
+    this.teams.forEach(function (t) { t.shots = 0; t.roster.forEach(function (p) { p.ms = null; p.msX = null; }); });
     SKL.Env.init(this, cfg);
     this.setupKickoff(0, true);
   }
@@ -297,7 +297,49 @@
     else if (this.state === 'pk') { this.pkConstrain(); this.pkCheckBall(); }
     else if (this.state === 'goal') this.ballInNet();
     if (this.state === 'play' || this.state === 'restart' || this.state === 'kickoff') this.updateControl();   // switch the same tick
+    this.trackDistance();
     this.updateCamera();
+  };
+
+  // ------------------------------------------------------------ player match stats (result screen: STATISTICS)
+  // goals, shots, passes, tackles, distance (world px; 10 px = 1 m), plus saves / conceded / knockdowns for the rating
+  Match.prototype.pst = function (p) {
+    return p.ms || (p.ms = { goals: 0, shots: 0, passes: 0, tackles: 0, dist: 0, saves: 0, conceded: 0, downs: 0 });
+  };
+  Match.prototype.trackDistance = function () {
+    var live = this.state === 'play' || this.state === 'restart';   // not celebrations, walk-offs or kickoff jog-backs
+    if (!live) { this.allPlayers().forEach(function (p) { p.msX = null; }); return; }
+    var self = this;
+    this.allPlayers().forEach(function (p) {
+      if (p.msX) {
+        var d = U.dist(p.x, p.y, p.msX.x, p.msX.y);
+        if (d < 12) self.pst(p).dist += d;               // bigger jumps are teleports (kickoff, subs), not running
+        p.msX.x = p.x; p.msX.y = p.y;
+      } else p.msX = { x: p.x, y: p.y };
+    });
+  };
+  SKL.M_PER_PX = 0.1;
+  // match rating 3.0-10.0: start at 6.0
+  SKL.playerRating = function (s, isGK, teamConceded) {
+    var r = 6 + s.goals * 1.0 + s.shots * 0.1 + s.passes * 0.03 + s.tackles * 0.2 - s.downs * 0.1;
+    r += Math.min(0.5, s.dist * SKL.M_PER_PX / 100 * 0.1);
+    if (isGK) r += s.saves * 0.3 - s.conceded * 0.3 + (teamConceded === 0 ? 0.5 : 0);
+    return Math.round(U.clamp(r, 3, 10) * 10) / 10;
+  };
+  // everyone who played, starters first then subs: [{ name, pos, gk, subOn, subOff, goals, shots, passes, tackles, metres, rating }]
+  Match.prototype.playerStats = function () {
+    var self = this;
+    return this.teams.map(function (t) {
+      var conceded = self.otherTeam(t).score;
+      var played = t.roster.filter(function (p) { return t.onField.indexOf(p) >= 0 || p.subbedOff; });
+      played.sort(function (a, b) { return (a.subbedOn ? 1 : 0) - (b.subbedOn ? 1 : 0) || t.roster.indexOf(a) - t.roster.indexOf(b); });
+      return played.map(function (p) {
+        var s = self.pst(p), gk = p.data.pos === 'GK';
+        return { name: SKL.displayName(p.data), pos: p.data.pos, gk: gk, subOn: !!p.subbedOn, subOff: !!p.subbedOff,
+          goals: s.goals, shots: s.shots, passes: s.passes, tackles: s.tackles, metres: Math.round(s.dist * SKL.M_PER_PX),
+          rating: SKL.playerRating(s, gk, gk ? s.conceded : null) };
+      });
+    });
   };
 
   Match.prototype.humanOrderKeys = function (team) {
@@ -654,6 +696,7 @@
       var alreadyDiving = gk.state === 'dive';                     // penalty: he guessed already
       if (U.chance(chanceSave)) {
         this.saveStats.saves++;
+        if (this.state !== 'pk') this.pst(gk).saves++;
         this.sfx('save');
         if (rel > 17) { if (!alreadyDiving) gk.keeperDive(this, reachDir, 'jump'); this.keeperPunch(gk); this.saveCooldown(gk); return; }   // high ball: fist it away
         if (ball.speed() < 6.6 && U.chance(0.7)) {
@@ -765,6 +808,7 @@
     gk.setState('normal');
     if (D.saved) {
       this.saveStats.saves++;
+      if (this.state !== 'pk') this.pst(gk).saves++;
       this.saveStats.duelSaves = (this.saveStats.duelSaves || 0) + 1;
       ball.special = null;
       if (D.spent) {                                           // out of power: he gathers it in his arms
@@ -920,6 +964,7 @@
       q.hurt(this, 10, push * 0.3);
       return;
     }
+    var hadBall = ball.owner === q;
     var dmg = (6 + p.st.strength * 0.9 + U.rand(0, 4)) * (kind === 'charge' ? 1.1 : 1);
     dmg *= U.clamp(1.15 - q.st.strength * 0.02, 0.8, 1.2) * SKL.Env.damageMul(this);
     var out = q.takeDamage(dmg);
@@ -936,6 +981,7 @@
         this.looseBall(q, push * 0.5, U.rand(-1, 1), 1);
       }
     }
+    if (hadBall && ball.owner !== q && this.state !== 'pk') this.pst(p).tackles++;   // he won it off the carrier
   };
 
   Match.prototype.resolveSlide = function (p) {
@@ -954,6 +1000,7 @@
         var atk = p.st.tackle + p.st.strength * 0.5 + U.rand(0, 7);
         var def = q.st.strength * 0.6 + q.st.speed * 0.4 + U.rand(0, 7);
         if (atk >= def) {
+          if (this.state !== 'pk') this.pst(p).tackles++;
           var power = p.st.tackle + p.st.strength, resist = q.st.strength * 2;
           var out = q.takeDamage(6);
           this.burst(q.x, q.y, 4, '#d0ffa0', 8);
@@ -1082,6 +1129,10 @@
     team.score++;
     var own = scorer && scorer.team !== team;
     if (scorer && !own) scorer.goals++;
+    if (this.state !== 'pk') {
+      if (scorer && !own) this.pst(scorer).goals++;
+      var cgk = this.otherTeam(team).gk(); if (cgk) this.pst(cgk).conceded++;
+    }
     var minute = Math.floor((this.halfSeconds - this.clock) / 60) + (this.half === 2 ? Math.round(this.halfSeconds / 60) : 0) + 1;
     this.events.push({ team: team.index, scorer: scorer ? scorer.data.short : '?', name: scorer ? SKL.displayName(scorer.data) : '?',
       own: own, half: this.half, minute: minute });
@@ -1251,17 +1302,19 @@
       pk: this.pkScore ? this.pkScore.slice() : null,
       shots: [this.teams[0].shots, this.teams[1].shots],
       teamData: [this.teams[0].data, this.teams[1].data],                 // as worn (the away side in its away kit)
+      playerStats: this.playerStats(),
       captains: [this.teams[0].captain.data, this.teams[1].captain.data]
     };
   };
 
   // ------------------------------------------------------------ hooks & fx
   Match.prototype.onBallKicked = function (p, kind) {
-    if (kind === 'shoot') p.team.shots++;
+    if (kind === 'shoot' && this.state !== 'pk') p.team.shots++;      // match shots only, not shootout kicks
+    if (this.state !== 'pk') { if (kind === 'shoot') this.pst(p).shots++; else if (kind === 'pass') this.pst(p).passes++; }
   };
 
   Match.prototype.onSpecial = function (p, def) {
-    p.team.shots++;
+    if (this.state !== 'pk') { p.team.shots++; this.pst(p).shots++; }
     this.cutin = { p: p, def: def, t: 0, dur: 64 };
     this.freezeT = 64;                    // about 2.1 real seconds of cut-in
     this.sfx('special');

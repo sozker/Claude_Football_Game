@@ -615,15 +615,86 @@
         p.isCaptain = true; p.facing = i ? -1 : 1;
         return p;
       });
+      this.stats = false; this.statTeam = 0;
+      var stats = { label: 'STATISTICS', action: function () { self.stats = !!res.playerStats; self.statTeam = 0; } };
       this.menu = new UI.Menu(res.tournament ? [
-        { label: 'CONTINUE', action: function () { SKL.loop.setScene(SKL.scenes.tournament); } }
+        { label: 'CONTINUE', action: function () { SKL.loop.setScene(SKL.scenes.tournament); } }, stats
       ] : [
-        { label: 'REMATCH', action: function () { SKL.scenes.match.start(); } },
+        { label: 'REMATCH', action: function () { SKL.scenes.match.start(); } }, stats,
         { label: 'MAIN MENU', action: function () { SKL.loop.setScene(SKL.scenes.title); } }
-      ], { cols: 2 });
+      ], { cols: res.tournament ? 2 : 3 });
     },
-    update: function () { this.t++; if (this.t > 30) this.menu.update(); },
+    update: function () {
+      this.t++;
+      if (this.stats) { this.updateStats(); return; }
+      if (this.t > 30) this.menu.update();
+    },
+    // STATISTICS: one team's players at a time (left/right or the arrows switch), back returns to the result
+    updateStats: function () {
+      var touch = UI.touch(), sw = 0;
+      if (touch) {
+        if (UI.touchTap('stback')) { this.stats = false; A.play('menuBack'); return; }
+        if (SKL.touch.tapIn(0, 0, VW / 2, 22)) sw = 1; else if (SKL.touch.tapIn(VW / 2, 0, VW / 2, 22)) sw = 1;
+      }
+      if (I.pressed('back') || I.pressed('confirm')) { this.stats = false; A.play('menuBack'); return; }
+      if (I.pressed('left') || I.pressed('right')) sw = 1;
+      if (sw) { this.statTeam = 1 - this.statTeam; A.play('menuMove'); }
+    },
+    renderStats: function (ctx) {
+      var r = this.res, side = this.statTeam, td = r.teamData[side], rows = r.playerStats[side];
+      var touch = UI.touch();
+      R.clear('#0e1830');
+      R.rect(0, 0, VW, 20, '#14203a');
+      R.rect(0, 20, VW, 1, '#3a5a8a');
+      var score = r.homeScore + ' - ' + r.awayScore;
+      R.text(score, VW / 2, 6, '#ffffff', { align: 'center' });
+      [0, 1].forEach(function (i) {
+        var t = r.teamData[i], on = i === side, x = i ? VW / 2 + 28 : VW / 2 - 28;
+        if (on) R.rect(i ? x - 4 : x - R.textWidth(t.name, 1) - 4, 3, R.textWidth(t.name, 1) + 8, 13, '#2a4a80');
+        R.text(t.name, x, 6, on ? UI.teamColor(t) : '#607090', { align: i ? 'left' : 'right' });
+      });
+      R.text('\u25C0', 6, 6, '#ffd84a', { shadow: false });
+      R.text('\u25B6', VW - 12, 6, '#ffd84a', { shadow: false });
+      // columns: name, pos, goals, shots, passes, tackles, distance, rating
+      var COLS = [['GLS', 'goals', 196], ['SHOTS', 'shots', 232], ['PASS', 'passes', 266], ['TKL', 'tackles', 296],
+                  ['DIST', 'metres', 336], ['RTG', 'rating', 372]];
+      var y0 = 26, RH = Math.min(14, Math.floor(150 / Math.max(1, rows.length)));
+      R.text('NAME', 12, y0, '#8090b0', { shadow: false });
+      R.text('POS', 130, y0, '#8090b0', { shadow: false });
+      COLS.forEach(function (c) { R.text(c[0], c[2], y0, '#8090b0', { align: 'right', shadow: false }); });
+      R.rect(4, y0 + 10, VW - 8, 1, '#3a5a8a');
+      var bestR = Math.max.apply(null, rows.map(function (p) { return p.rating; }));
+      var POSC = { GK: '#ffb040', DF: '#60c0ff', MF: '#60ff90', FW: '#ff6070' };
+      rows.forEach(function (p, i) {
+        var y = y0 + 15 + i * RH;
+        if (i % 2) R.rect(4, y - 3, VW - 8, RH, '#13203c');
+        if (p.subOn) R.text('\u25B2', 4, y, '#60ff90', { shadow: false });
+        else if (p.subOff) R.text('\u25BC', 4, y, '#ff6070', { shadow: false });
+        R.nameText(p.name, 12, y, '#ffffff');
+        R.text(p.pos, 130, y, POSC[p.pos] || '#ffffff');
+        COLS.forEach(function (c) {
+          var v = p[c[1]], txt = c[1] === 'metres' ? v + 'M' : c[1] === 'rating' ? v.toFixed(1) : String(v);
+          var col = c[1] === 'rating' ? (v >= 7.5 ? '#40ff80' : v >= 6.5 ? '#ffe040' : v >= 5.5 ? '#ffa040' : '#ff6060')
+            : v ? '#ffffff' : '#606880';
+          if (c[1] === 'rating' && v === bestR) R.rect(c[2] - 22, y - 2, 24, 11, 'rgba(255,216,74,0.22)');
+          R.text(txt, c[2], y, col, { align: 'right' });
+        });
+      });
+      var tot = rows.reduce(function (a, p) { a.g += p.goals; a.s += p.shots; a.p += p.passes; a.t += p.tackles; a.m += p.metres; return a; },
+        { g: 0, s: 0, p: 0, t: 0, m: 0 });
+      var ty = y0 + 15 + rows.length * RH + 1;
+      R.rect(4, ty - 3, VW - 8, 1, '#3a5a8a');
+      R.text('TEAM', 12, ty, '#ffd84a');
+      [[tot.g, 196], [tot.s, 232], [tot.p, 266], [tot.t, 296], [tot.m + 'M', 336]].forEach(function (c) {
+        R.text(String(c[0]), c[1], ty, '#ffd84a', { align: 'right' });
+      });
+      if (touch) UI.touchButton('stback', 'BACK', VW / 2 - 24, VH - 15, 48, 13, '#ffd84a');
+      else R.text('\u2190\u2192: OTHER TEAM   A/S: BACK', VW / 2, VH - 9, '#8090b0', { align: 'center', shadow: false });
+      if (!touch) {}
+      R.text('\u25B2 ON  \u25BC OFF', VW - 6, VH - 9, '#8090b0', { align: 'right', shadow: false });
+    },
     render: function (ctx) {
+      if (this.stats) { this.renderStats(ctx); return; }
       UI.background(ctx, 'rgba(0,0,30,0.7)');
       var r = this.res, h = SKL.teamById(r.home), a = SKL.teamById(r.away);
       UI.title(r.tournament ? r.roundName : 'FULL TIME', 8);

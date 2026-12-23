@@ -394,6 +394,16 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 - Bottom corners: each team's player nearest the ball (or on it) with his stamina; just above it, the team's current
   formation (e.g. 2-1-2, which the CPU changes during the match) and its order (NORMAL, ALL ATTACK, ALL DEFEND, PRESS & MARK).
 
+## Match statistics
+After every match the result screen has a **STATISTICS** option. It shows one team at a time (Left/Right or the arrows
+at the top switch teams, A or S goes back): every player who played, with goals, shots, passes, tackles (ball won off
+the carrier by a slide, punch or charge), distance covered in metres and a match rating. Substitutes are marked with
+a green up arrow (came on) or a red down arrow (went off); the last row is the team total.
+
+The rating starts at 6.0: +1.0 per goal, +0.1 per shot, +0.03 per pass, +0.2 per tackle, up to +0.5 for distance,
+-0.1 each time he was knocked down. Keepers also get +0.3 per save, -0.3 per goal conceded and +0.5 for a clean sheet.
+It is capped between 3.0 and 10.0, and the best rating in the team is highlighted. Penalty shootouts don't count.
+
 ## Knockdowns, shooting and restarts
 - A knocked-down player stays on the turf for 5 seconds with stars circling his head, then gets up.
 - CPU players never pass back when they are the last attacker in shooting range: they shoot, and if nobody is

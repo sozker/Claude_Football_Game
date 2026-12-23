@@ -430,3 +430,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   Dev: `#watch&subTest&subPos=MF` brings on a bench man of that position.
 - 2026-12-23 (user): in the substitution scene the names are as tall as OUT/IN and the badges: `R.nameText(.., { size: k })`
   / `R.nameWidth(str, k)` build the name canvas at k times the font size (crisp, cached per k); subshow uses k 1.5, y - 1.25.
+- 2026-12-23 (user): match STATISTICS on the result screen (menu REMATCH / STATISTICS / MAIN MENU, tournament CONTINUE /
+  STATISTICS). `Match.pst(p)` = `p.ms` {goals, shots, passes, tackles, dist, saves, conceded, downs}, counted outside the
+  shootout: onBallKicked / onSpecial (team.shots also no longer counts shootout kicks), scoreGoal, keeperCheck + duel +
+  super-save start (saves), hit (tackle when the carrier lost the ball) and resolveSlide (won), knockDown (not `short`).
+  `trackDistance` (end of each tick, only in play/restart, steps < 12 px) with `SKL.M_PER_PX` 0.1 (pitch = 64 m).
+  `SKL.playerRating(s, isGK, conceded)`: 6.0 + goals 1.0, shots 0.1, passes 0.03, tackles 0.2, distance up to 0.5,
+  downs -0.1; keepers saves 0.3, conceded -0.3, clean sheet 0.5; clamp 3-10. `Match.playerStats()` -> `res.playerStats`
+  (per team, starters then subs). Result scene `stats` view (`updateStats`/`renderStats` in menus.js): one team at a time,
+  touch BACK pill / tap the header to switch. Font gained \u25B2 \u25BC.

@@ -65,6 +65,7 @@
     team.superSaves = (team.superSaves || 0) + 1;
     this.saveStats = this.saveStats || { checks: 0, saves: 0 };
     this.saveStats.superSaves = (this.saveStats.superSaves || 0) + 1;
+    if (this.pst && this.state !== 'pk') this.pst(gk).saves++;
     this.sfx('ting');
   };
 
