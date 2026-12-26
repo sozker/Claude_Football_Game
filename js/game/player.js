@@ -171,7 +171,7 @@
         this.vx = 0; this.vy = 0;
         if (this.stateT <= 0) {
           this.setState('normal');
-          this.invuln = 50;
+          this.invuln = 30;                     // 1 s of protection after getting up (no blink)
           this.stamina = Math.max(this.stamina, this.maxStamina * 0.35);
         }
         break;

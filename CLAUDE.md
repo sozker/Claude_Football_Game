@@ -439,3 +439,5 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   downs -0.1; keepers saves 0.3, conceded -0.3, clean sheet 0.5; clamp 3-10. `Match.playerStats()` -> `res.playerStats`
   (per team, starters then subs). Result scene `stats` view (`updateStats`/`renderStats` in menus.js): one team at a time,
   touch BACK pill / tap the header to switch. Font gained \u25B2 \u25BC.
+- 2026-12-26 (user): the get-up protection (`p.invuln`, no punches/charges/slides on him) is 30 ticks = 1 s (was 50) and the
+  player no longer blinks while it lasts (the skip-draw line in draw.js is gone). Lightning and Rising Fist still ignore it.

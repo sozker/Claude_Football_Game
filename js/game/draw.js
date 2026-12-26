@@ -529,7 +529,6 @@
       if (sx < -30 || sx > VW + 30 || p.ssHidden) return;
       shadow(sx, gy, Math.max(8, 14 - Math.round(p.z / 4)));            // smaller the higher he is
       p.hasBallFlag = m.ball.owner === p;
-      if (p.invuln > 0 && (p.invuln >> 2) % 2) return;
       drawPlayer(ctx, p, sx, gy - p.z, p.team.data.kit, p.ssScale ? { scale: p.ssScale } : undefined);
       actionLines(p, sx, gy - p.z);
       if (p.state === 'down' && p.z < 1) dizzy(p, sx, gy, m.tick);              // stars the whole time he is down
