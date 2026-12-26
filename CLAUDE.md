@@ -455,3 +455,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   holding the centre in front. onStop: tired keeper slides back 3 px, spill (always when tired, else 35%). Drawing `sipahiDraw` +
   FX.SIPAHI in specialfx.js (palette `SP`), drawn at 0.78 and centred during the cut-in (it is tall); new particle kind
   `crescent` in draw.js. Signature test counters cavalry / trembled / charged / sipSpill (30 shots: 10 goals, 19 super saves).
+- 2026-12-26 (user: more realistic horse, keep it Turkish): `sipahiDraw` horse redrawn as a bay Turkoman warhorse: one silhouette
+  path (croup, back, withers, arched crest, long face, rounded muzzle, jowl, deep chest, belly) with a smooth glossy coat +
+  shoulder/haunch highlights, ears, eye, nostril, flowing mane/forelock and tail; jointed legs `hleg` (forearm/gaskin, cannon,
+  pastern, hoof) driven by `gait` (front knees fold back, hind hocks forward). Tack: steel chanfron with turquoise inlay and a
+  crimson plume, bridle + reins, bronze scale crinet on the neck, scale peytral with a crimson tassel, crimson felt saddle cloth
+  with gold crescents, crupper with gilt studs. Rider, tuğ and gameplay unchanged.

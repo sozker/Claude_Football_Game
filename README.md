@@ -128,8 +128,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     defenders inside it for about 0.4 s without stopping the drone. The shadow shows the bombing lane, so a defender who
     sidesteps out of it is safe. It comes down under the bar at the end and is light: a keeper who holds the middle of
     his goal catches it cleanly, and a defender who leaps at the descent can head it down.
-  - **Sipahi Charge** (Kökçü, MF): the ball shatters into an armoured Ottoman cavalryman in İznik mosaic tiles (fluted
-    conical helmet, scale-mail barding, crimson felt, a raised curved kilij and a crimson horsetail standard), kicking up
+  - **Sipahi Charge** (Kökçü, MF): the ball shatters into an armoured Ottoman cavalryman on a bay warhorse (fluted
+    conical helmet, steel face plate with turquoise, scale-mail neck guard and breastplate, crimson felt saddle cloth, a raised curved kilij and a crimson horsetail standard), kicking up
     crescent-shaped dust. A short hoof-beat wind-up (you hear and see it coming), then a straight, ground-hugging gallop
     down the middle of the box that gets heavier once it crosses the arc ("CHARGE!"). No curve at all. Defenders in its
     path are bowled aside (about 0.35 s stun); those right beside the lane flinch for about 0.15 s. An agile defender who

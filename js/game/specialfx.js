@@ -3071,48 +3071,110 @@
     for (var j = 8; j >= 1; j--) ctx.lineTo(-6.6 - j * 1.5, -16.6 + j * 0.25 + Math.sin(ph * 1.4 - j * 0.7) * (0.3 + j * 0.12));
     ctx.lineTo(-6.4, -17.6); ctx.closePath();
     tilePath(ctx, SP.crimson, [SP.crimsonD, '#e04050'], 1, -19, -21, 13, 6, 31, 'fur');
-    // far legs (darker), galloping
-    limb(ctx, [[-6, 2.2], [-7.8 + g * 1.6, 4.6], [-9.4 + g * 2.6, 7]], 1.7, 1, SP.bayD, '#141008');
-    limb(ctx, [[4.2, 2], [5.6 - g2 * 1.4, 4.4], [6.6 - g2 * 2.6, 7]], 1.6, 1, SP.bayD, '#141008');
-    // tail
-    ctx.beginPath(); ctx.moveTo(-8.4, -1.6); ctx.quadraticCurveTo(-12.4, -1.4 + g * 0.6, -13.6, 2.6 + g * 0.8);
-    ctx.quadraticCurveTo(-11, 1.8, -8.6, 0.8); ctx.closePath();
-    tilePath(ctx, '#2a1810', ['#140a06'], 1, -14, -2, 6.5, 5.5, 32, 'fur');
-    // horse body under scale-mail barding
-    ellPath(ctx, -1.4, 0.2, 8.4, 3.8);
-    tilePath(ctx, SP.bronze, [SP.bronzeD, SP.turq, SP.gold], 1.2, -10, -3.8, 17.4, 8, 33, 'metal');
-    ctx.save(); ellPath(ctx, -1.4, 0.2, 8.4, 3.8); ctx.clip();      // the scales: rows of small arcs
-    ctx.strokeStyle = 'rgba(40,20,8,0.55)'; ctx.lineWidth = 0.22;
-    for (var r = -3; r <= 4; r += 1.3) for (var c = -10 + (r * 0.77 % 1.3); c < 8; c += 1.3) {
-      ctx.beginPath(); ctx.arc(c, r, 0.68, 0, Math.PI); ctx.stroke();
+    // ---- the horse: a bay Turkoman warhorse in a full gallop, drawn with real anatomy
+    // legs: elbow/stifle -> knee/hock -> fetlock -> hoof; front knees fold back, hind hocks fold forward
+    function hleg(hx, hy, a1, a2, L1, L2, w, col, shade, front) {
+      var kx = hx + Math.sin(a1) * L1, ky = hy + Math.cos(a1) * L1;
+      var fx = kx + Math.sin(a2) * L2, fy = ky + Math.cos(a2) * L2;
+      var px2 = fx + Math.sin(a2 + (front ? 0.5 : 0.4)) * 0.9, py2 = fy + Math.cos(a2 + (front ? 0.5 : 0.4)) * 0.9;
+      limb(ctx, [[hx, hy], [kx, ky]], w, w * 0.62, col, shade);                 // forearm / gaskin, muscled
+      limb(ctx, [[kx, ky], [fx, fy]], w * 0.5, w * 0.42, col, shade);           // slim cannon bone
+      limb(ctx, [[fx, fy], [px2, py2]], w * 0.48, w * 0.4, '#2a1a10', '#140a06'); // dark pastern
+      ctx.save(); ctx.translate(px2, py2); ctx.rotate(-(a2 + 0.4));            // the hoof
+      ctx.beginPath(); ctx.moveTo(-0.55, -0.2); ctx.lineTo(0.55, -0.2); ctx.lineTo(0.75, 0.6); ctx.lineTo(-0.65, 0.6); ctx.closePath();
+      ctx.fillStyle = '#1a120c'; ctx.fill(); ctx.restore();
     }
+    function gait(o, front) {                                  // swing and fold for one leg at gallop phase ph + o
+      var p = ph + o, sw = Math.sin(p), fold = Math.max(0, Math.cos(p));
+      return front ? [0.15 + sw * 0.62, 0.15 + sw * 0.62 - fold * 1.35] : [-0.1 - sw * 0.55, -0.1 - sw * 0.55 + fold * 1.1];
+    }
+    var gf1 = gait(0, true), gf2 = gait(0.7, true), gh1 = gait(2.4, false), gh2 = gait(3.1, false);
+    var FAR = '#3e2214';
+    hleg(4.6, 1.6, gf2[0], gf2[1], 3.1, 2.9, 1.7, FAR, '#1a0c06', true);       // far fore
+    hleg(-6.8, 0.6, gh2[0], gh2[1], 3.4, 2.7, 2, FAR, '#1a0c06', false);        // far hind
+    // long flowing tail, lifted by the gallop
+    ctx.beginPath(); ctx.moveTo(-9.4, -2.4);
+    ctx.bezierCurveTo(-12.4, -3.6 + g * 0.4, -15.6, -1.6 + g * 0.8, -16.8, 1.6 + g);
+    ctx.bezierCurveTo(-14.6, 0.6 + g * 0.6, -12.2, -0.2, -9.8, -0.8); ctx.closePath();
+    tilePath(ctx, '#20120a', ['#0c0604', '#3a2214'], 0.8, -17, -4, 8, 6.4, 41, 'fur');
+    // body, neck and head in one silhouette: croup, back, withers, arched crest, poll, face, muzzle, jaw, throat, chest, belly
+    ctx.beginPath(); ctx.moveTo(-9.6, -2.6);
+    ctx.quadraticCurveTo(-6.4, -4.4, -2.4, -3.1);
+    ctx.quadraticCurveTo(0.8, -2.7, 3, -3.9);
+    ctx.bezierCurveTo(5, -6.2, 7.2, -8.8, 9.4, -10.1);
+    ctx.lineTo(10.2, -10.3);
+    ctx.quadraticCurveTo(12.2, -9.4, 13.7, -7);             // forehead and the long straight face
+    ctx.quadraticCurveTo(15.2, -5.4, 14.4, -4.2);           // rounded muzzle
+    ctx.quadraticCurveTo(13.4, -3.7, 12.4, -4.2);           // chin and lower lip
+    ctx.bezierCurveTo(11.4, -4.4, 9.6, -4.6, 9.7, -6.4);    // the round jowl
+    ctx.bezierCurveTo(9, -4.8, 8.2, -2.8, 7.7, -0.6);       // throat down to the chest
+    ctx.quadraticCurveTo(7.3, 2.1, 5, 2.9);                 // deep chest
+    ctx.quadraticCurveTo(0, 3.9, -5.2, 2.8);                // barrel and belly
+    ctx.quadraticCurveTo(-8.2, 2.4, -9.7, 1.2);
+    ctx.quadraticCurveTo(-11.1, -0.6, -9.6, -2.6); ctx.closePath();
+    tilePath(ctx, SP.bay, [SP.bayD, '#8a5634'], 1, -11.2, -10.6, 26.6, 14.8, 42, 'smooth');   // a sleek, glossy coat
+    ctx.save(); ctx.clip();                                    // muscle light on the shoulder and the haunch, shade under the belly
+    [[5, -1.2, 3.6], [-7, -1, 3.8], [10.4, -8, 1.8]].forEach(function (q) {
+      var rg = ctx.createRadialGradient(q[0] - 0.8, q[1] - 0.8, 0.2, q[0], q[1], q[2]);
+      rg.addColorStop(0, 'rgba(255,214,160,0.32)'); rg.addColorStop(1, 'rgba(255,214,160,0)');
+      ctx.fillStyle = rg; ctx.fillRect(q[0] - q[2], q[1] - q[2], q[2] * 2, q[2] * 2);
+    });
+    var bg = ctx.createLinearGradient(0, 0, 0, 3.4); bg.addColorStop(0, 'rgba(20,8,2,0)'); bg.addColorStop(1, 'rgba(20,8,2,0.45)');
+    ctx.fillStyle = bg; ctx.fillRect(-11, 0, 19, 4.2);
+    ctx.strokeStyle = 'rgba(40,18,8,0.45)'; ctx.lineWidth = 0.22;   // the shoulder line and the haunch line
+    ctx.beginPath(); ctx.moveTo(3.4, -3.2); ctx.quadraticCurveTo(4.2, -0.6, 6.2, 1.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6.2, -3.4); ctx.quadraticCurveTo(-5, -0.4, -7, 2); ctx.stroke();
     ctx.restore();
-    // crimson felt caparison skirt with a gold border
-    ctx.beginPath(); ctx.moveTo(-9.4, 1); ctx.quadraticCurveTo(-1.4, 4.2 + g * 0.3, 6.6, 1.4); ctx.lineTo(6.2, 3.4);
-    ctx.quadraticCurveTo(-1.4, 6.4 + g * 0.4, -8.8, 3.2); ctx.closePath();
-    tilePath(ctx, SP.crimson, [SP.crimsonD], 1, -10, 0.6, 17, 6.2, 34, 'fabric');
-    ctx.strokeStyle = SP.gold; ctx.lineWidth = 0.5;
-    ctx.beginPath(); ctx.moveTo(-8.8, 3.2); ctx.quadraticCurveTo(-1.4, 6.4 + g * 0.4, 6.2, 3.4); ctx.stroke();
-    [[-6, 3.9], [-2.6, 4.9], [1, 4.7], [4.2, 3.7]].forEach(function (q) {        // small gold crescents on the felt
-      ctx.beginPath(); ctx.arc(q[0], q[1] + g * 0.3, 0.75, 0.6, 5.7); ctx.arc(q[0] + 0.35, q[1] + g * 0.3, 0.6, 5.5, 0.8, true); ctx.closePath();
+    // ears, eye, nostril, mouth
+    ctx.beginPath(); ctx.moveTo(9.6, -10); ctx.lineTo(9.9, -12.2); ctx.lineTo(10.7, -10.1); ctx.closePath(); ctx.fillStyle = SP.bayD; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10.3, -10.1); ctx.lineTo(10.9, -12); ctx.lineTo(11.3, -9.8); ctx.closePath(); ctx.fillStyle = SP.bay; ctx.fill();
+    eyeBall(ctx, 11.2, -8.2, 0.42, '#2a1408');
+    ellPath(ctx, 14.2, -5.1, 0.36, 0.24, -0.5); ctx.fillStyle = '#140806'; ctx.fill();
+    ctx.strokeStyle = '#2a140a'; ctx.lineWidth = 0.18; ctx.beginPath(); ctx.moveTo(14.5, -4.4); ctx.lineTo(13.1, -4.3); ctx.stroke();
+    // flowing black mane along the crest and a forelock
+    ctx.fillStyle = '#140a06';
+    for (var mn = 0; mn < 7; mn++) {
+      var t0 = mn / 6, mx = 3.3 + t0 * 6.1, my = -4.1 - t0 * 6, fl = 1.6 + Math.sin(ph * 1.3 + mn) * 0.5;
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo(mx - fl * 0.8, my - 0.6, mx - fl * 1.4, my + 0.6); ctx.lineTo(mx + 0.6, my + 0.5); ctx.closePath(); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(10.2, -10.2); ctx.quadraticCurveTo(10.8, -9.6, 11.2, -8.9); ctx.lineTo(10.6, -9.6); ctx.closePath(); ctx.fill();
+    // Turkish tack: steel chanfron with a turquoise inlay and a gold plume holder, a bridle, a scale-mail crinet over the neck,
+    // a scale peytral across the chest with a crimson tassel, the crimson felt saddle cloth with gold crescents, a crupper
+    ctx.beginPath(); ctx.moveTo(10.5, -9.9); ctx.quadraticCurveTo(12.4, -8.9, 13.7, -6.6); ctx.lineTo(13, -6.1); ctx.quadraticCurveTo(11.6, -7.7, 10.2, -8.8); ctx.closePath();
+    tilePath(ctx, SP.steel, [SP.steelD], 0.7, 10, -10.2, 3.4, 4.2, 43, 'metal');
+    ctx.fillStyle = SP.turq; ellPath(ctx, 11.6, -8.6, 0.42, 0.3, 0.6); ctx.fill();
+    ctx.fillStyle = SP.gold; ctx.fillRect(9.9, -11, 0.5, 0.9);
+    ctx.fillStyle = SP.crimson; ellPath(ctx, 10.1, -11.6, 0.45, 0.7, -0.4); ctx.fill();      // a small crimson plume
+    ctx.strokeStyle = SP.goldD; ctx.lineWidth = 0.3;                                         // bridle and reins
+    ctx.beginPath(); ctx.moveTo(10.4, -9.6); ctx.lineTo(10.6, -5.8); ctx.lineTo(13.4, -4.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(13.2, -4.8); ctx.quadraticCurveTo(7, -6.2, 1.2, -5.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3.6, -4); ctx.bezierCurveTo(5.4, -6.4, 7.2, -8.4, 9, -9.4); ctx.lineTo(9.6, -8.2);
+    ctx.bezierCurveTo(8.4, -6.4, 7.2, -4.4, 6.6, -2); ctx.lineTo(4.4, -2.4); ctx.closePath();
+    tilePath(ctx, SP.bronze, [SP.bronzeD, SP.turq], 0.9, 3.4, -9.6, 6.4, 7.8, 44, 'metal');   // the crinet
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(40,20,8,0.6)'; ctx.lineWidth = 0.2;
+    for (var sr = -10; sr < -1.5; sr += 0.85) for (var sc = 3 + (sr * 0.9 % 0.85); sc < 10; sc += 0.85) { ctx.beginPath(); ctx.arc(sc, sr, 0.45, 0, Math.PI); ctx.stroke(); }
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(5.4, -1.8); ctx.quadraticCurveTo(7.6, -1.2, 7.7, 0.6); ctx.quadraticCurveTo(6.8, 1.6, 5.4, 1.4); ctx.quadraticCurveTo(5.8, 0, 5.4, -1.8); ctx.closePath();
+    tilePath(ctx, SP.bronze, [SP.bronzeD, SP.gold], 0.7, 5.2, -2, 2.8, 3.8, 45, 'metal');      // peytral
+    ctx.fillStyle = SP.turq; [[6.4, -0.8], [6.8, 0.4]].forEach(function (q) { ellPath(ctx, q[0], q[1], 0.32, 0.32); ctx.fill(); });
+    ctx.strokeStyle = SP.crimson; ctx.lineWidth = 0.5;                                        // the tassel swinging under the chest
+    ctx.beginPath(); ctx.moveTo(6.8, 1.4); ctx.lineTo(6.6 - g * 0.5, 3.4); ctx.stroke();
+    ctx.fillStyle = SP.gold; ellPath(ctx, 6.8, 1.4, 0.3, 0.3); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-5, -3.6); ctx.quadraticCurveTo(-1.4, -2.6, 2, -3.6); ctx.lineTo(2.4, 0.4);
+    ctx.quadraticCurveTo(-1.4, 1.8 + g * 0.2, -5.6, 0.6); ctx.closePath();
+    tilePath(ctx, SP.crimson, [SP.crimsonD, '#d03048'], 1, -6, -3.8, 8.6, 5.8, 46, 'fabric');   // felt saddle cloth
+    ctx.strokeStyle = SP.gold; ctx.lineWidth = 0.4;
+    ctx.beginPath(); ctx.moveTo(2.4, 0.4); ctx.quadraticCurveTo(-1.4, 1.8 + g * 0.2, -5.6, 0.6); ctx.stroke();
+    [[-3.6, 0.3], [-1, 0.6], [1.2, 0.1]].forEach(function (q) {                              // gold crescents on the felt
+      ctx.beginPath(); ctx.arc(q[0], q[1] + g * 0.15, 0.62, 0.6, 5.7); ctx.arc(q[0] + 0.3, q[1] + g * 0.15, 0.5, 5.5, 0.8, true); ctx.closePath();
       ctx.fillStyle = SP.gold; ctx.fill();
     });
-    // neck and head, the chanfron (head armour) in steel and turquoise
-    ctx.beginPath(); ctx.moveTo(4.6, -2.6); ctx.quadraticCurveTo(7.4, -6.4, 9.4, -8.2); ctx.lineTo(11.4, -7); ctx.quadraticCurveTo(9.6, -3.6, 7.6, 0.6); ctx.closePath();
-    tilePath(ctx, SP.bronze, [SP.bronzeD, SP.turq], 1, 4.4, -8.4, 7.2, 9.2, 35, 'metal');
-    ctx.beginPath(); ctx.moveTo(8.8, -8.6); ctx.quadraticCurveTo(12.6, -8.4, 14.6, -5.4); ctx.quadraticCurveTo(13.6, -4.2, 12.2, -4.6);
-    ctx.quadraticCurveTo(10.4, -5.2, 9.2, -5.6); ctx.closePath();
-    tilePath(ctx, SP.bay, [SP.bayD], 0.9, 8.6, -9, 6.4, 4.8, 36, 'fur');
-    ctx.beginPath(); ctx.moveTo(9.2, -8.7); ctx.quadraticCurveTo(11.8, -8.9, 13.6, -6.6); ctx.lineTo(12.4, -6.2); ctx.quadraticCurveTo(11, -7.6, 9.4, -7.4); ctx.closePath();
-    tilePath(ctx, SP.steel, [SP.steelD, SP.turq], 0.8, 9, -9.2, 5, 3.2, 37, 'metal');
-    ctx.beginPath(); ctx.moveTo(9.6, -8.8); ctx.lineTo(10.2, -10.6); ctx.lineTo(10.9, -8.7); ctx.closePath(); ctx.fillStyle = SP.bay; ctx.fill();   // ear
-    ctx.strokeStyle = '#1a0e08'; ctx.lineWidth = 0.6;                              // mane along the neck
-    for (var mn = 0; mn < 4; mn++) { ctx.beginPath(); ctx.moveTo(5.4 + mn * 1.1, -3.6 - mn * 1.3); ctx.lineTo(4.6 + mn * 1.1 - g * 0.4, -4.2 - mn * 1.3); ctx.stroke(); }
-    eyeBall(ctx, 11.2, -7.4, 0.42, '#2a1408');
-    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.6; ellPath(ctx, 14.4, -5, 0.5, 0.35); ctx.fill(); ctx.globalAlpha = 1;   // breath at the nostril
-    // near legs, galloping
-    limb(ctx, [[-4, 2.4], [-5 - g * 1.6, 4.8], [-6.4 - g * 2.6, 7.2]], 1.9, 1.1, SP.bay, '#1a0e08');
-    limb(ctx, [[5.4, 2.2], [7 + g2 * 1.4, 4.4], [8.4 + g2 * 2.4, 6.4]], 1.8, 1.1, SP.bay, '#1a0e08');
+    ctx.strokeStyle = SP.goldD; ctx.lineWidth = 0.35;                                         // crupper strap with gilt studs
+    ctx.beginPath(); ctx.moveTo(-5.2, -2.8); ctx.quadraticCurveTo(-7.6, -3.6, -9.4, -2.3); ctx.stroke();
+    ctx.fillStyle = SP.gold; [-6.4, -7.8].forEach(function (x0) { ellPath(ctx, x0, -3.2, 0.22, 0.22); ctx.fill(); });
+    // near legs over the body
+    hleg(-5.8, 1, gh1[0], gh1[1], 3.5, 2.8, 2.2, SP.bay, SP.bayD, false);       // near hind
+    hleg(5.4, 1.8, gf1[0], gf1[1], 3.2, 3, 1.85, SP.bay, SP.bayD, true);        // near fore
     // the rider: crimson kaftan, scale cuirass, mail aventail and a fluted conical helmet
     ctx.beginPath(); ctx.moveTo(-3.4, -2.4); ctx.lineTo(-3.8, -8.6); ctx.quadraticCurveTo(-1.2, -10, 1.4, -8.6); ctx.lineTo(1.2, -2.4); ctx.closePath();
     tilePath(ctx, SP.turq, [SP.turqD, SP.gold], 0.9, -4, -10, 5.6, 7.8, 38, 'metal');
