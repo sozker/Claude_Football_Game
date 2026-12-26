@@ -3175,19 +3175,11 @@
     // near legs over the body
     hleg(-5.8, 1, gh1[0], gh1[1], 3.5, 2.8, 2.2, SP.bay, SP.bayD, false);       // near hind
     hleg(5.4, 1.8, gf1[0], gf1[1], 3.2, 3, 1.85, SP.bay, SP.bayD, true);        // near fore
-    // ---- the rider: a sipahi leaning into the charge. A crimson cape streaming behind, a mail hauberk, a gold sash, yellow leather boots, a fluted şişak helmet with
+    // ---- the rider: a sipahi leaning into the charge. A mail hauberk, a gold sash, yellow leather boots, a fluted şişak helmet with
     // nasal, cheek guard and mail neck curtain, a big moustache, a steel vambrace and a kilij with its widened yelman tip.
     var SK = '#d8a47c', SKD = '#a8724e', HAIR = '#1e120a', MAIL = '#9aa0ac', MAILD = '#5a606c';
     var cf = Math.sin(ph * 1.5);
     ctx.save(); ctx.translate(-1.2, -3.2); ctx.rotate(0.16); ctx.translate(1.2, 3.2);          // lean forward from the saddle
-    // crimson cape streaming back from the shoulders
-    var cf2 = Math.sin(ph * 1.5 + 1.3);
-    ctx.beginPath(); ctx.moveTo(-2.4, -9.2);
-    ctx.bezierCurveTo(-4.6, -9.2 + cf * 0.3, -6.6, -8 + cf * 0.7, -8.6, -5.8 + cf * 1);
-    ctx.quadraticCurveTo(-8.4, -4.6 + cf2 * 0.6, -9.2, -3.4 + cf2 * 0.8);           // a loose, rippling hem
-    ctx.quadraticCurveTo(-7.4, -3.6 + cf * 0.5, -6.6, -3.2 + cf2 * 0.4);
-    ctx.bezierCurveTo(-5.2, -3.8, -3.8, -4.2, -2.8, -4.6); ctx.closePath();
-    tilePath(ctx, SP.crimson, [SP.crimsonD, '#e04456'], 1, -9.6, -9.6, 7.4, 6.8, 47, 'fabric');
     // kaftan skirt over the saddle, gold hem
     ctx.beginPath(); ctx.moveTo(-3, -3.8); ctx.quadraticCurveTo(-5.2, -2.6, -6.8, 0 + cf * 0.4); ctx.lineTo(-4.4, 0.6 + cf * 0.3);
     ctx.quadraticCurveTo(-2.4, -0.6, -0.4, -1.6); ctx.lineTo(0.6, -3.6); ctx.closePath();

@@ -469,3 +469,4 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   Dev close-up: scratch sipzoom.js calls SKL.SpecialFX.SIPAHI.front on a big canvas. Drawing only.
 - 2026-12-26 (user): Sipahi rider: the kalkan shield and the aynalı mirror plate removed; he wears a plain mail hauberk (mail torso
   with a sheen, mail hem over the hips, mail sleeve to the elbow), the rest unchanged.
+- 2026-12-26 (user): Sipahi rider's crimson cape removed (the kaftan skirt over the saddle stays).
