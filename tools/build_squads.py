@@ -74,7 +74,7 @@ TEAMS = {
    'Ferdi Kad\u0131o\u011flu': ('KADIO\u011eLU', 20, L('longwavy', '#3a2418', '#e4b894', beard='short', expr='smile', face={'chin': 0.3, 'nose': 1.1}), 'ZIGZAG'),
    'Zeki \u00c7elik': ('\u00c7ELIK', 2, L('short', '#141010', '#c89670', beard='stubble', expr='calm', brow='thick', face={'chin': 0.4, 'nose': 1.25, 'stub': 0.45}), 'HOP'),
    'Hakan \u00c7alhano\u011flu': ('\u00c7ALHANO\u011eLU', 10, L('receding', '#2a1a12', '#d0a07a', beard='short', expr='smile', face={'chin': 0.5, 'jaw': 0.95, 'nose': 1.15, 'ear': 1.15}), 'DRUM'),
-   'Orkun K\u00f6k\u00e7\u00fc': ('K\u00d6K\u00c7\u00dc', 6, L('quiff', '#3a2418', '#ecc6a6', beard='thick', beard_color='#8a4422', brow='thick', expr='calm', face={'jaw': 1.05}), 'SPLIT'),
+   'Orkun K\u00f6k\u00e7\u00fc': ('K\u00d6K\u00c7\u00dc', 6, L('quiff', '#3a2418', '#ecc6a6', beard='thick', beard_color='#8a4422', brow='thick', expr='calm', face={'jaw': 1.05}), 'SIPAHI'),
    'Arda G\u00fcler': ('G\u00dcLER', 8, L('sidepart', '#4a2c18', '#ecc8a8', expr='smile', face={'chin': -0.2, 'nose': 0.9, 'eye': 1.05}), 'WOLF'),
    'Kenan Y\u0131ld\u0131z': ('YILDIZ', 19, L('swept', '#5a3a22', '#f0d4bc', expr='calm', face={'chin': 0.5, 'jaw': 0.95, 'nose': 1.1}), 'TB2'),
    'Bar\u0131\u015f Alper Y\u0131lmaz': ('YILMAZ', 21, L('quiff', '#5a3a22', '#e0b08a', beard='short', expr='grin'), 'FERRY'),
@@ -389,7 +389,7 @@ def look_js(d):
     return '{ ' + ', '.join('%s: %s' % (k, 'true' if v is True else js(v)) for k, v in d.items()) + ' }'
 
 ALL_SPECIALS = ['COMET', 'ZIGZAG', 'PHOENIX', 'CANNON', 'SPLIT', 'DRILL', 'BANANA', 'VANISH', 'HOP', 'TORNADO']
-SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA', 'BALDEAGLE', 'TORCH', 'QUILT', 'RAPTOR', 'GOLDEAGLE', 'TALAVERA', 'SOMBRERO', 'MACUAHUITL']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
+SIGNATURE = ['WOLF', 'DRUM', 'EYE', 'FERRY', 'TB2', 'ROOSTER', 'TGV', 'GARGOYLE', 'GOLD', 'BAGUETTE', 'SUN', 'CONDOR', 'TANGO', 'JAGUAR', 'TAMBORIM', 'ARARA', 'WAVE', 'SHIELD', 'VESUVIO', 'VESPA', 'GONDOLA', 'TORO', 'CAPE', 'FLAMENCO', 'SPIRE', 'KATANA', 'KOI', 'SHURIKEN', 'KITSUNE', 'ATLAS', 'BERRAD', 'KOUMMYA', 'ZELLIGE', 'EAGLE', 'PYRAMID', 'SCARAB', 'KHOPESH', 'CHEETAH', 'CARPET', 'SAMOVAR', 'SHAHED', 'ADLER', 'AUTOBAHN', 'MASSKRUG', 'TANK', 'DOLPHIN', 'DORIC', 'HOPLITE', 'SIPHON', 'IBWOLF', 'GALO', 'AZULEJO', 'ESPADA', 'BALDEAGLE', 'TORCH', 'QUILT', 'RAPTOR', 'GOLDEAGLE', 'TALAVERA', 'SOMBRERO', 'MACUAHUITL', 'SIPAHI']   # signature shots (TUR, FRA, ARG, BRA, ITA, ESP, JPN) (set per player in the config, never handed out)
 
 def unique_specials(final):
     """No two players in a team share a super shot. Outfield players keep their suggested shot when it is still

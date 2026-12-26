@@ -2116,6 +2116,69 @@ SKL.SPECIALS = {
     }
   };
 
+
+  // ---------------------------------------------------------------- Turkey: Kökçü's SIPAHI CHARGE
+  // An armoured Ottoman cavalryman in İznik mosaic tiles (drawing in specialfx.js). A mid-speed cavalry ram: a short
+  // hoof-beat wind-up (the telegraph), then a straight, ground-hugging gallop down the spine of the box that gains
+  // weight once it crosses the arc. No curve at all. Standing tackles are bowled aside (~0.35 s); defenders right beside
+  // the lane get a short tremor flinch (~0.15 s). An agile defender who sidesteps early escapes; a strong centre-back
+  // planted dead-centre near goal can absorb it, and a braced keeper backed by one does better. A stop by a tired keeper
+  // slides him back half a step and spills a fast, heavy rebound into the six-yard box.
+  var SIP_WIND = 10, SIP_ARC = 76;
+  SKL.SPECIALS.SIPAHI = {
+    name: 'SIPAHI CHARGE', speed: 7.2, power: 10, cost: 24, color: '#d02838', trail: 'sipahi', heavy: true, reach: 7,
+    blockText: ' HOLDS OFF THE CHARGE!',
+    aim: function (s) { s.targetY = goalMid() + U.rand(-3, 3); s.trem = {}; },          // the central spine, no curve
+    path: function () { return { z: 4 }; },
+    speedMul: function (s) {
+      if (s.t < SIP_WIND) return 0.45;                                                  // hooves pawing at the turf
+      return Math.min(s.armed ? 1.1 : 1, 0.6 + (s.t - SIP_WIND) * 0.05);
+    },
+    fly: function (ball, s, match) {
+      if (s.t < SIP_WIND && s.t % 3 === 0 && !match.silent) { match.sfx('bounce'); match.shake(1); }   // the hoof-beat cue
+      if (s.t === 1) textAt(match, ball, 'HOOVES!', '#ffb0a0');
+      if (!s.armed && boxDist(s, ball.x) < SIP_ARC) { s.armed = true; s.charged = 1; textAt(match, ball, 'CHARGE!', '#ff5060'); match.shake(2); }
+      if (s.t < SIP_WIND || match.state !== 'play') return;
+      match.otherTeam(s.by.team).onField.forEach(function (p) {                         // tremor beside the lane
+        if (p.isGK || p.isDown() || p.state === 'hurt' || s.trem[p.id]) return;
+        var dy = p.y - ball.y;
+        if (Math.abs(p.x - ball.x) > 6 || Math.abs(dy) < 3.5 || Math.abs(dy) > 11) return;
+        s.trem[p.id] = true; s.trembled = (s.trembled || 0) + 1;
+        p.hurt(match, 5, 0); p.vy = U.sign(dy) * 1.2; p.flashT = 2;
+        match.textPop(p, 'TREMOR!', '#ffc070');
+      });
+    },
+    hitDefender: function (match, p, ball, s) {
+      if (p.st.speed >= 13 && Math.abs(p.vy) > 0.4 && Math.abs(p.y - ball.y) > 2.5) { match.textPop(p, 'SIDESTEP!', '#c0f0ff'); return true; }
+      var planted = p.state === 'normal' && Math.abs(p.vx) + Math.abs(p.vy) < 0.5 && Math.abs(p.y - ball.y) < 2.5;
+      if (planted && p.data.pos === 'DF' && p.st.strength >= 13 && boxDist(s, ball.x) < 34 && U.chance(s.armed ? 0.4 : 0.55)) return 'block';
+      var side = p.y === ball.y ? U.pick([-1, 1]) : U.sign(p.y - ball.y);
+      p.takeDamage(s.def.power); p.hurt(match, 11, s.dir * 0.4); p.vy = side * 2.8; p.flashT = 4;
+      s.cavalry = (s.cavalry || 0) + 1;
+      match.textPop(p, 'BOWLED!', '#ff8080'); match.shake(3);
+      var cols = ['#1aa8a0', '#b8742c', '#a8182c', '#e8c040'];                         // turquoise, bronze, crimson, gold tiles
+      for (var i = 0; i < 8; i++) match.particles.push({ x: p.x, y: p.y, z: 4, vx: U.rand(-1, 1), vy: side * U.rand(0.2, 1.1), vz: U.rand(0.4, 1.6),
+        life: 16, size: 1.6, color: cols[i % 4] });
+      return true;
+    },
+    keeperMod: function (match, gk) {
+      var braced = Math.abs(gk.y - goalMid()) < 4 && gk.stamina >= gk.maxStamina * 0.5;
+      var cb = gk.team.onField.some(function (q) {                                     // a centre-back holding dead-centre in front of him
+        return q !== gk && q.data.pos === 'DF' && !q.isDown() && Math.abs(q.x - gk.x) < 30 && Math.abs(q.y - goalMid()) < 5;
+      });
+      return (braced ? 0.08 : -0.08) + (braced && cb ? 0.1 : 0);
+    },
+    onStop: function (match, gk, ball, D) {
+      var tired = gk.stamina < gk.maxStamina * 0.5;
+      if (tired) gk.x += D.goalDir * 3;                                                 // carried back half a step toward his line
+      if (tired || U.chance(0.35)) {
+        ball.kick(gk, -D.goalDir * U.rand(1.5, 2), U.rand(-0.8, 0.8), 1.2);             // a heavy, fast rebound into the six-yard box
+        if (D.s) D.s.sipSpill = 1;
+        match.notice('HEAVY SPILL!', '#ff8080', 60);
+      }
+    }
+  };
+
 })();
 
 for (var _id in SKL.SPECIALS) { SKL.SPECIALS[_id].id = _id; SKL.SPECIALS[_id].cost = SKL.SUPER_COST; }   // every super shot costs the same

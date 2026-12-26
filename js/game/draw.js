@@ -464,6 +464,9 @@
       }
     } else if (q.star) {
       ctx.fillRect(x - 1.5, y, 3.5, 0.5); ctx.fillRect(x, y - 1.5, 0.5, 3.5);
+    } else if (q.crescent) {               // a small crescent-shaped tile (Sipahi Charge dust)
+      var cr = (q.size || 1.5) * 0.8;
+      ctx.beginPath(); ctx.arc(x, y, cr, 0.5, 5.8); ctx.arc(x + cr * 0.45, y - cr * 0.1, cr * 0.75, 5.6, 0.7, true); ctx.closePath(); ctx.fill();
     } else if (q.text) {
       R.text(q.text, x, y, q.color, { align: 'center' });
     } else {

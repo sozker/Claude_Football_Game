@@ -87,7 +87,7 @@ SKL.TEAMS = [
         look: { style: 'curlytop', hair: '#141010', side: '#1a1412', skin: '#b88058', beard: 'stubble', brow: 'thick', face: {'jaw': 1.1, 'head': 1.03, 'nose': 1.2, 'stub': 0.35}, expr: 'calm', wrist: true } },
       { name: 'Ferdi Kad\u0131o\u011flu', short: 'KADIO\u011eLU', num: 20, pos: 'DF', stats: { speed: 12, shoot: 8, tackle: 8, pass: 11, strength: 8, stamina: 13 }, traits: { obey: 12, aggro: 9, selfish: 8 }, special: 'ZIGZAG',
         look: { style: 'longwavy', hair: '#3a2418', skin: '#e4b894', beard: 'short', face: {'chin': 0.3, 'nose': 1.1}, expr: 'smile' } },
-      { name: 'Orkun K\u00f6k\u00e7\u00fc', short: 'K\u00d6K\u00c7\u00dc', num: 6, pos: 'MF', stats: { speed: 10, shoot: 11, tackle: 7, pass: 14, strength: 9, stamina: 10 }, traits: { obey: 12, aggro: 12, selfish: 8 }, special: 'SPLIT',
+      { name: 'Orkun K\u00f6k\u00e7\u00fc', short: 'K\u00d6K\u00c7\u00dc', num: 6, pos: 'MF', stats: { speed: 10, shoot: 11, tackle: 7, pass: 14, strength: 9, stamina: 10 }, traits: { obey: 12, aggro: 12, selfish: 8 }, special: 'SIPAHI',
         look: { style: 'quiff', hair: '#3a2418', skin: '#ecc6a6', beard: 'thick', beardColor: '#8a4422', brow: 'thick', face: {'jaw': 1.05}, expr: 'calm' } },
       { name: 'Yunus Akg\u00fcn', short: 'AKG\u00dcN', num: 11, pos: 'FW', stats: { speed: 12, shoot: 11, tackle: 2, pass: 11, strength: 6, stamina: 11 }, traits: { obey: 11, aggro: 8, selfish: 8 }, special: 'EYE',
         look: { style: 'fade', hair: '#6a4428', skin: '#e0b08a', beard: 'stubble', beardColor: '#7a5030', face: {'chin': 0.4, 'stub': 0.35}, expr: 'smile' } },

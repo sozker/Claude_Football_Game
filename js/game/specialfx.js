@@ -3053,6 +3053,119 @@
     }
   };
 
+  // ================================================================ Turkey: SIPAHI CHARGE (Kökçü)
+  // An armoured Ottoman sipahi cavalryman mid-gallop in İznik mosaic tiles: conical fluted helmet, scale-mail barding,
+  // a raised curved kilij, a crimson tuğ horsetail streaming behind and crescent dust tiles under the hooves.
+  var SP = { turq: '#1aa8a0', turqD: '#0e6a68', bronze: '#b8742c', bronzeD: '#6e4218', crimson: '#a8182c', crimsonD: '#5e0c18',
+             gold: '#e8c040', goldD: '#a07818', steel: '#c8ccd4', steelD: '#6a707c', ivory: '#f2ead6', bay: '#5a3220', bayD: '#2e180e',
+             cobalt: '#2450b0' };
+  function sipahiDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.05, 1.05); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var g = Math.sin(ph), g2 = Math.sin(ph + 1.6), bob = Math.abs(Math.sin(ph)) * 0.6;
+    ctx.translate(0, -bob);
+    // tuğ horsetail standard: a gilded pole over the rider's back, the crimson tail streaming behind
+    ctx.strokeStyle = SP.goldD; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-3.4, -6); ctx.lineTo(-6.2, -20); ctx.stroke();
+    ellPath(ctx, -6.3, -20.6, 0.8, 0.8); ctx.fillStyle = SP.gold; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-6.6, -19.6);
+    for (var i = 1; i <= 8; i++) ctx.lineTo(-6.6 - i * 1.5, -19.2 + i * 0.5 + Math.sin(ph * 1.4 - i * 0.7) * (0.3 + i * 0.12));
+    for (var j = 8; j >= 1; j--) ctx.lineTo(-6.6 - j * 1.5, -16.6 + j * 0.25 + Math.sin(ph * 1.4 - j * 0.7) * (0.3 + j * 0.12));
+    ctx.lineTo(-6.4, -17.6); ctx.closePath();
+    tilePath(ctx, SP.crimson, [SP.crimsonD, '#e04050'], 1, -19, -21, 13, 6, 31, 'fur');
+    // far legs (darker), galloping
+    limb(ctx, [[-6, 2.2], [-7.8 + g * 1.6, 4.6], [-9.4 + g * 2.6, 7]], 1.7, 1, SP.bayD, '#141008');
+    limb(ctx, [[4.2, 2], [5.6 - g2 * 1.4, 4.4], [6.6 - g2 * 2.6, 7]], 1.6, 1, SP.bayD, '#141008');
+    // tail
+    ctx.beginPath(); ctx.moveTo(-8.4, -1.6); ctx.quadraticCurveTo(-12.4, -1.4 + g * 0.6, -13.6, 2.6 + g * 0.8);
+    ctx.quadraticCurveTo(-11, 1.8, -8.6, 0.8); ctx.closePath();
+    tilePath(ctx, '#2a1810', ['#140a06'], 1, -14, -2, 6.5, 5.5, 32, 'fur');
+    // horse body under scale-mail barding
+    ellPath(ctx, -1.4, 0.2, 8.4, 3.8);
+    tilePath(ctx, SP.bronze, [SP.bronzeD, SP.turq, SP.gold], 1.2, -10, -3.8, 17.4, 8, 33, 'metal');
+    ctx.save(); ellPath(ctx, -1.4, 0.2, 8.4, 3.8); ctx.clip();      // the scales: rows of small arcs
+    ctx.strokeStyle = 'rgba(40,20,8,0.55)'; ctx.lineWidth = 0.22;
+    for (var r = -3; r <= 4; r += 1.3) for (var c = -10 + (r * 0.77 % 1.3); c < 8; c += 1.3) {
+      ctx.beginPath(); ctx.arc(c, r, 0.68, 0, Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+    // crimson felt caparison skirt with a gold border
+    ctx.beginPath(); ctx.moveTo(-9.4, 1); ctx.quadraticCurveTo(-1.4, 4.2 + g * 0.3, 6.6, 1.4); ctx.lineTo(6.2, 3.4);
+    ctx.quadraticCurveTo(-1.4, 6.4 + g * 0.4, -8.8, 3.2); ctx.closePath();
+    tilePath(ctx, SP.crimson, [SP.crimsonD], 1, -10, 0.6, 17, 6.2, 34, 'fabric');
+    ctx.strokeStyle = SP.gold; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(-8.8, 3.2); ctx.quadraticCurveTo(-1.4, 6.4 + g * 0.4, 6.2, 3.4); ctx.stroke();
+    [[-6, 3.9], [-2.6, 4.9], [1, 4.7], [4.2, 3.7]].forEach(function (q) {        // small gold crescents on the felt
+      ctx.beginPath(); ctx.arc(q[0], q[1] + g * 0.3, 0.75, 0.6, 5.7); ctx.arc(q[0] + 0.35, q[1] + g * 0.3, 0.6, 5.5, 0.8, true); ctx.closePath();
+      ctx.fillStyle = SP.gold; ctx.fill();
+    });
+    // neck and head, the chanfron (head armour) in steel and turquoise
+    ctx.beginPath(); ctx.moveTo(4.6, -2.6); ctx.quadraticCurveTo(7.4, -6.4, 9.4, -8.2); ctx.lineTo(11.4, -7); ctx.quadraticCurveTo(9.6, -3.6, 7.6, 0.6); ctx.closePath();
+    tilePath(ctx, SP.bronze, [SP.bronzeD, SP.turq], 1, 4.4, -8.4, 7.2, 9.2, 35, 'metal');
+    ctx.beginPath(); ctx.moveTo(8.8, -8.6); ctx.quadraticCurveTo(12.6, -8.4, 14.6, -5.4); ctx.quadraticCurveTo(13.6, -4.2, 12.2, -4.6);
+    ctx.quadraticCurveTo(10.4, -5.2, 9.2, -5.6); ctx.closePath();
+    tilePath(ctx, SP.bay, [SP.bayD], 0.9, 8.6, -9, 6.4, 4.8, 36, 'fur');
+    ctx.beginPath(); ctx.moveTo(9.2, -8.7); ctx.quadraticCurveTo(11.8, -8.9, 13.6, -6.6); ctx.lineTo(12.4, -6.2); ctx.quadraticCurveTo(11, -7.6, 9.4, -7.4); ctx.closePath();
+    tilePath(ctx, SP.steel, [SP.steelD, SP.turq], 0.8, 9, -9.2, 5, 3.2, 37, 'metal');
+    ctx.beginPath(); ctx.moveTo(9.6, -8.8); ctx.lineTo(10.2, -10.6); ctx.lineTo(10.9, -8.7); ctx.closePath(); ctx.fillStyle = SP.bay; ctx.fill();   // ear
+    ctx.strokeStyle = '#1a0e08'; ctx.lineWidth = 0.6;                              // mane along the neck
+    for (var mn = 0; mn < 4; mn++) { ctx.beginPath(); ctx.moveTo(5.4 + mn * 1.1, -3.6 - mn * 1.3); ctx.lineTo(4.6 + mn * 1.1 - g * 0.4, -4.2 - mn * 1.3); ctx.stroke(); }
+    eyeBall(ctx, 11.2, -7.4, 0.42, '#2a1408');
+    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.6; ellPath(ctx, 14.4, -5, 0.5, 0.35); ctx.fill(); ctx.globalAlpha = 1;   // breath at the nostril
+    // near legs, galloping
+    limb(ctx, [[-4, 2.4], [-5 - g * 1.6, 4.8], [-6.4 - g * 2.6, 7.2]], 1.9, 1.1, SP.bay, '#1a0e08');
+    limb(ctx, [[5.4, 2.2], [7 + g2 * 1.4, 4.4], [8.4 + g2 * 2.4, 6.4]], 1.8, 1.1, SP.bay, '#1a0e08');
+    // the rider: crimson kaftan, scale cuirass, mail aventail and a fluted conical helmet
+    ctx.beginPath(); ctx.moveTo(-3.4, -2.4); ctx.lineTo(-3.8, -8.6); ctx.quadraticCurveTo(-1.2, -10, 1.4, -8.6); ctx.lineTo(1.2, -2.4); ctx.closePath();
+    tilePath(ctx, SP.turq, [SP.turqD, SP.gold], 0.9, -4, -10, 5.6, 7.8, 38, 'metal');
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(8,40,40,0.6)'; ctx.lineWidth = 0.18;
+    for (var rr = -9.6; rr < -2; rr += 0.9) for (var cc = -4; cc < 1.6; cc += 0.9) { ctx.beginPath(); ctx.arc(cc + (rr * 1.1 % 0.9), rr, 0.45, 0, Math.PI); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle = SP.gold; ctx.fillRect(-3.6, -4.2, 4.8, 0.7);                      // gold sash
+    ctx.beginPath(); ctx.moveTo(-3.4, -2.6); ctx.quadraticCurveTo(-5.6, -1.4, -6.4, 0.6 + g * 0.4); ctx.lineTo(-3.4, -0.6); ctx.closePath();
+    ctx.fillStyle = SP.crimson; ctx.fill();                                           // kaftan skirt over the saddle
+    limb(ctx, [[0, -2.6], [1, 0.4], [0.6, 2.6]], 1.4, 1.1, SP.crimsonD, '#1a0e08');   // leg and boot in the stirrup
+    ellPath(ctx, -1.2, -10.6, 1.9, 1.9); ctx.fillStyle = '#e0b088'; ctx.fill();        // face
+    ctx.fillStyle = '#2a160c'; ctx.fillRect(-0.4, -9.6, 1.6, 0.9);                     // moustache
+    ctx.fillStyle = '#1a0e08'; ctx.fillRect(0.2, -11.2, 0.6, 0.5);                     // eye
+    ctx.beginPath(); ctx.moveTo(-3.4, -11); ctx.lineTo(-3.6, -8); ctx.lineTo(-1.6, -8.4); ctx.lineTo(-1.4, -10.6); ctx.closePath();
+    tilePath(ctx, SP.steel, [SP.steelD], 0.6, -3.8, -11.2, 2.6, 3.4, 39, 'metal');    // mail aventail at the neck
+    ctx.beginPath(); ctx.moveTo(-3.6, -11.4); ctx.quadraticCurveTo(-1.2, -12.6, 1.2, -11.4); ctx.lineTo(-0.8, -17.6); ctx.lineTo(-1.6, -17.6); ctx.closePath();
+    tilePath(ctx, SP.steel, [SP.steelD, SP.gold], 0.7, -3.8, -17.8, 5.2, 6.6, 40, 'metal');   // conical helmet
+    ctx.strokeStyle = 'rgba(40,44,56,0.7)'; ctx.lineWidth = 0.22;                   // the flutes
+    [-2.6, -1.8, -1, -0.2].forEach(function (fx) { ctx.beginPath(); ctx.moveTo(fx, -11.8); ctx.lineTo(-1.2, -17.2); ctx.stroke(); });
+    ctx.fillStyle = SP.gold; ctx.fillRect(-3.7, -11.9, 5, 0.6);                        // gilded brow band
+    ctx.beginPath(); ctx.moveTo(-1.5, -17.6); ctx.lineTo(-1.2, -19.6); ctx.lineTo(-0.9, -17.6); ctx.closePath(); ctx.fill();   // spike
+    ctx.fillStyle = SP.steel; ctx.fillRect(0.6, -11.6, 0.4, 2.2);                      // nasal guard
+    // the raised arm and the curved kilij sabre over his head
+    var sw = Math.sin(ph * 0.5) * 0.15;
+    limb(ctx, [[0.4, -8.2], [2.2, -11.2], [3.4, -13.6]], 1.3, 1.1, SP.crimson, SP.gold);
+    ctx.save(); ctx.translate(3.5, -13.8); ctx.rotate(-0.5 + sw);
+    ctx.fillStyle = SP.gold; ctx.fillRect(-0.9, -0.3, 1.8, 0.6);                       // crossguard
+    ctx.beginPath(); ctx.moveTo(-0.3, -0.2); ctx.quadraticCurveTo(-0.6, -5, 2.8, -8.6); ctx.lineTo(3.4, -8.4);         // the blade, curving forward
+    ctx.quadraticCurveTo(0.8, -5, 0.4, -0.2); ctx.closePath();
+    var bl = ctx.createLinearGradient(-0.5, 0, 3.4, -8.6); bl.addColorStop(0, '#9aa2b0'); bl.addColorStop(0.6, '#f4f8ff'); bl.addColorStop(1, '#c8d0dc');
+    ctx.fillStyle = bl; ctx.fill(); ctx.strokeStyle = 'rgba(30,34,44,0.7)'; ctx.lineWidth = 0.15; ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+  FX.SIPAHI = {
+    zoom: 2.3, tint: '#ffd0c8', hidden: always,
+    update: function (m, b, s) {
+      if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 9, y: b.y + U.rand(-2, 2), z: U.rand(0.5, 3), vx: -s.dir * U.rand(0.3, 0.9), vy: U.rand(-0.4, 0.4), vz: U.rand(0.4, 1.4),
+        life: 14, size: 1.6, crescent: true, color: ['#d8c09a', '#1aa8a0', '#b8742c', '#e8c040'][s.t % 4] });   // crescent dust tiles off the hooves
+      if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 12, y: b.y + U.rand(-3, 3), z: U.rand(0, 2), vx: -s.dir * U.rand(0.1, 0.4), vy: U.rand(-0.2, 0.2), vz: U.rand(0, 0.2),
+        life: 16, float: true, fade: true, size: 2.2, color: '#c8a878' });          // the dust cloud
+    },
+    behind: function (ctx, m, b, sx, sy) { ctx.globalAlpha = 0.2; disc(ctx, sx, sy + 3, 9, '#d02838'); ctx.globalAlpha = 1; },
+    front: function (ctx, m, b, sx, sy) {
+      var s = b.special;
+      if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [SP.turq, SP.bronze, SP.crimson, SP.gold]); return; }
+      var pace = s.t < 10 ? 0.45 : 1.2;                    // pawing during the wind-up, then a full gallop
+      if (m.cutin) {                                       // the cut-in band: smaller and centred, so the helmet and the tuğ fit
+        ctx.save(); ctx.translate(sx, sy + 6); ctx.scale(0.78, 0.78); sipahiDraw(ctx, 0, 0, s.dir, m.tick * pace); ctx.restore();
+      } else sipahiDraw(ctx, sx, sy - 2, s.dir, m.tick * pace);
+    }
+  };
+
   // ------------------------------------------------- hi-res stamp for the transformed shots
   // A shot that turns into a creature or object is drawn ZOOM times its old size, at the full
   // buffer resolution, into an offscreen canvas; then it goes on the pitch with a soft glow in the

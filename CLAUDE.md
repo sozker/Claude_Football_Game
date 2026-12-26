@@ -446,3 +446,12 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   shot again goes to the normal duel / stop rules. Self-test `superSaveRepeat` must be absent (counts repeats if any slip through).
 - 2026-12-26 (user): STATISTICS has a TIME column (m:ss): `p.ms.secs` grows by the clock step for every on-field player while
   the clock runs (match.js 'play' case), `res.playerStats[..].secs`. POS moved to x 114, TIME at 166, other columns shifted.
+- 2026-12-26 (user design): Kökçü (TUR, MF) has a new signature shot SIPAHI 'SIPAHI CHARGE' (was the shared SPLIT; teams.js line
+  edited + build_squads.py + SIGNATURE list). specials.js: aim = goal middle, z 4, speedMul 0.45 for the 10-tick hoof-beat
+  wind-up ('bounce' sfx + small shake every 3 ticks, 'HOOVES!'), then ramps to 1, 1.1 once `s.armed` (inside 76 px of the
+  goal line, 'CHARGE!'). fly: tremor flinch (hurt 5 ticks, vy 1.2) once each for opponents 3.5-11 px beside the lane.
+  hitDefender: fast sidestepper passes; planted DF (strength >= 13, within 34 px of the line, |dy| < 2.5) blocks 55% (40% once
+  armed); else bowled (hurt 11, vy 2.8). keeperMod: braced (centred, stamina >= 50%) +0.08 else -0.08, +0.1 more with a DF
+  holding the centre in front. onStop: tired keeper slides back 3 px, spill (always when tired, else 35%). Drawing `sipahiDraw` +
+  FX.SIPAHI in specialfx.js (palette `SP`), drawn at 0.78 and centred during the cut-in (it is tall); new particle kind
+  `crescent` in draw.js. Signature test counters cavalry / trembled / charged / sipSpill (30 shots: 10 goals, 19 super saves).
