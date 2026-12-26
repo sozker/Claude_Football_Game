@@ -467,3 +467,5 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   curtain, profile face (brow, eye, nose, beard, sweeping moustache), cheek guard, a shorter fluted şişak with gilded turquoise
   band, nasal and finial; crimson sleeve, steel kolçak vambrace, gloved fist, kilij with a flared yelman tip and gold inlay.
   Dev close-up: scratch sipzoom.js calls SKL.SpecialFX.SIPAHI.front on a big canvas. Drawing only.
+- 2026-12-26 (user): Sipahi rider: the kalkan shield and the aynalı mirror plate removed; he wears a plain mail hauberk (mail torso
+  with a sheen, mail hem over the hips, mail sleeve to the elbow), the rest unchanged.

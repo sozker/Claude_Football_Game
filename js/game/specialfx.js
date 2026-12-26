@@ -3175,8 +3175,7 @@
     // near legs over the body
     hleg(-5.8, 1, gh1[0], gh1[1], 3.5, 2.8, 2.2, SP.bay, SP.bayD, false);       // near hind
     hleg(5.4, 1.8, gf1[0], gf1[1], 3.2, 3, 1.85, SP.bay, SP.bayD, true);        // near fore
-    // ---- the rider: a sipahi leaning into the charge. Round woven kalkan shield on his far arm, a crimson cape streaming
-    // behind, mail shirt under an aynalı (mirror) breastplate, a gold sash, yellow leather boots, a fluted şişak helmet with
+    // ---- the rider: a sipahi leaning into the charge. A crimson cape streaming behind, a mail hauberk, a gold sash, yellow leather boots, a fluted şişak helmet with
     // nasal, cheek guard and mail neck curtain, a big moustache, a steel vambrace and a kilij with its widened yelman tip.
     var SK = '#d8a47c', SKD = '#a8724e', HAIR = '#1e120a', MAIL = '#9aa0ac', MAILD = '#5a606c';
     var cf = Math.sin(ph * 1.5);
@@ -3189,16 +3188,6 @@
     ctx.quadraticCurveTo(-7.4, -3.6 + cf * 0.5, -6.6, -3.2 + cf2 * 0.4);
     ctx.bezierCurveTo(-5.2, -3.8, -3.8, -4.2, -2.8, -4.6); ctx.closePath();
     tilePath(ctx, SP.crimson, [SP.crimsonD, '#e04456'], 1, -9.6, -9.6, 7.4, 6.8, 47, 'fabric');
-    // the round kalkan shield on the far arm: spiral-woven cane wrapped in silk, gold rim, steel boss
-    ctx.save(); ctx.translate(-3.9, -6.2); ctx.scale(0.62, 0.86);
-    ellPath(ctx, 0, 0, 2.9, 2.9); ctx.fillStyle = SP.goldD; ctx.fill();
-    ellPath(ctx, 0, 0, 2.6, 2.6); ctx.fillStyle = SP.crimson; ctx.fill();
-    ctx.strokeStyle = SP.gold; ctx.lineWidth = 0.22;
-    ctx.beginPath(); for (var sa = 0; sa < 26; sa += 0.25) { var sr2 = 0.4 + sa * 0.085; ctx.lineTo(Math.cos(sa) * sr2, Math.sin(sa) * sr2); } ctx.stroke();
-    ellPath(ctx, 0, 0, 1.25, 1.25); ctx.strokeStyle = SP.turq; ctx.lineWidth = 0.35; ctx.stroke();
-    ellPath(ctx, 0, 0, 0.7, 0.7); ctx.fillStyle = SP.steel; ctx.fill();
-    ellPath(ctx, -0.2, -0.2, 0.25, 0.25); ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.restore();
     // kaftan skirt over the saddle, gold hem
     ctx.beginPath(); ctx.moveTo(-3, -3.8); ctx.quadraticCurveTo(-5.2, -2.6, -6.8, 0 + cf * 0.4); ctx.lineTo(-4.4, 0.6 + cf * 0.3);
     ctx.quadraticCurveTo(-2.4, -0.6, -0.4, -1.6); ctx.lineTo(0.6, -3.6); ctx.closePath();
@@ -3217,11 +3206,12 @@
     ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(40,44,56,0.5)'; ctx.lineWidth = 0.14;
     for (var my2 = -9.8; my2 < -3; my2 += 0.55) for (var mx2 = -3.6 + (my2 * 1.8 % 0.55); mx2 < 2; mx2 += 0.55) { ctx.beginPath(); ctx.arc(mx2, my2, 0.25, 0, 7); ctx.stroke(); }
     ctx.restore();
-    ellPath(ctx, -0.5, -6.8, 1.25, 1.45);                                               // aynalı mirror plate with a gold rim
-    var mp = ctx.createRadialGradient(-0.9, -7.3, 0.15, -0.5, -6.8, 1.45);
-    mp.addColorStop(0, '#ffffff'); mp.addColorStop(0.4, '#d8dde6'); mp.addColorStop(1, '#7a808c');
-    ctx.fillStyle = mp; ctx.fill(); ctx.strokeStyle = SP.gold; ctx.lineWidth = 0.3; ctx.stroke();
-    ctx.fillStyle = SP.turq; ellPath(ctx, -0.5, -6.8, 0.22, 0.22); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.3;                // a soft sheen down the front of the mail
+    ctx.beginPath(); ctx.moveTo(0.6, -8.8); ctx.quadraticCurveTo(1.3, -6.4, 0.7, -4.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-3, -3.6); ctx.lineTo(1.1, -3.6); ctx.lineTo(1.3, -2.4); ctx.quadraticCurveTo(-0.9, -2, -3.3, -2.5); ctx.closePath();
+    tilePath(ctx, MAIL, [MAILD], 0.5, -3.4, -3.8, 4.8, 1.8, 55, 'metal');              // the hauberk's hem over the hips
+    ctx.strokeStyle = 'rgba(40,44,56,0.6)'; ctx.lineWidth = 0.14;
+    for (var hx2 = -3.1; hx2 < 1.2; hx2 += 0.5) { ctx.beginPath(); ctx.arc(hx2, -2.4, 0.22, 0, Math.PI); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(-3.1, -4.3); ctx.lineTo(1.25, -4.3); ctx.lineTo(1.2, -3.6); ctx.lineTo(-3, -3.6); ctx.closePath();   // gold sash
     tilePath(ctx, SP.gold, [SP.goldD], 0.6, -3.2, -4.8, 4.6, 1.4, 50, 'fabric');
     ctx.fillStyle = SP.crimson; ctx.fillRect(-0.2, -4.3, 0.45, 0.7);
@@ -3259,9 +3249,9 @@
     ctx.fillStyle = SP.turq; [-2.2, -0.9, 0.4].forEach(function (x0) { ellPath(ctx, x0, -12.4 - (x0 > -1 ? 0.1 : 0), 0.22, 0.22); ctx.fill(); });
     ctx.fillStyle = SP.steel; ctx.fillRect(0.95, -12.2, 0.32, 2.1); ellPath(ctx, 1.11, -10.1, 0.28, 0.2); ctx.fill();   // nasal guard
     ctx.fillStyle = SP.gold; ctx.beginPath(); ctx.moveTo(-1.15, -16.5); ctx.lineTo(-0.95, -18.2); ctx.lineTo(-0.75, -16.5); ctx.closePath(); ctx.fill();   // finial
-    // the sword arm: crimson sleeve to the elbow, a steel kolçak vambrace, a gauntleted fist and the kilij
+    // the sword arm: a mail sleeve to the elbow, a steel kolçak vambrace, a gauntleted fist and the kilij
     var sw = Math.sin(ph * 0.5) * 0.15;
-    limb(ctx, [[0.4, -8.6], [2.4, -10.6]], 1.45, 1.2, SP.crimson, SP.crimsonD);
+    limb(ctx, [[0.4, -8.6], [2.4, -10.6]], 1.45, 1.2, MAIL, MAILD);                    // mail sleeve
     limb(ctx, [[2.4, -10.6], [3.3, -13.2]], 1.2, 1.05, SP.steel, SP.steelD);
     ctx.strokeStyle = SP.gold; ctx.lineWidth = 0.22; ctx.beginPath(); ctx.moveTo(2.2, -11.2); ctx.lineTo(3, -11); ctx.stroke();
     ellPath(ctx, 3.4, -13.6, 0.65, 0.6); ctx.fillStyle = '#6a4024'; ctx.fill();         // the gloved fist
