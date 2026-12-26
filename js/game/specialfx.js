@@ -304,72 +304,127 @@
   // ------------------------------------------------------------ BOZKURT VOLLEY: a grey wolf leaping at full stretch
   // Drawn with smooth paths (in the hi-res stamp): pointed ears, long open jaws, bushy tail,
   // galloping legs. solid: one colour only (the ghost copies left along the trail).
-  function wolfDraw(ctx, x, y, d, k, ph, solid) {
-    ctx.save();
-    ctx.translate(x, y); ctx.scale(d * k, k);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    function fill(c) { ctx.fillStyle = solid || c; ctx.fill(); }
-    function leg(x0, y0, x1, y1, x2, y2, c, w) {
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2);
-      ctx.strokeStyle = solid || c; ctx.lineWidth = w; ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(x2, y2, w * 0.75, w * 0.5, 0, 0, Math.PI * 2); fill(c);
+  function wolfDraw(ctx, x, y, d, k, ph, solid, o) {
+    // A real grey wolf (the Bozkurt of Turkic legend) at full stretch: long legs, deep narrow chest, tucked waist,
+    // grizzled grey coat with a dark saddle, tan legs, cream throat and belly, white cheeks, amber eyes, a bushy
+    // dark-tipped tail. solid: one colour only (the ghost copies left along the trail).
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * k, k); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var S = solid, e = (Math.sin(ph) + 1) / 2;                        // e: 0 gathered, 1 stretched
+    o = o || {};
+    var GREY = o.grey || '#8c8a86', SAD = o.sad || '#3c3a38', TAN = o.tan || '#b0946c', CREAM = o.cream || '#eee6d8', DK = '#1a1614';
+    var CT = o.coat || ['#64625e', GREY, '#c2b296'];
+    function F(P, c) { ctx.fillStyle = S || c; ctx.fill(P); }
+    // legs (all under the body so the shoulders and thighs blend in): front reach forward, hind push back
+    function legs(far) {
+      var c = S || (far ? dark(TAN, 0.35) : TAN), sh = S || dark(TAN, 0.6), ox = far ? -1 : 0, ofs = far ? 0.35 : 0;
+      var ee = Math.max(0, Math.min(1, e + (far ? -0.12 : 0.08)));
+      var fa1 = -0.35 + ee * 1.5, fa2 = fa1 + 0.2 - (1 - ee) * 1.4;   // fore: folded back when gathered, straight when reaching
+      var ha1 = 0.5 - ee * 1.6, ha2 = ha1 + 0.35 + (1 - ee) * 0.9;     // hind: tucked under, then flung back
+      var jf = qleg(ctx, 4.2 + ox, 0.6 - ofs, fa1, fa2, 3.6, 3.9, 2.4, c, sh, 'paw', S || '#3a3430', 0.34);
+      if (o.signatus && !S && !far) {                 // the Iberian wolf's dark stripe down the front of the foreleg
+        ctx.strokeStyle = 'rgba(30,22,18,0.85)'; ctx.lineWidth = 0.42; ctx.lineCap = 'round';
+        var nx = Math.cos(fa1) * 0.7, ny = -Math.sin(fa1) * 0.7, nx2 = Math.cos(fa2) * 0.36, ny2 = -Math.sin(fa2) * 0.36;
+        ctx.beginPath(); ctx.moveTo(jf[0] + (jf[2] - jf[0]) * 0.45 + nx, jf[1] + (jf[3] - jf[1]) * 0.45 + ny); ctx.lineTo(jf[2] + nx * 0.8, jf[3] + ny * 0.8);
+        ctx.lineTo(jf[2] + (jf[4] - jf[2]) * 0.6 + nx2, jf[3] + (jf[5] - jf[3]) * 0.6 + ny2); ctx.stroke();
+      }
+      qleg(ctx, -6.6 + ox, -0.4 - ofs, ha1, ha2, 3.9, 4.2, 3, c, sh, 'paw', S || '#3a3430', 0.3);
     }
-    var sw = Math.sin(ph), cw = Math.cos(ph);
-    var BODY = '#7a92b4', BACK = '#4c5c7a', PALE = '#eef4ff', DARK = '#1c2434';
-    // far legs (darker, behind the body)
-    leg(3, 1, 7 + sw, 4 + cw * 0.5, 9.5 + sw * 1.5, 5 + cw * 0.6, BACK, 1.5);
-    leg(-6, 1, -9 - sw, 4.5, -11.5 - sw * 1.5, 5.4, BACK, 1.6);
-    // bushy tail streaming back
-    ctx.beginPath(); ctx.moveTo(-8.2, -2.4);
-    ctx.quadraticCurveTo(-12, -5.2 - sw * 0.6, -17, -4.2 - sw);
-    ctx.quadraticCurveTo(-13, -1.6, -8.6, 0.2); ctx.closePath(); fill(BODY);
-    ctx.beginPath(); ctx.moveTo(-14.2, -4.4 - sw * 0.8); ctx.quadraticCurveTo(-15.8, -4.4, -17, -4.2 - sw);
-    ctx.quadraticCurveTo(-15.4, -3.0, -14, -3.0); ctx.closePath(); fill(PALE);
-    // body
-    ctx.beginPath(); ctx.moveTo(-9.4, -1.4);
-    ctx.quadraticCurveTo(-3, -5, 4, -3.4);
-    ctx.quadraticCurveTo(6.4, -3.2, 7.4, -1.6);
-    ctx.lineTo(7, 2.2);
-    ctx.quadraticCurveTo(0, 3.8, -6.4, 2.4);
-    ctx.quadraticCurveTo(-10, 1.8, -9.4, -1.4); fill(BODY);
-    // dark saddle along the back
-    ctx.beginPath(); ctx.moveTo(-8.6, -1.8); ctx.quadraticCurveTo(-3, -5, 4, -3.4);
-    ctx.quadraticCurveTo(-1, -2.6, -8.6, -0.6); ctx.closePath(); fill(BACK);
-    // pale chest and belly
-    ctx.beginPath(); ctx.moveTo(7.2, -0.6); ctx.lineTo(7, 2.2); ctx.quadraticCurveTo(0, 3.8, -5, 2.6);
-    ctx.quadraticCurveTo(0, 2.2, 4.4, 0.4); ctx.closePath(); fill(PALE);
-    // head: skull and long snout
-    ctx.beginPath(); ctx.moveTo(5, -3);
-    ctx.quadraticCurveTo(7.6, -5.4, 10.2, -4.2);
-    ctx.lineTo(14.4, -2.8); ctx.quadraticCurveTo(15.2, -2.4, 14.6, -1.7);
-    ctx.lineTo(10.4, -1.1); ctx.lineTo(8, 1.2);
-    ctx.quadraticCurveTo(6, 1.4, 5.4, 0); ctx.closePath(); fill(BODY);
-    ctx.beginPath(); ctx.moveTo(10.2, -2.4); ctx.lineTo(14.6, -1.8); ctx.lineTo(10.4, -1.1); ctx.closePath(); fill(PALE);   // pale muzzle
-    // open mouth and lower jaw
-    ctx.beginPath(); ctx.moveTo(10.2, -1.2); ctx.lineTo(14.2, -1.6); ctx.lineTo(13.6, 0.4); ctx.lineTo(9.6, 0.4); ctx.closePath(); fill(DARK);
-    ctx.beginPath(); ctx.moveTo(9.4, 0); ctx.lineTo(13.8, 0.2); ctx.quadraticCurveTo(13.4, 1.3, 12, 1.3);
-    ctx.lineTo(8, 1.3); ctx.closePath(); fill(PALE);
-    if (!solid) {
-      ctx.beginPath(); ctx.moveTo(13.2, -1.6); ctx.lineTo(13.7, -1.6); ctx.lineTo(13.4, -0.6); ctx.closePath(); fill('#ffffff');   // fangs
-      ctx.beginPath(); ctx.moveTo(11.8, -1.4); ctx.lineTo(12.3, -1.4); ctx.lineTo(12, -0.6); ctx.closePath(); fill('#ffffff');
-      ctx.beginPath(); ctx.moveTo(12.6, 0.2); ctx.lineTo(13.1, 0.2); ctx.lineTo(12.9, -0.6); ctx.closePath(); fill('#ffffff');
-      ctx.beginPath(); ctx.ellipse(14.6, -2.3, 0.6, 0.45, 0, 0, Math.PI * 2); fill(DARK);   // nose
+    legs(true);
+    // tail: bushy, carried straight out behind in the leap, dark tip
+    var tw = Math.sin(ph * 0.7) * 0.5;
+    var T = new Path2D(); T.moveTo(-8.2, -2.9);                       // a soft brush: wavy tufts along both edges
+    var top = [[-10.4, -3.8], [-12.6, -4.25], [-14.8, -3.95], [-16.7, -3.35]], bot = [[-16.4, -1.9], [-14.4, -1.3], [-12.2, -1.0], [-10.2, -0.9]];
+    var px0 = -8.2, py0 = -2.9;
+    top.forEach(function (q, n) { var qy = q[1] + tw * (n + 1) * 0.35; T.quadraticCurveTo((px0 + q[0]) / 2, Math.min(py0, qy) - 0.28, q[0], qy); px0 = q[0]; py0 = qy; });
+    T.quadraticCurveTo(-18.1, -2.9 + tw * 1.5, -17.6, -2.4 + tw * 1.5);
+    px0 = -17.6; py0 = -2.4 + tw * 1.5;
+    bot.forEach(function (q, n) { var qy = q[1] + tw * (3 - n) * 0.3; T.quadraticCurveTo((px0 + q[0]) / 2, Math.max(py0, qy) + 0.22, q[0], qy); px0 = q[0]; py0 = qy; });
+    T.quadraticCurveTo(-9.2, -0.7, -8.6, -0.9); T.closePath();
+    if (S) F(T, S); else {
+      coat(ctx, T, dark(CT[0], 0.05), GREY, CT[2], -17.5, -4.6, 9.5, 4, 'rgba(230,225,215,0.3)', 7);
+      ctx.save(); ctx.clip(T); ctx.fillStyle = DK;
+      ctx.beginPath(); ctx.ellipse(-18, -2.7 + tw * 1.5, 2.2, 1.8, 0, 0, 7); ctx.fill(); ctx.restore();
     }
-    // ears, pricked forward
-    ctx.beginPath(); ctx.moveTo(5.6, -3.4); ctx.lineTo(6.6, -7.6); ctx.lineTo(8.2, -4.4); ctx.closePath(); fill(BACK);
-    ctx.beginPath(); ctx.moveTo(7.6, -4.4); ctx.lineTo(9.2, -7.4); ctx.lineTo(9.8, -4.2); ctx.closePath(); fill(BODY);
-    if (!solid) {
-      ctx.beginPath(); ctx.moveTo(8.2, -4.5); ctx.lineTo(9.1, -6.4); ctx.lineTo(9.4, -4.4); ctx.closePath(); fill('#e0b8c0');   // inner ear
-      ctx.beginPath(); ctx.ellipse(10.2, -3.1, 0.9, 0.55, -0.2, 0, Math.PI * 2); fill('#ffc020');   // amber eye
-      ctx.beginPath(); ctx.ellipse(10.5, -3.1, 0.35, 0.4, 0, 0, Math.PI * 2); fill(DARK);
-      ctx.beginPath(); ctx.moveTo(9, -3.9); ctx.lineTo(11.4, -3.5); ctx.strokeStyle = DARK; ctx.lineWidth = 0.45; ctx.stroke();   // fierce brow
-      ctx.beginPath();                                    // fur streaks
-      ctx.moveTo(-6, -2.6); ctx.lineTo(-3.6, -3.4); ctx.moveTo(-2.4, -3.8); ctx.lineTo(0.4, -3.9); ctx.moveTo(-4.6, -0.8); ctx.lineTo(-2, -1.2);
-      ctx.strokeStyle = '#a8c0dc'; ctx.lineWidth = 0.4; ctx.stroke();
+    legs(false);
+    // body: rump, a nearly level back, the raised scruff, deep chest, tucked waist, thigh
+    var P = new Path2D(); P.moveTo(-8.8, -2.6);
+    P.quadraticCurveTo(-4, -3.8, 1, -3.5);
+    P.quadraticCurveTo(4, -4, 6, -5.2);                // withers up into the scruff
+    P.lineTo(8, -3);
+    P.quadraticCurveTo(8.7, -0.6, 6.8, 1.2);           // throat ruff down to the chest
+    P.quadraticCurveTo(5.4, 3.9, 2.2, 3.5);            // the deep chest
+    P.quadraticCurveTo(-1.2, 2.2, -4.6, 1.3);          // tucked waist
+    P.quadraticCurveTo(-7.8, 1.6, -9.3, 0.3);          // thigh
+    P.quadraticCurveTo(-9.8, -1.4, -8.8, -2.6); P.closePath();
+    if (S) F(P, S); else {
+      coat(ctx, P, CT[0], CT[1], CT[2], -10, -5.2, 19, 8.4, 'rgba(235,230,220,0.28)', 11);
+      ctx.save(); ctx.clip(P);
+      var sg = ctx.createLinearGradient(0, -4.6, 0, -1.2);               // dark saddle of guard hairs along the back
+      sg.addColorStop(0, 'rgba(40,36,34,0.95)'); sg.addColorStop(1, 'rgba(40,36,34,0)');
+      ctx.fillStyle = sg; ctx.fillRect(-10, -5.2, 17, 4.4);
+      ctx.fillStyle = 'rgba(176,148,108,0.3)';                           // tan flank and shoulder
+      ctx.beginPath(); ctx.ellipse(-5.6, 0.6, 4, 2, 0.1, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(3.4, 1, 3, 2.2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = CREAM;                                             // cream throat, chest and belly
+      var cg = ctx.createLinearGradient(0, 0.6, 0, 3.8); cg.addColorStop(0, 'rgba(238,230,216,0)'); cg.addColorStop(0.6, 'rgba(238,230,216,0.9)'); cg.addColorStop(1, CREAM);
+      ctx.fillStyle = cg; ctx.fillRect(-6, 0.6, 12, 3.4);                   // pale underside, fading up into the flank
+      ctx.fillStyle = CREAM;
+      ctx.beginPath(); ctx.moveTo(8.3, -2.6); ctx.quadraticCurveTo(8.8, -0.6, 7.2, 0.9); ctx.quadraticCurveTo(6.6, 1.6, 5.9, 2.2);
+      ctx.quadraticCurveTo(6.2, 0.8, 6.8, -0.4); ctx.quadraticCurveTo(7.4, -1.4, 7.4, -2.6); ctx.closePath(); ctx.fill();   // throat blaze
+      sheen(ctx, [[3.4, -1.6, 3], [-6.2, -1.2, 3]], 'rgba(255,250,240,A)', 0.18);
+      strokeLine(ctx, [[2.6, -2.6], [3.6, -0.4], [4.6, 1.6]], 'rgba(40,30,20,0.3)', 0.16);     // shoulder
+      strokeLine(ctx, [[-5.4, -2.6], [-4.8, -0.6], [-6.8, 1]], 'rgba(40,30,20,0.3)', 0.16);    // haunch
+      ctx.restore();
     }
-    // near legs: front pair reaching, hind pair kicking back
-    leg(4, 1.2, 8 - sw, 3.6 - cw * 0.4, 11 - sw * 1.5, 3.4 - cw * 0.5, BODY, 1.6);
-    leg(-5.4, 1.4, -8 + sw, 3.4, -12 + sw * 1.5, 3.8, BODY, 1.8);
+    // head: broad skull, long muzzle, open jaws, white cheek ruff
+    var H = new Path2D(); H.moveTo(5.6, -4.9);
+    H.quadraticCurveTo(7.6, -6.5, 9.7, -5.5);            // forehead
+    H.quadraticCurveTo(10.4, -5.1, 10.8, -4.7);          // stop
+    H.lineTo(14.1, -3.9);                                // muzzle bridge
+    H.quadraticCurveTo(14.9, -3.7, 14.7, -3.0);          // nose
+    H.lineTo(13.9, -2.7);                                // upper lip
+    H.lineTo(10.7, -2.5);                                // mouth corner
+    H.lineTo(13.3, -1.4);                                // lower jaw
+    H.quadraticCurveTo(13.1, -0.8, 12.4, -0.8);
+    H.quadraticCurveTo(10, -0.4, 8.2, -0.8);             // under the jaw
+    H.quadraticCurveTo(6.6, -1.2, 6.4, -2.6);            // cheek ruff
+    H.quadraticCurveTo(5.6, -3.6, 5.6, -4.9); H.closePath();
+    // ears, the far one first
+    var E1 = new Path2D(); E1.moveTo(6.4, -5.2); E1.lineTo(6.9, -8.2); E1.lineTo(8.0, -5.6); E1.closePath();
+    var E2 = new Path2D(); E2.moveTo(7.4, -5.6); E2.quadraticCurveTo(7.9, -7.6, 8.4, -8.6); E2.quadraticCurveTo(9.2, -7, 9.4, -5.4); E2.closePath();
+    F(E1, S || '#4a4642');
+    if (S) { F(H, S); F(E2, S); ctx.restore(); return; }
+    // mouth interior and teeth
+    ctx.fillStyle = '#5a1418'; ctx.beginPath(); ctx.moveTo(10.7, -2.5); ctx.lineTo(13.9, -2.7); ctx.lineTo(13.3, -1.4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c85060'; ctx.beginPath(); ctx.moveTo(11.2, -2.0); ctx.quadraticCurveTo(12.4, -2.2, 12.9, -1.7); ctx.quadraticCurveTo(12, -1.6, 11.2, -2.0); ctx.fill();   // tongue
+    coat(ctx, H, lite(CT[0], 0.05), lite(GREY, 0.1), '#e6dece', 5.4, -6.6, 9.6, 6, 'rgba(240,235,225,0.3)', 5);
+    ctx.save(); ctx.clip(H);
+    ctx.fillStyle = CREAM;                                   // white cheeks and lips, the wolf's mask
+    ctx.beginPath(); ctx.ellipse(8.4, -2.0, 2.4, 1.5, -0.2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10.7, -2.9); ctx.lineTo(14, -3.1); ctx.lineTo(13.9, -2.6); ctx.lineTo(10.7, -2.4); ctx.fill();
+    if (o.signatus) { ctx.fillStyle = '#f6f2ea'; ellPath(ctx, 12.4, -2.9, 1.9, 0.45, -0.18); ctx.fill(); }   // white upper lips
+    ctx.fillStyle = 'rgba(176,148,108,0.7)';                // tan muzzle bridge
+    ctx.beginPath(); ctx.moveTo(10.4, -4.9); ctx.lineTo(14, -4.0); ctx.lineTo(13.8, -3.4); ctx.lineTo(10.6, -3.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(40,36,34,0.6)';                   // dark forehead line
+    ctx.beginPath(); ctx.ellipse(8, -5.6, 1.8, 0.6, -0.3, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#f8f6f0';                                // teeth: fangs and incisors
+    [[13.5, -2.7, 13.75, -1.9], [11.9, -2.55, 12.1, -2.05]].forEach(function (q) { ctx.beginPath(); ctx.moveTo(q[0] - 0.22, q[1]); ctx.lineTo(q[0] + 0.22, q[1]); ctx.lineTo(q[2], q[3]); ctx.closePath(); ctx.fill(); });
+    ctx.beginPath(); ctx.moveTo(12.6, -1.75); ctx.lineTo(13.0, -1.85); ctx.lineTo(12.85, -2.4); ctx.closePath(); ctx.fill();
+    ellPath(ctx, 14.45, -3.45, 0.55, 0.42, -0.3); ctx.fillStyle = DK; ctx.fill();             // nose leather
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ellPath(ctx, 14.3, -3.65, 0.2, 0.1); ctx.fill();
+    // ear (near): dark rim, pale fur inside
+    coat(ctx, E2, '#3e3a36', '#6a6560', '#8a8278', 7.4, -8.6, 2, 3.2, null, 0);
+    ctx.fillStyle = '#d8cfc0'; ctx.beginPath(); ctx.moveTo(8, -5.8); ctx.quadraticCurveTo(8.3, -7.2, 8.5, -7.8); ctx.quadraticCurveTo(8.9, -6.8, 9, -5.7); ctx.closePath(); ctx.fill();
+    // amber eye, almond with a dark rim, under a lowered brow
+    ctx.save(); ctx.translate(10.0, -4.35); ctx.rotate(0.2);
+    ellPath(ctx, 0, 0, 0.72, 0.38); ctx.fillStyle = '#1c1410'; ctx.fill();
+    ellPath(ctx, 0.05, 0, 0.56, 0.28); ctx.fillStyle = '#e2a428'; ctx.fill();
+    ellPath(ctx, 0.12, 0, 0.2, 0.26); ctx.fillStyle = '#100a06'; ctx.fill();
+    ellPath(ctx, -0.12, -0.08, 0.09, 0.07); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.restore();
+    strokeLine(ctx, [[9.0, -4.95], [10.0, -5.05], [10.9, -4.6]], '#2a2420', 0.22);         // lowered brow, the snarl
+    strokeLine(ctx, [[10.8, -3.8], [11.6, -3.6], [12.3, -3.5]], 'rgba(40,30,20,0.55)', 0.12);   // snarl wrinkle
     ctx.restore();
   }
   FX.WOLF = {
@@ -670,7 +725,7 @@
     disc(ctx, sx, sy, 3 - k, '#2848c8'); disc(ctx, sx, sy, 1.2, '#ffffff');
   }
 
-  // ------------------------------------------------------------ COQ FOUDRE: a lightning rooster mid-stride
+  // ------------------------------------------------------------ COQ FOUDRE: a running Gallic rooster, golden hackles and a green-black sickle tail
   FX.ROOSTER = {
     zoom: 2.5,
     tint: '#fff8c0',
@@ -692,21 +747,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { triCore(ctx, sx, sy, s.t); return; }
-      var f = frame(ctx, sx, sy, s.dir), step = (m.tick >> 2) % 2;
-      f.l(-4, -1, -11, -6, '#e02030', 1); f.l(-4, 0, -12, -3, '#ffffff', 1); f.l(-4, 1, -11, 0, '#2848c8', 1);   // tail rudder
-      f.l(-1, 3, -2.5 - step, 6, '#f0b020', 0.5); f.l(1, 3, 2.5 + step, 5.5, '#f0b020', 0.5);                    // legs mid-stride
-      f.e(-1, 0.5, 5, 3.2, '#2848c8');                     // body
-      f.e(2.6, 0.3, 2.8, 2.9, '#f4f4f8');                  // puffed chest
-      f.d(4.8, -3.2, 2, '#ffffff');                        // head
-      f.r(3.5, -6.6, 1, 1.6, '#e02030'); f.r(4.5, -7.2, 1, 2.2, '#e02030'); f.r(5.5, -6.6, 1, 1.6, '#e02030');   // comb
-      f.r(6, -2.2, 1, 1.6, '#e02030');                     // wattle
-      f.r(6.6, -3.6, 2, 0.9, '#ffc020');                   // beak
-      f.r(5.1, -3.9, 0.6, 0.6, '#101010');                 // eye
-      f.l(3, -2.5, 0.5, -4.5, '#ffe040', 0.5); f.l(0.5, -4.5, 1.5, -5, '#ffe040', 0.5); f.l(1.5, -5, -1.5, -6.5, '#ffe040', 0.5);   // hackles: lightning fins
-      if (m.tick % 3) {                                    // an electric arc crackling along the comb
-        var x0 = 3, y0 = -8;
-        for (var i = 0; i < 3; i++) { var x1 = x0 + 1.2, y1 = -8 + U.rand(-1, 1); f.l(x0, y0, x1, y1, i % 2 ? '#ffffff' : '#fff080', 0.5); x0 = x1; y0 = y1; }
-      }
+      roosterDraw(ctx, sx, sy + 1, s.dir, m.tick * 0.9, COCKS.GAULOISE, 0.95);
     }
   };
 
@@ -901,7 +942,7 @@
     }
   };
 
-  // ------------------------------------------------------------ CONDOR ANDINO: a broad-winged condor with its shadow below
+  // ------------------------------------------------------------ CONDOR ANDINO: an Andean condor soaring, white wing band and neck ruff
   FX.CONDOR = {
     zoom: 2.5,
     tint: '#e0e0e8',
@@ -918,19 +959,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#74acdf', '#ffffff'); return; }
-      var f = frame(ctx, sx, sy, s.dir), bank = Math.sin(m.tick * 0.12) * 2, flap = Math.sin(m.tick * 0.3);
-      for (var i = 0; i < 6; i++) {                        // broad wings, fingered tips
-        f.l(-1, -1, -5 - i * 0.4, -9 - bank + i * 1.4 - flap, '#1a1a20', 1);
-        f.l(-1, 0, -4 - i * 0.4, 7 - bank - i * 1.2 + flap, '#1a1a20', 1);
-      }
-      f.l(-5, -9 - bank - flap, -7, -10 - bank - flap, '#2a2a32', 0.5); f.l(-4, 7 - bank + flap, -6, 8 - bank + flap, '#2a2a32', 0.5);
-      f.l(-2, -1, -4, -6 - bank - flap, '#f0f0f0', 0.5); f.l(-2, 0, -3.5, 4.5 - bank + flap, '#f0f0f0', 0.5);   // white wing bars
-      f.e(-1, 0, 5, 2.2, '#24242c');                       // body
-      f.r(-7, -1, 3, 2, '#24242c');                        // tail
-      f.e(3.6, -0.2, 1.6, 1.4, '#f4f4f4');                 // white collar ruff
-      f.d(5.3, -0.4, 1.3, '#8a5a50');                      // bare head
-      f.r(6.3, -0.6, 1.4, 0.8, '#e8d8a0'); f.r(7.4, -0.1, 0.6, 0.8, '#e8d8a0');   // hooked beak, pointing down the line
-      f.r(5.4, -1, 0.5, 0.5, '#101010');
+      birdDraw(ctx, sx, sy, s.dir, m.tick * 0.3, BIRDS.CONDOR, 0.95, Math.sin(m.tick * 0.12) * 0.12);   // soaring, banking gently
     }
   };
 
@@ -975,19 +1004,7 @@
   };
 
   // ===================================================== Brazil's signature shots
-  // ------------------------------------------------------------ GINGA JAGUAR: a crouched jaguar, rosettes, emerald eyes
-  function jaguarShape(f, fur, spots) {
-    f.l(-6, 1.5, -11, 3, fur, 1); f.l(-6, 2.5, -10, 4.5, fur, 1);   // hind legs kicked back
-    f.e(-1.5, 0.5, 6, 2.6, fur);                         // long low body
-    f.l(-7, -0.5, -12, -2.5, fur, 1);                    // tail
-    f.d(5, -0.6, 2.4, fur);                              // head
-    f.r(3.8, -3.4, 1, 1.2, fur); f.r(5.6, -3.4, 1, 1.2, fur);   // ears
-    f.l(3, 2, 7, 3.5, fur, 1);                           // front paws reaching
-    if (spots) {
-      var rs = [[-5, -0.6], [-3, 1.2], [-1, -1], [1, 1], [2.6, -0.8], [-6.5, 1], [0.2, 0.2]];
-      for (var i = 0; i < rs.length; i++) { f.r(rs[i][0], rs[i][1], 1.2, 0.5, spots); f.r(rs[i][0], rs[i][1] + 0.5, 0.5, 0.5, spots); f.r(rs[i][0] + 0.7, rs[i][1] + 0.5, 0.5, 0.5, spots); }
-    }
-  }
+  // ------------------------------------------------------------ GINGA JAGUAR: a galloping jaguar with rosettes
   FX.JAGUAR = {
     zoom: 2.5,
     tint: '#ffe0a0',
@@ -996,21 +1013,18 @@
       if (s.t % 3 === 0) particle(m, { x: b.x - s.dir * 5, y: b.y + U.rand(-1.5, 1.5), z: 0.3, vx: 0, vy: 0, vz: 0, life: 14, fade: true, size: 1, color: '#c08020' });   // paw prints
     },
     behind: function (ctx, m, b, sx, sy, camX, ox, oy) {
-      var s = b.special, tr = b.trail, n = tr.length; if (s.t < 5) return;
-      for (var i = 0; i < 2; i++) {                        // amber afterimages
-        var t0 = tr[Math.max(0, n - 3 - i * 3)]; if (!t0) continue;
-        var p = tp(t0, camX, ox, oy);
-        ctx.globalAlpha = 0.35 - i * 0.12; jaguarShape(frame(ctx, p[0], p[1], s.dir), '#ffb040', null);
+      var tr = b.trail, n = tr.length; if (b.special.t < 5 || n < 4) return;
+      for (var i = Math.max(1, n - 7); i < n; i++) {         // amber speed streaks off the flanks
+        var p0 = tp(tr[i - 1], camX, ox, oy), p1 = tp(tr[i], camX, ox, oy);
+        ctx.globalAlpha = 0.1 + 0.4 * (i - n + 7) / 7;
+        line(ctx, p0[0], p0[1] - 2, p1[0], p1[1] - 2, '#ffb040', 0.6); line(ctx, p0[0], p0[1] + 2.5, p1[0], p1[1] + 2.5, '#30e070', 0.5);
       }
       ctx.globalAlpha = 1;
     },
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e8a030', '#30e070'); return; }
-      var f = frame(ctx, sx, sy, s.dir);
-      jaguarShape(f, '#d8a030', '#3a2410');
-      f.e(-1.5, 2, 4.5, 0.8, '#f0d8a0');                   // pale belly
-      f.r(5.6, -1.2, 0.8, 0.6, '#30e070'); f.r(6.6, 0.1, 1.2, 0.8, '#5a3818');   // emerald eye, nose
+      catDraw(ctx, sx, sy, s.dir, m.tick * 1.2, CATS.JAGUAR, 0.76);
     }
   };
 
@@ -1048,7 +1062,7 @@
     }
   };
 
-  // ------------------------------------------------------------ ARARA FLARE: a scarlet macaw at full wingspan
+  // ------------------------------------------------------------ ARARA FLARE: a scarlet macaw in flight
   FX.ARARA = {
     tint: '#ffd0d0',
     hidden: always,
@@ -1059,19 +1073,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ff3030', '#3060ff'); return; }
-      var f = frame(ctx, sx, sy, s.dir, 1.4), flap = Math.sin(m.tick * 0.35) * 1.5;   // full wingspan
-      var wing = [['#e02020', 0], ['#ffd020', 2], ['#2850e0', 4]];   // red coverts, yellow band, blue primaries
-      for (var w = 0; w < 3; w++) for (var i = 0; i < 3; i++) {
-        var o = wing[w][1] + i * 0.6;
-        f.l(0, -1, -3 - o * 0.6, -6 - o - flap, wing[w][0], 1);
-        f.l(0, 0.5, -2.5 - o * 0.5, 5 + o * 0.8 + flap, wing[w][0], 1);
-      }
-      f.l(-4, 0, -12, -1.5, '#e02020', 1); f.l(-4, 0.8, -11, 1.2, '#2850e0', 1);   // long tail
-      f.e(0, 0, 4, 2, '#e82828');                          // body
-      f.d(4, -0.6, 1.9, '#e82828');                        // head
-      f.r(4.2, -1.2, 1.4, 1.2, '#f8f8f0');                 // white face patch
-      f.r(4.8, -0.9, 0.5, 0.5, '#101010');                 // eye
-      f.r(5.8, -0.6, 1.3, 1.4, '#202020'); f.r(6.6, 0.6, 0.6, 0.6, '#202020');   // curved beak
+      birdDraw(ctx, sx, sy, s.dir, m.tick * 0.55, BIRDS.MACAW, 0.95);
     }
   };
 
@@ -1104,7 +1106,7 @@
   };
 
   // ===================================================== England's signature shots
-  // ------------------------------------------------------------ LIONHEART VOLLEY: a charging heraldic lion
+  // ------------------------------------------------------------ LIONHEART VOLLEY: a charging maned lion
   FX.LION = {
     zoom: 2.5,
     tint: '#fff0c0',
@@ -1122,17 +1124,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#e02030', '#ffffff'); return; }
-      var f = frame(ctx, sx, sy, s.dir, 1.2), run = (m.tick >> 2) % 2;
-      f.l(-6, 0, -11, -3 + run, '#c88a18', 0.5); f.d(-11, -3 + run, 0.8, '#8a5a10');   // tail with tuft
-      f.l(-4, 2, -7 - run, 4.5, '#e8b020', 1); f.l(-2, 2, -4 + run, 4.5, '#e8b020', 1);   // hind legs
-      f.e(-1.5, 0.5, 5, 2.6, '#e8b020');                   // body
-      f.e(3.4, -0.6, 3.4, 3.4, '#b06a10');                 // swept-back mane
-      f.l(1, -3.5, -2.5, -4.5, '#b06a10', 1); f.l(1, 2, -2, 3.4, '#b06a10', 1);
-      f.d(4.8, -0.6, 2.1, '#f0c030');                      // face
-      f.r(6.2, -0.4, 2, 0.8, '#f0c030'); f.r(6.2, 0.8, 1.8, 0.8, '#f0c030');   // roaring jaws
-      f.r(6.4, 0.4, 1.6, 0.5, '#a01020');                  // open mouth
-      f.r(5.2, -1.6, 0.6, 0.6, '#101010');                 // eye
-      f.l(2.5, 2, 6.5, 2.5, '#e8b020', 1); f.r(6.5, 2.2, 0.8, 0.5, '#ffffff');   // claws forward
+      catDraw(ctx, sx, sy, s.dir, m.tick * 1.1, CATS.LION, 0.8);
     }
   };
 
@@ -1322,33 +1314,103 @@
   };
 
   // ------------------------------------------------------------ EL TORO CHARGE: a charging black bull
+  // A Spanish fighting bull (toro bravo) charging: black coat with a blue-grey sheen, the huge morrillo (neck hump), a
+  // deep chest and dewlap, lighter hindquarters, the head lowered with forward-curving pale horns tipped black, a tufted
+  // tail lifted in the charge, short powerful legs with cloven hooves, and the ranch's red-and-gold divisa ribbon.
+  function bullDraw(ctx, x, y, d, ph) {
+    ctx.save(); ctx.translate(x, y - 1.2); ctx.scale(d * 1.05, 1.05); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var BK = '#16141a', BKD = '#060508', FAR = '#0c0b0e', g = Math.sin(ph);
+    ctx.translate(0, -Math.abs(Math.sin(ph)) * 0.5);
+    var ff = gaitA(ph + 0.9, true, 0.65, 1.3), fh = gaitA(ph + 3.9, false, 0.55, 1.1);
+    qleg(ctx, 3.8, 0.6, ff[0], ff[1], 3.8, 3.2, 2.4, FAR, '#000', 'cloven', '#26262a', 0.4);           // far fore
+    qleg(ctx, -7.8, 0, fh[0], fh[1], 3.9, 3.3, 2.7, FAR, '#000', 'cloven', '#26262a', 0.4);          // far hind
+    // near legs (drawn under the body, so the thighs and shoulders melt into it)
+    var nf = gaitA(ph, true, 0.65, 1.3), nh = gaitA(ph + 3, false, 0.55, 1.1);
+    qleg(ctx, -6.6, 0.2, nh[0], nh[1], 4, 3.4, 3, '#24222a', BKD, 'cloven', '#3a3a40', 0.4);    // near hind
+    qleg(ctx, 5, 0.8, nf[0], nf[1], 3.9, 3.3, 2.7, '#24222a', BKD, 'cloven', '#3a3a40', 0.4);       // near fore
+    // tail: a thin whip lifted in the charge, with a dark tuft
+    var tw = Math.sin(ph * 0.8) * 0.8;
+    ctx.strokeStyle = BKD; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(-10.6, -2.4); ctx.bezierCurveTo(-13, -3.6, -14.2, -1.6 + tw, -15, 1.2 + tw); ctx.stroke();
+    ellPath(ctx, -15.1, 1.8 + tw, 0.7, 1.2, 0.3); ctx.fillStyle = '#060506'; ctx.fill();
+    // the body silhouette: rump, straight back, the morrillo, the lowered neck, broad head, muzzle, jaw, dewlap, brisket, belly
+    var P = new Path2D(); P.moveTo(-10.6, -2.8);
+    P.quadraticCurveTo(-7, -3.8, -3.2, -3.6);
+    P.bezierCurveTo(-0.8, -3.8, 0.6, -7.6, 3, -7.8);           // up over the hump
+    P.bezierCurveTo(5.4, -7.8, 6.8, -5.6, 8, -4.4);            // down the neck to the poll
+    P.quadraticCurveTo(9, -4.2, 9.8, -3.2);                    // forehead (curly poll)
+    P.quadraticCurveTo(11.2, -1.4, 11.9, 0.9);                 // the long straight face
+    P.quadraticCurveTo(12.3, 2.1, 11.3, 2.5);                  // broad muzzle
+    P.quadraticCurveTo(10.3, 2.7, 9.5, 2);                     // chin
+    P.quadraticCurveTo(8.6, 1.2, 8, 1.6);                      // jaw
+    P.bezierCurveTo(7.2, 3.4, 5.8, 4.2, 4.6, 4);               // dewlap
+    P.quadraticCurveTo(3, 4.2, 1.8, 3.2);                      // brisket
+    P.quadraticCurveTo(-2, 2.4, -5.6, 2);                    // belly, tucked toward the flank
+    P.quadraticCurveTo(-8.6, 2.4, -10, 1.2);
+    P.quadraticCurveTo(-11.6, -0.8, -10.6, -2.8); P.closePath();
+    coat(ctx, P, '#2a2832', '#141218', '#050406', -12, -8.2, 25, 12.8, 'rgba(120,128,150,0.12)', 61);
+    ctx.save(); ctx.clip(P);
+    sheen(ctx, [[3, -5.6, 4.2], [-7.8, -1.6, 3.6], [5.8, -1.2, 3], [10.2, -1.4, 1.8]], 'rgba(150,165,205,A)', 0.42);
+    belly(ctx, -12, 9, 0.6, 4.6, 0.5);
+    var rim = ctx.createLinearGradient(0, -8, 0, -1.5);                   // rim light along the back, hump and poll
+    rim.addColorStop(0, 'rgba(190,200,230,0.55)'); rim.addColorStop(1, 'rgba(190,200,230,0)');
+    ctx.strokeStyle = rim; ctx.lineWidth = 0.9; ctx.stroke(P);
+    strokeLine(ctx, [[2.6, -3.4], [3.8, -0.6], [5.4, 2]], 'rgba(120,130,160,0.35)', 0.22);    // shoulder blade
+    strokeLine(ctx, [[-6.4, -3.2], [-5.4, -0.6], [-7.6, 1.8]], 'rgba(120,130,160,0.3)', 0.22); // haunch
+    strokeLine(ctx, [[5.8, -5.6], [6.7, -3.6], [7.1, -1.8]], 'rgba(0,0,0,0.3)', 0.2);         // neck fold under the hump
+    for (var w = 0; w < 4; w++) strokeLine(ctx, [[4.4 + w * 0.6, 1.8 + w * 0.4], [5.4 + w * 0.6, 2.8 + w * 0.3], [6.6 + w * 0.4, 2.6]], 'rgba(0,0,0,0.35)', 0.16);   // dewlap wrinkles
+    ctx.restore();
+    // curly forelock on the poll
+    ctx.fillStyle = '#2a262c';
+    [[8.7, -4], [9.3, -3.6], [9.1, -4.5]].forEach(function (q) { ellPath(ctx, q[0], q[1], 0.45, 0.35); ctx.fill(); });
+    // ear, sticking out sideways below the horn
+    ctx.beginPath(); ctx.moveTo(8.4, -3); ctx.quadraticCurveTo(6.8, -3.4, 6.3, -2.2); ctx.quadraticCurveTo(7.4, -2, 8.4, -2.2); ctx.closePath();
+    ctx.fillStyle = '#26242a'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(8.1, -2.7); ctx.quadraticCurveTo(7.2, -2.9, 6.8, -2.4); ctx.quadraticCurveTo(7.4, -2.3, 8.1, -2.4); ctx.closePath();
+    ctx.fillStyle = '#4a3a3a'; ctx.fill();
+    // horns: far one a little behind, both sweeping out and forward, pale with dark tips
+    function horn(ox, oy, k, shade) {
+      ctx.beginPath(); ctx.moveTo(ox - 0.5, oy + 0.3);
+      ctx.bezierCurveTo(ox - 0.6, oy - 1.6 * k, ox + 1.4 * k, oy - 3.4 * k, ox + 3.6 * k, oy - 2.8 * k);
+      ctx.bezierCurveTo(ox + 1.8 * k, oy - 2.6 * k, ox + 0.6, oy - 1.4 * k, ox + 0.6, oy + 0.2); ctx.closePath();
+      var hg = ctx.createLinearGradient(ox, oy, ox + 3.6 * k, oy - 2.8 * k);
+      hg.addColorStop(0, shade ? '#a89a80' : '#e6dcc4'); hg.addColorStop(0.65, shade ? '#8a7c64' : '#f4ecd8'); hg.addColorStop(0.85, '#3a3028'); hg.addColorStop(1, '#141010');
+      ctx.fillStyle = hg; ctx.fill();
+    }
+    horn(8.1, -4.7, 0.9, true);
+    horn(8.6, -4, 1, false);
+    // eye with a touch of white (the charging stare), nostril, mouth, steam
+    ellPath(ctx, 9.6, -1.5, 0.42, 0.34, -0.3); ctx.fillStyle = '#e8e0d8'; ctx.fill();
+    ellPath(ctx, 9.72, -1.5, 0.28, 0.3); ctx.fillStyle = '#120808'; ctx.fill();
+    ellPath(ctx, 9.62, -1.62, 0.09, 0.09); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ellPath(ctx, 11.6, 1.2, 0.36, 0.26, -0.6); ctx.fillStyle = '#050405'; ctx.fill();
+    strokeLine(ctx, [[11.9, 2.2], [11, 2.3], [10.2, 2.1]], '#050405', 0.18);
+    ellPath(ctx, 11.2, 1.5, 1.05, 0.95, -0.4); ctx.fillStyle = '#2c2628'; ctx.fill();                    // the bare muzzle
+    ellPath(ctx, 11.6, 1.2, 0.36, 0.26, -0.6); ctx.fillStyle = '#050405'; ctx.fill();
+    ctx.fillStyle = 'rgba(220,225,240,0.45)'; ellPath(ctx, 11.0, 1.05, 0.32, 0.14, -0.4); ctx.fill();   // wet highlight
+    // divisa: the ranch ribbon pinned on the hump, fluttering
+    var rf = Math.sin(ph * 1.6);
+    ctx.fillStyle = '#c81428';
+    ctx.beginPath(); ctx.moveTo(2.4, -7.6); ctx.quadraticCurveTo(0.8, -8.6 + rf * 0.4, -0.8, -8 + rf * 0.6); ctx.lineTo(-0.6, -7.4 + rf * 0.6); ctx.quadraticCurveTo(0.9, -7.8 + rf * 0.3, 2.4, -7.2); ctx.fill();
+    ctx.fillStyle = '#f0c020';
+    ctx.beginPath(); ctx.moveTo(2.6, -7.5); ctx.quadraticCurveTo(1.2, -9 + rf * 0.3, -0.2, -9 + rf * 0.6); ctx.lineTo(0, -8.4 + rf * 0.6); ctx.quadraticCurveTo(1.3, -8.4 + rf * 0.3, 2.6, -7.2); ctx.fill();
+    ctx.restore();
+  }
   FX.TORO = {
-    tint: '#ffc0b0',
+    tint: '#ffc0b0', zoom: 2.3,
     hidden: always,
     update: function (m, b, s) {
       if (s.t % 2 === 0) particle(m, { x: b.x - s.dir * 6, y: b.y + U.rand(-2, 2), z: 0.5, vx: -s.dir * U.rand(0.3, 1), vy: U.rand(-0.4, 0.4), vz: U.rand(0.6, 1.6),
         life: 14, size: 1.5, color: U.chance(0.5) ? '#6a4628' : '#8a6038' });   // turf clods off the hooves
       particle(m, { x: b.x - s.dir * 8, y: b.y + U.rand(-2, 2), z: U.rand(0, 3), vx: -s.dir * U.rand(0.2, 0.6), vy: U.rand(-0.2, 0.2), vz: U.rand(0, 0.3),
         life: 12, float: true, fade: true, size: 2, color: '#a02018' });   // the crimson dust trail
-      if (s.t % 6 === 0) particle(m, { x: b.x + s.dir * 9, y: b.y, z: b.z + 5, vx: s.dir * 0.4, vy: U.rand(-0.3, 0.3), vz: 0.3,
+      if (s.t % 6 === 0) particle(m, { x: b.x + s.dir * 12, y: b.y, z: b.z + 4, vx: s.dir * 0.4, vy: U.rand(-0.3, 0.3), vz: 0.3,
         life: 10, float: true, fade: true, size: 1.5, color: '#f0f0f0' });   // steam from the nostrils
     },
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#d02018', '#202020'); return; }
-      var f = frame(ctx, sx, sy, s.dir, 1.3), g = Math.sin(m.tick * 1.1) * 1.4, BK = '#141014';
-      f.l(-4, 1.5, -5 + g, 5.5, BK, 1.2); f.l(-2, 1.5, -1 - g, 5.5, BK, 1.2);   // galloping legs
-      f.l(3, 1.5, 4 + g, 5.5, BK, 1.2); f.l(4.5, 1.5, 3.5 - g, 5.5, BK, 1.2);
-      f.l(-8, -1, -10, 1.5 + g * 0.3, BK, 0.6);            // tail
-      f.e(-1.5, 0, 6.5, 3.2, BK);                          // body
-      f.e(2, -1.6, 4, 3, '#1e181a');                       // massive shoulders
-      f.r(-3, -2.4, 5, 0.6, '#3a3036');                    // a sheen along the back
-      f.e(6.5, 0.6, 2.6, 2, BK);                           // lowered head
-      f.l(6, -1.2, 10, -2.6, '#f0e8d0', 1); f.l(10, -2.6, 11, -1.6, '#f0e8d0', 0.8);   // horns pointed ahead
-      f.l(5.4, -0.8, 9, -1.6, '#c8c0a8', 0.8);
-      var glow = 0.6 + 0.4 * Math.sin(m.tick * 0.8);
-      ctx.globalAlpha = 0.5 * glow; f.d(7, -0.2, 1.2, '#ff4020'); ctx.globalAlpha = 1;
-      f.r(6.6, -0.6, 0.9, 0.8, '#ff3010');                 // ember eye
+      bullDraw(ctx, sx, sy, s.dir, m.tick * 1.1);
     }
   };
 
@@ -1471,7 +1533,91 @@
     }
   };
 
-  // ------------------------------------------------------------ KOI CASCADE: a tricolour koi on a waterfall ribbon
+  // ------------------------------------------------------------ KOI CASCADE: a Taisho Sanke koi seen from above, swimming
+  // A Taisho Sanke koi seen from above, as in a pond: a white body with red (hi) patches and small black (sumi) marks,
+  // fine reticulated scales, translucent pectoral fans and a long forked tail; the body ripples as it swims.
+  function koiDraw(ctx, x, y, d, ph, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * (k || 1), k || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var N = 16, i, sp = [];
+    for (i = 0; i <= N; i++) {                                // the spine: head at x 6.4, tail at x -6.4, a travelling wave
+      var t = i / N, xx = 6.4 - t * 12.8, amp = 0.15 + t * t * 1.4;
+      sp.push([xx, Math.sin(ph - t * 3.2) * amp]);
+    }
+    function width(t) { return t < 0.16 ? 1.55 + Math.sqrt(t / 0.16) * 0.9 : 2.45 * Math.pow(1 - (t - 0.16) / 0.84, 0.85) + 0.25; }
+    function at(t) { var f = t * N, a = Math.min(N - 1, Math.floor(f)), r = f - a; return [sp[a][0] + (sp[a + 1][0] - sp[a][0]) * r, sp[a][1] + (sp[a + 1][1] - sp[a][1]) * r]; }
+    // tail fin: long, forked, translucent, trailing the wave
+    var tb = at(1), tp1 = at(0.94), tw = Math.sin(ph - 3.6) * 1.2;
+    var TF = new Path2D(); TF.moveTo(tb[0] + 0.3, tb[1] - 0.4);
+    TF.quadraticCurveTo(tb[0] - 2.4, tb[1] - 2.6 + tw * 0.5, tb[0] - 5.2, tb[1] - 3.2 + tw);
+    TF.quadraticCurveTo(tb[0] - 3.4, tb[1] - 0.8 + tw, tb[0] - 2.6, tb[1] + tw * 0.8);
+    TF.quadraticCurveTo(tb[0] - 3.4, tb[1] + 0.8 + tw, tb[0] - 5.2, tb[1] + 3.2 + tw);
+    TF.quadraticCurveTo(tb[0] - 2.4, tb[1] + 2.6 + tw * 0.5, tb[0] + 0.3, tb[1] + 0.4); TF.closePath();
+    var fg = ctx.createLinearGradient(tb[0], 0, tb[0] - 5.2, 0); fg.addColorStop(0, 'rgba(250,240,236,0.85)'); fg.addColorStop(1, 'rgba(250,220,210,0.35)');
+    ctx.fillStyle = fg; ctx.fill(TF);
+    ctx.strokeStyle = 'rgba(200,150,140,0.5)'; ctx.lineWidth = 0.06;
+    for (i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(tb[0], tb[1]); ctx.quadraticCurveTo(tb[0] - 2.6, tb[1] + i * 0.5 + tw * 0.5, tb[0] - 4.6 + Math.abs(i) * 0.1, tb[1] + i * 0.75 + tw); ctx.stroke(); }
+    // pectoral fins: broad fans behind the head, rowing
+    var pf = at(0.24), row = Math.sin(ph * 1.3) * 0.35;
+    [-1, 1].forEach(function (sd) {
+      ctx.save(); ctx.translate(pf[0], pf[1] + sd * 2.0); ctx.rotate(sd * (2.3 + row));
+      var P = new Path2D(); P.moveTo(0, 0); P.quadraticCurveTo(1.4, -1.4, 3.2, -0.6); P.quadraticCurveTo(3.4, 0.6, 2.6, 1.4); P.quadraticCurveTo(1.2, 1.2, 0, 0.3); P.closePath();
+      ctx.fillStyle = 'rgba(252,244,240,0.78)'; ctx.fill(P);
+      ctx.strokeStyle = 'rgba(210,160,150,0.55)'; ctx.lineWidth = 0.06;
+      for (var q = 0; q < 6; q++) { ctx.beginPath(); ctx.moveTo(0.1, 0.1); ctx.lineTo(3.1 - q * 0.08, -0.6 + q * 0.38); ctx.stroke(); }
+      ctx.restore();
+    });
+    // the body outline from the sampled spine
+    var B = new Path2D(), L = [], R = [];
+    for (i = 0; i <= N; i++) {
+      var t2 = i / N, p0 = sp[Math.max(0, i - 1)], p1 = sp[Math.min(N, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], ln = Math.hypot(dx, dy) || 1;
+      var nx = -dy / ln, ny = dx / ln, w = width(t2);
+      L.push([sp[i][0] + nx * w, sp[i][1] + ny * w]); R.push([sp[i][0] - nx * w, sp[i][1] - ny * w]);
+    }
+    B.moveTo(7.3, sp[0][1]);
+    B.bezierCurveTo(7.3, sp[0][1] + 0.9, 6.9, L[0][1] + 0.1, L[1][0], L[1][1]);
+    for (i = 2; i <= N; i++) B.lineTo(L[i][0], L[i][1]);
+    for (i = N; i >= 1; i--) B.lineTo(R[i][0], R[i][1]);
+    B.bezierCurveTo(6.9, R[0][1] - 0.1, 7.3, sp[0][1] - 0.9, 7.3, sp[0][1]); B.closePath();
+    var bg = ctx.createLinearGradient(0, -2.4, 0, 2.4); bg.addColorStop(0, '#e6e2dc'); bg.addColorStop(0.5, '#fbfaf6'); bg.addColorStop(1, '#e2ded8');
+    ctx.fillStyle = bg; ctx.fill(B);
+    ctx.save(); ctx.clip(B);
+    // hi: the red patches (one on the head, three on the back), following the swimming spine
+    function patch(t0, t1, side, wk, col) {
+      var P2 = new Path2D(), n = 6, q, a0 = at(t0);
+      P2.moveTo(a0[0], a0[1] + side * 0.2);
+      for (q = 0; q <= n; q++) { var tq = t0 + (t1 - t0) * q / n, a = at(tq), ww = width(tq) * wk * Math.sin(Math.PI * q / n); P2.lineTo(a[0], a[1] - ww + side * 0.6); }
+      for (q = n; q >= 0; q--) { var tq2 = t0 + (t1 - t0) * q / n, a2 = at(tq2), ww2 = width(tq2) * wk * Math.sin(Math.PI * q / n) * 0.8; P2.lineTo(a2[0], a2[1] + ww2 + side * 0.6); }
+      P2.closePath(); ctx.fillStyle = col; ctx.fill(P2);
+    }
+    var RED = '#e0301c';
+    patch(0.0, 0.17, 0, 1.3, RED);
+    patch(0.24, 0.46, -0.6, 1.25, RED);
+    patch(0.44, 0.62, 0.7, 1.1, RED);
+    patch(0.66, 0.8, -0.3, 0.9, RED);
+    // sumi: a few small black marks
+    [[0.36, 0.9, 0.5], [0.55, -1, 0.42], [0.72, 0.6, 0.32]].forEach(function (q) { var a = at(q[0]); ellPath(ctx, a[0], a[1] + q[1], q[2] * 1.4, q[2], 0.2); ctx.fillStyle = '#141414'; ctx.fill(); });
+    // reticulated scales (a fine net, brighter on the back)
+    ctx.strokeStyle = 'rgba(120,60,40,0.2)'; ctx.lineWidth = 0.05;
+    for (var sx = -6; sx < 5; sx += 0.55) for (var sy = -2.6; sy < 2.6; sy += 0.5) {
+      var a3 = at(Math.max(0, Math.min(1, (6.4 - sx) / 12.8)));
+      ctx.beginPath(); ctx.arc(sx, sy + a3[1] + ((Math.round(sx / 0.55)) % 2) * 0.25, 0.32, -1.2, 1.2); ctx.stroke();
+    }
+    // the back ridge and a wet highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(sp[2][0], sp[2][1] - 0.4); for (i = 3; i <= 9; i++) ctx.lineTo(sp[i][0], sp[i][1] - 0.4); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(140,110,100,0.45)'; ctx.lineWidth = 0.08; ctx.stroke(B);
+    // head details: eyes at the sides, nostrils, two barbels at the mouth
+    var h = sp[1];
+    [-1, 1].forEach(function (sd) {
+      ellPath(ctx, h[0] + 0.2, h[1] + sd * 1.45, 0.3, 0.26); ctx.fillStyle = '#1a1210'; ctx.fill();
+      ellPath(ctx, h[0] + 0.15, h[1] + sd * 1.5, 0.09, 0.08); ctx.fillStyle = '#fff'; ctx.fill();
+      ellPath(ctx, h[0] + 1.1, h[1] + sd * 0.55, 0.12, 0.08); ctx.fillStyle = 'rgba(80,30,20,0.6)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(240,200,170,0.9)'; ctx.lineWidth = 0.1;
+      ctx.beginPath(); ctx.moveTo(7, sp[0][1] + sd * 0.6); ctx.quadraticCurveTo(7.6, sp[0][1] + sd * 1.1, 7.4, sp[0][1] + sd * 1.6); ctx.stroke();
+    });
+    ctx.restore();
+  }
   FX.KOI = {
     zoom: 2.5,
     tint: '#d0fff8',
@@ -1491,16 +1637,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { morphCore(ctx, sx, sy, s.t, '#ff7040', '#ffffff'); return; }
-      var f = frame(ctx, sx, sy, s.dir, 1.25), wag = Math.sin(m.tick * 0.9) * 1.5;
-      ctx.globalAlpha = 0.6;
-      f.l(-5, 0, -9, -2.5 + wag, '#ffc0a0', 1.2); f.l(-5, 0, -9, 2.5 + wag, '#ffc0a0', 1.2);   // flowing tail fins
-      f.l(0, 2, -2, 4, '#ffd0c0', 0.8); f.l(0, -2, -2, -4, '#ffd0c0', 0.8);   // side fins
-      ctx.globalAlpha = 1;
-      f.e(0, 0, 6, 2.6, '#f8f4f0');                       // pearl-white body
-      f.e(1, -0.8, 2.2, 1.2, '#f04020'); f.e(-3, 0.6, 1.6, 1, '#f04020');   // vermilion patches
-      f.e(3.4, 0.7, 1.2, 0.8, '#f0b020');                 // a gold splash
-      f.r(4.6, -0.9, 0.7, 0.7, '#101010');                // eye
-      f.l(5.8, 0.6, 3.6, 2.8, '#f0d0a0', 0.4); f.l(5.8, -0.4, 3.6, -2.4, '#f0d0a0', 0.4);   // whiskers trailing back
+      koiDraw(ctx, sx, sy, s.dir, m.tick * 0.55, 1);
     }
   };
 
@@ -1692,6 +1829,573 @@
     if (paw) { var f = pts[n]; ellPath(ctx, f[0] + 0.35, f[1] + 0.1, w1 * 0.8, w1 * 0.5); ctx.fillStyle = paw; ctx.fill(); }
     ctx.restore();
   }
+  // ---- realistic animal kit (2026-12-26): jointed legs, gait cycles, sheen, all in the shot's local units (facing +x)
+  // One leg: hip/shoulder (hx, hy) -> knee/hock -> fetlock/wrist -> foot. a1, a2: angles from straight down (+ = forward).
+  // foot: 'paw' (cats, dogs), 'hoof' (horse), 'cloven' (cattle); fc = foot colour.
+  function qleg(ctx, hx, hy, a1, a2, L1, L2, w, col, shade, foot, fc, lw) {
+    var kx = hx + Math.sin(a1) * L1, ky = hy + Math.cos(a1) * L1;
+    var fx = kx + Math.sin(a2) * L2, fy = ky + Math.cos(a2) * L2, lw2 = (lw || 0.42) * w;
+    // one tapered silhouette: a broad muscled upper leg, a knobbly joint, a slim cannon down to the foot
+    var pts = [[hx, hy], [kx, ky], [fx, fy]], ws = [w, w * 0.5, lw2];
+    var L = [], Rr = [];
+    for (var i = 0; i < 3; i++) {
+      var a = i === 0 ? a1 : i === 2 ? a2 : (a1 + a2) / 2, nx = Math.cos(a), ny = -Math.sin(a), hw = ws[i] / 2;
+      L.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]); Rr.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+    }
+    var mid1 = [(L[0][0] + L[1][0]) / 2 - Math.cos(a1) * w * 0.12, (L[0][1] + L[1][1]) / 2 + Math.sin(a1) * w * 0.12];
+    ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+    ctx.quadraticCurveTo(mid1[0], mid1[1], L[1][0], L[1][1]); ctx.lineTo(L[2][0], L[2][1]);
+    ctx.lineTo(Rr[2][0], Rr[2][1]); ctx.lineTo(Rr[1][0], Rr[1][1]);
+    ctx.quadraticCurveTo((Rr[0][0] + Rr[1][0]) / 2, (Rr[0][1] + Rr[1][1]) / 2, Rr[0][0], Rr[0][1]); ctx.closePath();
+    var lg = ctx.createLinearGradient(hx - w, hy, hx + w, hy); lg.addColorStop(0, lite(col, 0.12)); lg.addColorStop(1, dark(col, 0.25));
+    ctx.fillStyle = lg; ctx.fill();
+    ctx.strokeStyle = shade; ctx.lineWidth = 0.12; ctx.stroke();
+    ellPath(ctx, kx, ky, ws[1] * 0.62, ws[1] * 0.55); ctx.fillStyle = col; ctx.fill();      // knee / hock knob
+    ctx.save(); ctx.translate(fx, fy); ctx.rotate(-a2);
+    if (foot === 'paw') {
+      ctx.rotate(a2);                            // paws stay level: a round foot with the toes forward
+      ellPath(ctx, 0.22 * lw2, 0.1 * lw2, lw2 * 0.78, lw2 * 0.5); ctx.fillStyle = fc || dark(col, 0.25); ctx.fill();
+      ctx.strokeStyle = dark(col, 0.55); ctx.lineWidth = lw2 * 0.09;
+      for (var tq = 0; tq < 2; tq++) { ctx.beginPath(); ctx.moveTo(0.35 * lw2 + tq * 0.3 * lw2, -0.15 * lw2); ctx.lineTo(0.45 * lw2 + tq * 0.3 * lw2, 0.45 * lw2); ctx.stroke(); }
+    } else if (foot) {
+      var hw2 = lw2 * 0.62;                      // a hoof: narrow at the coronet, wider and slanted at the toe
+      ctx.beginPath(); ctx.moveTo(-hw2 * 0.85, -0.05); ctx.lineTo(hw2 * 0.75, -0.05);
+      ctx.quadraticCurveTo(hw2 * 1.5, hw2 * 0.9, hw2 * 1.45, hw2 * 1.25); ctx.lineTo(-hw2 * 0.9, hw2 * 1.25); ctx.closePath();
+      ctx.fillStyle = fc || '#1a1410'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(-hw2 * 0.6, hw2 * 0.15, hw2 * 0.4, hw2 * 0.8);
+      if (foot === 'cloven') { ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = lw2 * 0.12; ctx.beginPath(); ctx.moveTo(hw2 * 0.45, hw2 * 0.35); ctx.lineTo(hw2 * 0.55, hw2 * 1.25); ctx.stroke(); }
+    }
+    ctx.restore();
+    return [hx, hy, kx, ky, fx, fy];
+  }
+  // a realistic coat on the current path: vertical colour gradient (back, flank, belly) + fine hair strokes along the body
+  function coat(ctx, P, top, mid, bot, x0, y0, w, h, hair, seed) {   // P: a Path2D
+    var g = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    g.addColorStop(0, top); g.addColorStop(0.5, mid); g.addColorStop(1, bot);
+    ctx.fillStyle = g; ctx.fill(P);
+    if (!hair) return;
+    ctx.save(); ctx.clip(P);
+    var R2 = rnd((seed || 3) * 13 + 1), n = Math.round(w * h * 1.1);
+    ctx.lineCap = 'round'; ctx.lineWidth = 0.08;
+    for (var i = 0; i < n; i++) {
+      var x = x0 + R2() * w, y = y0 + R2() * h;
+      ctx.strokeStyle = i % 2 ? hair : 'rgba(0,0,0,0.16)';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 0.55, y + 0.12 + (y - y0) / h * 0.25); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // ---- the big cats: one anatomy, a preset per species. Facing +x, body about x -9..7, head to x 11.5.
+  var CATS = {
+    LION:    { coat: ['#c08a38', '#d8aa58', '#f0dcae'], belly: '#f2e4c4', leg: '#d2a254', legL: 1, legW: 1.12, head: 1, len: 1,
+               mane: { c: ['#7a4416', '#b06c22', '#d89a40'], size: 1.25, belly: false }, waist: 0.3, chest: 0.5, tail: 'tuft', roar: true, eye: '#c88a20', nose: '#a8645a' },
+    ATLAS:   { coat: ['#a87434', '#c49048', '#e8cc98'], belly: '#ecd8b0', leg: '#c08c46', legL: 1, legW: 1.15, head: 1, len: 1.02,
+               mane: { c: ['#20140c', '#4a2c16', '#7a4a22'], size: 1.35, belly: true }, waist: 0.3, chest: 0.6, tail: 'tuft', roar: true, eye: '#d09a28', nose: '#8a5048' },
+    JAGUAR:  { coat: ['#c07c26', '#da9c40', '#f2e2c2'], belly: '#f6ecd6', leg: '#d4963c', legL: 1.02, legW: 1.18, head: 1.06, len: 0.96,
+               pattern: 'rosette', tail: 'rings', waist: 0, chest: 0.4, roar: true, eye: '#d8b030', nose: '#8a4a3a', spot: '#1a120a' },
+    CHEETAH: { coat: ['#cc9a44', '#e2b866', '#f6ead2'], belly: '#f8f0de', leg: '#e0b462', legL: 1.22, legW: 0.82, head: 0.86, len: 1.08,
+               pattern: 'spot', tail: 'cheetah', waist: 1.3, chest: 0.7, roar: false, tears: true, eye: '#d89a30', nose: '#2a2020', spot: '#1a1410', flex: 1 }
+  };
+  function catDraw(ctx, x, y, d, ph, o, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * (k || 1) * o.len, k || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var e = (Math.sin(ph) + 1) / 2, arch = o.flex ? (0.5 - e) * 1.6 : (0.5 - e) * 0.5, R2 = rnd(29);
+    var SP = o.spot, DK = '#1a120c';
+    function spots(xs, ys, r, n, seed) {                      // solid spots (cheetah) or small spots (heads/legs of the jaguar)
+      var r3 = rnd(seed); ctx.fillStyle = SP;
+      for (var i = 0; i < n; i++) { ellPath(ctx, xs[0] + r3() * (xs[1] - xs[0]), ys[0] + r3() * (ys[1] - ys[0]), r * (0.7 + r3() * 0.5), r * (0.6 + r3() * 0.4), r3() * 3); ctx.fill(); }
+    }
+    function legMarks(j, w) {                                 // spots down a leg
+      if (!o.pattern) return;
+      var r3 = rnd(Math.round(j[0] * 10 + 50)); ctx.fillStyle = SP;
+      for (var i = 0; i < 6; i++) {
+        var t = 0.15 + i * 0.13, a = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+        var px1 = t < 0.5 ? j[0] + (j[2] - j[0]) * a : j[2] + (j[4] - j[2]) * a, py1 = t < 0.5 ? j[1] + (j[3] - j[1]) * a : j[3] + (j[5] - j[3]) * a;
+        ellPath(ctx, px1 + (r3() - 0.5) * w * 0.16, py1, w * (t < 0.5 ? 0.09 : 0.06), w * 0.07); ctx.fill();
+      }
+    }
+    function legs(far) {
+      var c = far ? dark(o.leg, 0.3) : o.leg, sh = dark(o.leg, 0.6), ox = far ? -0.9 : 0, of2 = far ? 0.35 : 0;
+      var ee = Math.max(0, Math.min(1, e + (far ? -0.14 : 0.1))), L = o.legL, W = o.legW;
+      var fa1 = -0.35 + ee * 1.45, fa2 = fa1 + 0.25 - (1 - ee) * 1.5;
+      var ha1 = 0.5 - ee * 1.55, ha2 = ha1 + 0.35 + (1 - ee) * 1;
+      var jf = qleg(ctx, 4 + ox, 0.4 - of2, fa1, fa2, 3.3 * L, 3.5 * L, 2.5 * W, c, sh, 'paw', dark(c, 0.15), 0.4);
+      if (!far) legMarks(jf, 2.5 * W);
+      var jh = qleg(ctx, -6.4 + ox, -0.4 - of2, ha1, ha2, 3.6 * L, 3.9 * L, 3.1 * W, c, sh, 'paw', dark(c, 0.15), 0.32);
+      if (!far) legMarks(jh, 3.1 * W);
+    }
+    legs(true);
+    // tail: long, low and curving up at the end (lion tuft, jaguar rings, cheetah rings + white tip)
+    var tw = Math.sin(ph * 0.6) * 0.9;
+    ctx.lineCap = 'round';
+    var tp0 = [-8.6, -2.2], tp1 = [-12.4, -1.4 + tw * 0.4], tp2 = [-15.6, -3 + tw];
+    var tth = o.tail === 'rings' ? 1.25 : o.tail === 'cheetah' ? 1 : 0.85;
+    function tailStroke(col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(tp0[0], tp0[1]); ctx.quadraticCurveTo(tp1[0], tp1[1] + 1.6, tp2[0], tp2[1]); ctx.stroke(); }
+    tailStroke(dark(o.coat[1], 0.45), tth + 0.25); tailStroke(o.coat[1], tth);
+    function tailAt(t) { var a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+      return [a * tp0[0] + b * tp1[0] + c * tp2[0], a * tp0[1] + b * (tp1[1] + 1.6) + c * tp2[1]]; }
+    if (o.tail === 'tuft') {
+      var tt = tailAt(1); ellPath(ctx, tt[0] - 0.5, tt[1] - 0.3, 1.1, 0.8, -0.6); ctx.fillStyle = o.mane.c[0]; ctx.fill();
+    } else {
+      ctx.fillStyle = SP;
+      for (var ri = 0; ri < (o.tail === 'cheetah' ? 5 : 6); ri++) {
+        var rt = o.tail === 'cheetah' ? 0.55 + ri * 0.085 : 0.25 + ri * 0.13, rp = tailAt(rt);
+        ellPath(ctx, rp[0], rp[1], o.tail === 'cheetah' ? 0.32 : 0.5, tth * 0.55, 0.3); ctx.fill();
+      }
+      if (o.tail === 'cheetah') { var tip = tailAt(1); ellPath(ctx, tip[0], tip[1], 0.5, 0.45); ctx.fillStyle = '#f8f2e4'; ctx.fill(); }
+      else { var tip2 = tailAt(1); ellPath(ctx, tip2[0], tip2[1], 0.6, 0.55); ctx.fillStyle = SP; ctx.fill(); }
+    }
+    legs(false);
+    // body: rump, a supple back that flexes with the stride, shoulder blades, deep chest, the loose belly, thigh
+    var P = new Path2D(); P.moveTo(-8.8, -2.3);
+    P.quadraticCurveTo(-5, -3.3 - arch, -1.6, -3.1 - arch * 1.2);
+    P.quadraticCurveTo(1.6, -3.0 - arch * 0.6, 3.2, -3.8);       // the shoulder blades stand up
+    P.quadraticCurveTo(4.8, -4.3, 6.2, -3.6);
+    P.lineTo(7.6, -1.4);
+    P.quadraticCurveTo(7.6, 1.0, 5.6, 2.2 + o.chest * 0.6);      // chest
+    P.quadraticCurveTo(3.8, 3.2 + o.chest, 1.4, 2.9 + o.chest * 0.6);
+    P.quadraticCurveTo(-1.4, 2.7 - o.waist, -4.4, 2.5 - o.waist * 0.8);   // belly, tucked at the waist
+    P.quadraticCurveTo(-7.4, 2.4, -9.2, 0.6);                    // thigh
+    P.quadraticCurveTo(-9.8, -1.2, -8.8, -2.3); P.closePath();
+    coat(ctx, P, o.coat[0], o.coat[1], o.coat[2], -10, -4.6, 18, 7.8, 'rgba(255,240,210,0.16)', 17);
+    ctx.save(); ctx.clip(P);
+    var bg = ctx.createLinearGradient(0, 0.8, 0, 3.2); bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(1, o.belly);
+    ctx.fillStyle = bg; ctx.fillRect(-10, 0.8, 18, 2.6);
+    sheen(ctx, [[3, -1.4, 3.2], [-6, -1, 3.2]], 'rgba(255,245,220,A)', 0.28);
+    strokeLine(ctx, [[2.6, -3], [3.6, -0.6], [4.6, 1.6]], 'rgba(90,50,20,0.28)', 0.18);
+    strokeLine(ctx, [[-5.2, -2.6], [-4.4, -0.4], [-6.8, 1.4]], 'rgba(90,50,20,0.28)', 0.18);
+    if (o.pattern === 'rosette') {                              // jaguar rosettes: broken rings, darker centre, a dot or two inside
+      var cols = [[-7.4, -1.6], [-5.2, -2.4], [-3, -1.6], [-0.8, -2.4], [1.4, -1.6], [-6.2, 0.6], [-3.8, 0.4], [-1.6, 0.3], [0.6, 0.6], [2.8, 0.2], [3.6, -2.2], [-8.4, 0.2]];
+      cols.forEach(function (q, n) {
+        var cx2 = q[0] + (R2() - 0.5) * 0.4, cy2 = q[1] + (R2() - 0.5) * 0.3, r = 0.95 + R2() * 0.25;
+        ctx.fillStyle = 'rgba(150,80,20,0.45)'; ellPath(ctx, cx2, cy2, r * 0.75, r * 0.6); ctx.fill();
+        ctx.fillStyle = SP;
+        for (var a = 0; a < 5; a++) {
+          var aa = a * 1.26 + R2() * 0.5;
+          ellPath(ctx, cx2 + Math.cos(aa) * r, cy2 + Math.sin(aa) * r * 0.8, 0.34, 0.22, aa + 1.57); ctx.fill();
+        }
+        ellPath(ctx, cx2 + 0.1, cy2, 0.2, 0.18); ctx.fill();
+      });
+      spots([-9, 7], [1.6, 2.8], 0.22, 10, 5);
+    } else if (o.pattern === 'spot') {
+      spots([-9.4, 7.2], [-3.6, 2.4], 0.3, 70, 9);
+    }
+    ctx.restore();
+    // mane (lions): a shaggy mass round the neck and chest, behind the head; the Barbary mane runs on over the shoulders and belly
+    var M = o.mane;
+    if (M) {
+      var ms = M.size;
+      var MP = new Path2D(); MP.moveTo(1.2 - ms, -4);
+      var pts = [[2.2, -6.4 * ms + 1], [4.4, -7.6 * ms + 1.4], [6.8, -7.4 * ms + 1.6], [8.6, -6.2 * ms + 1.4], [9.4, -3.6], [9.6, -1.2], [8.8, 1.4 * ms], [7.4, 3 * ms], [5.4, 3.6 * ms], [3.4, 2.6 * ms], [2.2, 0.8]];
+      var lx = 1.2 - ms, ly = -4;
+      pts.forEach(function (q, n) { MP.quadraticCurveTo((lx + q[0]) / 2 + (n % 2 ? 0.5 : -0.4), (ly + q[1]) / 2 + (n < 4 ? -0.6 : 0.5), q[0], q[1]); lx = q[0]; ly = q[1]; });
+      MP.quadraticCurveTo(1.4, -1, 1.2 - ms, -4); MP.closePath();
+      coat(ctx, MP, M.c[2], M.c[1], M.c[0], -1, -9.2, 12, 14, 'rgba(0,0,0,0.25)', 23);
+      ctx.save(); ctx.clip(MP); ctx.lineWidth = 0.22; ctx.lineCap = 'round';
+      for (var st = 0; st < 70; st++) {                       // locks of hair sweeping back
+        var sx2 = 0.6 + R2() * 9.2, sy2 = -8.6 + R2() * 12.4;
+        ctx.strokeStyle = st % 3 === 0 ? mix(M.c[2], M.c[1], 0.5, 0.8) : st % 3 === 1 ? mix(M.c[0], M.c[1], 0.5, 0.7) : mix(lite(M.c[2], 0.2), M.c[2], 0.5, 0.6);
+        ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.quadraticCurveTo(sx2 - 0.9, sy2 + 0.2, sx2 - 1.8, sy2 + 0.7); ctx.stroke();
+      }
+      ctx.restore();
+      if (M.belly) {                                          // Barbary lion: long dark locks under the belly and over the shoulder
+        // a shaggy hanging mass: the top follows the body, the bottom is a ragged edge of tufts
+        function shag(x0s, x1s, yTop, yBot, seed, grad) {
+          var r5 = rnd(seed), SH = new Path2D(), n = 24, i2;
+          SH.moveTo(x0s, yTop(0));
+          for (i2 = 1; i2 <= n; i2++) SH.lineTo(x0s + (x1s - x0s) * i2 / n, yTop(i2 / n));
+          for (i2 = n; i2 >= 0; i2--) {
+            var tx2 = x0s + (x1s - x0s) * i2 / n, ty2 = yTop(i2 / n) + (yBot(i2 / n) - yTop(i2 / n)) * (0.8 + r5() * 0.35);
+            SH.quadraticCurveTo(tx2 + (x1s - x0s) / n * 0.5, ty2 - 0.35, tx2, ty2);
+          }
+          SH.closePath(); ctx.fillStyle = grad; ctx.fill(SH);
+          ctx.save(); ctx.clip(SH); ctx.globalAlpha = 0.22; ctx.lineWidth = 0.1;
+          for (i2 = 0; i2 < 40; i2++) {
+            var hx3 = Math.min(x0s, x1s) + r5() * Math.abs(x1s - x0s), hy3 = yTop(0.5) + r5() * 4;
+            ctx.strokeStyle = i2 % 2 ? lite(M.c[1], 0.3) : '#000';
+            ctx.beginPath(); ctx.moveTo(hx3, hy3); ctx.lineTo(hx3 - 0.3, hy3 + 0.9); ctx.stroke();
+          }
+          ctx.restore();
+        }
+        var gB = ctx.createLinearGradient(0, 1.2, 0, 4.4);           // belly hair: fades up into the coat
+        gB.addColorStop(0, 'rgba(32,20,12,0)'); gB.addColorStop(0.4, 'rgba(50,30,16,0.85)'); gB.addColorStop(1, M.c[0]);
+        shag(5.2, -3.8, function (t) { return 1.2 + o.chest * 0.6 - t * 0.8; }, function (t) { return 1.2 + o.chest * 0.6 - t * 0.8 + 2.9 + o.chest * 0.2 - t * t * 2.7; }, 37, gB);
+        var gS = ctx.createLinearGradient(-1.8, 0, 2.6, 0);          // shoulder hair: fades back into the coat
+        gS.addColorStop(0, 'rgba(50,30,16,0)'); gS.addColorStop(0.6, 'rgba(60,36,18,0.8)'); gS.addColorStop(1, M.c[1]);
+        shag(2.6, -1.8, function (t) { return -4.4 + t * 1.1; }, function (t) { return -1.6 + t * 0.6; }, 39, gS);
+      }
+    }
+    // head
+    var hk = o.head;
+    ctx.save(); ctx.translate(7.4, -3.1); ctx.scale(hk, hk); ctx.translate(-7.4, 3.1);
+    var H = new Path2D(); H.moveTo(5.6, -4.2);
+    H.quadraticCurveTo(7.2, -6.1, 9.2, -5.5);                    // round skull
+    H.quadraticCurveTo(10.5, -5, 11, -3.7);                      // short muzzle bridge
+    H.quadraticCurveTo(11.6, -3.3, 11.5, -2.7);                  // nose
+    H.lineTo(11.2, -2.2);
+    if (o.roar) {
+      H.lineTo(9.6, -1.9);                                        // mouth corner
+      H.lineTo(11.0, -0.4); H.quadraticCurveTo(10.6, 0.1, 9.8, 0);   // lower jaw, chin
+    } else {
+      H.quadraticCurveTo(10.8, -1.4, 10.2, -1.2); H.quadraticCurveTo(9.6, -1.0, 9.2, -1.2);
+    }
+    H.quadraticCurveTo(8, -0.2, 6.8, -1);                        // throat
+    H.quadraticCurveTo(5.4, -2, 5.6, -4.2); H.closePath();
+    // ears: rounded, dark at the back
+    var EA = new Path2D(); EA.ellipse(6.7, -5.55, 0.85, 0.72, -0.4, 0, 7);
+    if (!M) { ctx.fillStyle = dark(o.coat[0], 0.45); ctx.fill(EA); }
+    if (o.roar) {
+      ctx.fillStyle = '#5a1418'; ctx.beginPath(); ctx.moveTo(9.6, -1.9); ctx.lineTo(11.2, -2.2); ctx.lineTo(11.0, -0.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c05462'; ctx.beginPath(); ctx.moveTo(9.9, -1.2); ctx.quadraticCurveTo(10.6, -1.3, 10.9, -0.8); ctx.quadraticCurveTo(10.3, -0.7, 9.9, -1.2); ctx.fill();
+    }
+    coat(ctx, H, lite(o.coat[0], 0.05), o.coat[1], o.coat[2], 5.4, -6.2, 6.4, 6.4, 'rgba(255,240,210,0.14)', 3);
+    ctx.save(); ctx.clip(H);
+    ctx.fillStyle = o.belly;                                     // pale muzzle, chin and the patch under the eye
+    ellPath(ctx, 10.4, -2.4, 1.3, 0.85, 0.2); ctx.fill();
+    ellPath(ctx, 9.3, -3.6, 0.8, 0.3, 0.1); ctx.fill();
+    if (o.roar) { ellPath(ctx, 10.2, -0.5, 0.9, 0.5, 0.6); ctx.fill(); }
+    ctx.fillStyle = 'rgba(60,30,10,0.55)';                       // whisker-pad dots
+    for (var wd = 0; wd < 6; wd++) { ellPath(ctx, 10.1 + (wd % 3) * 0.35, -2.75 + Math.floor(wd / 3) * 0.32, 0.06, 0.06); ctx.fill(); }
+    if (o.pattern === 'rosette') spots([6, 9], [-5.6, -3.4], 0.16, 14, 41);
+    if (o.pattern === 'spot') spots([6, 9.4], [-5.6, -3.6], 0.12, 18, 43);
+    ctx.restore();
+    if (o.tears) strokeLine(ctx, [[9.5, -3.75], [9.4, -2.9], [9.9, -2.2]], SP, 0.26);    // the cheetah's black tear lines
+    // nose leather
+    ctx.fillStyle = o.nose; ctx.beginPath(); ctx.moveTo(10.9, -3.6); ctx.quadraticCurveTo(11.7, -3.5, 11.6, -2.9); ctx.lineTo(11.1, -2.8); ctx.closePath(); ctx.fill();
+    // teeth
+    if (o.roar) {
+      ctx.fillStyle = '#f8f4e8';
+      [[10.9, -2.15, 10.95, -1.4], [9.95, -1.95, 10.05, -1.5]].forEach(function (q) { ctx.beginPath(); ctx.moveTo(q[0] - 0.17, q[1]); ctx.lineTo(q[0] + 0.17, q[1]); ctx.lineTo(q[2], q[3]); ctx.closePath(); ctx.fill(); });
+      ctx.beginPath(); ctx.moveTo(10.5, -0.75); ctx.lineTo(10.82, -0.75); ctx.lineTo(10.7, -1.35); ctx.closePath(); ctx.fill();
+    } else strokeLine(ctx, [[11.1, -2.2], [10.4, -1.7], [9.6, -1.7]], '#3a2418', 0.12);
+    // near ear on top of the mane
+    if (M) { ctx.fillStyle = M.c[1]; ctx.fill(EA); }
+    var EI = new Path2D(); EI.ellipse(6.85, -5.45, 0.42, 0.3, -0.4, 0, 7); ctx.fillStyle = M ? M.c[2] : '#d8c4a4'; ctx.fill(EI);
+    // eye: round pupil, gold iris, dark rim, a little white fur below
+    ctx.save(); ctx.translate(9.3, -4.25); ctx.rotate(0.15);
+    ellPath(ctx, 0, 0, 0.62, 0.42); ctx.fillStyle = '#20140c'; ctx.fill();
+    ellPath(ctx, 0.04, 0, 0.5, 0.33); ctx.fillStyle = o.eye; ctx.fill();
+    ellPath(ctx, 0.1, 0, 0.2, 0.24); ctx.fillStyle = '#0c0806'; ctx.fill();
+    ellPath(ctx, -0.1, -0.1, 0.08, 0.06); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.restore();
+    strokeLine(ctx, [[8.5, -4.75], [9.3, -4.95], [10.1, -4.5]], 'rgba(40,20,10,0.75)', 0.16);     // brow
+    if (o.roar) strokeLine(ctx, [[10, -3.5], [10.6, -3.6], [11, -3.9]], 'rgba(60,30,10,0.5)', 0.12);   // snarl wrinkle on the nose
+    // whiskers
+    ctx.strokeStyle = 'rgba(255,250,240,0.7)'; ctx.lineWidth = 0.07;
+    [[-0.3, 1.6], [0.1, 1.9], [0.45, 1.6]].forEach(function (q) { ctx.beginPath(); ctx.moveTo(10.4, -2.5 + q[0] * 0.3); ctx.quadraticCurveTo(11.8, -2.4 + q[0], 12.6 + q[1] * 0.2, -2.1 + q[0] * 1.4); ctx.stroke(); });
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // ---- flying birds: real wing structure (coverts, a row of secondaries, primaries spread like fingers), a fanned
+  // tail, the head with its beak, and feathered legs with talons. Facing +x, body about x -5..5, head to x 9.
+  var BIRDS = {
+    BALD:   { body: ['#3a2414', '#4e321c', '#2a1a0e'], cov: '#4a2e18', sec: '#3a2414', pri: '#24160c', priTip: '#120a06',
+              head: '#f6f4ee', headSh: '#cfc8bc', tail: '#f4f2ec', beak: '#f0b828', cere: '#f0c040', eye: '#f2e070', foot: '#f0c030',
+              span: 11, fingers: 6, tailL: 4.6, tailN: 9, trousers: '#3a2414' },
+    GOLD:   { body: ['#4a2e16', '#5e3a1c', '#3a2210'], cov: '#6a4422', sec: '#4a2e16', pri: '#2a1a0c', priTip: '#140c06',
+              head: '#5a3618', nape: '#d8a040', tail: '#4a2e16', tailBand: '#7a5a3a', beak: '#3a3638', cere: '#f0c040', eye: '#8a4a12', foot: '#f0c030',
+              span: 11.5, fingers: 6, tailL: 4.8, tailN: 9, trousers: '#8a6030' },
+    BLACK:  { body: ['#1c1a1c', '#2a2628', '#121012'], cov: '#2c282a', sec: '#1e1a1c', pri: '#141214', priTip: '#080608',
+              head: '#262224', tail: '#1c1a1c', beak: '#f0c030', cere: '#f0c030', eye: '#e0a020', foot: '#f0c030',
+              span: 11, fingers: 6, tailL: 4.6, tailN: 9, trousers: '#2a2628', tongue: '#d02030' },
+    STEPPE: { body: ['#6a4620', '#8a5e2c', '#5a3a1a'], cov: '#a87a3e', sec: '#6a4620', pri: '#2e1e10', priTip: '#160e06',
+              head: '#9a6c34', nape: '#e0b060', tail: '#6a4620', tailBand: '#4a3018', beak: '#3a3436', cere: '#f0c040', eye: '#7a4410', foot: '#f0c030',
+              span: 11, fingers: 6, tailL: 4.4, tailN: 9, trousers: '#a07a40' },
+    CONDOR: { body: ['#16161a', '#222228', '#0e0e12'], cov: '#26262c', covBand: '#f2f0ea', sec: '#f6f4f0', secBase: '#ffffff', secTip: '#dcd8d0', pri: '#18181c', priTip: '#0a0a0c',
+              head: '#5a3a3a', bare: true, ruff: '#f4f2ee', tail: '#18181c', beak: '#d8ccb0', cere: '#5a3a3a', eye: '#8a2a1a',
+              span: 14, fingers: 7, fingerGap: 1.3, tailL: 3.6, tailN: 7, tucked: true, soar: true },
+    MACAW:  { body: ['#c01818', '#e02420', '#a81414'], cov: '#e02420', band: '#f0c820', bandG: '#5ab040', sec: '#2a5ad0', pri: '#1a3aa8', priTip: '#142a80',
+              head: '#e02420', face: '#f6f2ec', tail: '#d01c1c', tailBlue: '#2a5ad0', beak: '#ece4d0', lower: '#1a1616', eye: '#f0e060',
+              span: 9.5, fingers: 5, pointed: true, tailL: 10, tailN: 4, tucked: true, macaw: true }
+  };
+  // one wing in its own frame: x along the wing, the trailing edge toward -y
+  function wingDraw(ctx, o, L, shade, seed) {
+    var r = rnd(seed), dk = shade ? function (c) { return dark(c, 0.28); } : function (c) { return c; };
+    var chord = o.macaw ? 3.3 : 5, i;
+    // primaries: from the wrist, fanned toward the tip; eagles and condors spread them like fingers
+    var nP = o.fingers, wx = L * 0.5;
+    for (i = nP - 1; i >= 0; i--) {
+      var t = i / (nP - 1), a = -0.08 - t * (o.pointed ? 0.5 : 0.85), len = L * (o.pointed ? 0.62 - t * 0.2 : 0.56 - t * 0.14);
+      var gap = o.fingerGap || 1;
+      ctx.save(); ctx.translate(wx - t * 0.5, -0.3 - t * 1.4); ctx.rotate(a * gap);
+      var F = new Path2D(), fw = o.pointed ? 0.62 : 0.9;
+      F.moveTo(0, fw * 0.5); F.quadraticCurveTo(len * 0.6, fw * 0.6, len, o.pointed ? -fw * 0.3 : 0.05);
+      F.quadraticCurveTo(len * 0.62, -fw * 0.8, 0, -fw * 0.55); F.closePath();
+      var g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, dk(o.pri)); g.addColorStop(0.75, dk(o.pri)); g.addColorStop(1, dk(o.priTip));
+      ctx.fillStyle = g; ctx.fill(F);
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.08; ctx.stroke(F);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.06; ctx.beginPath(); ctx.moveTo(0.3, 0); ctx.lineTo(len * 0.9, 0.02); ctx.stroke();   // shaft
+      ctx.restore();
+    }
+    // secondaries: a row of broad, round-tipped feathers along the trailing edge
+    var nS = o.macaw ? 8 : 11;
+    for (i = nS - 1; i >= 0; i--) {
+      var sx = 0.1 + i * (wx - 0.4) / nS, sl = chord * (0.92 + r() * 0.1) * (1 - i / nS * 0.12);
+      var S2 = new Path2D(); S2.moveTo(sx - 0.15, -0.6); S2.lineTo(sx + 0.85, -0.6);
+      S2.lineTo(sx + 0.55, -sl + 0.4); S2.quadraticCurveTo(sx + 0.15, -sl - 0.2, sx - 0.35, -sl + 0.35); S2.closePath();
+      var g2 = ctx.createLinearGradient(0, -0.6, 0, -sl);
+      g2.addColorStop(0, dk(o.secBase || o.sec)); g2.addColorStop(0.35, dk(o.sec)); g2.addColorStop(1, dk(o.secTip || o.sec));
+      ctx.fillStyle = g2; ctx.fill(S2); ctx.strokeStyle = o.covBand ? 'rgba(90,90,100,0.4)' : 'rgba(0,0,0,0.4)'; ctx.lineWidth = 0.07; ctx.stroke(S2);
+    }
+    // coverts: the smooth front of the wing, scalloped rows over the base of the flight feathers
+    var C = new Path2D(); C.moveTo(-0.2, 0.7); C.quadraticCurveTo(wx * 0.5, 1.1, wx, 0.5);
+    C.quadraticCurveTo(wx + 1, 0.2, wx + 0.9, -0.7); C.quadraticCurveTo(wx * 0.95, -2.1, wx * 0.7, -2.5); C.quadraticCurveTo(wx * 0.3, -2.9, -0.2, -2.4); C.closePath();
+    coat(ctx, C, dk(lite(o.cov, 0.12)), dk(o.cov), dk(dark(o.cov, 0.15)), -0.2, -3, wx + 1, 4, null, 0);
+    ctx.save(); ctx.clip(C);
+    if (o.covBand) {                                         // condor: the white greater coverts
+      ctx.fillStyle = dk(o.covBand); ctx.beginPath(); ctx.moveTo(-0.2, -1.2); ctx.quadraticCurveTo(wx * 0.5, -1.0, wx + 1, -0.9); ctx.lineTo(wx + 1, -3); ctx.lineTo(-0.2, -3); ctx.fill();
+    }
+    if (o.band) {                                            // macaw: yellow median coverts, green-tipped
+      ctx.fillStyle = dk(o.band); ctx.beginPath(); ctx.moveTo(-0.2, -0.8); ctx.lineTo(wx + 1, -0.4); ctx.lineTo(wx + 1, -3); ctx.lineTo(-0.2, -3); ctx.fill();
+      ctx.fillStyle = dk(o.bandG);                         // green only on the tips of the greater coverts
+      for (var gq = 0; gq < 10; gq++) { ctx.beginPath(); ctx.ellipse(0.2 + gq * wx / 9, -2.35 + gq * 0.04, 0.42, 0.32, 0, 0, Math.PI); ctx.fill(); }
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.07;
+    for (var row = 0; row < 3; row++) for (i = 0; i < 9; i++) {
+      var cx = 0.2 + i * wx / 9 + row * 0.3, cy = -0.5 - row * 0.75;
+      ctx.beginPath(); ctx.arc(cx, cy, 0.42, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 0.18;     // light along the leading edge
+    ctx.beginPath(); ctx.moveTo(0, 0.55); ctx.quadraticCurveTo(wx * 0.5, 0.95, wx, 0.4); ctx.stroke();
+  }
+  function birdDraw(ctx, x, y, d, ph, o, k, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * (k || 1), k || 1); if (rot) ctx.rotate(rot); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var e = (Math.sin(ph) + 1) / 2, L = o.span;
+    if (o.soar) e = 0.25 + Math.sin(ph * 0.4) * 0.08;          // the condor soars: barely a wingbeat
+    function nearWing() {                                     // near wing, over the body: the big sweep of the downstroke
+      ctx.save(); ctx.translate(1.3, -1.5); ctx.rotate(o.soar ? -2.45 + e * 0.4 : -1.65 - e * 1.25);
+      wingDraw(ctx, o, L, false, 7); ctx.restore();
+    }
+    // far wing, behind the body: higher and shorter (it points away from us)
+    ctx.save(); ctx.translate(1.6, -1.7); ctx.rotate(o.soar ? -2.2 + e * 0.3 : -1.85 - e * 0.9); ctx.scale(0.88, 0.88);
+    wingDraw(ctx, o, L * 0.92, true, 3); ctx.restore();
+    // tail: a fan of feathers (two long central streamers on the macaw)
+    var tN = o.tailN, i;
+    for (i = 0; i < tN; i++) {
+      var tt = tN === 1 ? 0.5 : i / (tN - 1), ta = Math.PI + (tt - 0.5) * (o.macaw ? 0.28 : 0.55), tl = o.tailL * (o.macaw ? (0.75 + (1 - Math.abs(tt - 0.5) * 2) * 0.35) : 1 - Math.abs(tt - 0.5) * 0.12);
+      ctx.save(); ctx.translate(-4.6, 0.1); ctx.rotate(ta);
+      var TF = new Path2D(), tw2 = o.macaw ? 0.55 : 0.8;
+      TF.moveTo(0, -tw2 * 0.5); TF.quadraticCurveTo(tl * 0.7, -tw2 * 0.7, tl, o.macaw ? 0 : -0.1); TF.quadraticCurveTo(tl * 0.7, tw2 * 0.7, 0, tw2 * 0.5); TF.closePath();
+      var tc = o.macaw && (i === 0 || i === tN - 1) ? o.tailBlue : o.tail;
+      var tg = ctx.createLinearGradient(0, 0, tl, 0); tg.addColorStop(0, dark(tc, 0.1)); tg.addColorStop(0.7, tc); tg.addColorStop(1, o.tailBand || (o.macaw ? o.tailBlue : tc));
+      ctx.fillStyle = tg; ctx.fill(TF); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.07; ctx.stroke(TF);
+      ctx.restore();
+    }
+    // legs: talons thrust forward to strike, or tucked
+    if (!o.tucked) {
+      var reach = 0.5 + (1 - e) * 0.5;
+      ctx.save(); ctx.translate(1.2, 1.4);
+      var LT = new Path2D(); LT.moveTo(-1, -0.6); LT.quadraticCurveTo(1.6 * reach, 0.2, 2.2 * reach, 2.2 * reach);
+      LT.lineTo(1.4 * reach, 2.4 * reach); LT.quadraticCurveTo(0.2, 1.4, -1.4, 0.6); LT.closePath();
+      coat(ctx, LT, lite(o.trousers, 0.1), o.trousers, dark(o.trousers, 0.2), -1.5, -0.6, 4, 3.2, null, 0);     // feathered trousers
+      var fx = 2.0 * reach + 0.2, fy = 2.4 * reach + 0.5;
+      ctx.strokeStyle = dark(o.foot, 0.25); ctx.lineWidth = 0.62;                     // scaly yellow tarsus
+      ctx.beginPath(); ctx.moveTo(1.7 * reach, 2.1 * reach); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.strokeStyle = o.foot; ctx.lineWidth = 0.46; ctx.stroke();
+      // three toes forward and the hind toe, each ending in a black hooked talon, opening to grab
+      var open = 0.4 + (1 - e) * 0.6;
+      [[0.95, -0.35 * open], [1.1, 0.15], [0.85, 0.55 * open], [-0.55, 0.35]].forEach(function (q, n) {
+        var tx = fx + q[0], ty = fy + q[1];
+        ctx.strokeStyle = o.foot; ctx.lineWidth = n === 3 ? 0.36 : 0.32;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + q[0] * 0.6, fy + q[1] * 0.3 - 0.15, tx, ty); ctx.stroke();
+        var dir = n === 3 ? -1 : 1, T = new Path2D();
+        T.moveTo(tx - 0.05 * dir, ty - 0.18); T.quadraticCurveTo(tx + 0.5 * dir, ty - 0.1, tx + 0.45 * dir, ty + 0.5);
+        T.quadraticCurveTo(tx + 0.25 * dir, ty + 0.1, tx - 0.05 * dir, ty + 0.16); T.closePath();
+        ctx.fillStyle = '#141010'; ctx.fill(T);
+      });
+      ctx.restore();
+    }
+    // body: a streamlined teardrop, the breast forward and full
+    var B = new Path2D(); B.moveTo(-5, -0.6);
+    B.quadraticCurveTo(-2, -2.2, 2.4, -2.1); B.quadraticCurveTo(4.6, -2, 5.4, -1.2);
+    B.quadraticCurveTo(5.6, 1.2, 3.4, 2); B.quadraticCurveTo(0, 2.6, -3, 1.4); B.quadraticCurveTo(-4.6, 0.8, -5, -0.6); B.closePath();
+    coat(ctx, B, o.body[1], o.body[0], o.body[2], -5, -2.3, 10.8, 4.8, null, 0);
+    ctx.save(); ctx.clip(B); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.08;          // breast feathering
+    for (var fr = 0; fr < 5; fr++) for (i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(-3 + i * 1.2 + (fr % 2) * 0.6, -1.2 + fr * 0.8, 0.5, 0.3, Math.PI - 0.3); ctx.stroke(); }
+    sheen(ctx, [[2.6, -0.6, 2.6]], 'rgba(255,255,255,A)', 0.12);
+    ctx.restore();
+    // head and neck
+    var hx = 6.2, hy = -1.6;
+    if (o.bare) {                                            // condor: white ruff, bare wrinkled head with a comb
+      var RF = new Path2D(); RF.ellipse(4.8, -1, 1.5, 1.9, 0.3, 0, 7);
+      coat(ctx, RF, '#ffffff', o.ruff, '#cfcac0', 3.3, -3, 3, 4, 'rgba(180,175,165,0.6)', 5);
+      ctx.strokeStyle = '#3a2a2a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(5.4, -1.4); ctx.quadraticCurveTo(6, -2, 6.6, -2); ctx.stroke();
+      var HB = new Path2D(); HB.ellipse(hx + 0.6, hy - 0.4, 1.55, 1.2, -0.1, 0, 7);
+      coat(ctx, HB, '#7a4a48', o.head, '#3a2626', hx - 0.8, hy - 1.5, 2.8, 2.2, 'rgba(0,0,0,0.25)', 9);
+      ctx.fillStyle = '#4a2a2a'; ctx.beginPath(); ctx.moveTo(hx - 0.2, hy - 1.3); ctx.quadraticCurveTo(hx + 0.6, hy - 2.4, hx + 1.6, hy - 1.4); ctx.quadraticCurveTo(hx + 0.8, hy - 1.1, hx - 0.2, hy - 1.3); ctx.fill();   // comb
+      ctx.fillStyle = o.beak; ctx.beginPath(); ctx.moveTo(hx + 1.6, hy - 0.8); ctx.quadraticCurveTo(hx + 2.8, hy - 0.9, hx + 3, hy + 0.2);
+      ctx.quadraticCurveTo(hx + 2.6, hy - 0.1, hx + 1.6, hy + 0.1); ctx.closePath(); ctx.fill();
+      ellPath(ctx, hx + 0.9, hy - 0.6, 0.2, 0.18); ctx.fillStyle = o.eye; ctx.fill();
+      nearWing(); ctx.restore(); return;
+    }
+    var HP = new Path2D(); HP.moveTo(4.2, -2.2);
+    HP.quadraticCurveTo(hx - 0.6, hy - 2.2, hx + 1.2, hy - 1.2);  // crown
+    HP.quadraticCurveTo(hx + 1.7, hy - 0.6, hx + 1.6, hy + 0.3);
+    HP.quadraticCurveTo(hx + 0.6, hy + 1.4, hx - 1, hy + 1.6);
+    HP.quadraticCurveTo(4.8, 0.6, 4.2, -2.2); HP.closePath();
+    coat(ctx, HP, lite(o.head, 0.08), o.head, o.headSh || dark(o.head, 0.2), 4, hy - 2.4, 4.2, 4, 'rgba(0,0,0,0.12)', 13);
+    if (o.nape) {                                              // golden hackles on the nape
+      ctx.save(); ctx.clip(HP); var ng = ctx.createLinearGradient(hx - 1.4, hy - 1.6, hx + 0.6, hy - 0.4);
+      ng.addColorStop(0, o.nape); ng.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = ng; ctx.fillRect(4, hy - 3, 4, 3.2); ctx.restore();
+    }
+    if (o.face) { ctx.save(); ctx.clip(HP); ellPath(ctx, hx + 0.6, hy - 0.3, 1.1, 0.85, 0.2); ctx.fillStyle = o.face; ctx.fill();
+      ctx.strokeStyle = 'rgba(200,60,60,0.5)'; ctx.lineWidth = 0.06; for (i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(hx + 0.1, hy - 0.4 + i * 0.3); ctx.lineTo(hx + 1.2, hy - 0.3 + i * 0.3); ctx.stroke(); } ctx.restore(); }
+    // beak
+    if (o.macaw) {                                             // a deep curved upper bill over a black lower one
+      ctx.fillStyle = o.lower; ctx.beginPath(); ctx.moveTo(hx + 1.2, hy + 0.4); ctx.quadraticCurveTo(hx + 2.2, hy + 0.6, hx + 2.3, hy + 1.3); ctx.quadraticCurveTo(hx + 1.6, hy + 1.6, hx + 1, hy + 1.1); ctx.fill();
+      var UB = new Path2D(); UB.moveTo(hx + 1.1, hy - 1); UB.bezierCurveTo(hx + 2.6, hy - 1.3, hx + 3.4, hy + 0.2, hx + 2.6, hy + 1.6);
+      UB.quadraticCurveTo(hx + 2.4, hy + 0.6, hx + 1.2, hy + 0.5); UB.closePath();
+      coat(ctx, UB, '#fbf6ea', o.beak, '#b8ae98', hx + 1, hy - 1.3, 2.5, 3, null, 0);
+    } else {                                                   // raptor: yellow cere, deep hooked bill
+      var RB = new Path2D(); RB.moveTo(hx + 1.0, hy - 0.8);
+      RB.quadraticCurveTo(hx + 2.4, hy - 1.1, hx + 3.0, hy - 0.2); RB.quadraticCurveTo(hx + 3.3, hy + 0.5, hx + 2.8, hy + 1.0);
+      RB.quadraticCurveTo(hx + 2.8, hy + 0.4, hx + 2.3, hy + 0.3); RB.lineTo(hx + 1.1, hy + 0.5); RB.closePath();
+      coat(ctx, RB, lite(o.beak, 0.25), o.beak, dark(o.beak, 0.2), hx + 1, hy - 1.1, 2.4, 2.2, null, 0);
+      ctx.fillStyle = o.cere; ctx.beginPath(); ctx.moveTo(hx + 0.9, hy - 0.8); ctx.quadraticCurveTo(hx + 1.5, hy - 1.05, hx + 1.8, hy - 0.85); ctx.lineTo(hx + 1.7, hy - 0.1); ctx.lineTo(hx + 1, hy + 0.1); ctx.closePath(); ctx.fill();
+      ellPath(ctx, hx + 1.55, hy - 0.5, 0.14, 0.09); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fill();     // nostril
+      ctx.fillStyle = dark(o.beak, 0.15); ctx.beginPath(); ctx.moveTo(hx + 1.1, hy + 0.5); ctx.lineTo(hx + 2.4, hy + 0.35); ctx.quadraticCurveTo(hx + 2.2, hy + 0.9, hx + 1.2, hy + 0.9); ctx.closePath(); ctx.fill();   // lower mandible
+      if (o.tongue) { ctx.fillStyle = o.tongue; ellPath(ctx, hx + 1.7, hy + 0.55, 0.45, 0.12, -0.1); ctx.fill(); }
+      strokeLine(ctx, [[hx + 1, hy + 0.45], [hx + 1.6, hy + 0.5], [hx + 2.3, hy + 0.32]], 'rgba(0,0,0,0.6)', 0.07);
+    }
+    // eye under a heavy brow (the raptor's scowl)
+    ctx.save(); ctx.translate(hx + 0.55, hy - 0.6);
+    ellPath(ctx, 0, 0, 0.42, 0.36); ctx.fillStyle = '#141010'; ctx.fill();
+    ellPath(ctx, 0, 0.02, 0.33, 0.29); ctx.fillStyle = o.eye; ctx.fill();
+    ellPath(ctx, 0.06, 0.02, 0.15, 0.15); ctx.fillStyle = '#0a0606'; ctx.fill();
+    ellPath(ctx, -0.08, -0.08, 0.07, 0.06); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.restore();
+    if (!o.macaw) { ctx.fillStyle = dark(o.headSh || o.head, 0.15); ctx.beginPath(); ctx.moveTo(hx - 0.1, hy - 1.15); ctx.quadraticCurveTo(hx + 0.7, hy - 1.35, hx + 1.3, hy - 0.85); ctx.quadraticCurveTo(hx + 0.6, hy - 0.95, hx - 0.1, hy - 0.85); ctx.fill(); }
+    nearWing();
+    ctx.restore();
+  }
+
+  // ---- a running rooster: full breast, hackles over the shoulders, saddle feathers, arching sickle tail, a jagged comb,
+  // wattles, a white or red earlobe, scaled legs with spurs. Facing +x, body about x -5..4, head to x 7.
+  var COCKS = {
+    GAULOISE: { body: '#1a1412', breast: '#141010', hackle: ['#f0a830', '#d07818', '#a85410'], wing: '#8a3414', wingBar: '#1e3a3a',
+                saddle: ['#f0a030', '#c86818'], tail: '#0e1a16', sheen: 'rgba(60,200,150,A)', comb: '#d81828', lobe: '#f4f2ec', leg: '#9aa0a8' },
+    BARCELOS: { body: '#141214', breast: '#0e0c0e', hackle: ['#3a3a40', '#1e1e22', '#121214'], wing: '#1a1a1e', wingBar: '#22303a',
+                saddle: ['#2e2e34', '#18181c'], tail: '#0c0c10', sheen: 'rgba(80,190,170,A)', comb: '#d81828', lobe: '#d81828', leg: '#3a3a3e' }
+  };
+  function roosterDraw(ctx, x, y, d, ph, o, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * (k || 1), k || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var st = Math.sin(ph), i;
+    // legs, mid-stride: thigh feathers, scaled shank, spur, three forward toes
+    function leg(a, far) {
+      var hx = -0.4 + (far ? -0.6 : 0), hy = 2.4, kx = hx + Math.sin(a) * 1.6, ky = hy + 1.5, fx = kx - Math.sin(a) * 0.4 + Math.sin(a) * 1.2, fy = ky + 2.3;
+      var c = far ? dark(o.leg, 0.3) : o.leg;
+      ctx.strokeStyle = dark(c, 0.3); ctx.lineWidth = 0.62; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.strokeStyle = c; ctx.lineWidth = 0.46; ctx.stroke();
+      ctx.strokeStyle = dark(c, 0.35); ctx.lineWidth = 0.05;
+      for (var q = 0; q < 4; q++) { var t = 0.2 + q * 0.2; ctx.beginPath(); ctx.moveTo(kx + (fx - kx) * t - 0.2, ky + (fy - ky) * t); ctx.lineTo(kx + (fx - kx) * t + 0.2, ky + (fy - ky) * t + 0.05); ctx.stroke(); }
+      ctx.strokeStyle = c; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(kx + (fx - kx) * 0.7, ky + (fy - ky) * 0.7); ctx.lineTo(kx + (fx - kx) * 0.7 - 0.5, ky + (fy - ky) * 0.7 + 0.1); ctx.stroke();   // spur
+      var lift = Math.max(0, Math.sin(a * 2)) * 0.4;
+      [[1.1, 0.1 - lift], [0.9, 0.45 - lift], [-0.6, 0.2]].forEach(function (q2) { ctx.lineWidth = 0.26; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + q2[0], fy + q2[1]); ctx.stroke(); });
+      var TH = new Path2D(); TH.moveTo(hx - 0.9, hy - 0.4); TH.quadraticCurveTo(kx + 0.5, ky - 0.6, kx + 0.15, ky + 0.2); TH.quadraticCurveTo(kx - 0.5, ky, hx - 1, hy + 0.6); TH.closePath();
+      ctx.fillStyle = far ? dark(o.body, 0.3) : o.breast; ctx.fill(TH);          // feathered thigh down to the hock
+    }
+    leg(-st * 0.6, true);
+    // tail: broad black sickles arching up and back with a green sheen, smaller coverts under them
+    var tw = Math.sin(ph * 0.5) * 0.3;
+    function sickle(ax, ay, cx, cy, ex, ey, w, col) {
+      var T = new Path2D(); T.moveTo(ax, ay - w * 0.5); T.quadraticCurveTo(cx, cy - w, ex, ey); T.quadraticCurveTo(cx + 0.4, cy + w * 0.4, ax, ay + w * 0.5); T.closePath();
+      var g = ctx.createLinearGradient(ax, ay, ex, ey); g.addColorStop(0, col); g.addColorStop(0.5, lite(col, 0.08)); g.addColorStop(1, col);
+      ctx.fillStyle = g; ctx.fill(T);
+      ctx.save(); ctx.clip(T); sheen(ctx, [[(ax + ex) / 2, (ay + ey) / 2 - 0.4, 2.2]], o.sheen, 0.5); ctx.restore();
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.06; ctx.stroke(T);
+    }
+    sickle(-4, -0.4, -6.4, -3.2 + tw, -8.4, 1.4 + tw, 1.1, dark(o.tail, 0.2));
+    sickle(-4, -0.8, -6.8, -6 + tw, -9.4, -1.6 + tw, 1.3, o.tail);
+    sickle(-4.2, -1, -6.4, -8 + tw, -9, -4.4 + tw, 1.3, o.tail);
+    sickle(-3.8, -1.2, -5.2, -8.6 + tw, -7.4, -6.6 + tw, 1.1, lite(o.tail, 0.04));
+    sickle(-3.6, 0.2, -6, -0.6, -7.4, 1.8, 0.9, o.tail);
+    // body: a deep breast, short back, the saddle sloping into the tail
+    var B = new Path2D(); B.moveTo(-4.4, -1.6);
+    B.quadraticCurveTo(-2, -2.6, 1, -2.2); B.quadraticCurveTo(3.6, -2, 4.2, 0.2);
+    B.quadraticCurveTo(4.2, 2.6, 1.6, 3.2); B.quadraticCurveTo(-1.6, 3.4, -3.6, 1.8); B.quadraticCurveTo(-4.8, 0.4, -4.4, -1.6); B.closePath();
+    coat(ctx, B, lite(o.body, 0.06), o.body, o.breast, -5, -2.7, 9.4, 6.2, null, 0);
+    ctx.save(); ctx.clip(B); sheen(ctx, [[1.6, 0.6, 2.6]], o.sheen, 0.22); ctx.restore();
+    // wing: folded on the flank, mahogany coverts with a dark bar, flight feathers below
+    var W = new Path2D(); W.moveTo(-2.8, -0.8); W.quadraticCurveTo(0.6, -1.8, 2.8, -0.4); W.quadraticCurveTo(2.2, 1.8, -0.4, 1.8);
+    W.quadraticCurveTo(-2.4, 1.6, -3.6, 0.8); W.closePath();
+    coat(ctx, W, lite(o.wing, 0.1), o.wing, dark(o.wing, 0.3), -3.6, -1.8, 6.4, 3.6, 'rgba(0,0,0,0.25)', 21);
+    ctx.save(); ctx.clip(W);
+    ctx.fillStyle = o.wingBar; ctx.beginPath(); ctx.moveTo(-3.6, 0.5); ctx.quadraticCurveTo(0, 0.2, 3, 0.4); ctx.lineTo(3, 0.9); ctx.quadraticCurveTo(0, 0.7, -3.6, 1); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 0.06;
+    for (i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-2.6 + i * 0.9, 1); ctx.quadraticCurveTo(-2.9 + i * 0.9, 1.5, -3.2 + i * 0.9, 1.9); ctx.stroke(); }
+    ctx.restore();
+    // saddle hackles: long pointed feathers draping from the back over the tail base
+    var r7 = rnd(71);
+    for (i = 0; i < 18; i++) {
+      var sx = -0.8 - i * 0.24 + (r7() - 0.5) * 0.2, sy = -2.1 + i * 0.07, sl = 2 + r7() * 0.8;
+      var sg = ctx.createLinearGradient(sx, sy, sx - 1, sy + sl); sg.addColorStop(0, o.saddle[1]); sg.addColorStop(1, o.saddle[0]);
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(sx + 0.22, sy - 0.1); ctx.quadraticCurveTo(sx - 0.5, sy + sl * 0.4, sx - 1.1, sy + sl); ctx.quadraticCurveTo(sx - 0.2, sy + sl * 0.45, sx + 0.22, sy + 0.18); ctx.fill();
+    }
+    // neck hackles: a cape of long pointed golden feathers flowing down over the shoulders
+    var N = new Path2D(); N.moveTo(3, -6.4); N.quadraticCurveTo(1.6, -4.4, 0.4, -2.2); N.lineTo(3.6, -0.6);
+    N.quadraticCurveTo(5, -3, 5.2, -5.6); N.closePath();
+    coat(ctx, N, o.hackle[1], o.hackle[1], o.hackle[2], 0.4, -6.4, 4.8, 5.8, null, 0);
+    var r8 = rnd(83);
+    for (i = 0; i < 26; i++) {                               // the cape of fine pointed hackles, light at the tips
+      var tq = i / 25, hx = 2.4 + tq * 2.6 + (r8() - 0.5) * 0.3, hy = -6.3 + Math.abs(tq - 0.45) * 0.8, len = 3.6 + r8() * 0.8 - Math.abs(tq - 0.5) * 1.2;
+      var ex = hx - 1.6 - (1 - tq) * 0.8, ey = hy + len;
+      var hg = ctx.createLinearGradient(hx, hy, ex, ey); hg.addColorStop(0, o.hackle[1]); hg.addColorStop(0.6, o.hackle[i % 2 ? 0 : 1]); hg.addColorStop(1, lite(o.hackle[0], 0.15));
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.moveTo(hx + 0.25, hy); ctx.quadraticCurveTo(hx - 0.3, hy + len * 0.55, ex, ey);
+      ctx.quadraticCurveTo(hx + 0.1, hy + len * 0.5, hx + 0.6, hy + 0.15); ctx.fill();
+    }
+    // head: small, alert, the beak slightly open in a crow
+    var hx0 = 4.2, hy0 = -6;
+    var H = new Path2D(); H.ellipse(hx0, hy0, 1.35, 1.15, 0.15, 0, 7);
+    coat(ctx, H, lite(o.hackle[0], 0.1), o.hackle[0], o.hackle[1], hx0 - 1.4, hy0 - 1.2, 2.8, 2.4, null, 0);
+    // comb: a single serrated blade of five points
+    var C = new Path2D(); C.moveTo(hx0 - 1.2, hy0 - 0.7);
+    var pts = [[hx0 - 1.45, hy0 - 1.8], [hx0 - 0.75, hy0 - 2.5], [hx0 - 0.05, hy0 - 2.75], [hx0 + 0.65, hy0 - 2.55], [hx0 + 1.25, hy0 - 1.95]];
+    pts.forEach(function (q, n) {                             // rounded points with notches between them
+      var nx = n < pts.length - 1 ? (q[0] + pts[n + 1][0]) / 2 : hx0 + 1.5, ny = n < pts.length - 1 ? (q[1] + pts[n + 1][1]) / 2 + 0.75 : hy0 - 1.1;
+      C.quadraticCurveTo(q[0] - 0.35, q[1] - 0.15, q[0], q[1]); C.quadraticCurveTo(q[0] + 0.3, q[1] + 0.05, nx, ny);
+    });
+    C.quadraticCurveTo(hx0 + 1.6, hy0 - 0.7, hx0 + 1.2, hy0 - 0.8); C.quadraticCurveTo(hx0, hy0 - 1.1, hx0 - 1.2, hy0 - 0.7); C.closePath();
+    coat(ctx, C, lite(o.comb, 0.2), o.comb, dark(o.comb, 0.25), hx0 - 1.4, hy0 - 2.8, 3, 2.2, null, 0);
+    // beak, open
+    ctx.fillStyle = '#e0b048';
+    ctx.beginPath(); ctx.moveTo(hx0 + 1.1, hy0 - 0.4); ctx.quadraticCurveTo(hx0 + 2.1, hy0 - 0.3, hx0 + 2.3, hy0 + 0.05); ctx.lineTo(hx0 + 1.2, hy0 + 0.1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c89838';
+    ctx.beginPath(); ctx.moveTo(hx0 + 1.2, hy0 + 0.25); ctx.lineTo(hx0 + 2, hy0 + 0.55); ctx.lineTo(hx0 + 1.1, hy0 + 0.55); ctx.closePath(); ctx.fill();
+    // wattles and earlobe
+    var WT = new Path2D(); WT.ellipse(hx0 + 0.9, hy0 + 1.3, 0.5, 0.85, -0.1, 0, 7);
+    coat(ctx, WT, lite(o.comb, 0.15), o.comb, dark(o.comb, 0.3), hx0 + 0.3, hy0 + 0.4, 1.2, 1.8, null, 0);
+    ellPath(ctx, hx0 - 0.25, hy0 + 0.35, 0.36, 0.3); ctx.fillStyle = o.lobe; ctx.fill();
+    ctx.fillStyle = 'rgba(200,40,40,0.75)'; ellPath(ctx, hx0 + 0.5, hy0 - 0.15, 0.55, 0.42); ctx.fill();       // bare red face round the eye
+    ellPath(ctx, hx0 + 0.55, hy0 - 0.2, 0.22, 0.2); ctx.fillStyle = '#e08a20'; ctx.fill();
+    ellPath(ctx, hx0 + 0.58, hy0 - 0.2, 0.1, 0.1); ctx.fillStyle = '#100808'; ctx.fill();
+    leg(st * 0.6, false);
+    ctx.restore();
+  }
+
+  // gallop angles for one leg at phase p: [upper, lower]. front legs fold the lower leg back, hind legs forward.
+  function gaitA(p, front, swing, fold) {
+    var sw = Math.sin(p), f = Math.max(0, Math.cos(p));
+    return front ? [0.12 + sw * swing, 0.12 + sw * swing - f * fold] : [-0.08 - sw * swing, -0.08 - sw * swing + f * fold];
+  }
+  // soft light on muscle masses: [[x, y, r], ...] inside the current clip
+  function sheen(ctx, spots, col, a) {
+    spots.forEach(function (q) {
+      var rg = ctx.createRadialGradient(q[0] - q[2] * 0.25, q[1] - q[2] * 0.25, q[2] * 0.05, q[0], q[1], q[2]);
+      rg.addColorStop(0, col.replace('A', a)); rg.addColorStop(1, col.replace('A', 0));
+      ctx.fillStyle = rg; ctx.fillRect(q[0] - q[2], q[1] - q[2], q[2] * 2, q[2] * 2);
+    });
+  }
+  function belly(ctx, x0, x1, y0, y1, a) {           // shadow toward the underside
+    var g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + a + ')');
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  function strokeLine(ctx, pts, col, w) {            // a quadratic curve through 3 points (muscle and fur lines)
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    ctx.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]); ctx.stroke();
+  }
+
   // glazed-ceramic gloss over what is already drawn (the shot's own stamp canvas): a soft highlight up-left, shade low-right
   function glaze(ctx, x, y, r, sy) {
     ctx.save(); ctx.globalCompositeOperation = 'source-atop';
@@ -1735,34 +2439,7 @@
     ctx.restore();
   }
 
-  // ------------------------------------------------------------ ATLAS LION ROAR: a charging Barbary lion in gold, ochre and obsidian tiles
-  function atlasDraw(ctx, x, y, d, ph) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.25, 1.25); ctx.lineCap = 'round';
-    var g = Math.sin(ph) * 1.6, i;
-    limb(ctx, [[-5, 0.6], [-5.8 + g * 0.4, 3.4], [-6 + g, 5.9]], 2.3, 1.3, ZG.ochre, '#5a3210');   // far legs
-    limb(ctx, [[3.2, 0.6], [3.8 - g * 0.4, 3.4], [4 - g, 5.9]], 2.1, 1.3, ZG.ochre, '#5a3210');
-    ctx.strokeStyle = dark(ZG.ochre, 0.3); ctx.lineWidth = 1.1;  // tail with a dark tuft
-    ctx.beginPath(); ctx.moveTo(-7, -0.5); ctx.quadraticCurveTo(-10, -3, -11.5, -1 + g * 0.4); ctx.stroke();
-    ctx.strokeStyle = ZG.gold; ctx.lineWidth = 0.7; ctx.stroke();
-    ellPath(ctx, -11.8, -0.9 + g * 0.4, 1.3, 1); tilePath(ctx, '#4a2a10', [ZG.obsidian], 0.8, -13.2, -2, 3, 2.4, 2, 'fur');
-    ellPath(ctx, -1, 0.5, 7, 3.4); tilePath(ctx, ZG.gold, [ZG.ochre, '#f0c040'], 1.6, -8, -3, 15, 8, 3, 'fur');   // body
-    limb(ctx, [[-3.5, 1], [-4 - g * 0.4, 3.6], [-4.5 - g, 5.9]], 2.4, 1.4, ZG.gold, '#6a3a12');   // near legs
-    limb(ctx, [[4.6, 1], [5.2 + g * 0.4, 3.6], [6 + g, 5.9]], 2.2, 1.4, ZG.gold, '#6a3a12');
-    ctx.beginPath();                                       // the shaggy mane, a ragged ring of locks
-    for (i = 0; i <= 20; i++) { var a = i / 20 * Math.PI * 2, r = i % 2 ? 4.4 : 5.8; ctx.lineTo(5 + Math.cos(a) * r * 0.95, -1.2 + Math.sin(a) * r); }
-    ctx.closePath(); tilePath(ctx, ZG.amber, [ZG.obsidian, ZG.ochre], 1.2, -1, -7.2, 12, 12, 7, 'fur');
-    ellPath(ctx, 7.6, -1, 2.7, 2.5); tilePath(ctx, ZG.gold, ['#d09020'], 1.2, 4.9, -3.5, 5.4, 5, 5, 'smooth');   // face
-    ellPath(ctx, 9.5, 0.1, 1.7, 1.25); ctx.fillStyle = '#f8e0a0'; ctx.fill();          // pale muzzle
-    ctx.beginPath(); ctx.moveTo(9.1, 0.7); ctx.quadraticCurveTo(10.2, 0.5, 11.2, 0.5); ctx.lineTo(10.6, 2); ctx.quadraticCurveTo(9.8, 2.1, 9.2, 1.6); ctx.closePath();
-    ctx.fillStyle = '#5a1008'; ctx.fill();                 // the roaring jaw
-    ctx.fillStyle = ZG.ivory;                              // fangs
-    [[9.6, 0.65, 1], [10.6, 0.55, 1], [9.9, 1.85, -1]].forEach(function (f) {
-      ctx.beginPath(); ctx.moveTo(f[0] - 0.25, f[1]); ctx.lineTo(f[0] + 0.25, f[1]); ctx.lineTo(f[0], f[1] + f[2] * 0.6); ctx.closePath(); ctx.fill(); });
-    ctx.beginPath(); ctx.moveTo(10.3, -0.9); ctx.lineTo(11.3, -0.6); ctx.lineTo(10.6, 0); ctx.closePath(); ctx.fillStyle = '#3a1c0c'; ctx.fill();   // nose
-    eyeBall(ctx, 8.5, -1.7, 0.6, '#f0c020');
-    ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(7.6, -2.6); ctx.lineTo(9.2, -2.3); ctx.stroke();   // fierce brow
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ ATLAS LION ROAR: a charging Barbary lion, dark mane down to the belly
   FX.ATLAS = {
     zoom: 2.4,
     tint: '#ffe0a0',
@@ -1776,7 +2453,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [ZG.gold, ZG.ochre, ZG.obsidian]); return; }
-      atlasDraw(ctx, sx, sy, s.dir, m.tick * 1.1);
+      catDraw(ctx, sx, sy, s.dir, m.tick * 1.1, CATS.ATLAS, 0.8);
     }
   };
 
@@ -1908,28 +2585,7 @@
   var EG = { gold: '#e8b828', dgold: '#a87810', obsidian: '#18120e', crimson: '#c8161f', white: '#f4f0e6', lime: '#e8dcb8',
              sand: '#d8b878', ochre: '#b88838', lapis: '#2448a8', turq: '#30c0c0', bronze: '#c07a30', electrum: '#e8d890' };
 
-  // ------------------------------------------------------------ EAGLE OF SALADIN DIVE: a heraldic gold eagle, the flag's shield on its breast
-  function eagleDraw(ctx, x, y, d, rot, flap) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(rot); ctx.lineJoin = 'round';
-    function wing(up, c, tile) {                           // a raised heraldic wing: gold primaries tipped in obsidian
-      wingFan(ctx, { x: -0.5, y: -1, a0: -1.7 - up * 0.04, a1: -2.65 - up * 0.04, n: 6, L0: 10, L1: 8.4, w: 1.15,
-        base: c, tip: EG.obsidian, mid: tile[0], cover: c, cov: 5 });
-    }
-    wing(flap * 0.6 - 1, EG.dgold, [EG.ochre]);           // far wing
-    [-0.3, -0.1, 0.1, 0.3].forEach(function (a) { feather(ctx, -7, 1, Math.PI + a, 5, 1, EG.gold, EG.dgold); });   // tail fan
-    ellPath(ctx, -1, 0.8, 7.2, 3); tilePath(ctx, EG.gold, ['#f4cc40', EG.dgold], 1.3, -9, -3, 16, 8, 4, 'feather');   // tiled body
-    ctx.save(); ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(3.4, -1.4); ctx.lineTo(3.4, 1.4); ctx.quadraticCurveTo(1.7, 3.6, 0, 1.4); ctx.closePath();
-    ctx.clip(); ctx.fillStyle = EG.crimson; ctx.fillRect(0, -1.4, 3.4, 1); ctx.fillStyle = EG.white; ctx.fillRect(0, -0.4, 3.4, 1);
-    ctx.fillStyle = EG.obsidian; ctx.fillRect(0, 0.6, 3.4, 2.4); ctx.restore();   // the shield: red, white, black
-    ctx.strokeStyle = EG.dgold; ctx.lineWidth = 0.35; ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(3.4, -1.4); ctx.lineTo(3.4, 1.4); ctx.quadraticCurveTo(1.7, 3.6, 0, 1.4); ctx.closePath(); ctx.stroke();
-    ellPath(ctx, 6.8, -2, 2.2, 1.9); tilePath(ctx, EG.gold, [EG.dgold], 0.9, 4.6, -3.9, 4.4, 3.8, 3, 'feather');   // head
-    ctx.beginPath(); ctx.moveTo(8.4, -2.8); ctx.quadraticCurveTo(11.2, -2.6, 10.6, -0.6); ctx.lineTo(9.2, -1.4); ctx.closePath();
-    ctx.fillStyle = EG.obsidian; ctx.fill();               // hooked beak
-    eyeBall(ctx, 7.6, -2.5, 0.48, '#ffd040');
-    limb(ctx, [[-2.5, 2.6], [-2.8, 4.2]], 0.9, 0.7, EG.dgold, EG.obsidian); limb(ctx, [[0.5, 2.6], [0.6, 4.2]], 0.9, 0.7, EG.dgold, EG.obsidian);   // talons
-    wing(-flap, EG.gold, ['#f4cc40', EG.dgold, EG.white]);  // near wing
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ EAGLE OF SALADIN DIVE: a steppe eagle diving
   FX.EAGLE = {
     zoom: 2.4,
     tint: '#fff0b0',
@@ -1944,7 +2600,7 @@
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [EG.gold, EG.obsidian, EG.crimson, EG.white]); return; }
       var rot = s.swooped ? 0.38 : -0.12, flap = s.swooped ? -1.5 : Math.sin(m.tick * 0.5) * 1.6;
-      eagleDraw(ctx, sx, sy, s.dir, rot, flap);
+      birdDraw(ctx, sx, sy, s.dir, m.tick * 0.5, BIRDS.STEPPE, 0.95, s.swooped ? 0.38 : -0.08);
     }
   };
 
@@ -2000,27 +2656,87 @@
     }
   };
 
-  // ------------------------------------------------------------ GOLDEN SCARAB ROLL: a lapis, turquoise and gold scarab with a sun disc
+  // ------------------------------------------------------------ GOLDEN SCARAB ROLL: a sacred scarab beetle pushing the sun disc
   function scarabDraw(ctx, x, y, d, t, open) {
-    ctx.save(); ctx.translate(x, y + 1); ctx.scale(d, 1); ctx.lineCap = 'round';
-    ctx.strokeStyle = EG.obsidian; ctx.lineWidth = 0.7;    // six legs, blurring
-    for (var i = 0; i < 3; i++) {
-      var lx = -3 + i * 3, sw = Math.sin(t * 1.6 + i * 2) * 1.3;
-      ctx.beginPath(); ctx.moveTo(lx, 1.5); ctx.lineTo(lx + sw, 4.2); ctx.stroke();
+    // The sacred scarab (Scarabaeus sacer) seen from above: a rake-toothed head, a broad finely granulated pronotum, ribbed
+    // wing cases with a blue-black metallic gloss, six spiny legs (the front pair toothed for digging), pushing the sun
+    // disc as Khepri does. open: wing cases raised and the veined flight wings out.
+    ctx.save(); ctx.translate(x, y + 0.5); ctx.scale(d, 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var i, BK = '#121418', SH = 'rgba(120,170,230,A)';
+    // legs: segmented, spiny, scuttling
+    function leg(ax, ay, side, a1, l1, a2, l2, w, front) {
+      var kx = ax + Math.cos(a1) * l1, ky = ay + Math.sin(a1) * l1 * side, fx = kx + Math.cos(a2) * l2, fy = ky + Math.sin(a2) * l2 * side;
+      ctx.strokeStyle = '#06070a'; ctx.lineWidth = w + 0.2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.strokeStyle = '#2a2e36'; ctx.lineWidth = w; ctx.stroke();
+      ctx.strokeStyle = 'rgba(160,190,230,0.35)'; ctx.lineWidth = w * 0.3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.stroke();
+      ctx.strokeStyle = '#06070a'; ctx.lineWidth = 0.16;                       // spines / digging teeth on the tibia
+      var n = front ? 4 : 3;
+      for (var q = 1; q <= n; q++) {
+        var tx = kx + (fx - kx) * q / (n + 0.5), ty = ky + (fy - ky) * q / (n + 0.5);
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + (front ? 0.5 : -0.3), ty + side * (front ? 0.55 : 0.4)); ctx.stroke();
+      }
+      ctx.strokeStyle = '#2a2e36'; ctx.lineWidth = w * 0.45; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(a2) * 0.8, fy + Math.sin(a2) * 0.8 * side); ctx.stroke();   // tarsus
     }
-    if (open) {                                            // wings out: translucent membranes behind lifted wing-cases
-      ctx.globalAlpha = 0.55; ellPath(ctx, -6, -4.5, 5.5, 2.2, -0.5); ctx.fillStyle = '#c0f4ff'; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.save(); ctx.translate(-1, -2); ctx.rotate(-0.55); ellPath(ctx, -3, 0, 4.6, 2); tilePath(ctx, EG.lapis, [EG.turq, EG.gold], 1.2, -8, -2.5, 10, 5, 6, 'glaze'); ctx.restore();
+    var sc = [Math.sin(t * 1.6), Math.sin(t * 1.6 + 2.1), Math.sin(t * 1.6 + 4.2)];
+    for (var side = -1; side <= 1; side += 2) {
+      var k = side < 0 ? 0 : Math.PI;
+      leg(3.4, 1.4 * side, side, 0.9 + sc[0] * 0.15 * side, 2, 0.15 + sc[0] * 0.2, 2.4, 0.62, true);      // fore legs reach for the disc
+      leg(0.4, 2.2 * side, side, 1.6 + sc[1] * 0.25, 2.2, 2.3 + sc[1] * 0.2, 2.6, 0.5, false);           // middle
+      leg(-2.2, 2.2 * side, side, 2.2 + sc[2] * 0.2, 2.6, 2.7 + sc[2] * 0.2, 3.2, 0.5, false);           // hind, long
     }
-    ellPath(ctx, -0.5, 0, 6, 3.4); tilePath(ctx, EG.lapis, [EG.turq, '#1a3480'], 1.2, -7, -4, 13, 8, 2, 'glaze');   // shell
-    if (!open) { ctx.fillStyle = EG.gold; ctx.fillRect(-6.2, -0.2, 11.4, 0.5); }   // the gold seam between the wing-cases
-    ellPath(ctx, 5.8, 0.2, 2, 1.9); ctx.fillStyle = EG.gold; ctx.fill();   // head
-    ctx.fillStyle = EG.dgold; ctx.fillRect(5.4, -1.4, 0.4, 3.2);
-    ctx.strokeStyle = EG.gold; ctx.lineWidth = 0.6;        // front claws holding the sun disc
-    ctx.beginPath(); ctx.moveTo(7, -1); ctx.lineTo(8.6, -2.6); ctx.moveTo(7, 1.4); ctx.lineTo(8.6, 2.4); ctx.stroke();
-    var g = 0.6 + 0.4 * Math.sin(t * 0.6);
-    ctx.globalAlpha = g * 0.6; ellPath(ctx, 9.6, 0, 2.6, 2.6); ctx.fillStyle = '#ffe070'; ctx.fill(); ctx.globalAlpha = 1;
-    ellPath(ctx, 9.6, 0, 1.5, 1.5); ctx.fillStyle = '#ffd030'; ctx.fill();
+    if (open) {                                            // flight wings: veined amber membranes
+      for (var sd = -1; sd <= 1; sd += 2) {
+        ctx.save(); ctx.translate(-0.6, sd * 0.4); ctx.rotate(sd * 2.55);
+        var MW = new Path2D(); MW.moveTo(0, 0); MW.bezierCurveTo(3, -2.2, 8.8, -1.6, 10, 0.4); MW.bezierCurveTo(8, 2, 3, 1.6, 0, 0.6); MW.closePath();
+        ctx.fillStyle = 'rgba(200,150,80,0.42)'; ctx.fill(MW); ctx.strokeStyle = 'rgba(80,50,20,0.7)'; ctx.lineWidth = 0.1; ctx.stroke(MW);
+        ctx.beginPath(); ctx.moveTo(0.4, 0.1); ctx.quadraticCurveTo(5, -1.2, 9.4, 0.1); ctx.moveTo(1.4, 0.4); ctx.quadraticCurveTo(5, 0.6, 8.4, 1); ctx.moveTo(3, -0.4); ctx.lineTo(6, 0.9); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // wing cases (elytra): two domed halves, ribbed lengthwise; lifted and splayed when open
+    function elytron(sd) {
+      ctx.save();
+      if (open) { ctx.translate(0.6, sd * 0.6); ctx.rotate(-sd * 0.5); ctx.scale(1, 0.8); }
+      var E = new Path2D(); E.moveTo(1.4, 0); E.lineTo(1.4, sd * 3.3);
+      E.bezierCurveTo(-1.6, sd * 3.7, -5.8, sd * 3.2, -6.4, sd * 0.3); E.lineTo(-6.4, 0); E.closePath();
+      var g = ctx.createLinearGradient(0, 0, 0, sd * 3.6); g.addColorStop(0, '#2a3040'); g.addColorStop(0.45, BK); g.addColorStop(1, '#06070a');
+      ctx.fillStyle = g; ctx.fill(E);
+      ctx.save(); ctx.clip(E);
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 0.1;                 // the striae
+      for (var q = 1; q <= 5; q++) { ctx.beginPath(); ctx.moveTo(1.4, sd * q * 0.6); ctx.quadraticCurveTo(-2.4, sd * (q * 0.62 + 0.15), -6.2, sd * q * 0.2); ctx.stroke(); }
+      sheen(ctx, [[-1.8, sd * 1.3, 2.6]], SH, 0.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ellPath(ctx, -1.2, sd * 1.1, 1.6, 0.22, sd * 0.08); ctx.fill();   // the gloss highlight
+      ctx.restore();
+      ctx.strokeStyle = '#030305'; ctx.lineWidth = 0.14; ctx.stroke(E);
+      ctx.restore();
+    }
+    elytron(-1); elytron(1);
+    // pronotum: a broad rounded shield, finely granular, with a gloss on its dome
+    var PN = new Path2D(); PN.moveTo(1.3, -3.2); PN.bezierCurveTo(2.6, -3.9, 4.8, -3.3, 5.2, -1.8);
+    PN.lineTo(5.2, 1.8); PN.bezierCurveTo(4.8, 3.3, 2.6, 3.9, 1.3, 3.2); PN.closePath();
+    var pg = ctx.createRadialGradient(3, -1, 0.3, 3.2, 0, 3.6); pg.addColorStop(0, '#323848'); pg.addColorStop(0.6, BK); pg.addColorStop(1, '#050608');
+    ctx.fillStyle = pg; ctx.fill(PN);
+    ctx.save(); ctx.clip(PN); ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    var r9 = rnd(91); for (i = 0; i < 40; i++) { ellPath(ctx, 1.4 + r9() * 3.8, -3 + r9() * 6, 0.09, 0.09); ctx.fill(); }   // granules
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ellPath(ctx, 3, -1.4, 1, 0.35, -0.2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#030305'; ctx.lineWidth = 0.14; ctx.stroke(PN);
+    // head: the flat clypeus fanned into six rake teeth, small eyes at the sides
+    var HD = new Path2D(); HD.moveTo(5.1, -1.9); HD.quadraticCurveTo(6.4, -2.6, 7.4, -1.9);
+    var teeth = [[7.9, -1.6], [8.3, -0.9], [8.5, -0.2], [8.5, 0.2], [8.3, 0.9], [7.9, 1.6]];
+    teeth.forEach(function (q, n) { HD.lineTo(q[0], q[1]); HD.lineTo(q[0] - 0.35, q[1] + (n < 3 ? 0.35 : -0.35) * (n === 2 || n === 3 ? 0.2 : 1)); });
+    HD.quadraticCurveTo(6.4, 2.6, 5.1, 1.9); HD.closePath();
+    var hg = ctx.createRadialGradient(6.2, -0.6, 0.2, 6.4, 0, 2.6); hg.addColorStop(0, '#2c3242'); hg.addColorStop(1, '#07080a');
+    ctx.fillStyle = hg; ctx.fill(HD); ctx.strokeStyle = '#030305'; ctx.lineWidth = 0.12; ctx.stroke(HD);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ellPath(ctx, 6.4, -0.8, 0.7, 0.22); ctx.fill();
+    ctx.fillStyle = '#3a2a20'; ellPath(ctx, 5.5, -2, 0.3, 0.22); ctx.fill(); ellPath(ctx, 5.5, 2, 0.3, 0.22); ctx.fill();
+    // the sun disc Khepri rolls ahead of him
+    var gl = 0.6 + 0.4 * Math.sin(t * 0.6);
+    var sg = ctx.createRadialGradient(10.8, 0, 0.3, 10.8, 0, 3.4);
+    sg.addColorStop(0, 'rgba(255,240,170,' + (0.95 * gl) + ')'); sg.addColorStop(0.45, 'rgba(255,200,60,' + (0.6 * gl) + ')'); sg.addColorStop(1, 'rgba(255,170,40,0)');
+    ctx.fillStyle = sg; ctx.fillRect(7.2, -3.6, 7.4, 7.2);
+    var dg = ctx.createRadialGradient(10.3, -0.5, 0.2, 10.8, 0, 1.7); dg.addColorStop(0, '#fff4c0'); dg.addColorStop(0.6, '#ffc830'); dg.addColorStop(1, '#d08a10');
+    ellPath(ctx, 10.8, 0, 1.7, 1.7); ctx.fillStyle = dg; ctx.fill();
     ctx.restore();
   }
   FX.SCARAB = {
@@ -2083,31 +2799,7 @@
   var IR = { pale: '#f0d890', gold: '#e0a830', ochre: '#b87820', jet: '#141414', turq: '#30b8c0', crimson: '#a81830',
              indigo: '#2a2a78', brass: '#c89838', cobalt: '#2850c0', slate: '#6a7078', olive: '#6a6a3a', burnt: '#a8682c' };
 
-  // ------------------------------------------------------------ ASIATIC CHEETAH DASH: a sprinting spotted cheetah, stretched flat out
-  function cheetahDraw(ctx, x, y, d, ph) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.2, 1.2); ctx.lineCap = 'round';
-    var g = Math.sin(ph) * 2.2;
-    limb(ctx, [[-5, 0.6], [-6.4 + g * 0.3, 2.8], [-8 - g, 4.8]], 1.6, 0.8, IR.ochre, '#5a3a18');   // far legs, stretched
-    limb(ctx, [[4, 0.4], [5.4 - g * 0.3, 2.6], [7 + g, 4.8]], 1.5, 0.8, IR.ochre, '#5a3a18');
-    ctx.strokeStyle = dark(IR.gold, 0.3); ctx.lineWidth = 1.1;   // long tail with black rings at the tip
-    ctx.beginPath(); ctx.moveTo(-8, -0.6); ctx.quadraticCurveTo(-12, -1.5, -14.5, -3 + g * 0.3); ctx.stroke();
-    ctx.strokeStyle = IR.pale; ctx.lineWidth = 0.75; ctx.stroke();
-    ctx.fillStyle = IR.jet; [[-12.6, -2], [-13.6, -2.5], [-14.5, -3]].forEach(function (q) { ellPath(ctx, q[0], q[1] + g * 0.25, 0.5, 0.45); ctx.fill(); });
-    ellPath(ctx, -0.5, 0, 8.2, 2.5); tilePath(ctx, IR.pale, [IR.gold], 1.3, -9, -3, 17, 6, 5, 'fur');   // the long, low body
-    ctx.fillStyle = IR.jet;                               // round black spots
-    [[-6, -1], [-3.5, 0.6], [-1, -1.2], [1.6, 0.4], [4, -1], [-4.6, 1.3], [2.6, -1.7], [-7.4, 0.3], [0.3, 1.2], [5.6, 0.4], [-2.4, -1.9], [3.2, 1.3]]
-      .forEach(function (q, i) { ellPath(ctx, q[0], q[1], 0.42 + (i % 3) * 0.07, 0.38); ctx.fill(); });
-    limb(ctx, [[-3.5, 0.8], [-5 + g * 0.3, 2.9], [-6.5 + g, 4.8]], 1.7, 0.85, IR.gold, '#6a4a20');   // near legs
-    limb(ctx, [[5.5, 0.6], [6.8 - g * 0.3, 2.7], [8.5 - g, 4.8]], 1.6, 0.85, IR.gold, '#6a4a20');
-    ctx.beginPath(); ctx.moveTo(7.7, -2.6); ctx.lineTo(8, -3.7); ctx.lineTo(8.7, -2.8); ctx.closePath(); ctx.fillStyle = IR.gold; ctx.fill();   // small round ear
-    ellPath(ctx, 8.8, -1.4, 2.2, 1.7); tilePath(ctx, IR.pale, [IR.gold], 1, 6.6, -3.1, 4.4, 3.4, 2, 'smooth');   // small head
-    ellPath(ctx, 10.3, -0.8, 0.9, 0.7); ctx.fillStyle = '#fff4dc'; ctx.fill();   // muzzle
-    eyeBall(ctx, 9.4, -1.9, 0.42, '#e0a020');
-    ctx.strokeStyle = IR.jet; ctx.lineWidth = 0.3;       // the black tear line
-    ctx.beginPath(); ctx.moveTo(9.5, -1.5); ctx.quadraticCurveTo(9.4, -0.6, 10, -0.2); ctx.stroke();
-    ellPath(ctx, 11, -1.1, 0.35, 0.28); ctx.fillStyle = IR.jet; ctx.fill();       // nose
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ ASIATIC CHEETAH DASH: a sprinting cheetah, stretched flat out
   FX.CHEETAH = {
     zoom: 2.4,
     tint: '#fff0c0',
@@ -2128,7 +2820,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [IR.pale, IR.ochre, IR.jet]); return; }
-      cheetahDraw(ctx, sx, sy, s.dir, m.tick * 1.4);
+      catDraw(ctx, sx, sy, s.dir, m.tick * 1.4, CATS.CHEETAH, 0.78);
     }
   };
 
@@ -2271,25 +2963,7 @@
   var DE = { black: '#16161a', slate: '#5a6070', gold: '#e8b820', rgold: '#c89818', red: '#d01818', silver: '#d0d4dc', white: '#f4f4f0',
              amber: '#f0a820', frost: '#eef6ff', cobalt: '#2850c0', grey: '#6a7068', olive: '#5a6040', dgrey: '#3a3e38' };
 
-  // ------------------------------------------------------------ BUNDESADLER DIVE: an angular black eagle with gold and slate tiles, red beak
-  function adlerDraw(ctx, x, y, d, rot, flap) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(rot); ctx.lineJoin = 'miter';
-    function wing(up, c, tile) {                           // a spread black wing, slate and gold glinting in the feathers
-      wingFan(ctx, { x: -0.5, y: -0.8, a0: -1.8 - up * 0.04, a1: -2.7 - up * 0.04, n: 6, L0: 10.2, L1: 8.6, w: 1.1,
-        base: c, tip: '#08080a', mid: tile[0], cover: c, cov: 5 });
-    }
-    wing(flap * 0.6 - 1, DE.slate, [DE.black]);            // far wing
-    [-0.28, -0.1, 0.08, 0.26].forEach(function (a) { feather(ctx, -6.6, 0.8, Math.PI + a, 5.2, 1, '#2a2a30', '#08080a'); });   // tail
-    ctx.beginPath(); ctx.moveTo(-8, 0.5); ctx.lineTo(-2, -2.4); ctx.lineTo(6, -2.2); ctx.lineTo(5, 2); ctx.lineTo(-6, 2.8); ctx.closePath();
-    tilePath(ctx, DE.black, [DE.slate, DE.rgold], 1.3, -9, -3, 16, 7, 6, 'feather');   // the angular body
-    ctx.beginPath(); ctx.moveTo(5, -2); ctx.quadraticCurveTo(6.6, -3.6, 8.4, -3.6); ctx.quadraticCurveTo(9.4, -2.4, 9, -1.2); ctx.lineTo(6, 0.6); ctx.closePath();
-    tilePath(ctx, '#26262c', [DE.slate], 0.8, 4.8, -4, 4.6, 4.8, 4, 'feather');   // head
-    ctx.beginPath(); ctx.moveTo(8.6, -3.2); ctx.lineTo(11, -2.4); ctx.lineTo(9.4, -1); ctx.closePath(); ctx.fillStyle = DE.red; ctx.fill();   // red beak
-    eyeBall(ctx, 7.6, -2.5, 0.45, DE.gold);
-    limb(ctx, [[-2.2, 2.4], [-2.4, 4.3]], 0.9, 0.7, DE.red, '#600808'); limb(ctx, [[0.8, 2.2], [0.9, 4.2]], 0.9, 0.7, DE.red, '#600808');   // red talons
-    wing(-flap, '#26262c', [DE.slate, DE.gold, DE.rgold]);   // near wing
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ BUNDESADLER DIVE: a dark eagle diving
   FX.ADLER = {
     zoom: 2.4, tint: '#fff0a0', hidden: always,
     update: function (m, b, s) {
@@ -2301,7 +2975,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [DE.black, DE.slate, DE.gold, DE.red]); return; }
-      adlerDraw(ctx, sx, sy, s.dir, s.swooped ? 0.38 : -0.12, s.swooped ? -1.5 : Math.sin(m.tick * 0.5) * 1.6);
+      birdDraw(ctx, sx, sy, s.dir, m.tick * 0.5, BIRDS.BLACK, 0.95, s.swooped ? 0.38 : -0.08);
     }
   };
 
@@ -2476,28 +3150,67 @@
   var GR = { cobalt: '#1c58b8', sea: '#40c8c0', pearl: '#f4f6f8', ivory: '#f0e8d4', ochre: '#d8c08a', slate: '#7a8088',
              bronze: '#c07a30', gold: '#e8c040', obsidian: '#18140f', crimson: '#c01828', brass: '#d0a040', amber: '#ff9020', soot: '#2a2420' };
 
-  // ------------------------------------------------------------ AEGEAN DOLPHIN LEAP: a leaping dolphin in cobalt, seafoam and pearl tiles
+  // ------------------------------------------------------------ AEGEAN DOLPHIN LEAP: a short-beaked common dolphin leaping
   function dolphinDraw(ctx, x, y, d, pitch) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.rotate(pitch);
-    ctx.beginPath();                                       // body: rounded melon, short beak, tapering to the tail stock
-    ctx.moveTo(12, 0.6); ctx.lineTo(8.6, 0.2);             // the beak
-    ctx.quadraticCurveTo(8.4, -3.6, 4, -3.4);              // the rounded forehead
-    ctx.quadraticCurveTo(-3, -3.2, -9, -0.5);
-    ctx.lineTo(-9, 0.7); ctx.quadraticCurveTo(-3, 3, 4, 2.6);
-    ctx.quadraticCurveTo(8, 2.2, 8.8, 1.2); ctx.lineTo(12, 1.1); ctx.closePath();
-    tilePath(ctx, GR.cobalt, ['#2a6ad0', GR.sea], 1.4, -10, -4, 23, 8, 7, 'smooth');
-    ctx.beginPath(); ctx.moveTo(11.6, 1); ctx.lineTo(8.6, 1.3); ctx.quadraticCurveTo(3, 2.9, -5, 1.2); ctx.quadraticCurveTo(2, 1.2, 8.6, 0.6); ctx.closePath();
-    ctx.fillStyle = GR.pearl; ctx.fill();                  // pearly belly and lower jaw
-    ctx.beginPath(); ctx.moveTo(1, -3.2); ctx.quadraticCurveTo(-0.6, -5.6, -3.2, -6); ctx.quadraticCurveTo(-1.8, -4.6, -2.4, -3); ctx.closePath();
-    ctx.fillStyle = '#1448a0'; ctx.fill();                 // a small fin, swept back
-    ctx.beginPath(); ctx.moveTo(-8.6, 0.1); ctx.quadraticCurveTo(-10.5, -0.5, -12.4, -2.4); ctx.quadraticCurveTo(-11.2, 0.1, -12.4, 2.6); ctx.quadraticCurveTo(-10.5, 0.7, -8.6, 0.3); ctx.closePath();
-    ctx.fill();                                            // flukes
-    ctx.beginPath(); ctx.moveTo(3, 1.8); ctx.quadraticCurveTo(1.6, 3.8, 0.4, 4); ctx.lineTo(1.2, 1.9); ctx.closePath(); ctx.fill();   // flipper
-    ctx.fillStyle = GR.obsidian; ctx.fillRect(6.4, -1.2, 0.8, 0.8);   // eye
-    ctx.fillStyle = GR.pearl; ctx.fillRect(6.6, -1.2, 0.3, 0.3);
-    ctx.strokeStyle = '#0c3070'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(8.8, 0.7); ctx.quadraticCurveTo(7.6, 1.1, 6.8, 0.5); ctx.stroke();   // the smile line
+    // A short-beaked common dolphin of the Aegean: dark cape over the back, the hourglass flank (yellow-tan forward,
+    // pale grey behind), white belly, a melon and slender beak, a curved dorsal fin, flippers and flukes.
+    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.02, 1.02); ctx.rotate(pitch || 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // flukes, seen edge-on as a tapering fork
+    // flukes: horizontal, so from the side they read as a thin swept-back crescent (the far fluke peeking above)
+    var FL2 = new Path2D(); FL2.moveTo(-9.6, -0.1); FL2.quadraticCurveTo(-11.4, -1.3, -13.6, -1.2); FL2.quadraticCurveTo(-12, -0.6, -11, 0.1); FL2.closePath();
+    ctx.fillStyle = '#20262e'; ctx.fill(FL2);
+    var FL = new Path2D(); FL.moveTo(-9.6, 0.1); FL.quadraticCurveTo(-11.2, -0.3, -13.8, 0.6); FL.quadraticCurveTo(-12.6, 1.2, -11.4, 1.1);
+    FL.quadraticCurveTo(-10.4, 0.9, -9.6, 0.7); FL.closePath();
+    coat(ctx, FL, '#4a5260', '#2e343e', '#2a3038', -13.8, -0.4, 4.2, 1.6, null, 0);
+    // far flipper
+    var PF2 = new Path2D(); PF2.moveTo(3.4, 1.6); PF2.quadraticCurveTo(2.8, 3.4, 1.4, 4.2); PF2.quadraticCurveTo(2.2, 2.8, 2.2, 1.8); PF2.closePath();
+    ctx.fillStyle = '#2a3038'; ctx.fill(PF2);
+    // body: beak, melon, back, the slim tail stock; belly back to the flukes
+    var B = new Path2D(); B.moveTo(10.6, 0.5);
+    B.quadraticCurveTo(10.8, 0.1, 10.2, -0.1);              // beak tip
+    B.quadraticCurveTo(8.6, -0.4, 7.4, -0.9);               // upper beak, flowing into
+    B.quadraticCurveTo(6.6, -2.4, 4.6, -2.8);               // the melon
+    B.quadraticCurveTo(0, -3.4, -4, -2);                    // back
+    B.quadraticCurveTo(-7.4, -0.9, -9.8, -0.3);             // tail stock
+    B.lineTo(-9.8, 0.6);
+    B.quadraticCurveTo(-6.6, 1.2, -3, 2.4);                 // belly
+    B.quadraticCurveTo(1.6, 3.4, 5.4, 2.0);
+    B.quadraticCurveTo(7.6, 1.2, 8.4, 0.7);                 // throat
+    B.lineTo(10.6, 0.5); B.closePath();
+    ctx.fillStyle = '#f2f4f6'; ctx.fill(B);
+    ctx.save(); ctx.clip(B);
+    // the hourglass: a pale grey rear flank patch, a yellow-tan front flank patch, and the dark cape dipping between them
+    var rear = new Path2D(); rear.moveTo(-10, -0.4); rear.quadraticCurveTo(-6, -1.2, -1.6, 0); rear.quadraticCurveTo(-4.2, 1.4, -10, 0.9); rear.closePath();
+    ctx.fillStyle = '#a8b0ba'; ctx.fill(rear);
+    var front = new Path2D(); front.moveTo(-0.6, 0.4); front.quadraticCurveTo(2.6, -1.6, 6.8, -0.6); front.quadraticCurveTo(4.6, 1.4, -0.6, 0.9); front.closePath();
+    var fg = ctx.createLinearGradient(-0.6, 0, 6.8, 0); fg.addColorStop(0, 'rgba(214,180,110,0.4)'); fg.addColorStop(0.5, '#d8b470'); fg.addColorStop(1, '#e8cc90');
+    ctx.fillStyle = fg; ctx.fill(front);
+    var cape = new Path2D(); cape.moveTo(10.6, -0.3); cape.lineTo(7.4, -1);
+    cape.quadraticCurveTo(6.6, -0.8, 5.2, -0.9); cape.quadraticCurveTo(2.2, -1.8, 0.4, -0.2);   // the cape's V dips low under the fin
+    cape.quadraticCurveTo(-2.4, -1.2, -5, -1); cape.quadraticCurveTo(-8, -0.7, -10, -0.4); cape.lineTo(-10, -4); cape.lineTo(10.6, -4); cape.closePath();
+    var cg = ctx.createLinearGradient(0, -3.4, 0, 0); cg.addColorStop(0, '#2a3038'); cg.addColorStop(1, '#3e4652');
+    ctx.fillStyle = cg; ctx.fill(cape);
+    var bg = ctx.createLinearGradient(7, 0, 10.6, 0); bg.addColorStop(0, 'rgba(58,66,78,0.55)'); bg.addColorStop(0.4, '#3a424e'); bg.addColorStop(1, '#2a3038');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(10.8, 0.1); ctx.quadraticCurveTo(8.6, -0.5, 7, -0.8); ctx.lineTo(7, 0.3); ctx.quadraticCurveTo(9, 0.4, 10.8, 0.55); ctx.fill();   // grey beak
+    sheen(ctx, [[2.6, -2.2, 3.4], [-4, -1.4, 2.6]], 'rgba(255,255,255,A)', 0.35);               // wet gloss on the back
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ellPath(ctx, 3, -2.4, 3.2, 0.3, -0.04); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(20,24,30,0.7)'; ctx.lineWidth = 0.12; ctx.stroke(B);
+    strokeLine(ctx, [[8.4, 0.4], [7.6, 0.6], [6.6, 0.75]], 'rgba(20,24,30,0.7)', 0.12);         // mouth line, the dolphin's smile
+    // dorsal fin: tall and curved back
+    var DF = new Path2D(); DF.moveTo(1.6, -3.1); DF.quadraticCurveTo(1.0, -5.6, -1.6, -6.6); DF.quadraticCurveTo(-1.2, -4.6, -2.8, -2.8); DF.closePath();
+    coat(ctx, DF, '#3e4652', '#2a3038', '#2a3038', -2.8, -6.6, 4.4, 3.8, null, 0);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(1.4, -3.2); ctx.quadraticCurveTo(0.9, -5.2, -1.2, -6.3); ctx.quadraticCurveTo(0.2, -5, 0.8, -3.2); ctx.fill();
+    // near flipper
+    var PF = new Path2D(); PF.moveTo(4.6, 1.2); PF.quadraticCurveTo(4.4, 3.2, 2.2, 4.6); PF.quadraticCurveTo(3, 2.8, 3, 1.4); PF.closePath();
+    coat(ctx, PF, '#4a5260', '#2e343e', '#2a3038', 2.2, 1.2, 2.6, 3.4, null, 0);
+    // eye with its dark eye stripe running forward to the beak
+    strokeLine(ctx, [[5.6, -0.6], [6.8, -0.5], [7.6, -0.5]], 'rgba(30,34,40,0.8)', 0.3);
+    ellPath(ctx, 5.4, -0.55, 0.34, 0.26); ctx.fillStyle = '#0a0c10'; ctx.fill();
+    ellPath(ctx, 5.32, -0.64, 0.1, 0.08); ctx.fillStyle = '#fff'; ctx.fill();
     ctx.restore();
   }
+
   FX.DOLPHIN = {
     zoom: 2.3, tint: '#d0f4ff', hidden: always,
     update: function (m, b, s) {
@@ -2606,32 +3319,9 @@
   var PT2 = { slate: '#6a7488', cobalt: '#2850c0', indigo: '#1c2a78', cerulean: '#4a90e0', ivory: '#f4f2ea', white: '#f8f8f8',
               crimson: '#c81830', saffron: '#f0b820', black: '#16161a', iron: '#3a3e44', brass: '#c8a040', amber: '#f0a020' };
 
-  // ------------------------------------------------------------ IBERIAN WOLF PROWL: a low-slung wolf in slate, cobalt and ivory tiles
-  function ibwolfDraw(ctx, x, y, d, ph) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.2, 1.2); ctx.lineCap = 'round';
-    var g = Math.sin(ph) * 1.8, LG = '#8a94a8';
-    limb(ctx, [[-5, 1], [-5.6 + g * 0.4, 3.4], [-6.5 + g, 5.6]], 1.9, 1, PT2.slate, '#2a2e38');   // far legs
-    limb(ctx, [[3.5, 1], [4 - g * 0.4, 3.4], [5 - g, 5.6]], 1.8, 1, PT2.slate, '#2a2e38');
-    ctx.beginPath(); ctx.moveTo(-7, -0.8); ctx.quadraticCurveTo(-11, -0.9, -12.8, 1.6 + g * 0.3); ctx.quadraticCurveTo(-10, 1.6, -7, 1.2); ctx.closePath();
-    tilePath(ctx, PT2.slate, ['#3a4250'], 1, -13, -1.6, 6.5, 3.8, 4, 'fur');   // bushy tail
-    ellPath(ctx, -1, 0.4, 7.2, 3); tilePath(ctx, PT2.slate, [PT2.cobalt, LG], 1.4, -9, -3, 16, 7, 3, 'fur');   // body
-    ellPath(ctx, -0.4, 2.5, 4.4, 0.8); ctx.fillStyle = 'rgba(220,228,238,0.75)'; ctx.fill();   // pale belly
-    ctx.beginPath(); ctx.moveTo(-1.5, -2.2); ctx.quadraticCurveTo(2, -3.4, 4.6, -2.4); ctx.quadraticCurveTo(4.2, -0.2, 3, 0.6);
-    ctx.quadraticCurveTo(1.4, -1.6, -1.5, -2.2); ctx.closePath();
-    tilePath(ctx, '#2a2e38', [PT2.black], 0.9, -1.6, -3.6, 6.4, 4.4, 8, 'fur');   // the dark saddle over the shoulders
-    limb(ctx, [[-3, 1.2], [-3.6 - g * 0.4, 3.5], [-4 - g, 5.6]], 2, 1.05, LG, '#3a4050');   // near legs
-    limb(ctx, [[5, 1], [5.6 + g * 0.4, 3.4], [6.6 + g, 5.6]], 1.9, 1.05, LG, '#3a4050');
-    ctx.beginPath(); ctx.moveTo(6.4, -2); ctx.lineTo(6.8, -4.6); ctx.lineTo(7.8, -2); ctx.closePath(); ctx.fillStyle = PT2.slate; ctx.fill();   // alert ears
-    ctx.beginPath(); ctx.moveTo(7.6, -1.9); ctx.lineTo(8.2, -4.2); ctx.lineTo(9, -1.7); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(6.85, -2.2); ctx.lineTo(6.95, -3.7); ctx.lineTo(7.4, -2.2); ctx.closePath(); ctx.fillStyle = '#c89090'; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(5.4, -2.2); ctx.quadraticCurveTo(8, -2.6, 9.6, -1.6); ctx.lineTo(11.6, 0.3); ctx.quadraticCurveTo(10, 1.5, 8.8, 1.4);
-    ctx.lineTo(5.6, 1.2); ctx.closePath(); tilePath(ctx, LG, [PT2.slate], 1, 5.2, -2.8, 6.6, 4.4, 6, 'fur');   // head and long muzzle
-    ctx.beginPath(); ctx.moveTo(8.4, 0.5); ctx.quadraticCurveTo(10, 0.4, 11.3, 0.4); ctx.quadraticCurveTo(10, 1.3, 8.6, 1.1); ctx.closePath();
-    ctx.fillStyle = PT2.ivory; ctx.fill();                 // pale lips
-    eyeBall(ctx, 8.7, -1, 0.45, '#ffb020');
-    ellPath(ctx, 11.4, 0.1, 0.45, 0.35); ctx.fillStyle = PT2.black; ctx.fill();   // nose
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ IBERIAN WOLF PROWL: an Iberian wolf (dark foreleg stripes, white lips)
+  // the Iberian wolf: warmer fawn-grey, dark back marks, white upper lips and the dark foreleg stripes it is named for
+  var IBW = { grey: '#8e8272', sad: '#3a302a', tan: '#b48c5c', cream: '#efe4d0', coat: ['#5e5248', '#958670', '#c8ae84'], signatus: true };
   FX.IBWOLF = {
     zoom: 2.4, tint: '#d8e4ff', hidden: always,
     update: function (m, b, s) {
@@ -2641,38 +3331,11 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [PT2.slate, PT2.cobalt, PT2.ivory]); return; }
-      ibwolfDraw(ctx, sx, sy, s.dir, m.tick * 1.1);
+      wolfDraw(ctx, sx, sy, s.dir, 0.78, m.tick * 1.1, null, IBW);
     }
   };
 
-  // ------------------------------------------------------------ GALO CROW LOB: a folk-art Barcelos rooster in glazed tiles
-  function galoDraw(ctx, x, y, d, t) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15);
-    for (var i = 0; i < 4; i++) {                          // tall folk-art tail plumes
-      var a = -2.2 + i * 0.32;
-      ctx.beginPath(); ctx.ellipse(-4 + Math.cos(a) * 3.5, -1 + Math.sin(a) * 3.5, 1.3, 4, a + Math.PI / 2, 0, 7);
-      ctx.fillStyle = [PT2.cobalt, PT2.crimson, PT2.saffron, PT2.cobalt][i]; ctx.fill();
-    }
-    ellPath(ctx, 0, 0.8, 5.4, 4.2); tilePath(ctx, '#20202a', ['#101018'], 1, -5.5, -3.5, 11, 8.6, 3, 'glaze');   // the glossy black body
-    ctx.fillStyle = PT2.crimson;                          // painted hearts and dots
-    [[-1.6, -0.4], [1.4, 1.6], [-2.4, 2.4]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0] - 0.4, q[1], 0.55, 0, 7); ctx.arc(q[0] + 0.4, q[1], 0.55, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(q[0] - 0.9, q[1] + 0.2); ctx.lineTo(q[0], q[1] + 1.2); ctx.lineTo(q[0] + 0.9, q[1] + 0.2); ctx.fill(); });
-    [[0.5, 3.1, PT2.saffron], [3.1, 0.1, PT2.saffron], [-0.1, 1.3, PT2.saffron], [-3.3, 1.5, PT2.white], [2.3, 0.7, PT2.white], [-3, -1.2, PT2.cobalt], [3.6, 2.4, PT2.cobalt]]
-      .forEach(function (q) { ellPath(ctx, q[0], q[1], 0.38, 0.38); ctx.fillStyle = q[2]; ctx.fill(); });
-    ctx.strokeStyle = PT2.saffron; ctx.lineWidth = 0.25;   // a folk-art scroll on the wing
-    ctx.beginPath(); ctx.moveTo(-3.6, 3); ctx.quadraticCurveTo(-1, 4.4, 2.6, 3.4); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(3.4, -1.6); ctx.lineTo(5.2, -6.4); ctx.lineTo(7, -5.4); ctx.lineTo(5.6, -0.6); ctx.closePath();
-    tilePath(ctx, '#20202a', ['#101018'], 0.9, 3.2, -7, 4, 6.6, 5, 'glaze');   // neck
-    ellPath(ctx, 6.2, -6.4, 1.6, 1.4); tilePath(ctx, '#20202a', ['#101018'], 0.8, 4.6, -7.8, 3.2, 2.8, 2, 'glaze');   // head
-    ctx.fillStyle = PT2.crimson;                           // big comb and wattle
-    for (var c = 0; c < 3; c++) { ellPath(ctx, 5.2 + c * 1.1, -8 - (c === 1 ? 0.4 : 0), 0.8, 0.8); ctx.fill(); }
-    ellPath(ctx, 7.2, -4.8, 0.6, 1); ctx.fill();
-    ctx.fillStyle = 'rgba(255,200,200,0.45)'; ellPath(ctx, 5, -8.3, 0.3, 0.25); ctx.fill();
-    ctx.fillStyle = PT2.saffron; ctx.beginPath(); ctx.moveTo(7.6, -6.6); ctx.lineTo(9.2, -6.1); ctx.lineTo(7.6, -5.6); ctx.closePath(); ctx.fill();   // beak
-    eyeBall(ctx, 6.6, -6.6, 0.38, '#f0a020');
-    ctx.strokeStyle = PT2.saffron; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-0.6, 4.6); ctx.lineTo(-1, 6.4); ctx.moveTo(1.4, 4.6); ctx.lineTo(1.8, 6.4); ctx.stroke();   // legs
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ GALO CROW LOB: a black Barcelos rooster with a red comb
   FX.GALO = {
     zoom: 2.3, tint: '#fff0c0', hidden: always,
     update: function (m, b, s) {
@@ -2682,7 +3345,7 @@
     front: function (ctx, m, b, sx, sy) {
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [PT2.cobalt, PT2.crimson, PT2.saffron, PT2.white]); return; }
-      galoDraw(ctx, sx, sy, s.dir, m.tick);
+      roosterDraw(ctx, sx, sy + 1, s.dir, m.tick * 0.9, COCKS.BARCELOS, 0.95);
     }
   };
 
@@ -2765,24 +3428,7 @@
   var US = { umber: '#4a2e18', brown: '#6a4426', pearl: '#f4f0e4', amber: '#f0b020', verd: '#58b89a', verdD: '#2e7a66', bronze: '#a8783c',
              crimson: '#c8202e', navy: '#1c2c6c', cream: '#f4ecd4', ochre: '#d89a30', stealth: '#8a929c', gun: '#5a626c', slate: '#3c444e' };
 
-  // ------------------------------------------------------------ BALD EAGLE DIVE: a diving eagle in umber, pearl and amber tiles
-  function baldEagleDraw(ctx, x, y, d, ph) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.lineJoin = 'round';
-    var f = Math.sin(ph) * 1.2;
-    wingFan(ctx, { x: -1, y: -1, a0: -2.2 - f * 0.05, a1: -2.95 - f * 0.05, n: 6, L0: 9.2, L1: 8, w: 1, base: US.umber, tip: '#1c1008',
-      mid: US.brown, cover: US.brown, cov: 4.6 });          // upper wing, swept back
-    [-0.15, 0, 0.15].forEach(function (a) { feather(ctx, -6, 1.1, Math.PI + a, 5, 0.9, '#d8d0c0', US.pearl); });   // white tail
-    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, US.brown, [US.umber, '#7a5232'], 1.2, -7, -2, 11, 5, 2, 'feather');   // body
-    wingFan(ctx, { x: -1.4, y: 1.4, a0: 2.35 + f * 0.05, a1: 2.95 + f * 0.05, n: 5, L0: 7.4, L1: 6.4, w: 0.95, base: '#3a2412', tip: '#140a04',
-      mid: US.umber, cover: US.umber, cov: 3.6 });          // far wing below
-    ellPath(ctx, 4.6, -0.6, 2.6, 2.2); tilePath(ctx, US.pearl, ['#c8c0b0'], 0.9, 2, -2.8, 5.2, 4.4, 4, 'feather');   // white head
-    ctx.fillStyle = US.amber; ctx.beginPath(); ctx.moveTo(6.8, -1.4); ctx.lineTo(8.8, -0.4); ctx.lineTo(7.6, 0.6); ctx.lineTo(6.8, 0.2); ctx.closePath(); ctx.fill();   // hooked beak
-    eyeBall(ctx, 5.6, -1.1, 0.45, '#f0c020');            // fierce eye
-    ctx.strokeStyle = '#6a6050'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(4.9, -1.8); ctx.lineTo(6.3, -1.6); ctx.stroke();
-    ctx.strokeStyle = US.amber; ctx.lineWidth = 0.7; ctx.lineCap = 'round';   // golden talons thrust forward
-    ctx.beginPath(); ctx.moveTo(1.4, 2.4); ctx.lineTo(4, 3.6); ctx.moveTo(4, 3.6); ctx.lineTo(5, 3.2); ctx.moveTo(4, 3.6); ctx.lineTo(4.8, 4.4); ctx.stroke();
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ BALD EAGLE DIVE: a diving bald eagle
   FX.BALDEAGLE = {
     zoom: 2.4, tint: '#fff4d0', hidden: always,
     update: function (m, b, s) {
@@ -2793,7 +3439,7 @@
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [US.umber, US.pearl, US.amber]); return; }
       ctx.save(); ctx.translate(sx, sy); ctx.rotate(s.dived ? s.dir * 0.35 : 0);
-      baldEagleDraw(ctx, 0, 0, s.dir, m.tick * 0.9); ctx.restore();
+      birdDraw(ctx, 0, 0, s.dir, m.tick * 0.5, BIRDS.BALD, 0.95); ctx.restore();
     }
   };
 
@@ -2914,25 +3560,7 @@
   var MX = { umber: '#4a2c14', amber: '#c8701c', gold: '#f0b830', obsid: '#16141a', turq: '#30b8a8', jade: '#30a070',
              cobalt: '#1c48b8', marigold: '#f4b820', terra: '#c8603a', chalk: '#f6f2e8', crimson: '#c01c28', ivory: '#f4ecd8', wood: '#7a4a24' };
 
-  // ------------------------------------------------------------ GOLDEN EAGLE DIVE: an eagle in umber, amber, obsidian and turquoise tiles
-  function goldEagleDraw(ctx, x, y, d, ph) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(d * 1.15, 1.15); ctx.lineJoin = 'round';
-    var f = Math.sin(ph) * 1.2;
-    wingFan(ctx, { x: -1, y: -1, a0: -2.15 - f * 0.05, a1: -2.95 - f * 0.05, n: 6, L0: 9.6, L1: 8.2, w: 1.05, base: MX.umber, tip: MX.obsid,
-      mid: MX.amber, cover: '#5a3418', cov: 4.6 });          // upper wing
-    [-0.15, 0, 0.15].forEach(function (a) { feather(ctx, -6, 1.1, Math.PI + a, 5, 0.9, MX.umber, MX.obsid); });   // dark tail
-    ellPath(ctx, -1.6, 0.6, 5.4, 2.4); tilePath(ctx, MX.umber, [MX.amber, '#6a3c1a'], 1.2, -7, -2, 11, 5, 2, 'feather');   // body
-    wingFan(ctx, { x: -1.4, y: 1.4, a0: 2.35 + f * 0.05, a1: 2.95 + f * 0.05, n: 5, L0: 7.4, L1: 6.4, w: 0.95, base: '#2a1a0c', tip: MX.obsid,
-      mid: MX.umber, cover: MX.umber, cov: 3.6 });           // far wing
-    ellPath(ctx, 4.4, -0.6, 2.6, 2.1); tilePath(ctx, MX.umber, [MX.amber], 0.9, 1.6, -3, 6, 5, 3, 'feather');   // head
-    ctx.beginPath(); ctx.moveTo(1.8, -1.6); ctx.quadraticCurveTo(3.4, -3.2, 5.4, -2.6); ctx.quadraticCurveTo(3.6, -1.6, 2.4, -0.4); ctx.closePath();
-    tilePath(ctx, MX.gold, [MX.amber], 0.8, 1.6, -3.4, 4, 3.2, 6, 'feather');   // gilded nape feathers
-    ctx.fillStyle = '#e8c040'; ctx.beginPath(); ctx.moveTo(6.6, -1.4); ctx.lineTo(8.8, -0.4); ctx.lineTo(7.6, 0.6); ctx.lineTo(6.6, 0.2); ctx.closePath(); ctx.fill();   // hooked beak
-    eyeBall(ctx, 5.5, -1.1, 0.45, '#e08a20');
-    ctx.strokeStyle = MX.turq; ctx.lineWidth = 0.75; ctx.lineCap = 'round';  // jade-turquoise talons
-    ctx.beginPath(); ctx.moveTo(1.4, 2.4); ctx.lineTo(4, 3.6); ctx.moveTo(4, 3.6); ctx.lineTo(5, 3.2); ctx.moveTo(4, 3.6); ctx.lineTo(4.8, 4.4); ctx.stroke();
-    ctx.restore();
-  }
+  // ------------------------------------------------------------ GOLDEN EAGLE DIVE: a diving golden eagle
   FX.GOLDEAGLE = {
     zoom: 2.4, tint: '#fff0c8', hidden: always,
     update: function (m, b, s) {
@@ -2943,7 +3571,7 @@
       var s = b.special;
       if (s.t < 5) { mosaicMorph(ctx, sx, sy, s.t, [MX.umber, MX.amber, MX.obsid, MX.turq]); return; }
       ctx.save(); ctx.translate(sx, sy); ctx.rotate(s.stooped ? s.dir * 0.35 : 0);
-      goldEagleDraw(ctx, 0, 0, s.dir, m.tick * 0.9); ctx.restore();
+      birdDraw(ctx, 0, 0, s.dir, m.tick * 0.5, BIRDS.GOLD, 0.95); ctx.restore();
     }
   };
 

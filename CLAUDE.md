@@ -470,3 +470,13 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-26 (user): Sipahi rider: the kalkan shield and the aynalı mirror plate removed; he wears a plain mail hauberk (mail torso
   with a sheen, mail hem over the hips, mail sleeve to the elbow), the rest unchanged.
 - 2026-12-26 (user): Sipahi rider's crimson cape removed (the kaftan skirt over the saddle stays).
+- 2026-12-26 (user: make every animal shot look like the real animal): specialfx.js redraws, drawing only. Shared helpers
+  `qleg` (tapered leg + knee + paw/hoof/cloven), `coat(ctx, Path2D, top, mid, bot, ..., hair)` (gradient fill + fine hair),
+  `sheen`, `belly`, `strokeLine`, `gaitA`. Drawers: `bullDraw` (TORO), `wolfDraw(.., o)` (WOLF; IBWOLF with `IBW` = Iberian:
+  `signatus` stripes), `catDraw(.., CATS.LION|ATLAS|JAGUAR|CHEETAH)`, `birdDraw(.., BIRDS.BALD|GOLD|BLACK|STEPPE|CONDOR|MACAW)`
+  + `wingDraw` (EAGLE, ADLER, BALDEAGLE, GOLDEAGLE, CONDOR, ARARA; the near wing is drawn last, also on the condor's
+  early-return path), `roosterDraw(.., COCKS.GAULOISE|BARCELOS)` (ROOSTER, GALO), `koiDraw` (top view, travelling wave),
+  `dolphinDraw` (common dolphin), `scarabDraw` (sacred scarab from above; `open` = wing cases splayed outward). The old tile
+  drawers (jaguarShape, atlasDraw, cheetahDraw, ibwolfDraw, eagleDraw, adlerDraw, baldEagleDraw, goldEagleDraw, galoDraw) are
+  gone. KITSUNE (fox mask) and GARGOYLE (statue) are not real animals and were left. Bench: 9-18 ms per draw headless, as before.
+  Scratch close-up sheets: az.js (EX='{"burst":true}' for state), cut.js (cut-in + in-play frames).

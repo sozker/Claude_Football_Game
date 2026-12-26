@@ -140,7 +140,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     that clears a keeper who came off his line. During the lob a defender can head it clear; a keeper deep on his line
     can still tip it away.
 - France's attackers have theirs too:
-  - **Coq Foudre** (Mbappé): a lightning rooster on a diagonal drive into the far top corner, lifting late. Defenders
+  - **Coq Foudre** (Mbappé): a running Gallic rooster (golden hackles, mahogany wing, green-black sickle tail) on a diagonal drive into the far top corner, lifting late. Defenders
     can block it early (a strong one heading it fizzles it), but inside the box its spark aura knocks them away. Slow
     keepers struggle; one who reads the corner can palm it wide.
   - **TGV Express** (Olise): a high-speed train nose on rails (rail ties flash under it). Starts steady, then
@@ -161,28 +161,28 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     Dead straight with no drop. Its glare makes defenders near the lane flinch (spoiling a late tackle); one planted
     square in front can still block it. A keeper square to it takes it in the chest, but one who only parries it is
     blinded for longer and the rebound drops into the box.
-  - **Condor Andino** (Lautaro): a broad-winged condor with its shadow right below it. Climbs over everything, drifts
+  - **Condor Andino** (Lautaro): a soaring Andean condor (white wing band and neck ruff, bare head) with its shadow right below it. Climbs over everything, drifts
     toward the near side on a thermal, then swoops down to the far post. Only a timed leap or a fast full-back near
     goal can stop the swoop. Beats a keeper camped on the near post; one holding the centre cuts the angle.
   - **Tango Cortado** (Prestianni): a crimson rose with gold, sky-blue and white ribbons. Fired brisk, it stops dead for
     a beat, then cuts forward on a new line away from the keeper. Slide tackles and charges are sold; a keeper who
     dives on the first kick is left stuck in his dive, but a patient one smothers it (little power).
 - Brazil's forwards:
-  - **Ginga Jaguar** (Vinícius): a crouched jaguar with rosettes and emerald eyes, amber afterimages at each cut. Two
+  - **Ginga Jaguar** (Vinícius): a galloping jaguar with rosettes, amber and green streaks at each cut. Two
     sharp jukes, then straight for the corner. A defender just holding his line gets skinned; one who closes the
     shooter down early can block it. A keeper who dives on the first juke is left leaning the wrong way; a patient
     one holds his centre and saves more.
   - **Samba Tamborim** (Raphinha): a spinning carnival drum with jingles and green-gold-blue feather plumes. It skips
     short hop, long skip, sharp pop (confetti each time it lands), skipping over slide tackles and boots, and slows
     after the third bounce. A defender who rushes it on the first hop kills it. Parries pop up high off the wrists.
-  - **Arara Flare** (Rodrygo): a scarlet macaw at full wingspan shedding rainbow feathers. Launched wide toward the
+  - **Arara Flare** (Rodrygo): a scarlet macaw in flight (red body, yellow and blue wings, long tail) shedding rainbow feathers. Launched wide toward the
     touchline, then whipped in to the far top corner. Only a tall centre-back leaping in the box or a quick full-back
     back on the line can stop it. A keeper hugging the near post is stranded; parries often go onto the bar.
   - **Pororoca Wave** (João Pedro): a tidal-bore crest of teal water and foam, wider than a normal shot. Steady pace;
     sweeps defenders off their lane. A parry shoves the keeper sideways and sends a fast rebound across the goal,
     but a keeper who steps square into the middle of it absorbs it.
 - England's (3 forwards, so Rice plays the fourth):
-  - **Lionheart Volley** (Kane): a charging heraldic lion in gold with a St George's cross glint. A low, blistering
+  - **Lionheart Volley** (Kane): a charging maned lion with a St George's cross glint. A low, blistering
     volley; its roar breaks the poise of defenders in the lane. A strong centre-back holding his ground early can
     block it; a keeper square on takes it, but weaker keepers spill it back into the six-yard box ("GLOVE BREAK!").
   - **Big Ben Chime** (Saka): a bronze bell with a clock face whose hands race to twelve. Launched slow, it hangs high
@@ -208,7 +208,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     A low S-curve that slips through gaps and past lunges, tucking in at the far post. A keeper who dives to match
     the first bend is wrong-footed; a patient one gathers it.
 - Spain's forwards (and Olmo):
-  - **El Toro Charge** (Yamal): a charging black bull with ivory horns and ember-red eyes, steam from its nostrils,
+  - **El Toro Charge** (Yamal): a charging black fighting bull (shoulder hump, pale horns, red-and-gold ribbon) with steam from its nostrils,
     turf clods and a crimson dust trail. A dead-straight, ground-hugging drive: anyone standing in its lane is tossed
     sideways ("GORED!"); a quick defender already stepping out of the lane avoids it. From inside the D a weak parry
     is bulldozed; a strong keeper square on braces and stops it.
@@ -222,7 +222,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     into the far top corner. It glints past defenders it only brushes, but a man squarely in its narrow path shatters
     it. Strongest from outside the box; parries are often tipped onto the underside of the bar and in.
 - Morocco's forwards:
-  - **Atlas Lion Roar** (Rahimi): a charging lion built of gold, ochre and obsidian zellige tiles, shedding ceramic dust.
+  - **Atlas Lion Roar** (Rahimi): a charging Barbary lion with a dark mane down to its belly, shedding ceramic dust.
     A slow-starting, ground-hugging ram straight down the middle with no curve. Defenders in its lane are mauled aside
     ("MAULED!"); a quick one stepping out of the lane escapes, a strong one in the box can absorb it. A keeper square on
     braces for it; a stopped lion spills heavily back into the six-yard box ("HEAVY SPILL!").
@@ -236,15 +236,15 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     waist-high saw-drive with a slight drift: grazes shear off tiles ("CLACK!") and it carries on; only a defender
     planted squarely in its lane stops it. Stops ricochet off at sharp angles ("RICOCHET!").
 - Egypt's forwards (and Ashour):
-  - **Eagle of Saladin Dive** (Marmoush): a heraldic golden eagle of gold, obsidian and flag-shield tiles, trailing
-    sand contrails. A fast diagonal that climbs just above the boots (slides pass under it), then swoops into the far
+  - **Eagle of Saladin Dive** (Marmoush): a diving steppe eagle, trailing sand
+    contrails. A fast diagonal that climbs just above the boots (slides pass under it), then swoops into the far
     corner ("SWOOP!"). Defenders clipped by a wingtip only flinch. Keepers camped centrally or on the near post are
     beaten; one who tracked the wing early, or a quick full-back covering the far post, gets to it.
   - **Great Pyramid Ram** (Mostafa): a faceted limestone pyramid with turquoise hieroglyphs and a blazing gold cap,
     kicking up desert dust. The slowest Egyptian shot, dead straight down the middle: anyone in its lane is ploughed
     aside ("PLOUGHED!"); a quick defender who sidesteps before the box escapes. A stop can carry a tired keeper back
     toward his line and spill into the six-yard box ("CARRIED BACK!").
-  - **Golden Scarab Roll** (Ashour, MF): a lapis, turquoise and gold scarab pushing a little sun disc. A calm,
+  - **Golden Scarab Roll** (Ashour, MF): a glossy black sacred scarab (ribbed wing cases, rake-toothed head) pushing a little sun disc. A calm,
     ankle-high roll that bursts forward at the edge of the box ("WING BURST!"), under the keeper's dive. It ducks under
     standing blocks and slides ("DUCKED!", "WHIFF!"); only a defender planted in the central lane before the burst
     stops it. Keepers caught upright are beaten.
@@ -252,7 +252,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     whips inward toward the far post ("SICKLE WHIP!"). Defenders only get a clink. A keeper who commits to the near post
     is beaten; a patient one holding the centre smothers it.
 - Iran's forwards:
-  - **Asiatic Cheetah Dash** (Ghayedi): a spotted cheetah in pale gold, ochre and jet tiles, stretched flat out with
+  - **Asiatic Cheetah Dash** (Ghayedi): a sprinting cheetah (solid spots, tear lines, ringed tail) stretched flat out with
     turquoise streak-lines. A flat, dead-straight sprint at waist-to-knee height, flat out almost at once. Late defenders
     only clip its tail ("TOO SLOW!"); one already planted in its lane stops it. Slow-reacting keepers are beaten in the corner.
   - **Persian Carpet Glide** (Hosseinzadeh): a rippling crimson-and-indigo carpet with a gold medallion and tassels. A
@@ -266,7 +266,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     buzzing hover over the edge of the box ("BZZ"), then a steep dive into the lower far corner ("DIVE!"). Late jumpers
     get buzzed; a firm block on the nose stops it. Keepers who dive at the launch are beaten; one holding the centre reads it.
 - Germany's forwards:
-  - **Bundesadler Dive** (Gnabry): an angular black eagle with slate and gold tiles and a red beak, shedding silver and
+  - **Bundesadler Dive** (Gnabry): a dark eagle with a red tongue in its open beak, shedding silver and
     gold feather shards. A fast diagonal that climbs over slides and plunges inside the far post ("PLUNGE!"); wingtip
     grazes are a gust flinch. Beats keepers camped centrally or on the near post; one who tracked the wing early, or a
     quick full-back on the far post, gets to it.
@@ -280,7 +280,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     The slowest of the four, an armoured ram down the middle: standing tackles bounce off and are shoved aside
     ("CLANK!"); agile defenders who step out of the lane before the box escape. A stop can carry a tired keeper back.
 - Greece's forwards:
-  - **Aegean Dolphin Leap** (Tzolis): a dolphin in cobalt, seafoam and pearl tiles, with diamond spray at each touch.
+  - **Aegean Dolphin Leap** (Tzolis): a short-beaked common dolphin (dark cape, tan-and-grey hourglass flank, white belly), with diamond spray at each touch.
     Two low skips just above the turf ("SKIP!"), then a leap over the keeper into the upper corner ("LEAP!"). Slides whiff
     under it; a keeper who dives for the first skip is stranded; a tall centre-back timing a header at the top of the
     second skip kills it.
@@ -294,12 +294,12 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     turf-skimmer that leaves a burning trail for about 1.5 s: defenders crossing it flinch and slow ("HOT!"). Slow
     keepers are beaten under the gloves; a defender stepping into the lane early blocks it.
 - Portugal's forwards:
-  - **Iberian Wolf Prowl** (Ramos): a low-slung wolf in slate, cobalt and ivory tiles with dark shoulder marks and
+  - **Iberian Wolf Prowl** (Ramos): a fawn-grey Iberian wolf with dark foreleg stripes, white lips and
     amber eyes, trailing mist and ceramic dust. A ground-hugging ram straight down the middle with a slower start and no
     curve: standing tackles are shoved sideways ("SHOVED!"); a quick defender who sidesteps early escapes, and a strong
     defender covering the goal line, or a keeper square to it, absorbs it. A tired keeper can spill it ("HEAVY SPILL!").
-  - **Galo Crow Lob** (Bruno Fernandes): a black Barcelos rooster with painted hearts and cobalt, crimson and saffron
-    plumes. A steep lob that crows at the top ("COCK-A-DOODLE!"), hangs, then drops into the far corner under the bar;
+  - **Galo Crow Lob** (Bruno Fernandes): a black Barcelos rooster with a red comb and wattles and a green-sheened
+    sickle tail. A steep lob that crows at the top ("COCK-A-DOODLE!"), hangs, then drops into the far corner under the bar;
     defenders under the landing flinch ("PULSE!"). Beats keepers off their line; awkward tips pop back into the six-yard
     box. A fast full-back near the line can head it clear.
   - **Azulejo Star Disc** (Guedes): a spinning blue-and-white tile medallion at waist height with a slight drift. Grazing
@@ -309,7 +309,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     hook from the wing that snaps inside past the spot ("SNAP INSIDE!"); tacklers get caught in the guard rings for a
     short stumble ("TRAPPED!"). Keepers who dive early are beaten; a calm keeper holding the centre smothers it.
 - USA's forwards:
-  - **Bald Eagle Dive** (Pulisic): a diving bald eagle in umber, pearl-white and amber tiles with golden talons and
+  - **Bald Eagle Dive** (Pulisic): a diving bald eagle (white head and tail, dark brown body, yellow beak and talons) with
     contrail glints off the wingtips. A fast diagonal from the flank that climbs over late lunges, then plunges inside the
     far post ("TALONS OUT!"). Slides go under it; wingtip grazes are a light gust flinch. Beats keepers camped centrally
     or on the near post; one who tracks the wing early, or a fast full-back on the far post, gets it.
@@ -324,8 +324,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     flat straight drive that hits full speed halfway ("MACH 1!"); a shock cone just ahead of it staggers opponents in its
     lane ("BOOM!"). Quick keepers react in time and blast it out toward the wing; a centre-back planted in the lane stops it.
 - Mexico's forwards:
-  - **Golden Eagle Dive** (Vega): a golden eagle in umber, amber and obsidian tiles with a gilded nape and turquoise
-    talons, shedding desert dust. A fast diagonal from the flank that clears low lunges and plunges inside the far post
+  - **Golden Eagle Dive** (Vega): a diving golden eagle with a gilded nape,
+    shedding desert dust. A fast diagonal from the flank that clears low lunges and plunges inside the far post
     ("STOOP!"). Slides go under it; wingtip grazes are a light gust flinch. Beats keepers camped centrally or on the near
     post; one who tracks the wing early, or a fast full-back on the far post, gets it.
   - **Talavera Sun Disc** (Alvarado): a spinning glazed Talavera star in cobalt, marigold, terracotta and white. Grazing
@@ -343,7 +343,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
     blossom petals and a flash line ahead of the tip. The fastest shot in the game, flat and straight on a thin line.
     Defenders swing at empty air ("SLICED AIR!"), but one already planted in the exact lane takes it on the chest.
     Keepers even slightly off-centre are beaten; a tip still sends it skipping toward the corner flag.
-  - **Koi Cascade** (Ueda): a white koi splashed with vermilion and gold, on a ribbon of turquoise spray and foam.
+  - **Koi Cascade** (Ueda): a Taisho Sanke koi seen from above (white, red patches, small black marks, long fins), on a ribbon of turquoise spray and foam.
     It skims low under standing blocks and slides ("SLIPS UNDER!"), then leaps up over the keeper's hands and drops
     under the bar. A keeper glued to his line is caught (parries can go off the bar and in); one who steps out and
     punches early takes it at the top of the arc.
