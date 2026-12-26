@@ -461,3 +461,9 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   pastern, hoof) driven by `gait` (front knees fold back, hind hocks forward). Tack: steel chanfron with turquoise inlay and a
   crimson plume, bridle + reins, bronze scale crinet on the neck, scale peytral with a crimson tassel, crimson felt saddle cloth
   with gold crescents, crupper with gilt studs. Rider, tuğ and gameplay unchanged.
+- 2026-12-26 (user: nicer warrior): the Sipahi rider redrawn (sipahiDraw, leaning 0.16 rad into the charge): crimson cape with a
+  rippling hem, round woven kalkan shield (crimson, gold spiral, turquoise ring, steel boss) on the far arm, crimson kaftan skirt,
+  şalvar + yellow leather boot in a gilt stirrup, mail shirt with a small aynalı mirror plate, gold sash + hançer hilt, mail neck
+  curtain, profile face (brow, eye, nose, beard, sweeping moustache), cheek guard, a shorter fluted şişak with gilded turquoise
+  band, nasal and finial; crimson sleeve, steel kolçak vambrace, gloved fist, kilij with a flared yelman tip and gold inlay.
+  Dev close-up: scratch sipzoom.js calls SKL.SpecialFX.SIPAHI.front on a big canvas. Drawing only.
