@@ -1235,7 +1235,7 @@
     this.clock = this.halfSeconds;
     this.teams.forEach(function (t) {
       t.attackDir = -t.attackDir;
-      t.roster.forEach(function (p) { p.stamina = Math.min(p.maxStamina, p.stamina + p.maxStamina * 0.3); p.supersHalf = 0; });   // fresh super shots
+      t.roster.forEach(function (p) { p.stamina = Math.min(p.maxStamina, p.stamina + p.maxStamina * 0.3); p.supersHalf = 0; p.ssDone = null; });   // fresh super shots
       if (!t.human) autoSubs(t, self);
     });
     this.setupKickoff(1 - this.firstKickoff, true);

@@ -256,6 +256,7 @@
           superSaves: m.teams.map(function (t) { return t.superSaves || 0; }), woodwork: m.woodworkHits || 0, lastMan: m.lastManStats || null, uppercuts: m.uppercutStats || null, superRoles: m.superRoles || null, fade: m.fadeStats || null });
         if (m.uppercutStats) { var uo = out.uppercut = out.uppercut || { n: 0, landedHalf: 0, notDown: 0 }; uo.n += m.uppercutStats.n; uo.landedHalf += m.uppercutStats.landedHalf; uo.notDown += m.uppercutStats.n - m.uppercutStats.downAfter; uo.air = (uo.air || 0) + (m.uppercutStats.air || 0); }
         m.teams.forEach(function (t) { if ((t.superSaves || 0) > SKL.MAX_SUPER_SAVES) out.superSaveOverCap = (out.superSaveOverCap || 0) + 1; });
+        if (m.ssRepeat) out.superSaveRepeat = (out.superSaveRepeat || 0) + m.ssRepeat;   // same keeper, same shot, same half: must stay absent
       }
       // penalty shootouts (CPU vs CPU and with a human team that gives no input)
       // tournament mode: whole cups simulated with the real engine; the draw, every winner and the champion must make sense

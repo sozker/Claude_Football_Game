@@ -13,7 +13,12 @@
   M.prototype.canSuperSave = function (team) {
     if (SKL.devSuperSave) return !this.superSave;
     return (this.state === 'play' || this.state === 'pk') && !this.superSave && !this.duel && !this.cutin && !!this.ball.special &&
-      (team.superSaves || 0) < SKL.MAX_SUPER_SAVES;
+      (team.superSaves || 0) < SKL.MAX_SUPER_SAVES && !this.superSavedBefore(team.gk(), this.ball.special);
+  };
+  // A keeper super saves each super shot at most once a half (once in a shootout): the second time it is a normal duel.
+  // gk.ssDone = { shotId: true }, cleared in startSecondHalf and startShootout.
+  M.prototype.superSavedBefore = function (gk, sp) {
+    return !!(gk && sp && sp.def && gk.ssDone && gk.ssDone[sp.def.id]);
   };
 
   // A special heading for goal with the keeper out of the way: he may still get there with his super save.
@@ -50,6 +55,11 @@
     var cy = U.clamp(b.y + b.vy * tt, SKL.GOAL_TOP + 2, SKL.GOAL_BOTTOM - 2);
     var cz = U.clamp(b.z, 3, 24);
     if (def.variant === 'pounce' || def.variant === 'heel') cz = Math.min(cz, 6);
+    if (b.special && b.special.def) {                                  // he has seen this shot now: not again this half
+      gk.ssDone = gk.ssDone || {};
+      if (gk.ssDone[b.special.def.id]) this.ssRepeat = (this.ssRepeat || 0) + 1;   // self-test: must stay 0
+      gk.ssDone[b.special.def.id] = true;
+    }
     this.superSave = {
       gk: gk, team: team, def: def, t: 0, goalDir: goalDir, shotDef: b.special.def,
       gk0: { x: gk.x, y: gk.y, z: gk.z }, b0: { x: b.x, y: b.y, z: b.z }, c: { x: cx, y: cy, z: cz },

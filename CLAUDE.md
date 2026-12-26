@@ -441,3 +441,6 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
   touch BACK pill / tap the header to switch. Font gained \u25B2 \u25BC.
 - 2026-12-26 (user): the get-up protection (`p.invuln`, no punches/charges/slides on him) is 30 ticks = 1 s (was 50) and the
   player no longer blinks while it lasts (the skip-draw line in draw.js is gone). Lightning and Rising Fist still ignore it.
+- 2026-12-26 (user): a keeper super saves each super shot (by `def.id`) only once a half. `gk.ssDone[id]` is set in
+  `startSuperSave`, `canSuperSave` refuses it (`superSavedBefore`), cleared in startSecondHalf and startShootout. The same
+  shot again goes to the normal duel / stop rules. Self-test `superSaveRepeat` must be absent (counts repeats if any slip through).

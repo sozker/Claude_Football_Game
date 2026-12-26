@@ -20,6 +20,7 @@
 
   M.startShootout = function () {
     this.state = 'pk';
+    this.teams.forEach(function (t) { t.roster.forEach(function (p) { p.ssDone = null; }); });   // fresh super saves for the shootout
     this.ball.special = null;
     this.pk = { kicks: [[], []], turn: this.firstKickoff || 0, phase: 'intro', t: 100,
       order: [kickOrder(this.teams[0]), kickOrder(this.teams[1])] };

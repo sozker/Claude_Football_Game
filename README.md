@@ -358,7 +358,8 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
   Dev: `#watch&gkTest=up|down|high|mid|post` fires a shot at the away keeper (`post` hits the woodwork).
 - **Super saves**: every keeper has his own signature move for stopping a special shot (32 different ones, e.g.
   Rising Sun Grip, Tidal Wall, Giant Fists, Shadow Step). A cut-in announces it, then the keeper catches, punches,
-  clears or turns the ball away. At most 2 super saves per team per match (shootouts included).
+  clears or turns the ball away. At most 2 super saves per team per match (shootouts included), and a keeper can super save each super shot only
+  once a half (once in a shootout): the same shot again gets a normal keeper duel.
 - **Stopping a super shot**: without a super save, the keeper still stops 20-30% of super shots (better keepers and
   some shots' own rules move it within that range). The ball drops dead in front of the goal and the keeper is knocked
   back into his net for a second ("STOPPED!"). Dev: `#special=COMET&stopTest` always stops it.
