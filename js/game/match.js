@@ -204,6 +204,8 @@
         break;
       case 'play':
         this.clock -= 1 / (60 * SKL.GAME_SPEED);   // sim runs slower than real time
+        var dSec = 1 / (60 * SKL.GAME_SPEED), selfT = this;
+        this.allPlayers().forEach(function (p) { selfT.pst(p).secs += dSec; });   // time on the pitch, in match-clock seconds
         if (this.clock <= 0) { this.clock = 0; this.endHalf(); return; }
         break;
       case 'restart':
@@ -304,7 +306,7 @@
   // ------------------------------------------------------------ player match stats (result screen: STATISTICS)
   // goals, shots, passes, tackles, distance (world px; 10 px = 1 m), plus saves / conceded / knockdowns for the rating
   Match.prototype.pst = function (p) {
-    return p.ms || (p.ms = { goals: 0, shots: 0, passes: 0, tackles: 0, dist: 0, saves: 0, conceded: 0, downs: 0 });
+    return p.ms || (p.ms = { goals: 0, shots: 0, passes: 0, tackles: 0, dist: 0, saves: 0, conceded: 0, downs: 0, secs: 0 });
   };
   Match.prototype.trackDistance = function () {
     var live = this.state === 'play' || this.state === 'restart';   // not celebrations, walk-offs or kickoff jog-backs
@@ -336,7 +338,7 @@
       return played.map(function (p) {
         var s = self.pst(p), gk = p.data.pos === 'GK';
         return { name: SKL.displayName(p.data), pos: p.data.pos, gk: gk, subOn: !!p.subbedOn, subOff: !!p.subbedOff,
-          goals: s.goals, shots: s.shots, passes: s.passes, tackles: s.tackles, metres: Math.round(s.dist * SKL.M_PER_PX),
+          goals: s.goals, shots: s.shots, passes: s.passes, tackles: s.tackles, metres: Math.round(s.dist * SKL.M_PER_PX), secs: Math.round(s.secs),
           rating: SKL.playerRating(s, gk, gk ? s.conceded : null) };
       });
     });

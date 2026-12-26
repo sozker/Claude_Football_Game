@@ -656,11 +656,12 @@
       R.text('\u25C0', 6, 6, '#ffd84a', { shadow: false });
       R.text('\u25B6', VW - 12, 6, '#ffd84a', { shadow: false });
       // columns: name, pos, goals, shots, passes, tackles, distance, rating
-      var COLS = [['GLS', 'goals', 196], ['SHOTS', 'shots', 232], ['PASS', 'passes', 266], ['TKL', 'tackles', 296],
-                  ['DIST', 'metres', 336], ['RTG', 'rating', 372]];
+      var COLS = [['TIME', 'secs', 166], ['GLS', 'goals', 194], ['SHOTS', 'shots', 230], ['PASS', 'passes', 262], ['TKL', 'tackles', 292],
+                  ['DIST', 'metres', 334], ['RTG', 'rating', 372]];
+      var mmss = function (v) { v = v || 0; return Math.floor(v / 60) + ':' + ('0' + (v % 60)).slice(-2); };
       var y0 = 26, RH = Math.min(14, Math.floor(150 / Math.max(1, rows.length)));
       R.text('NAME', 12, y0, '#8090b0', { shadow: false });
-      R.text('POS', 130, y0, '#8090b0', { shadow: false });
+      R.text('POS', 114, y0, '#8090b0', { shadow: false });
       COLS.forEach(function (c) { R.text(c[0], c[2], y0, '#8090b0', { align: 'right', shadow: false }); });
       R.rect(4, y0 + 10, VW - 8, 1, '#3a5a8a');
       var bestR = Math.max.apply(null, rows.map(function (p) { return p.rating; }));
@@ -671,9 +672,9 @@
         if (p.subOn) R.text('\u25B2', 4, y, '#60ff90', { shadow: false });
         else if (p.subOff) R.text('\u25BC', 4, y, '#ff6070', { shadow: false });
         R.nameText(p.name, 12, y, '#ffffff');
-        R.text(p.pos, 130, y, POSC[p.pos] || '#ffffff');
+        R.text(p.pos, 114, y, POSC[p.pos] || '#ffffff');
         COLS.forEach(function (c) {
-          var v = p[c[1]], txt = c[1] === 'metres' ? v + 'M' : c[1] === 'rating' ? v.toFixed(1) : String(v);
+          var v = p[c[1]], txt = c[1] === 'secs' ? mmss(v) : c[1] === 'metres' ? v + 'M' : c[1] === 'rating' ? v.toFixed(1) : String(v);
           var col = c[1] === 'rating' ? (v >= 7.5 ? '#40ff80' : v >= 6.5 ? '#ffe040' : v >= 5.5 ? '#ffa040' : '#ff6060')
             : v ? '#ffffff' : '#606880';
           if (c[1] === 'rating' && v === bestR) R.rect(c[2] - 22, y - 2, 24, 11, 'rgba(255,216,74,0.22)');
@@ -685,7 +686,7 @@
       var ty = y0 + 15 + rows.length * RH + 1;
       R.rect(4, ty - 3, VW - 8, 1, '#3a5a8a');
       R.text('TEAM', 12, ty, '#ffd84a');
-      [[tot.g, 196], [tot.s, 232], [tot.p, 266], [tot.t, 296], [tot.m + 'M', 336]].forEach(function (c) {
+      [[tot.g, 194], [tot.s, 230], [tot.p, 262], [tot.t, 292], [tot.m + 'M', 334]].forEach(function (c) {
         R.text(String(c[0]), c[1], ty, '#ffd84a', { align: 'right' });
       });
       if (touch) UI.touchButton('stback', 'BACK', VW / 2 - 24, VH - 15, 48, 13, '#ffd84a');

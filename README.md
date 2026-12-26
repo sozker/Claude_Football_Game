@@ -397,7 +397,7 @@ Claude "work on fix 3". The agent only gives advice and never changes the game c
 
 ## Match statistics
 After every match the result screen has a **STATISTICS** option. It shows one team at a time (Left/Right or the arrows
-at the top switch teams, A or S goes back): every player who played, with goals, shots, passes, tackles (ball won off
+at the top switch teams, A or S goes back): every player who played, with time played (minutes:seconds of the match clock), goals, shots, passes, tackles (ball won off
 the carrier by a slide, punch or charge), distance covered in metres and a match rating. Substitutes are marked with
 a green up arrow (came on) or a red down arrow (went off); the last row is the team total.
 

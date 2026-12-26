@@ -444,3 +444,5 @@ To take screenshots, use `--screenshot=out.png --window-size=768,448` with these
 - 2026-12-26 (user): a keeper super saves each super shot (by `def.id`) only once a half. `gk.ssDone[id]` is set in
   `startSuperSave`, `canSuperSave` refuses it (`superSavedBefore`), cleared in startSecondHalf and startShootout. The same
   shot again goes to the normal duel / stop rules. Self-test `superSaveRepeat` must be absent (counts repeats if any slip through).
+- 2026-12-26 (user): STATISTICS has a TIME column (m:ss): `p.ms.secs` grows by the clock step for every on-field player while
+  the clock runs (match.js 'play' case), `res.playerStats[..].secs`. POS moved to x 114, TIME at 166, other columns shifted.
